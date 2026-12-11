@@ -24,7 +24,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 6 | PlainText handler + pipeline quét/áp dụng trên chuỗi | F18 (lõi) | Đã xong | `docs/plans/06-plaintext-pipeline.md` | 144 test Pipeline + Documents |
 | 7 | App shell: Generic Host/DI, theme sáng/tối theo hệ thống, design tokens, Be Vietnam Pro, icon Fluent, rail điều hướng, Strings.resx | - | Đã xong | `docs/plans/07-app-shell.md` | ADR-012 Serilog |
 | 8 | Màn Dán văn bản | F18 | Đã xong | `docs/plans/08-man-dan-van-ban.md` | **Mốc dùng thử sớm** đạt; ADR-013 (Veil.App.Tests), 38 test |
-| 9 | Xlsx handler: đọc streaming (shared string, inline, ô số, comment, sheet/dòng/cột ẩn, header/footer, literal trong công thức) + ghi file mới | F01 | Chưa làm | | Test hash file gốc không đổi |
+| 9 | Xlsx handler: đọc streaming (shared string, inline, ô số, comment, sheet/dòng/cột ẩn, header/footer, literal trong công thức) + ghi file mới | F01 | Đã xong | `docs/plans/09-xlsx-handler.md` | 225 test Xlsx; hash gốc không đổi; validator sạch |
 | 10 | Quy tắc theo cột & điều kiện dòng (xlsx) | F03 (c, d) | Chưa làm | | Cần chốt "xóa dòng" = xóa nội dung hay xóa hẳn dòng |
 | 11 | Docx handler: ghép run, bảng, header/footer, footnote, comment, text box, hyperlink mailto + ghi file mới | F01 | Chưa làm | | |
 | 12 | Xls handler: đọc ExcelDataReader → ghi xlsx | F01 | Chưa làm | | ADR-004 |
