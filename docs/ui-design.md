@@ -111,3 +111,4 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 ## 7. Ghi chú người dùng khi chốt (2026-12-11) - áp dụng khi code
 - **Icon loại file (Word/Excel):** tải SVG từ **svgl.app** (thư viện logo thương hiệu) thay cho ô icon tô màu tự vẽ trong mockup. svgl.app không có icon giao diện → icon giao diện vẫn dùng Fluent UI System Icons. Lưu ý: logo Word/Excel là nhãn hiệu Microsoft - dùng cá nhân được; khi thương mại hóa cần xem lại hướng dẫn thương hiệu.
 - **Form "Thêm/Sửa quy tắc"** (màn Quy tắc): làm dạng **modal dialog** (ContentDialog kiểu Fluent, bo 8px, nền mờ phía sau), không mở rộng inline như mockup. Nội dung form giữ nguyên (5 thẻ kiểu + trường + "Thử với văn bản").
+- **Mã giả quy tắc riêng** (người dùng chọn 2026-12-11, plan 04): đánh số 3 chữ số như loại có sẵn - `[KHACH_HANG_001]`, không dùng `[KHACH_HANG_A]` như mockup.

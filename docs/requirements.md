@@ -95,6 +95,12 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 | Giả lập nhất quán | `[SĐT_001]` (cùng số → cùng mã) | Dữ liệu test, phân tích mà vẫn giữ quan hệ |
 | Dữ liệu giả cùng định dạng | `0387654321` | Dữ liệu test cần "trông thật" |
 - Mỗi loại dữ liệu có thể chọn cách xử lý riêng.
+- **Chi tiết** (người dùng chọn 2026-12-11, plan 04):
+  - Che (toàn bộ hay một phần) chỉ che chữ và số bằng `*`, giữ dấu cách/chấm/gạch/@ (`0912 345 678` → `**** *** ***`).
+  - Che một phần theo loại: SĐT giữ 3 số đầu và 3 số cuối (`091****678`); Email giữ ký tự đầu và cả tên miền (`n***@gmail.com`); CCCD/CMND giữ 3 số cuối (`*********789`); quy tắc riêng giữ ký tự đầu và cuối. Giá trị dưới 10 ký tự chữ/số giữ ít hơn để luôn che ít nhất một nửa; ≤ 2 ký tự chữ/số thì che hết.
+  - Mã giả: 3 chữ số tăng dần (`[SĐT_001]`, quá 999 thành `[SĐT_1000]`), quy tắc riêng cũng đánh số (`[KHACH_HANG_001]`). Cùng giá trị viết khác kiểu cho cùng mã (`0912 345 678` ≡ `+84912345678`; email, từ khóa không phân biệt hoa/thường). Đánh số theo thứ tự file → vị trí.
+  - Nhãn mặc định khi quy tắc không đặt nhãn: `SĐT`, `EMAIL`, `CCCD`, `CMND`, quy tắc riêng `DỮ_LIỆU`.
+  - Dữ liệu giả: ngẫu nhiên mỗi lần chạy, nhất quán trong một lô, không tính ngược được. Giữ nguyên bố cục của giá trị gốc. SĐT giả có đầu số hợp lệ; CCCD giả đúng cấu trúc; email giả dùng tên miền `example.com`; quy tắc riêng giữ hình dạng (`KH-1234` → `QX-8071`). Không trùng giá trị gốc hay dữ liệu giả khác. Veil ghi nhớ các giá trị đã sinh để bước kiểm chứng F20 bỏ qua.
 
 #### F05 - Xem trước & duyệt (xác nhận 2026-12-11: bắt buộc có trong MVP)
 - Danh sách kết quả: loại, giá trị (đã che một phần), vị trí (trang/đoạn hoặc sheet!ô), đoạn ngữ cảnh xung quanh.

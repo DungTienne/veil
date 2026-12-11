@@ -116,7 +116,7 @@ Sau MVP: `src/Veil.Cli/` (F17), `Core/Compare/` (Phase 2), `Documents/Pptx|Pdf` 
 | `TextEdit` | Location, Start, Length, Replacement - một thay thế đã duyệt gửi cho `ApplyAsync` |
 | `Rule` | abstract record đa hình (JSON `"type"`): Id, Name, Enabled, Redaction (`RedactionOptions`: Method + Label?). Con: `BuiltInRule`(Kind), `KeywordRule`(Values, CaseSensitive=false, WholeWord=true), `PatternRule`(Pattern, IsRegex), `ColumnRule`(HeaderContains), `RowConditionRule`(ColumnHeader, Value), `LabelRule`(Labels, End, WordCount) |
 | `Profile` | SchemaVersion, Name, Rules, Allowlist (`AllowlistEntry`: Value, Note?). Mặc định: `DefaultProfile.Create(name)`. Lưu JSON (`ProfileJsonContext`, source-gen) tại `%APPDATA%\Veil\profiles\`. Tùy chọn xuất thêm ở #13/#14 |
-| `PseudonymMap` | giá trị chuẩn hóa → mã giả (`[SĐT_001]`), dùng chung cho cả lô; chỉ tồn tại trong bộ nhớ (MVP) |
+| `PseudonymMap` | (nhãn, giá trị chuẩn hóa `ValueKey`) → mã giả (`[SĐT_001]`) và (loại, giá trị) → dữ liệu giả; dùng chung cho cả lô, gán trên một luồng theo thứ tự file → vị trí (không an toàn đa luồng); `IsGenerated` cho F20; chỉ tồn tại trong bộ nhớ (MVP). Strategy tạo qua `RedactionStrategies.Create(RedactionOptions)` |
 | `Job` | danh sách file, Profile, trạng thái từng file, Report |
 | `Report` | đếm theo loại × file, lỗi; **không chứa giá trị gốc** |
 

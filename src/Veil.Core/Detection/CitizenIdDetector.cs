@@ -9,14 +9,6 @@ namespace Veil.Core.Detection;
 /// </summary>
 public sealed partial class CitizenIdDetector : IDetector
 {
-    // The 63 official province codes (the first 3 digits of a CCCD).
-    private static readonly bool[] _provinceCodes = CreateProvinceTable(
-    [
-        1, 2, 4, 6, 8, 10, 11, 12, 14, 15, 17, 19, 20, 22, 24, 25, 26, 27, 30, 31, 33, 34, 35, 36, 37, 38, 40, 42, 44,
-        45, 46, 48, 49, 51, 52, 54, 56, 58, 60, 62, 64, 66, 67, 68, 70, 72, 74, 75, 77, 79, 80, 82, 83, 84, 86, 87,
-        89, 91, 92, 93, 94, 95, 96,
-    ]);
-
     // Digits must be contiguous: spaces or dots between digit groups are far more likely to be money or an order number.
     [GeneratedRegex(@"(?<![0-9])[0-9]{12}(?![0-9])", RegexOptions.CultureInvariant)]
     private static partial Regex CitizenIdPattern();
@@ -81,7 +73,7 @@ public sealed partial class CitizenIdDetector : IDetector
     private static bool HasValidStructure(ReadOnlySpan<char> digits, int currentYear)
     {
         int province = ((digits[0] - '0') * 100) + ((digits[1] - '0') * 10) + (digits[2] - '0');
-        if (province >= _provinceCodes.Length || !_provinceCodes[province])
+        if (!VietnamProvinces.IsValid(province))
         {
             return false;
         }
@@ -99,16 +91,5 @@ public sealed partial class CitizenIdDetector : IDetector
 
         int birthYear = 2000 + ((digits[4] - '0') * 10) + (digits[5] - '0');
         return birthYear <= currentYear;
-    }
-
-    private static bool[] CreateProvinceTable(ReadOnlySpan<int> codes)
-    {
-        var table = new bool[97];
-        foreach (int code in codes)
-        {
-            table[code] = true;
-        }
-
-        return table;
     }
 }
