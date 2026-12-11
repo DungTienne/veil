@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using Veil.Core.Documents;
 using Veil.Core.Documents.Xls;
 using Veil.Core.Documents.Xlsx;
@@ -83,6 +84,25 @@ public sealed class XlsHandlerApplyTests : XlsTestBase
             "cskh@example.com", "001201012345", "079301098765", "034201055555", "052301077777",
         ];
         Assert.All(sensitiveValues, value => Assert.DoesNotContain(value, allText, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ApplyAsync_DefaultProfileOnBasicFixture_KeepsTheSectionCodesOfTheHeaderAndFooterAsync()
+    {
+        DocumentSource source = Fixture("basic.xls");
+        var segments = await ExtractAsync(source);
+
+        var (output, _) = await ApplyAsync(source, BuildEdits(segments, _defaultProfile));
+
+        // The stored header is "&CHotline 0912 345 678" and the footer "&Lcskh@example.com": the values go, the codes stay.
+        XElement headerFooter = SheetXml(File.ReadAllBytes(output.FilePath!), "Khách hàng").Descendants(Main + "headerFooter").Single();
+        string header = headerFooter.Element(Main + "oddHeader")!.Value;
+        string footer = headerFooter.Element(Main + "oddFooter")!.Value;
+        Assert.StartsWith("&CHotline ", header, StringComparison.Ordinal);
+        Assert.DoesNotContain("0912", header, StringComparison.Ordinal);
+        Assert.StartsWith("&L", footer, StringComparison.Ordinal);
+        Assert.DoesNotContain("cskh", footer, StringComparison.Ordinal);
+        Assert.DoesNotContain("example", footer, StringComparison.Ordinal);
     }
 
     [Fact]

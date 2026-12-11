@@ -7,11 +7,10 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#12 xong (**mốc dùng thử sớm** đạt); tiếp theo #13 |
+| 5. Code | Đang làm | #1-#12, #12a xong (**mốc dùng thử sớm** đạt); tiếp theo #13 |
 
 ## Bước tiếp theo
-1. Người dùng quyết định đề xuất sửa lỗi mã định dạng header/footer (mục "Đề xuất cải tiến").
-2. Phần việc #13 (Xóa metadata từng mục, F10) theo quy trình: Plan mode → hỏi quyết định (mục metadata nào cho docx/xlsx, tác giả comment/revision, `people.xml`; .xls tự sạch) → plan → duyệt → lưu `docs/plans/13-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
+1. Phần việc #13 (Xóa metadata từng mục, F10) theo quy trình: Plan mode → hỏi quyết định (mục metadata nào cho docx/xlsx, tác giả comment/revision, `people.xml`; .xls tự sạch) → plan → duyệt → lưu `docs/plans/13-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -29,6 +28,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 10 | Quy tắc theo cột & điều kiện dòng (xlsx) | F03 (c, d) | Đã xong | `docs/plans/10-quy-tac-cot-dong.md` | "Xóa dòng" = giữ dòng, xử lý mọi ô |
 | 11 | Docx handler: ghép run, bảng, header/footer, footnote, comment, text box, hyperlink mailto + ghi file mới | F01 | Đã xong | `docs/plans/11-docx-handler.md` | 126 test Docx; chấp nhận mọi tracked changes; quy tắc cột/dòng áp cho bảng Word |
 | 12 | Xls handler: đọc ExcelDataReader → ghi xlsx | F01 | Đã xong | `docs/plans/12-xls-handler.md` | 189 test Xls; xlsx trong bộ nhớ; báo phần mất cụ thể |
+| 12a | Sửa: header/footer Excel quét theo vùng trái/giữa/phải, bỏ mã định dạng (lỗi từ #9) | F01 | Đã xong | `docs/plans/12a-header-footer-excel.md` | Index = 3 × slot + vùng |
 | 13 | Xóa metadata từng mục | F10 | Chưa làm | | |
 | 14 | Pipeline lô: BatchRunner song song (file + sheet), tiến độ, hủy; ApplyService (file tạm → đổi tên); ReportBuilder; kiểm chứng sau xuất; ProfileStore + settings JSON | F06, F08, F09, F20 | Chưa làm | | ADR-007, ADR-008 |
 | 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Chưa làm | | Icon file từ svgl.app |
@@ -121,9 +121,14 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Kiểm tra: build 0 warning, format sạch, 189 test Xls (91,8%) + 248 test Xlsx + 126 test Docx pass; file gốc không đổi; validator sạch; quét lại 0 phát hiện, không còn giá trị gốc; Excel thật mở file xuất không đòi sửa.
 - Tài liệu đã cập nhật: requirements F01 (chi tiết xls), architecture §4 §6, decisions (bổ sung ADR-004), plan 12 (mục 6).
 - Còn dở / nợ: #13 ghi chú .xls tự sạch metadata; #14 đặt đuôi `<ten>_cleaned.xlsx` cho .xls, đưa `XlsLostContent` vào báo cáo, .xls song song theo file (không theo sheet); #15/#16 hiện "sẽ xuất ra .xlsx" + phần bị mất; mất wrap text, cột ẩn sau cột dữ liệu cuối; đo hiệu năng ở #20.
+### 2026-12-11 - #12a Sửa header/footer Excel
+- Đã làm: `HeaderFooterText` tách header/footer theo vùng `&L/&C/&R`, bỏ mã định dạng/font/cỡ/màu, trường tự động thành dấu cách, `&&` → `&`; khi ghi giữ mã, chữ mới vào phần chữ đầu (`TextEdits.ApplyToRuns`), thoát `&` → `&&`. `WorksheetReader`/`WorksheetWriter` dùng `Index = 3 × slot + vùng` (áp cho cả xls).
+- Kiểm tra: build 0 warning, format sạch, 320 test Xlsx + 190 test Xls pass, `HeaderFooterText` 100%; Excel thật mở file xuất, header/footer đúng.
+- Tài liệu đã cập nhật: requirements F01, architecture §4, plan 12a.
+- Còn dở / nợ: #16 dựng chuỗi vị trí "Header trang lẻ · bên trái/giữa/phải" từ Index.
 
 ## Đề xuất cải tiến (chờ người dùng quyết định)
-- (2026-12-11, phát hiện ở #12) **Header/footer Excel quét cả mã định dạng**: chuỗi `&Lcskh@example.com` (mã `&L` = căn trái) cho ra email `Lcskh@example.com`; thay thế sẽ ăn mất chữ `L`, làm hỏng mã định dạng. Đề xuất: tách header/footer theo mã `&L/&C/&R`, `&"font"`, `&12`… thành các đoạn chữ thuần, chỉ quét và thay phần chữ (ảnh hưởng xlsx + xls).
+-
 
 ## Nhật ký phiên
 | Ngày | Đã làm | Đang dở | Bước tiếp theo |
@@ -151,3 +156,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #10 Quy tắc theo cột & điều kiện dòng xong (Plan mode, 4 quyết định: giữ dòng xử lý mọi ô, khớp tiêu đề chứa nguyên từ, so giá trị bằng, áp ô + công thức; sub-agent Sonnet; commit) | - | #11 Docx handler |
 | 2026-12-11 | #11 Docx handler xong (Plan mode, 7 quyết định: chấp nhận mọi tracked changes, vị trí theo đoạn/bảng, nhúng giống xlsx, quy tắc cột/dòng cho bảng Word, quét thêm field code/alt text/SmartArt/biểu đồ/custom XML/glossary, run đầu, ngữ cảnh đoạn trên ≤ 50 ký tự; 2 sub-agent Sonnet đọc/ghi; commit) | - | #12 Xls handler |
 | 2026-12-11 | #12 Xls handler xong (Plan mode, 4 quyết định: giữ mọi thứ ExcelDataReader đọc được, báo phần mất cụ thể, giữ + quét header/footer, công thức thành giá trị; 2 sub-agent Sonnet; phát hiện lỗi mã định dạng header/footer từ #9; commit) | - | Quyết định đề xuất header/footer; #13 Xóa metadata |
+| 2026-12-11 | #12a Sửa header/footer Excel (Plan mode, 2 quyết định: quét theo vùng, giữ mã chữ mới vào phần đầu; sub-agent Sonnet; commit) | - | #13 Xóa metadata |

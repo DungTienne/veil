@@ -58,7 +58,7 @@
     - ô chữ (kể cả rich text) và ô số (SĐT mất số 0);
     - hằng chuỗi trong công thức;
     - ghi chú và comment dạng luồng;
-    - header/footer;
+    - header/footer: quét **theo từng vùng** trái/giữa/phải, đã bỏ mã định dạng (`&L`, `&B`, `&"font"`, `&12`, `&K…`) và trường tự động (`&P`, `&D`…); khi thay giữ nguyên mã, chữ mới vào phần chữ đầu (plan 12a);
     - chữ trong hình vẽ/text box và tiêu đề/nhãn biểu đồ;
     - danh sách chọn (data validation);
     - không quét tên sheet và tên vùng.

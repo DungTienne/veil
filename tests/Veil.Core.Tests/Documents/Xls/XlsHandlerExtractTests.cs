@@ -63,8 +63,9 @@ public sealed class XlsHandlerExtractTests : XlsTestBase
     {
         var segments = await ExtractAsync(Fixture("basic.xls"));
 
-        Assert.Single(segments, segment => Location(segment) is { SheetName: Customers, Part: XlsxPart.HeaderFooter, Index: 0 } && segment.Text == "&CHotline 0912 345 678");
-        Assert.Single(segments, segment => Location(segment) is { SheetName: Customers, Part: XlsxPart.HeaderFooter, Index: 1 } && segment.Text == "&Lcskh@example.com");
+        // The header is "&CHotline ..." (slot 0, center section: index 1), the footer "&Lcskh@..." (slot 1, left section: index 3).
+        Assert.Single(segments, segment => Location(segment) is { SheetName: Customers, Part: XlsxPart.HeaderFooter, Index: 1 } && segment.Text == "Hotline 0912 345 678");
+        Assert.Single(segments, segment => Location(segment) is { SheetName: Customers, Part: XlsxPart.HeaderFooter, Index: 3 } && segment.Text == "cskh@example.com");
     }
 
     [Fact]
@@ -88,7 +89,7 @@ public sealed class XlsHandlerExtractTests : XlsTestBase
 
         Assert.Contains(findings, finding => finding.Kind == FindingKind.Email && finding.Value == "a.nguyen@example.com" && Location(new TextSegment(finding.Location, string.Empty)).CellReference == "H2");
         Assert.Contains(findings, finding => finding.Kind == FindingKind.Phone && finding.Value == "0912 345 678" && Location(new TextSegment(finding.Location, string.Empty)).Part == XlsxPart.HeaderFooter);
-        Assert.Contains(findings, finding => finding.Kind == FindingKind.Email && finding.Value.EndsWith("cskh@example.com", StringComparison.Ordinal) && Location(new TextSegment(finding.Location, string.Empty)).Part == XlsxPart.HeaderFooter);
+        Assert.Contains(findings, finding => finding.Kind == FindingKind.Email && finding.Value == "cskh@example.com" && Location(new TextSegment(finding.Location, string.Empty)).Part == XlsxPart.HeaderFooter);
     }
 
     [Fact]

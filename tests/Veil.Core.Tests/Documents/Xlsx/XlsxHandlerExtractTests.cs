@@ -197,7 +197,7 @@ public sealed class XlsxHandlerExtractTests : IDisposable
     }
 
     [Fact]
-    public async Task ExtractAsync_HeaderFooter_ReturnsEachNonEmptySlotAsync()
+    public async Task ExtractAsync_HeaderFooter_ReturnsEachNonEmptySectionWithoutCodesAsync()
     {
         var builder = SingleSheet(out var sheet);
         sheet.AddRow(1, builder.Shared("A1", "x"));
@@ -205,8 +205,9 @@ public sealed class XlsxHandlerExtractTests : IDisposable
 
         var segments = OfPart(await ExtractAsync(Save(builder)), XlsxPart.HeaderFooter);
 
+        // Index is 3 * slot + section: slot 0 left and center, slot 3 (even footer) center, slot 4 (first header) center.
         Assert.Equal(
-            [("&LPhone 0912345678&CPage &P", 0), ("Even footer text", 3), ("First header text", 4)],
+            [("Phone 0912345678", 0), ("Page  ", 1), ("Even footer text", 10), ("First header text", 13)],
             segments.Select(segment => (segment.Text, Location(segment).Index)));
         Assert.All(segments, segment => Assert.Null(Location(segment).CellReference));
     }
@@ -281,7 +282,7 @@ public sealed class XlsxHandlerExtractTests : IDisposable
         Assert.Equal(1, counts[XlsxPart.Formula]);
         Assert.Equal(1, counts[XlsxPart.Note]);
         Assert.Equal(2, counts[XlsxPart.ThreadedComment]);
-        Assert.Equal(3, counts[XlsxPart.HeaderFooter]);
+        Assert.Equal(4, counts[XlsxPart.HeaderFooter]);
         Assert.Equal(3, counts[XlsxPart.Drawing]);
         Assert.Equal(3, counts[XlsxPart.Chart]);
         Assert.Equal(1, counts[XlsxPart.DataValidation]);

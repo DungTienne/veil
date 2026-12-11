@@ -318,11 +318,28 @@ internal sealed class WorksheetWriter
         for (int slot = 0; slot < HeaderFooterSlotCount; slot++)
         {
             string? text = WorksheetReader.GetHeaderFooterText(headerFooter, slot);
-            if (!string.IsNullOrWhiteSpace(text) && _edits.TryGet(XlsxPart.HeaderFooter, null, slot, out EditGroup? group))
+            if (string.IsNullOrEmpty(text))
             {
-                ResolvedEdit[] resolved = group.Resolve(text.Length);
-                group.Consumed = true;
-                SetHeaderFooterText(headerFooter, slot, TextEdits.Apply(text, resolved));
+                continue;
+            }
+
+            // The edits of the three sections of the slot are applied to the string together, so its codes stay in place.
+            string[] sections = HeaderFooterText.GetSectionTexts(text);
+            ResolvedEdit[]?[]? resolved = null;
+            for (int section = 0; section < sections.Length; section++)
+            {
+                int index = (HeaderFooterText.SectionCount * slot) + section;
+                if (!string.IsNullOrWhiteSpace(sections[section]) && _edits.TryGet(XlsxPart.HeaderFooter, null, index, out EditGroup? group))
+                {
+                    resolved ??= new ResolvedEdit[HeaderFooterText.SectionCount][];
+                    resolved[section] = group.Resolve(sections[section].Length);
+                    group.Consumed = true;
+                }
+            }
+
+            if (resolved is not null)
+            {
+                SetHeaderFooterText(headerFooter, slot, HeaderFooterText.ApplyEdits(text, resolved));
             }
         }
     }

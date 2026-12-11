@@ -242,7 +242,8 @@ public sealed partial class XlsxHandlerApplyPartsTests : XlsxApplyTestBase
         Assert.Equal("Note: call [PHONE]", Find(after, XlsxPart.Note, "call").Text);
         Assert.Equal("Threaded: write to [EMAIL]", Find(after, XlsxPart.ThreadedComment, "Threaded").Text);
         Assert.Equal("Answer text", Find(after, XlsxPart.ThreadedComment, "text").Text);
-        Assert.Equal("&LPhone [PHONE]&CPage &P", Find(after, XlsxPart.HeaderFooter, "Phone").Text);
+        Assert.Equal("Phone [PHONE]", Find(after, XlsxPart.HeaderFooter, "Phone").Text);
+        Assert.Contains("&amp;LPhone [PHONE]&amp;CPage &amp;P", AllText(output.FilePath!), StringComparison.Ordinal);
         Assert.Equal("Text box line one", Find(after, XlsxPart.Drawing, "line one").Text);
         Assert.Equal("Text box line two", Find(after, XlsxPart.Drawing, "line two").Text);
         Assert.Equal("Alternate copy text", Find(after, XlsxPart.Drawing, "Alternate").Text);

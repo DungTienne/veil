@@ -121,9 +121,20 @@ internal sealed class WorksheetReader
                 for (int slot = 0; slot < HeaderFooterSlotCount; slot++)
                 {
                     string? text = GetHeaderFooterText(headerFooter, slot);
-                    if (!string.IsNullOrWhiteSpace(text))
+                    if (string.IsNullOrEmpty(text))
                     {
-                        yield return new TextSegment(CreateLocation(XlsxPart.HeaderFooter, cellReference: null, slot), text);
+                        continue;
+                    }
+
+                    // One segment per section (left, center, right), made of its text without the codes.
+                    string[] sections = HeaderFooterText.GetSectionTexts(text);
+                    for (int section = 0; section < sections.Length; section++)
+                    {
+                        if (!string.IsNullOrWhiteSpace(sections[section]))
+                        {
+                            int index = (HeaderFooterText.SectionCount * slot) + section;
+                            yield return new TextSegment(CreateLocation(XlsxPart.HeaderFooter, cellReference: null, index), sections[section]);
+                        }
                     }
                 }
             }
