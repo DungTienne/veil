@@ -121,6 +121,17 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 #### F07 - Danh sách ngoại lệ (allowlist)
 - So khớp **chuẩn hóa** (người dùng chọn 2026-12-11): SĐT/CCCD/CMND chỉ so phần chữ số (bỏ dấu cách, chấm, gạch; `+84`/`84` đầu số ≡ `0`), nên `1900 6868`, `19006868` và `1900.6868` là cùng một giá trị. Email và từ khóa so không phân biệt hoa/thường.
 
+#### Kết quả trùng/chồng lấn (người dùng chọn 2026-12-11, plan 06)
+- Áp dụng cho mọi detector (có sẵn và quy tắc riêng). **Đoạn dài hơn thắng**: đoạn nằm trọn trong đoạn khác bị bỏ. Hai đoạn chồng một phần thì gộp thành một, lấy loại và cách xử lý của đoạn dài hơn, nên không sót ký tự nào. Trùng khít thì ưu tiên tin cậy Cao, rồi quy tắc đứng trước trong bộ quy tắc.
+- Xử lý chồng lấn trước, lọc ngoại lệ sau: giá trị ngoại lệ nằm trong một kết quả dài hơn bị che cùng kết quả đó.
+
+#### F18 - Dán văn bản (người dùng chọn 2026-12-11, plan 06)
+- Không có bước duyệt: làm sạch ngay, **che cả kết quả tin cậy Trung bình**.
+- Mã giả nhất quán **suốt phiên**: cùng giá trị cho cùng `[SĐT_001]` qua nhiều lần dán, tới khi đóng app hoặc bấm "Bắt đầu lại". Bảng ánh xạ chỉ nằm trong bộ nhớ.
+- Giá trị do Veil sinh trong phiên (mã giả, dữ liệu giả) không bị che lại khi dán lại văn bản đã làm sạch.
+- Giá trị nằm trong danh sách ngoại lệ được giữ nguyên và được nêu riêng (vd. "1900 6868 nằm trong danh sách ngoại lệ").
+- Văn bản xử lý theo từng dòng, giữ nguyên kiểu xuống dòng.
+
 #### F09 - Xử lý hàng loạt & song song (đề xuất - đã xác nhận 2026-12-11)
 - Quy mô thực tế (xác nhận 2026-12-11): **tới 20-30 sheet/file, mỗi sheet vài nghìn tới vài chục nghìn dòng** (~ tới 1 triệu ô/file).
 - Hệ quả (đề xuất - đã xác nhận 2026-12-11):

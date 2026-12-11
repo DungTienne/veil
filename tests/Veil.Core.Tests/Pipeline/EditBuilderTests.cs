@@ -1,0 +1,123 @@
+using Veil.Core.Model;
+using Veil.Core.Pipeline;
+using Veil.Core.Redaction;
+using Xunit;
+
+namespace Veil.Core.Tests.Pipeline;
+
+public sealed class EditBuilderTests
+{
+    private static Finding Phone(string value = "0912345678", string? ruleId = "builtin.phone", int line = 3, int start = 5) =>
+        new(new TextLocation("text", line), start, value.Length, FindingKind.Phone, value, Confidence.High, ruleId);
+
+    [Fact]
+    public void Build_Finding_UsesTheRedactionOfItsRule()
+    {
+        var builder = new EditBuilder(PipelineTestData.Default());
+        var map = new PseudonymMap(new Random(1));
+
+        TextEdit edit = builder.Build(Phone(), map);
+
+        Assert.Equal(new TextEdit(new TextLocation("text", 3), 5, 10, "[SĐT_001]"), edit);
+    }
+
+    [Theory]
+    [InlineData(RedactionMethod.Remove, "")]
+    [InlineData(RedactionMethod.MaskAll, "**********")]
+    [InlineData(RedactionMethod.MaskPartial, "091****678")]
+    [InlineData(RedactionMethod.Label, "[TEL]")]
+    [InlineData(RedactionMethod.Pseudonym, "[TEL_001]")]
+    public void Build_EachMethod_ReplacesAccordingToTheRule(RedactionMethod method, string expected)
+    {
+        var profile = PipelineTestData.OnlyRules(PipelineTestData.BuiltIn("builtin.phone", FindingKind.Phone, method, "TEL"));
+        var builder = new EditBuilder(profile);
+
+        TextEdit edit = builder.Build(Phone(), new PseudonymMap(new Random(1)));
+
+        Assert.Equal(expected, edit.Replacement);
+    }
+
+    [Fact]
+    public void Build_FakeMethod_ReplacesWithAnotherValueOfTheSameLength()
+    {
+        var profile = PipelineTestData.OnlyRules(PipelineTestData.BuiltIn("builtin.phone", FindingKind.Phone, RedactionMethod.Fake));
+        var builder = new EditBuilder(profile);
+
+        TextEdit edit = builder.Build(Phone(), new PseudonymMap(new Random(1)));
+
+        Assert.NotEqual("0912345678", edit.Replacement);
+        Assert.Equal(10, edit.Replacement.Length);
+    }
+
+    [Fact]
+    public void Build_RulesWithDifferentMethods_AreMappedByRuleId()
+    {
+        var builder = new EditBuilder(PipelineTestData.Default());
+        var map = new PseudonymMap(new Random(1));
+        var id = new Finding(new TextLocation("text", 0), 0, 12, FindingKind.CitizenId, "001095012345", Confidence.High, "builtin.citizen-id");
+
+        Assert.Equal("************", builder.Build(id, map).Replacement);
+        Assert.Equal("[SĐT_001]", builder.Build(Phone(), map).Replacement);
+    }
+
+    [Fact]
+    public void Build_CalledInOrder_NumbersPseudonymsInThatOrderAndReusesThem()
+    {
+        var builder = new EditBuilder(PipelineTestData.Default());
+        var map = new PseudonymMap(new Random(1));
+
+        string[] replacements =
+        [
+            builder.Build(Phone("0912345678"), map).Replacement,
+            builder.Build(Phone("0987654321"), map).Replacement,
+            builder.Build(Phone("+84912345678"), map).Replacement,
+        ];
+
+        Assert.Equal(["[SĐT_001]", "[SĐT_002]", "[SĐT_001]"], replacements);
+    }
+
+    [Fact]
+    public void Build_RuleNotInTheProfile_ThrowsWithoutRevealingTheValue()
+    {
+        var builder = new EditBuilder(PipelineTestData.Default());
+
+        var exception = Assert.Throws<InvalidOperationException>(() => builder.Build(Phone("0912345678", "gone"), new PseudonymMap()));
+
+        Assert.DoesNotContain("0912345678", exception.Message);
+        Assert.Contains("gone", exception.Message);
+    }
+
+    [Fact]
+    public void Build_FindingWithoutRule_ThrowsInvalidOperationException()
+    {
+        var builder = new EditBuilder(PipelineTestData.Default());
+
+        Assert.Throws<InvalidOperationException>(() => builder.Build(Phone(ruleId: null), new PseudonymMap()));
+    }
+
+    [Fact]
+    public void Build_RuleIdThatRepeats_UsesTheFirstRule()
+    {
+        var profile = PipelineTestData.OnlyRules(
+            PipelineTestData.BuiltIn("same", FindingKind.Phone, RedactionMethod.Remove),
+            PipelineTestData.BuiltIn("same", FindingKind.Phone, RedactionMethod.MaskAll));
+        var builder = new EditBuilder(profile);
+
+        Assert.Equal(string.Empty, builder.Build(Phone(ruleId: "same"), new PseudonymMap()).Replacement);
+    }
+
+    [Fact]
+    public void Constructor_NullProfile_ThrowsArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => new EditBuilder(null!));
+    }
+
+    [Fact]
+    public void Build_NullArguments_Throw()
+    {
+        var builder = new EditBuilder(PipelineTestData.Default());
+
+        Assert.Throws<ArgumentNullException>(() => builder.Build(null!, new PseudonymMap()));
+        Assert.Throws<ArgumentNullException>(() => builder.Build(Phone(), null!));
+    }
+}

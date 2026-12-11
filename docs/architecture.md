@@ -96,7 +96,7 @@ clean-private-data/
 │   │   ├── Detection/             # IDetector, Phone/Email/CitizenId/LegacyIdDetector, BuiltInDetectors, Allowlist, ContextKeywords; quy tắc riêng: Keyword/Pattern/LabelDetector, CustomRuleDetectors, CustomRuleValidator, ComposedText (khớp văn bản tổ hợp)
 │   │   ├── Redaction/             # IRedactionStrategy + strategies, PseudonymMap
 │   │   ├── Metadata/              # F10 xóa metadata
-│   │   ├── Pipeline/              # ScanService, ApplyService, BatchRunner, ReportBuilder
+│   │   ├── Pipeline/              # Scanner (detector + chồng lấn + ngoại lệ), EditBuilder, TextCleaner (F18); sau: ApplyService, BatchRunner, ReportBuilder
 │   │   └── Profiles/              # ProfileStore (JSON)
 │   └── Veil.App/      # Avalonia: Views/, ViewModels/, Resources/Strings.resx, Assets/
 ├── tests/
@@ -133,7 +133,7 @@ Không có API mạng (app offline). Ranh giới giữa App và Core là các in
 6. `ApplyService`: gán mã giả theo **thứ tự xác định** (thứ tự file → vị trí) để kết quả lặp lại được; handler ghi file mới vào file tạm cùng thư mục đích, xong mới đổi tên thành `<ten>_cleaned.<ext>` (ghi tuần tự trong 1 file). Xóa metadata (F10) nếu bật.
 7. Xuất báo cáo (F06).
 
-**Dán văn bản (F18):** `PlainTextHandler` trên chuỗi trong bộ nhớ → cùng pipeline → copy kết quả ra clipboard.
+**Dán văn bản (F18):** `TextCleaner` (một instance mỗi phiên, giữ `PseudonymMap` tới khi "Bắt đầu lại") tách văn bản theo dòng (`PlainTextDocument`, dùng chung với `PlainTextHandler`) → `Scanner` → `EditBuilder` → văn bản sạch + vị trí các chỗ thay để tô màu → copy ra clipboard. Không có bước duyệt.
 
 **Lưu ý kỹ thuật đã biết:**
 - docx: một chuỗi có thể bị tách nhiều run → ghép text đoạn kèm bảng ánh xạ offset→run; khi thay, đặt giá trị mới vào run đầu và cắt phần ở các run sau, giữ định dạng run đầu.

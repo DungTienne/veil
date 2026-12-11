@@ -7,10 +7,10 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#5 xong; tiếp theo #6 |
+| 5. Code | Đang làm | #1-#6 xong; tiếp theo #7 |
 
 ## Bước tiếp theo
-1. Phần việc #6 (PlainText handler + pipeline quét/áp dụng trên chuỗi - F18 lõi) theo quy trình: Plan mode → hỏi quyết định nghiệp vụ (vd. bỏ trùng/chồng lấn giữa detector có sẵn và quy tắc riêng, ưu tiên quy tắc nào, cách báo `TimedOutSegments` và quy tắc không hợp lệ) → plan → duyệt → lưu `docs/plans/06-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
+1. Phần việc #7 (App shell: Generic Host/DI, theme sáng/tối theo hệ thống, design tokens từ `mockups/styles.css`, font Be Vietnam Pro, icon Fluent, rail điều hướng, Strings.resx) theo quy trình: Plan mode → hỏi quyết định → plan → duyệt → lưu `docs/plans/07-...md` → sub-agent Sonnet (skill `desktop-mvvm`) → kiểm tra (agent-desktop headless, chỉ phần mới) → cập nhật tài liệu.
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -21,7 +21,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 3 | Detector có sẵn: SĐT (di động/bàn/+84/ô số), Email, CCCD, CMND + mức tin cậy + từ khóa ngữ cảnh + allowlist | F02, F07 | Đã xong | `docs/plans/03-detector-co-san.md` | 284 test |
 | 4 | 6 cách xử lý + PseudonymMap nhất quán, thứ tự xác định | F04 | Đã xong | `docs/plans/04-cach-xu-ly.md` | 457 test (cùng Detection) |
 | 5 | Quy tắc riêng mức văn bản: Từ khóa/danh sách, Mẫu (#/A), Regex, Sau nhãn | F03 (a, b, e) | Đã xong | `docs/plans/05-quy-tac-rieng-van-ban.md` | 490 test Detection |
-| 6 | PlainText handler + pipeline quét/áp dụng trên chuỗi | F18 (lõi) | Chưa làm | | |
+| 6 | PlainText handler + pipeline quét/áp dụng trên chuỗi | F18 (lõi) | Đã xong | `docs/plans/06-plaintext-pipeline.md` | 144 test Pipeline + Documents |
 | 7 | App shell: Generic Host/DI, theme sáng/tối theo hệ thống, design tokens, Be Vietnam Pro, icon Fluent, rail điều hướng, Strings.resx | - | Chưa làm | | Đối chiếu `mockups/styles.css`, `shell.js` |
 | 8 | Màn Dán văn bản | F18 | Chưa làm | | **Mốc dùng thử sớm**: bản chạy được đầu tiên |
 | 9 | Xlsx handler: đọc streaming (shared string, inline, ô số, comment, sheet/dòng/cột ẩn, header/footer, literal trong công thức) + ghi file mới | F01 | Chưa làm | | Test hash file gốc không đổi |
@@ -69,6 +69,12 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Tài liệu đã cập nhật: requirements F03 (chi tiết mức văn bản), architecture §3, plan 05 (mục 6 điểm lệch).
 - Còn dở / nợ: #6 ghép detector có sẵn + quy tắc riêng, bỏ trùng/chồng lấn; báo `TimedOutSegments` và quy tắc không hợp lệ ở báo cáo (#14); form #18 hiện mã lỗi `CustomRuleError` bằng chuỗi `Strings.resx`.
 
+### 2026-12-11 - #6 PlainText handler + pipeline
+- Đã làm: `PlainTextHandler` + `PlainTextDocument` (theo dòng, giữ kiểu xuống dòng); `Pipeline/Scanner` (detector có sẵn + quy tắc riêng, chồng lấn "đoạn dài thắng, gộp nếu chồng một phần", tách ngoại lệ, bỏ giá trị Veil đã sinh, cảnh báo quy tắc lỗi/regex quá giờ); `EditBuilder`; `TextCleaner` (F18, mã giả suốt phiên, `Reset`, `UpdateProfile`) + `TextCleanResult`/`CleanedSpan` (không chứa giá trị gốc). `PatternDetector.RuleId`.
+- Kiểm tra: build 0 warning, format sạch, 79 test Pipeline + 65 test Documents pass (độ phủ 100%), 25 test PatternDetector pass.
+- Tài liệu đã cập nhật: requirements (chồng lấn, F18), architecture §3 §6, plan 06 (mục 6).
+- Còn dở / nợ: ApplyService/file tạm/báo cáo/F20 ở #14 (dùng lại `Scanner` + `EditBuilder`, `PseudonymMap.IsGenerated`); #8 gọi `TextCleaner.Clean` qua `Task.Run`.
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
 
@@ -91,3 +97,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #3 Detector có sẵn xong (Plan mode, 4 quyết định nghiệp vụ, sub-agent Sonnet, thử rồi bỏ quy tắc dấu ngăn cách, commit) | - | #4 Cách xử lý + PseudonymMap |
 | 2026-12-11 | #4 Cách xử lý + PseudonymMap xong (Plan mode, 4 quyết định nghiệp vụ, sub-agent Sonnet, commit) | - | #5 Quy tắc riêng mức văn bản |
 | 2026-12-11 | #5 Quy tắc riêng mức văn bản xong (Plan mode, 4 quyết định + 2 điểm lệch người dùng chốt: nhãn khớp nguyên từ ở bất kỳ đâu, regex quá giờ giữ kết quả đã tìm; sub-agent Sonnet, commit) | - | #6 PlainText handler + pipeline |
+| 2026-12-11 | #6 PlainText handler + pipeline xong (Plan mode, 3 quyết định: chồng lấn, mã giả suốt phiên, che cả mức Trung bình; sub-agent Sonnet; bổ sung `PatternDetector.RuleId`; commit) | - | #7 App shell |

@@ -43,6 +43,9 @@ public sealed class PatternDetector : IDetector
         }
     }
 
+    /// <summary>Id of the rule this detector runs.</summary>
+    public string RuleId => _ruleId;
+
     /// <summary>The number of segments skipped (or cut short) because the regex hit its time limit.</summary>
     public int TimedOutSegments => Volatile.Read(ref _timedOutSegments);
 
