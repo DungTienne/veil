@@ -1,0 +1,154 @@
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
+using Veil.Core.Model;
+
+namespace Veil.Core.Documents.Xlsx;
+
+/// <summary>
+/// Writes a copy of a workbook with the approved edits applied. The source file is opened read-only and only read; its
+/// bytes are copied into the output stream and the copy is edited, so the source path is never written.
+/// </summary>
+/// <remarks>
+/// Besides the edits, the copy loses every stored copy of data that an edit could leave behind: the cached result of each
+/// formula, the calculation chain, the caches of charts and pivot tables, and the shared strings that no cell uses any more.
+/// </remarks>
+internal sealed class XlsxWriter
+{
+    private readonly Func<WorkbookPart, Func<OpenXmlPart, bool>> _validatorFactory;
+
+    /// <summary>Creates a writer that checks pivot parts with the Open XML validator.</summary>
+    public XlsxWriter()
+        : this(PivotCleaner.CreateValidator)
+    {
+    }
+
+    /// <summary>Creates a writer with its own pivot validity check (used by tests to force the removal of pivot tables).</summary>
+    /// <param name="validatorFactory">Builds the check from the workbook part of the source package.</param>
+    internal XlsxWriter(Func<WorkbookPart, Func<OpenXmlPart, bool>> validatorFactory)
+    {
+        _validatorFactory = validatorFactory;
+    }
+
+    /// <summary>Writes the edited copy.</summary>
+    /// <param name="source">The source workbook.</param>
+    /// <param name="output">Readable, writable and seekable stream that receives the new workbook; it is not closed.</param>
+    /// <param name="edits">The approved edits.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <exception cref="ArgumentException">The source is not an .xlsx file, the stream cannot be read, written and sought, or an edit is invalid.</exception>
+    /// <exception cref="DocumentReadException">The source is encrypted, open elsewhere or damaged.</exception>
+    public XlsxApplyReport Apply(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, CancellationToken ct)
+    {
+        string path = XlsxWorkbook.GetFilePath(source);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(edits);
+        if (!output.CanRead || !output.CanWrite || !output.CanSeek)
+        {
+            throw new ArgumentException("The output stream must be readable, writable and seekable.", nameof(output));
+        }
+
+        ct.ThrowIfCancellationRequested();
+        using XlsxWorkbook workbook = XlsxWorkbook.Open(source);
+        EditIndex index = EditIndex.Build(edits, workbook.DocumentId, workbook.Sheets);
+
+        CopySource(path, output);
+        var stats = new XlsxApplyStats();
+        try
+        {
+            using var document = SpreadsheetDocument.Open(output, true, new OpenSettings { AutoSave = false });
+            WorkbookPart outputWorkbook = document.WorkbookPart
+                ?? throw new DocumentReadException(FileErrorCode.Corrupted, "The file has no workbook.");
+            Rewrite(workbook, outputWorkbook, index, stats, ct);
+        }
+        catch (Exception ex) when (XlsxWorkbook.IsCorruption(ex))
+        {
+            throw new DocumentReadException(FileErrorCode.Corrupted, "The file is damaged or is not a valid workbook.", ex);
+        }
+
+        output.Flush();
+        output.Position = 0;
+        return stats.ToReport();
+    }
+
+    private static void CopySource(string path, Stream output)
+    {
+        // A second read-only handle: the copy is made from the file, the package of the workbook is for reading elements.
+        using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        output.Position = 0;
+        output.SetLength(0);
+        input.CopyTo(output);
+        output.Flush();
+        output.Position = 0;
+    }
+
+    private void Rewrite(XlsxWorkbook workbook, WorkbookPart outputWorkbook, EditIndex index, XlsxApplyStats stats, CancellationToken ct)
+    {
+        List<XlsxSheetInfo> outputSheets = XlsxWorkbook.ListSheets(outputWorkbook);
+        if (outputSheets.Count != workbook.Sheets.Count)
+        {
+            throw new DocumentReadException(FileErrorCode.Corrupted, "The workbook changed while it was copied.");
+        }
+
+        var sharedStrings = new SharedStringEdits(workbook.SharedStrings.Count);
+        TablePlans tables = TablePlans.Build(workbook, index);
+        for (int i = 0; i < workbook.Sheets.Count; i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            RewriteSheet(workbook, workbook.Sheets[i], outputSheets[i], index.ForSheet(i), sharedStrings, tables, stats, ct);
+        }
+
+        index.ThrowIfAnyUnconsumed();
+        tables.ApplyToOutput(outputWorkbook, outputSheets);
+
+        if (sharedStrings.NeedsRewrite
+            && workbook.WorkbookPart.SharedStringTablePart is { } sourceTable
+            && outputWorkbook.SharedStringTablePart is { } outputTable)
+        {
+            sharedStrings.Rewrite(sourceTable, outputTable, ct);
+        }
+
+        new PivotCleaner(stats, _validatorFactory(workbook.WorkbookPart)).Clean(outputWorkbook, outputSheets);
+        ExternalLinkCleaner.Clean(outputWorkbook, stats);
+
+        // Every stored formula result was dropped, so Excel has to calculate them when the file opens.
+        Workbook workbookElement = outputWorkbook.Workbook ?? throw new DocumentReadException(FileErrorCode.Corrupted, "The file has no workbook.");
+        CalculationProperties calculation = workbookElement.CalculationProperties ?? (workbookElement.CalculationProperties = new CalculationProperties());
+        calculation.FullCalculationOnLoad = true;
+        workbookElement.Save();
+        if (outputWorkbook.CalculationChainPart is { } chain)
+        {
+            outputWorkbook.DeletePart(chain);
+        }
+    }
+
+    private static void RewriteSheet(
+        XlsxWorkbook workbook,
+        XlsxSheetInfo source,
+        XlsxSheetInfo output,
+        SheetEdits? edits,
+        SharedStringEdits sharedStrings,
+        TablePlans tables,
+        XlsxApplyStats stats,
+        CancellationToken ct)
+    {
+        var partWriter = new PartTextWriter(edits, stats);
+        switch (source.Part)
+        {
+            case null:
+                throw new DocumentReadException(FileErrorCode.Corrupted, "A sheet of the workbook is missing.");
+            case WorksheetPart sourceSheet when output.Part is WorksheetPart outputSheet:
+                {
+                    var writer = new WorksheetWriter(workbook, source.Index, edits, sharedStrings, tables);
+                    writer.Rewrite(sourceSheet, outputSheet, ct);
+
+                    partWriter.WriteWorksheetParts(outputSheet, ct);
+                    break;
+                }
+
+            case ChartsheetPart when output.Part is ChartsheetPart outputChartsheet:
+                partWriter.WriteDrawings(outputChartsheet.DrawingsPart, ct);
+                break;
+            default:
+                throw new DocumentReadException(FileErrorCode.Corrupted, "The workbook changed while it was copied.");
+        }
+    }
+}

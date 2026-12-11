@@ -7,11 +7,10 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#8 xong (**mốc dùng thử sớm** đạt); tiếp theo #9 |
+| 5. Code | Đang làm | #1-#9 xong (**mốc dùng thử sớm** đạt); tiếp theo #10 |
 
 ## Bước tiếp theo
-1. Người dùng dùng thử màn Dán văn bản (`dotnet run --project src/Veil.App`), đặc biệt kiểm tra Sao chép/Dán và Ctrl+Enter (phiên tự động chưa kiểm tra được), góp ý nếu có.
-2. Phần việc #9 (Xlsx handler: đọc streaming + ghi file mới, F01) theo quy trình: Plan mode → hỏi quyết định (vd. ô số mất số 0, shared string dùng chung, công thức có chuỗi, comment/header/footer, sheet ẩn) → plan → duyệt → lưu `docs/plans/09-...md` → sub-agent Sonnet → kiểm tra (test hash file gốc không đổi) → cập nhật tài liệu.
+1. Phần việc #10 (Quy tắc theo cột & điều kiện dòng cho xlsx, F03 c/d) theo quy trình: Plan mode → hỏi quyết định (nhất là "xóa dòng" = xóa nội dung hay xóa hẳn dòng; khớp tiêu đề cột thế nào; dòng tiêu đề lấy theo cách đoán của #9) → plan → duyệt → lưu `docs/plans/10-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -88,6 +87,17 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Tài liệu đã cập nhật: decisions (ADR-013), architecture §3, conventions §6, CLAUDE.md, ui-design §6, plan 08 (mục 6).
 - Còn dở / nợ: Sao chép/Dán và Ctrl+Enter chưa kiểm tra trên app thật; bộ quy tắc mặc định chưa có ngoại lệ nên tổng đài 1900 6868 bị che; dropdown bộ quy tắc chờ #14/#18.
 
+### 2026-12-11 - #9 Xlsx handler
+- Đã làm: `XlsxHandler` đọc streaming. Nơi quét gồm ô chữ/số, hằng chuỗi công thức, note, threaded comment, header/footer, hình vẽ, biểu đồ, data validation, hyperlink, alt text, SmartArt; đoán dòng tiêu đề trong 10 dòng đầu; `GetSheetCount`/`ExtractSheetAsync` cho quét song song. `ApplyAsync`/`ApplyWithReportAsync` ghi file mới:
+  - Thay theo ô, chuỗi dùng chung không còn ô nào dùng thì bị xóa nội dung, ô số đổi thành ô chữ.
+  - Xóa kết quả lưu sẵn của mọi công thức, đặt `fullCalcOnLoad`, xóa calcChain.
+  - Làm rỗng pivot cache (cả nhóm), xóa chart cache và file Excel nhúng của biểu đồ, xóa giá trị lưu sẵn của liên kết ngoài.
+  - Tên cột Bảng Excel trùng thì thêm số và sửa tham chiếu cấu trúc.
+  - Thêm `XlsxLocation`/`XlsxPart`, `FileErrorCode`, `DocumentReadException`.
+- Kiểm tra: build 0 warning, format sạch, 225 test Xlsx (94.7%) + 17 test Documents pass; file gốc không đổi; file xuất hợp lệ; quét lại file xuất 0 phát hiện.
+- Tài liệu đã cập nhật: requirements F01 (chi tiết xlsx), architecture §4, plan 09 (9 quyết định, mục 6).
+- Còn dở / nợ: chữ trong khung ghi chú VML cũ, tên vùng, `x14`, custom XML, alt text trong biểu đồ, tham chiếu cấu trúc trong định dạng có điều kiện; chưa kiểm tra bằng Excel thật rằng pivot đã làm rỗng mở không bị đòi sửa file; đo hiệu năng file 1 triệu ô ở #20; #14 phải bỏ `output` khi `ApplyAsync` lỗi giữa chừng.
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
 
@@ -113,3 +123,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #6 PlainText handler + pipeline xong (Plan mode, 3 quyết định: chồng lấn, mã giả suốt phiên, che cả mức Trung bình; sub-agent Sonnet; bổ sung `PatternDetector.RuleId`; commit) | - | #7 App shell |
 | 2026-12-11 | #7 App shell xong (Plan mode, 3 quyết định: title bar tự vẽ + Mica, Serilog (ADR-012), màn đầu Làm sạch file; sub-agent Sonnet; smoke test agent-desktop; commit) | - | #8 Màn Dán văn bản |
 | 2026-12-11 | #8 Màn Dán văn bản xong - mốc dùng thử sớm (Plan mode, 3 quyết định: tự làm sạch, chỉ tô khung kết quả, tạo Veil.App.Tests (ADR-013); sub-agent Sonnet; chạy app kiểm tra; commit) | - | Người dùng thử màn Dán văn bản; #9 Xlsx handler |
+| 2026-12-11 | #9 Xlsx handler xong (Plan mode, 4 quyết định + 5 quyết định phát sinh: hyperlink, dữ liệu nhúng, liên kết ngoài, tên cột Bảng trùng, nhóm pivot; 2 sub-agent Sonnet đọc/ghi; commit) | - | #10 Quy tắc theo cột & điều kiện dòng |

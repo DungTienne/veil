@@ -1,0 +1,393 @@
+using System.Globalization;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
+using Veil.Core.Model;
+
+namespace Veil.Core.Documents.Xlsx;
+
+/// <summary>
+/// Rewrites one worksheet part as a stream: the source part is read element by element and written to the output part with
+/// the approved edits applied. Only one row of cells is in memory at a time. Besides the edits, every formula cell loses its
+/// stored result (so no old value survives in it), and edited numeric cells become inline strings.
+/// </summary>
+internal sealed class WorksheetWriter
+{
+    private const int HeaderFooterSlotCount = 6;
+
+    private readonly XlsxWorkbook _workbook;
+    private readonly SheetEdits? _edits;
+    private readonly SharedStringEdits _sharedStrings;
+    private readonly int _sheetIndex;
+    private readonly TablePlans _tables;
+    private readonly IReadOnlyDictionary<string, (TablePlan Plan, int Column)>? _headerCells;
+    private readonly Dictionary<string, (string Old, string New)> _changedCells = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<FormulaLiteral> _literals = [];
+    private readonly HashSet<string> _replacedLinkIds = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _usedLinkIds = new(StringComparer.Ordinal);
+    private int _validationIndex;
+    private int _hyperlinkIndex;
+
+    /// <summary>Creates the writer of one sheet.</summary>
+    /// <param name="workbook">The open source workbook (shared strings and styles come from it).</param>
+    /// <param name="edits">The edits of the sheet, or null when it has none.</param>
+    /// <param name="sharedStrings">Collects the effect of the cells on the shared string table.</param>
+    /// <param name="sheetIndex">Zero-based index of the sheet.</param>
+    /// <param name="tables">The planned column names of the tables of the workbook.</param>
+    public WorksheetWriter(
+        XlsxWorkbook workbook,
+        int sheetIndex,
+        SheetEdits? edits,
+        SharedStringEdits sharedStrings,
+        TablePlans tables)
+    {
+        _workbook = workbook;
+        _edits = edits;
+        _sharedStrings = sharedStrings;
+        _sheetIndex = sheetIndex;
+        _tables = tables;
+        _headerCells = tables.HeaderCellsOf(sheetIndex);
+    }
+
+    /// <summary>Streams the source worksheet into the output worksheet.</summary>
+    /// <param name="source">The worksheet part of the source package.</param>
+    /// <param name="output">The same part of the output package; its content is replaced.</param>
+    /// <param name="ct">Cancels the operation; checked once per row.</param>
+    public void Rewrite(WorksheetPart source, WorksheetPart output, CancellationToken ct)
+    {
+        Dictionary<string, string> sourceTargets = WorksheetReader.LoadExternalTargets(source);
+
+        using (OpenXmlReader reader = OpenXmlReader.Create(source))
+        using (OpenXmlWriter writer = OpenXmlWriter.Create(output))
+        {
+            writer.WriteStartDocument(true);
+            int rowNumber = 0;
+            int nextColumn = 0;
+            while (reader.Read())
+            {
+                if (reader.IsEndElement)
+                {
+                    writer.WriteEndElement();
+                    continue;
+                }
+
+                if (!reader.IsStartElement)
+                {
+                    continue;
+                }
+
+                Type elementType = reader.ElementType;
+                if (reader.Depth == 0)
+                {
+                    writer.WriteStartElement(reader, reader.Attributes, reader.NamespaceDeclarations);
+                }
+                else if (elementType == typeof(Row))
+                {
+                    ct.ThrowIfCancellationRequested();
+                    rowNumber = WorksheetReader.ReadRowNumber(reader, rowNumber + 1);
+                    nextColumn = 0;
+                    writer.WriteStartElement(reader);
+                }
+                else if (elementType == typeof(Cell))
+                {
+                    var cell = (Cell)reader.LoadCurrentElement()!;
+                    nextColumn = ProcessCell(cell, rowNumber, nextColumn);
+                    writer.WriteElement(cell);
+                }
+                else if (elementType == typeof(DataValidation))
+                {
+                    var validation = (DataValidation)reader.LoadCurrentElement()!;
+                    ProcessDataValidation(validation, _validationIndex++);
+                    writer.WriteElement(validation);
+                }
+                else if (elementType == typeof(Hyperlink))
+                {
+                    var link = (Hyperlink)reader.LoadCurrentElement()!;
+                    ProcessHyperlink(link, _hyperlinkIndex++, sourceTargets, output);
+                    writer.WriteElement(link);
+                }
+                else if (elementType == typeof(HeaderFooter))
+                {
+                    var headerFooter = (HeaderFooter)reader.LoadCurrentElement()!;
+                    ProcessHeaderFooter(headerFooter);
+                    writer.WriteElement(headerFooter);
+                }
+                else if (reader.Depth == 1 && elementType != typeof(SheetData) && elementType != typeof(DataValidations) && elementType != typeof(Hyperlinks))
+                {
+                    // Everything else at the first level (merged cells, formatting, extensions) is copied whole and untouched.
+                    writer.WriteElement(reader.LoadCurrentElement()!);
+                }
+                else
+                {
+                    writer.WriteStartElement(reader);
+                    string text = reader.GetText();
+                    if (text.Length > 0)
+                    {
+                        writer.WriteString(text);
+                    }
+                }
+            }
+        }
+
+        DeleteReplacedLinks(output);
+    }
+
+    private static void SetHeaderFooterText(HeaderFooter headerFooter, int slot, string text)
+    {
+        switch (slot)
+        {
+            case 0:
+                headerFooter.OddHeader!.Text = text;
+                break;
+            case 1:
+                headerFooter.OddFooter!.Text = text;
+                break;
+            case 2:
+                headerFooter.EvenHeader!.Text = text;
+                break;
+            case 3:
+                headerFooter.EvenFooter!.Text = text;
+                break;
+            case 4:
+                headerFooter.FirstHeader!.Text = text;
+                break;
+            case 5:
+                headerFooter.FirstFooter!.Text = text;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(slot));
+        }
+    }
+
+    private int ProcessCell(Cell cell, int rowNumber, int nextColumn)
+    {
+        string? reference = cell.CellReference?.Value;
+        int column = nextColumn;
+        int row = rowNumber;
+        if (reference is not null && CellReferences.TryParse(reference, out int parsedColumn, out int parsedRow))
+        {
+            column = parsedColumn;
+            row = parsedRow;
+        }
+
+        if (cell.CellFormula is { } formula)
+        {
+            ProcessFormula(cell, formula, reference ?? CellReferences.Build(column, row), row, column);
+            return column + 1;
+        }
+
+        CellTextKind kind = CellContent.TryRead(cell, _workbook.SharedStrings, _workbook.DateStyles, out string text, out int sharedIndex);
+        bool edited = false;
+        if (kind != CellTextKind.None && _edits is not null && !string.IsNullOrWhiteSpace(text))
+        {
+            reference ??= CellReferences.Build(column, row);
+            if (_edits.TryGet(XlsxPart.Cell, reference, 0, out EditGroup? group))
+            {
+                ResolvedEdit[] resolved = group.Resolve(text.Length);
+                group.Consumed = true;
+                ApplyCellEdit(cell, kind, text, sharedIndex, resolved, reference);
+                edited = true;
+            }
+        }
+
+        if (!edited && kind == CellTextKind.SharedString)
+        {
+            _sharedStrings.MarkReferenced(sharedIndex);
+        }
+
+        return column + 1;
+    }
+
+    private void ApplyCellEdit(Cell cell, CellTextKind kind, string text, int sharedIndex, ResolvedEdit[] resolved, string reference)
+    {
+        // A header cell of a table must read exactly like the column name, which is kept unique (2, 3, ... appended).
+        if (_headerCells is not null
+            && _headerCells.TryGetValue(reference, out (TablePlan Plan, int Column) header)
+            && header.Plan.Suffixes[header.Column] is { } suffix)
+        {
+            resolved = [.. resolved, new ResolvedEdit(text.Length, text.Length, suffix)];
+        }
+
+        string newText = TextEdits.Apply(text, resolved);
+        switch (kind)
+        {
+            case CellTextKind.SharedString:
+                // A new item for this cell; the old one may still serve other cells and is emptied later if it does not.
+                cell.CellValue!.Text = _sharedStrings.Request(sharedIndex, resolved).ToString(CultureInfo.InvariantCulture);
+                break;
+            case CellTextKind.InlineString:
+                StringItemEditor.Apply(cell.InlineString!, resolved);
+                break;
+            case CellTextKind.ValueString:
+                cell.CellValue!.Text = newText;
+                break;
+            case CellTextKind.Number:
+                // Text no longer fits a numeric cell (a phone number replaced by a label); the style stays.
+                cell.CellValue!.Remove();
+                cell.DataType = CellValues.InlineString;
+                cell.InlineString = new InlineString(new Text(newText) { Space = SpaceProcessingModeValues.Preserve });
+                break;
+            default:
+                throw new InvalidOperationException("The cell holds no text.");
+        }
+
+        _changedCells[reference] = (text, newText);
+    }
+
+    private void ProcessFormula(Cell cell, CellFormula formula, string reference, int row, int column)
+    {
+        string? text = formula.Text;
+        if (_edits is not null && !string.IsNullOrEmpty(text))
+        {
+            _literals.Clear();
+            FormulaLiterals.FindInto(text, _literals);
+            List<(FormulaLiteral Literal, string NewText)>? changes = null;
+            for (int ordinal = 0; ordinal < _literals.Count; ordinal++)
+            {
+                FormulaLiteral literal = _literals[ordinal];
+                if (!string.IsNullOrWhiteSpace(literal.Text) && _edits.TryGet(XlsxPart.Formula, reference, ordinal, out EditGroup? group))
+                {
+                    ResolvedEdit[] resolved = group.Resolve(literal.Text.Length);
+                    group.Consumed = true;
+                    (changes ??= []).Add((literal, TextEdits.Apply(literal.Text, resolved)));
+                }
+            }
+
+            if (changes is not null)
+            {
+                formula.Text = FormulaLiterals.Splice(text, changes);
+            }
+        }
+
+        // A formula may name a table column that was renamed.
+        if (_tables.HasRenames && formula.Text is { Length: > 0 } current)
+        {
+            string rewritten = _tables.RewriteCellFormula(current, _sheetIndex, row, column);
+            if (!string.Equals(current, rewritten, StringComparison.Ordinal))
+            {
+                formula.Text = rewritten;
+            }
+        }
+
+        // The stored result is a copy of data (it may hold the old value of an edited literal or cell).
+        // Excel recalculates it when the workbook opens (fullCalcOnLoad).
+        cell.CellValue?.Remove();
+        cell.DataType = null;
+    }
+
+    private void ProcessDataValidation(DataValidation validation, int ordinal)
+    {
+        if (_tables.HasRenames)
+        {
+            RewriteStructuredReferences(validation.Formula1);
+            RewriteStructuredReferences(validation.Formula2);
+        }
+
+        if (_edits is null
+            || validation.Type?.Value != DataValidationValues.List
+            || !FormulaLiterals.TryGetWholeLiteral(validation.Formula1?.Text, out FormulaLiteral literal)
+            || string.IsNullOrWhiteSpace(literal.Text))
+        {
+            return;
+        }
+
+        string? sqref = validation.SequenceOfReferences?.InnerText;
+        if (_edits.TryGet(XlsxPart.DataValidation, sqref, ordinal, out EditGroup? group))
+        {
+            ResolvedEdit[] resolved = group.Resolve(literal.Text.Length);
+            group.Consumed = true;
+            validation.Formula1!.Text = FormulaLiterals.Splice(validation.Formula1.Text, [(literal, TextEdits.Apply(literal.Text, resolved))]);
+        }
+    }
+
+    private void RewriteStructuredReferences(OpenXmlLeafTextElement? formula)
+    {
+        if (formula?.Text is { Length: > 0 } current)
+        {
+            formula.Text = _tables.RewriteFormula(current);
+        }
+    }
+
+    private void ProcessHeaderFooter(HeaderFooter headerFooter)
+    {
+        if (_edits is null)
+        {
+            return;
+        }
+
+        for (int slot = 0; slot < HeaderFooterSlotCount; slot++)
+        {
+            string? text = WorksheetReader.GetHeaderFooterText(headerFooter, slot);
+            if (!string.IsNullOrWhiteSpace(text) && _edits.TryGet(XlsxPart.HeaderFooter, null, slot, out EditGroup? group))
+            {
+                ResolvedEdit[] resolved = group.Resolve(text.Length);
+                group.Consumed = true;
+                SetHeaderFooterText(headerFooter, slot, TextEdits.Apply(text, resolved));
+            }
+        }
+    }
+
+    private void ProcessHyperlink(Hyperlink link, int ordinal, Dictionary<string, string> sourceTargets, WorksheetPart output)
+    {
+        string? reference = link.Reference?.Value;
+        int baseIndex = ordinal * 3;
+
+        if (_edits is not null)
+        {
+            if (link.Id?.Value is { } relationshipId
+                && sourceTargets.TryGetValue(relationshipId, out string? target)
+                && !string.IsNullOrWhiteSpace(target)
+                && _edits.TryGet(XlsxPart.Hyperlink, reference, baseIndex, out EditGroup? targetGroup))
+            {
+                ResolvedEdit[] resolved = targetGroup.Resolve(target.Length);
+                targetGroup.Consumed = true;
+
+                // A relationship cannot be edited in place: make a new one for this link, and drop the old one later
+                // unless another link still uses it.
+                HyperlinkRelationship created = output.AddHyperlinkRelationship(HyperlinkTargets.ToUri(TextEdits.Apply(target, resolved)), isExternal: true);
+                _replacedLinkIds.Add(relationshipId);
+                link.Id = created.Id;
+            }
+
+            string? tooltip = link.Tooltip?.Value;
+            if (!string.IsNullOrWhiteSpace(tooltip) && _edits.TryGet(XlsxPart.Hyperlink, reference, baseIndex + 1, out EditGroup? tooltipGroup))
+            {
+                tooltipGroup.Consumed = true;
+                link.Tooltip = TextEdits.Apply(tooltip, tooltipGroup.Resolve(tooltip.Length));
+            }
+
+            string? display = link.Display?.Value;
+            if (!string.IsNullOrWhiteSpace(display))
+            {
+                if (_edits.TryGet(XlsxPart.Hyperlink, reference, baseIndex + 2, out EditGroup? displayGroup))
+                {
+                    displayGroup.Consumed = true;
+                    link.Display = TextEdits.Apply(display, displayGroup.Resolve(display.Length));
+                }
+                else if (reference is not null
+                    && _changedCells.TryGetValue(WorksheetReader.FirstCell(reference), out (string Old, string New) changed)
+                    && string.Equals(changed.Old, display, StringComparison.Ordinal))
+                {
+                    // The display text repeated a cell that was edited: it follows the cell.
+                    link.Display = changed.New;
+                }
+            }
+        }
+
+        if (link.Id?.Value is { } usedId)
+        {
+            _usedLinkIds.Add(usedId);
+        }
+    }
+
+    private void DeleteReplacedLinks(WorksheetPart output)
+    {
+        foreach (string id in _replacedLinkIds)
+        {
+            if (!_usedLinkIds.Contains(id))
+            {
+                output.DeleteReferenceRelationship(id);
+            }
+        }
+    }
+}

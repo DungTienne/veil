@@ -53,6 +53,23 @@
 - Excel hay lưu SĐT dạng **số** (mất số 0 đầu: `912345678`) → cần nhận diện cả dạng này.
 - **Câu hỏi:** file `.xls` cũ khi xuất ra giữ `.xls` hay chuyển sang `.xlsx`? (đề xuất: xuất `.xlsx` - đã xác nhận 2026-12-11)
 - File có mật khẩu / bị khóa: báo lỗi rõ ràng, không xử lý. (đề xuất - đã xác nhận 2026-12-11)
+- **Chi tiết xlsx** (người dùng chọn 2026-12-11, plan 09):
+  - **Nơi quét:**
+    - ô chữ (kể cả rich text) và ô số (SĐT mất số 0);
+    - hằng chuỗi trong công thức;
+    - ghi chú và comment dạng luồng;
+    - header/footer;
+    - chữ trong hình vẽ/text box và tiêu đề/nhãn biểu đồ;
+    - danh sách chọn (data validation);
+    - không quét tên sheet và tên vùng.
+  - **Kết quả lưu sẵn của công thức:** xóa ở mọi công thức trong file xuất, đánh dấu tính lại khi mở, để không còn giá trị cũ nằm sẵn trong file.
+  - **Pivot table và biểu đồ:** xóa bản sao dữ liệu lưu sẵn, Excel làm mới khi mở; báo cáo ghi rõ file có pivot/biểu đồ. Nếu không làm rỗng được pivot một cách hợp lệ thì gỡ bảng pivot đó và báo cáo cảnh báo.
+  - **Dòng tiêu đề cột** (dùng làm ngữ cảnh nhận diện và cho quy tắc theo cột): tự đoán trong 10 dòng đầu. Đó là dòng đầu tiên có ít nhất 2 ô chữ và không có ô số; không thấy thì coi như không có tiêu đề.
+  - **Hyperlink:** quét đích liên kết (`mailto:`, `tel:`, web) và chữ gợi ý; giá trị bị thay thì đích liên kết đổi theo (người dùng chọn 2026-12-11).
+  - **Dữ liệu nhúng:** gỡ file Excel nhúng của biểu đồ; quét alt text của ảnh/hình và chữ trong SmartArt (người dùng chọn 2026-12-11).
+  - **Liên kết tới file Excel khác:** xóa bản giá trị lưu sẵn, giữ liên kết (người dùng chọn 2026-12-11).
+  - **Tiêu đề Bảng Excel** bị thay mà trùng tên: thêm số 2, 3… (ô tiêu đề đổi theo), công thức tham chiếu tên cột cũ được sửa sang tên mới. Nhóm giá trị trong pivot cũng được làm rỗng (người dùng chọn 2026-12-11).
+  - **Ô số bị thay** đổi thành ô chữ, giữ định dạng. Chuỗi dùng chung không còn ô nào dùng thì bị xóa nội dung, để giá trị gốc không còn trong file.
 
 #### F02 - Phát hiện tự động
 | Loại | Quy tắc nhận diện (đề xuất) |

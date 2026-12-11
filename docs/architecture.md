@@ -112,7 +112,7 @@ Sau MVP: `src/Veil.Cli/` (F17), `Core/Compare/` (Phase 2), `Documents/Pptx|Pdf` 
 ## 4. Data model (trong bộ nhớ, không có database)
 | Đối tượng | Trường chính |
 |---|---|
-| `Location` | abstract record: `DocumentId` + dữ liệu có cấu trúc theo loại file (`TextLocation`: SegmentIndex; Docx/Xlsx thêm ở #9/#11). **Không** chứa chuỗi hiển thị - App tự tạo (`Sheet3!B120`, `Trang/đoạn 15`) (ADR-011) |
+| `Location` | abstract record: `DocumentId` + dữ liệu có cấu trúc theo loại file (`TextLocation`: SegmentIndex; `XlsxLocation`: SheetIndex, SheetName, `XlsxPart` (Cell/Formula/Note/ThreadedComment/HeaderFooter/Drawing/Chart/DataValidation/Hyperlink/AltText/SmartArt), CellReference, Index - quy ước Index ở XML doc; Docx thêm ở #11). **Không** chứa chuỗi hiển thị - App tự tạo (`Sheet3!B120`, `Trang/đoạn 15`) (ADR-011) |
 | `TextSegment` | Location, Text, Context? (ngữ cảnh lân cận cho detector dùng từ khóa, vd. tiêu đề cột) |
 | `Finding` | record bất biến: Location, Start, Length, Kind (Phone/Email/CitizenId/LegacyId/Custom), Value, Confidence (Medium/High), RuleId?. `ToString()` che Value. Trạng thái duyệt nằm ở tầng duyệt, Id do pipeline gán (ADR-011) |
 | `TextEdit` | Location, Start, Length, Replacement - một thay thế đã duyệt gửi cho `ApplyAsync` |
