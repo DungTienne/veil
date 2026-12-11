@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Veil.App.ViewModels"
+             xmlns:res="using:Veil.App.Resources"
+             x:Class="Veil.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <!-- Page padding 32 top / 40 sides, as .page in the mockup. -->
+  <StackPanel Margin="40,32,40,48" Spacing="4" HorizontalAlignment="Left">
+    <TextBlock Classes="Title"
+               Text="{x:Static res:Strings.Settings_Title_Text}"
+               AutomationProperties.HeadingLevel="1" />
+  </StackPanel>
+</UserControl>

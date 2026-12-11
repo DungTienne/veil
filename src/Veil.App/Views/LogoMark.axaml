@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Veil.App.Views.LogoMark"
+             Width="18"
+             Height="18"
+             Focusable="False"
+             IsHitTestVisible="False">
+  <!-- Veil logo B (mockups/brand/logo-b.svg): a "V" under a veil band; the band uses the accent token. -->
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="64" Height="64">
+      <Rectangle Canvas.Left="2" Canvas.Top="2" Width="60" Height="60" RadiusX="14" RadiusY="14"
+                 Fill="{DynamicResource VeilInkBrush}" />
+      <Path Data="M15,15 L32,50 L49,15"
+            Stroke="#FFFFFF"
+            StrokeThickness="8"
+            StrokeLineCap="Round"
+            StrokeJoin="Round" />
+      <Rectangle Canvas.Left="8" Canvas.Top="26" Width="48" Height="9"
+                 Fill="{DynamicResource VeilAccentBrush}" />
+    </Canvas>
+  </Viewbox>
+</UserControl>

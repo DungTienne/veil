@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Shell_AppName_Text" xml:space="preserve">
+    <value>Veil</value>
+    <comment>Application name shown in the title bar.</comment>
+  </data>
+  <data name="Shell_Navigation_Rail" xml:space="preserve">
+    <value>Điều hướng</value>
+    <comment>Accessible name of the navigation rail.</comment>
+  </data>
+  <data name="Shell_CleanFiles_NavItem" xml:space="preserve">
+    <value>Làm sạch file</value>
+    <comment>Rail item: clean files.</comment>
+  </data>
+  <data name="Shell_PasteText_NavItem" xml:space="preserve">
+    <value>Dán văn bản</value>
+    <comment>Rail item: paste text.</comment>
+  </data>
+  <data name="Shell_Rules_NavItem" xml:space="preserve">
+    <value>Quy tắc</value>
+    <comment>Rail item: rules.</comment>
+  </data>
+  <data name="Shell_Compare_NavItem" xml:space="preserve">
+    <value>So sánh</value>
+    <comment>Rail item: compare (hidden until phase 2).</comment>
+  </data>
+  <data name="Shell_Settings_NavItem" xml:space="preserve">
+    <value>Cài đặt</value>
+    <comment>Rail item: settings.</comment>
+  </data>
+  <data name="CleanFiles_Title_Text" xml:space="preserve">
+    <value>Làm sạch file</value>
+    <comment>Page title.</comment>
+  </data>
+  <data name="CleanFiles_Description_Text" xml:space="preserve">
+    <value>Tìm và che SĐT, email, số CCCD/CMND trong file Word và Excel. File gốc không bao giờ bị sửa.</value>
+    <comment>Page description.</comment>
+  </data>
+  <data name="PasteText_Title_Text" xml:space="preserve">
+    <value>Dán văn bản</value>
+    <comment>Page title.</comment>
+  </data>
+  <data name="PasteText_Description_Text" xml:space="preserve">
+    <value>Dán đoạn văn bản, Veil che dữ liệu nhạy cảm, bạn sao chép kết quả sang công cụ AI hoặc email.</value>
+    <comment>Page description.</comment>
+  </data>
+  <data name="Rules_Title_Text" xml:space="preserve">
+    <value>Quy tắc</value>
+    <comment>Page title.</comment>
+  </data>
+  <data name="Rules_Description_Text" xml:space="preserve">
+    <value>Chọn loại dữ liệu cần tìm, cách xử lý, và thêm quy tắc riêng của bạn.</value>
+    <comment>Page description.</comment>
+  </data>
+  <data name="Settings_Title_Text" xml:space="preserve">
+    <value>Cài đặt</value>
+    <comment>Page title.</comment>
+  </data>
+</root>

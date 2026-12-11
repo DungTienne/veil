@@ -7,10 +7,10 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#6 xong; tiếp theo #7 |
+| 5. Code | Đang làm | #1-#7 xong; tiếp theo #8 |
 
 ## Bước tiếp theo
-1. Phần việc #7 (App shell: Generic Host/DI, theme sáng/tối theo hệ thống, design tokens từ `mockups/styles.css`, font Be Vietnam Pro, icon Fluent, rail điều hướng, Strings.resx) theo quy trình: Plan mode → hỏi quyết định → plan → duyệt → lưu `docs/plans/07-...md` → sub-agent Sonnet (skill `desktop-mvvm`) → kiểm tra (agent-desktop headless, chỉ phần mới) → cập nhật tài liệu.
+1. Phần việc #8 (màn Dán văn bản - **mốc dùng thử sớm**) theo quy trình: Plan mode → hỏi quyết định (vd. tạo `tests/Veil.App.Tests` để test ViewModel hay không - đổi cấu trúc thư mục, nguồn profile khi chưa có ProfileStore #14, tô màu trong khung kết quả, nút "Bắt đầu lại", phím tắt Ctrl+Enter) → plan → duyệt → lưu `docs/plans/08-...md` → sub-agent Sonnet → kiểm tra (agent-desktop, chỉ màn Dán văn bản) → cập nhật tài liệu.
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -22,7 +22,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 4 | 6 cách xử lý + PseudonymMap nhất quán, thứ tự xác định | F04 | Đã xong | `docs/plans/04-cach-xu-ly.md` | 457 test (cùng Detection) |
 | 5 | Quy tắc riêng mức văn bản: Từ khóa/danh sách, Mẫu (#/A), Regex, Sau nhãn | F03 (a, b, e) | Đã xong | `docs/plans/05-quy-tac-rieng-van-ban.md` | 490 test Detection |
 | 6 | PlainText handler + pipeline quét/áp dụng trên chuỗi | F18 (lõi) | Đã xong | `docs/plans/06-plaintext-pipeline.md` | 144 test Pipeline + Documents |
-| 7 | App shell: Generic Host/DI, theme sáng/tối theo hệ thống, design tokens, Be Vietnam Pro, icon Fluent, rail điều hướng, Strings.resx | - | Chưa làm | | Đối chiếu `mockups/styles.css`, `shell.js` |
+| 7 | App shell: Generic Host/DI, theme sáng/tối theo hệ thống, design tokens, Be Vietnam Pro, icon Fluent, rail điều hướng, Strings.resx | - | Đã xong | `docs/plans/07-app-shell.md` | ADR-012 Serilog |
 | 8 | Màn Dán văn bản | F18 | Chưa làm | | **Mốc dùng thử sớm**: bản chạy được đầu tiên |
 | 9 | Xlsx handler: đọc streaming (shared string, inline, ô số, comment, sheet/dòng/cột ẩn, header/footer, literal trong công thức) + ghi file mới | F01 | Chưa làm | | Test hash file gốc không đổi |
 | 10 | Quy tắc theo cột & điều kiện dòng (xlsx) | F03 (c, d) | Chưa làm | | Cần chốt "xóa dòng" = xóa nội dung hay xóa hẳn dòng |
@@ -75,6 +75,12 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Tài liệu đã cập nhật: requirements (chồng lấn, F18), architecture §3 §6, plan 06 (mục 6).
 - Còn dở / nợ: ApplyService/file tạm/báo cáo/F20 ở #14 (dùng lại `Scanner` + `EditBuilder`, `PseudonymMap.IsGenerated`); #8 gọi `TextCleaner.Clean` qua `Task.Run`.
 
+### 2026-12-11 - #7 App shell
+- Đã làm: Generic Host + Serilog (log theo ngày, giữ 7 file, không ghi message exception); tokens sáng/tối, typography, màu nhấn hổ phách ghi đè Fluent; font Be Vietnam Pro nhúng; icon Fluent (path); logo `LogoMark`; title bar tự vẽ + Mica; rail (Làm sạch file, Dán văn bản, Quy tắc, Cài đặt ở đáy, So sánh ẩn); 4 trang giữ chỗ; `IThemeService`; `Strings.resx` strongly-typed.
+- Kiểm tra: build 0 warning, format sạch; agent-desktop: điều hướng đúng; ảnh chụp theme tối khớp mockup; log chỉ có sự kiện.
+- Tài liệu đã cập nhật: decisions (ADR-012), architecture (thư viện phụ, §3), ui-design §6, plan 07 (mục 6).
+- Còn dở / nợ: chưa xem theme sáng và nền đặc trên Windows 10 bằng mắt; lỗi UI chưa bắt chưa có dialog thân thiện; icon `.ico` ở #20; chọn theme trong Cài đặt ở #19.
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
 
@@ -98,3 +104,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #4 Cách xử lý + PseudonymMap xong (Plan mode, 4 quyết định nghiệp vụ, sub-agent Sonnet, commit) | - | #5 Quy tắc riêng mức văn bản |
 | 2026-12-11 | #5 Quy tắc riêng mức văn bản xong (Plan mode, 4 quyết định + 2 điểm lệch người dùng chốt: nhãn khớp nguyên từ ở bất kỳ đâu, regex quá giờ giữ kết quả đã tìm; sub-agent Sonnet, commit) | - | #6 PlainText handler + pipeline |
 | 2026-12-11 | #6 PlainText handler + pipeline xong (Plan mode, 3 quyết định: chồng lấn, mã giả suốt phiên, che cả mức Trung bình; sub-agent Sonnet; bổ sung `PatternDetector.RuleId`; commit) | - | #7 App shell |
+| 2026-12-11 | #7 App shell xong (Plan mode, 3 quyết định: title bar tự vẽ + Mica, Serilog (ADR-012), màn đầu Làm sạch file; sub-agent Sonnet; smoke test agent-desktop; commit) | - | #8 Màn Dán văn bản |

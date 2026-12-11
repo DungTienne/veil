@@ -1,0 +1,74 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Veil.App.ViewModels"
+        xmlns:res="using:Veil.App.Resources"
+        xmlns:conv="using:Veil.App.Views.Converters"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        xmlns:views="using:Veil.App.Views"
+        x:Class="Veil.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{x:Static res:Strings.Shell_AppName_Text}"
+        Width="1440"
+        Height="900"
+        MinWidth="1200"
+        MinHeight="760"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="48"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="MinimizeButton, MaximizeButton, CloseButton"
+        TransparencyLevelHint="Mica, None"
+        TransparencyBackgroundFallback="{DynamicResource VeilBgBaseBrush}"
+        Background="Transparent"
+        Foreground="{DynamicResource VeilText1Brush}">
+  <!-- Mica on Windows 11 (the window background is transparent); solid bg-base where Mica is unavailable. -->
+  <Grid RowDefinitions="48,*" ColumnDefinitions="76,*">
+
+    <!-- Custom title bar: the client area is extended, the system caption buttons stay (drawn by Windows). -->
+    <Border Grid.Row="0"
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            Background="Transparent"
+            chrome:WindowDecorationProperties.ElementRole="TitleBar">
+      <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,0,0,0" VerticalAlignment="Center">
+        <views:LogoMark />
+        <TextBlock Classes="Caption" Text="{x:Static res:Strings.Shell_AppName_Text}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+
+    <!-- Navigation rail. -->
+    <ListBox Grid.Row="1"
+             Grid.Column="0"
+             Classes="rail"
+             ItemsSource="{Binding NavItems}"
+             SelectedItem="{Binding SelectedItem}"
+             AutomationProperties.Name="{x:Static res:Strings.Shell_Navigation_Rail}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:NavItem">
+          <StackPanel Spacing="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <!-- Fluent icons are drawn on a 20 x 20 grid and shown at 24; the filled variant replaces the regular one when selected. -->
+            <Viewbox Width="24" Height="24" HorizontalAlignment="Center">
+              <Panel Width="20" Height="20">
+                <Path Classes="icon icon-regular"
+                      Data="{Binding IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                <Path Classes="icon icon-filled"
+                      Data="{Binding IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=filled}" />
+              </Panel>
+            </Viewbox>
+            <TextBlock Classes="rail-label" Text="{Binding Label}" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <!-- Content layer: stroke on top and left only, rounded top-left corner. -->
+    <Border Grid.Row="1"
+            Grid.Column="1"
+            Background="{DynamicResource VeilBgLayerBrush}"
+            BorderBrush="{DynamicResource VeilStrokeBrush}"
+            BorderThickness="1,1,0,0"
+            CornerRadius="{StaticResource VeilRadiusContentLayer}"
+            ClipToBounds="True">
+      <ContentControl Content="{Binding CurrentPage}" />
+    </Border>
+  </Grid>
+</Window>

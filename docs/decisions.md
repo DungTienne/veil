@@ -16,6 +16,7 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 | ADR-009 | Thương hiệu Veil: logo B, màu hổ phách, icon Fluent UI System Icons | Đã chấp nhận | 2026-12-11 |
 | ADR-010 | Tên trong code: Veil.* thay CleanPrivateData.* | Đã chấp nhận | 2026-12-11 |
 | ADR-011 | Chỉnh chữ ký interface Core và data model (DocumentSource, Stream output, Finding bất biến, Rule đa hình) | Đã chấp nhận | 2026-12-11 |
+| ADR-012 | Ghi log ra file bằng Serilog | Đã chấp nhận | 2026-12-11 |
 
 ---
 
@@ -123,3 +124,11 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
   4. `Rule` đa hình (mỗi kiểu một record con), lưu JSON bằng System.Text.Json source-gen, profile có `SchemaVersion`.
 - **Lý do:** Theo conventions (hậu tố Async, Core không chứa chuỗi UI, ưu tiên record bất biến). Handler không bao giờ nhận đường dẫn để ghi, nên củng cố nguyên tắc file gốc. F18 dùng chung pipeline.
 - **Hệ quả:** Đã cập nhật architecture.md §2 và §4. Người dùng đồng ý 2026-12-11.
+
+## ADR-012: Ghi log ra file bằng Serilog
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Phần việc #7 (plan `docs/plans/07-app-shell.md`). Architecture §7 cần log ở `%LOCALAPPDATA%\Veil\logs\`, nhưng `Microsoft.Extensions.Logging` không có sẵn kiểu ghi ra file.
+- **Quyết định:** Thêm `Serilog.Extensions.Hosting` 10.0.0 (dòng 10, khớp M.E.Hosting 10) và `Serilog.Sinks.File` 8.0.0, cấu hình bằng code, không dùng `Serilog.Settings.Configuration` vì dựa vào reflection. Ghi `veil-YYYYMMDD.log`, mỗi ngày một file, giữ 7 file, mức tối thiểu Information. Code vẫn ghi qua `ILogger<T>`.
+- **Lý do:** Người dùng chọn 2026-12-11 thay cho phương án tự viết bộ ghi file nhỏ: thư viện phổ biến, ổn định, nhiều tính năng.
+- **Hệ quả:** Thêm 3 assembly (Serilog, Serilog.Extensions.*, Serilog.Sinks.File) vào bản single-file. Quy tắc không log nội dung nhạy cảm vẫn giữ nguyên; message của exception cũng không ghi.

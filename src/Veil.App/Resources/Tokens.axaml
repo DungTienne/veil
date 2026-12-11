@@ -1,0 +1,143 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Design tokens. Source of truth: mockups/styles.css (keep both in sync). Light/Dark follow the system theme. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <!-- Veil amber replaces the system accent in the Fluent theme. -->
+      <Color x:Key="SystemAccentColor">#B5560F</Color>
+      <Color x:Key="SystemAccentColorDark1">#A14C0C</Color>
+      <Color x:Key="SystemAccentColorDark2">#8C420A</Color>
+      <Color x:Key="SystemAccentColorDark3">#783909</Color>
+      <Color x:Key="SystemAccentColorLight1">#C46A22</Color>
+      <Color x:Key="SystemAccentColorLight2">#D68A4F</Color>
+      <Color x:Key="SystemAccentColorLight3">#E5AE80</Color>
+
+      <SolidColorBrush x:Key="VeilAccentBrush">#B5560F</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilAccentHoverBrush">#A14C0C</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilAccentPressedBrush">#8C420A</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilAccentOnBrush">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilAccentSubtleBrush">#FBEFE4</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilAccentTextBrush">#9A4A0D</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilInkBrush">#12161B</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgBaseBrush">#F3F3F3</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgLayerBrush">#F9F9F9</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgCardBrush">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgCardHoverBrush">#F6F6F6</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgSubtleBrush">#09000000</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgSubtleHoverBrush">#0F000000</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgControlBrush">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgControlHoverBrush">#F9F9F9</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilStrokeBrush">#E5E5E5</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilStrokeStrongBrush">#D1D1D1</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilStrokeControlBrush">#0F000000</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilStrokeControlBottomBrush">#29000000</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilText1Brush">#1A1A1A</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilText2Brush">#5D5D5D</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilText3Brush">#8A8A8A</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilSelectionBrush">#1AB5560F</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilSuccessBrush">#0F7B0F</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilSuccessBgBrush">#DFF6DD</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilCautionBrush">#9D5D00</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilCautionBgBrush">#FFF4CE</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilCriticalBrush">#C42B1C</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilCriticalBgBrush">#FDE7E9</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilInfoBrush">#005FB8</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilInfoBgBrush">#E8F1FB</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindPhoneBrush">#1F6E43</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindPhoneBgBrush">#E3F2E9</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindEmailBrush">#1E5A99</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindEmailBgBrush">#E4EEF8</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindIdBrush">#8A3B12</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindIdBgBrush">#F8E9DF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindCustomBrush">#5B4A8B</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindCustomBgBrush">#ECE8F5</SolidColorBrush>
+
+      <BoxShadows x:Key="VeilShadowFlyout">0 8 16 0 #24000000</BoxShadows>
+      <BoxShadows x:Key="VeilShadowCard">0 2 4 0 #0A000000</BoxShadows>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <!-- Veil amber replaces the system accent in the Fluent theme. -->
+      <Color x:Key="SystemAccentColor">#E08A3C</Color>
+      <Color x:Key="SystemAccentColorDark1">#C9782F</Color>
+      <Color x:Key="SystemAccentColorDark2">#A8631F</Color>
+      <Color x:Key="SystemAccentColorDark3">#874F18</Color>
+      <Color x:Key="SystemAccentColorLight1">#E89A55</Color>
+      <Color x:Key="SystemAccentColorLight2">#EDAB70</Color>
+      <Color x:Key="SystemAccentColorLight3">#F0A867</Color>
+
+      <SolidColorBrush x:Key="VeilAccentBrush">#E08A3C</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilAccentHoverBrush">#E89A55</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilAccentPressedBrush">#C9782F</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilAccentOnBrush">#1A1208</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilAccentSubtleBrush">#24E08A3C</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilAccentTextBrush">#F0A867</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilInkBrush">#12161B</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgBaseBrush">#202020</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgLayerBrush">#272727</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgCardBrush">#2D2D2D</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgCardHoverBrush">#323232</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgSubtleBrush">#0FFFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgSubtleHoverBrush">#15FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgControlBrush">#10FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilBgControlHoverBrush">#15FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilStrokeBrush">#383838</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilStrokeStrongBrush">#4A4A4A</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilStrokeControlBrush">#12FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilStrokeControlBottomBrush">#17FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilText1Brush">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilText2Brush">#C8C8C8</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilText3Brush">#9A9A9A</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilSelectionBrush">#29E08A3C</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilSuccessBrush">#6CCB5F</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilSuccessBgBrush">#393D1B</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilCautionBrush">#FCE100</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilCautionBgBrush">#433519</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilCriticalBrush">#FF99A4</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilCriticalBgBrush">#442726</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilInfoBrush">#60CDFF</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilInfoBgBrush">#1F2E3D</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindPhoneBrush">#7FD3A0</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindPhoneBgBrush">#217FD3A0</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindEmailBrush">#8DBDF0</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindEmailBgBrush">#218DBDF0</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindIdBrush">#F0A867</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindIdBgBrush">#21F0A867</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindCustomBrush">#BBA8F0</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindCustomBgBrush">#21BBA8F0</SolidColorBrush>
+
+      <BoxShadows x:Key="VeilShadowFlyout">0 8 16 0 #5C000000</BoxShadows>
+      <BoxShadows x:Key="VeilShadowCard">0 0 0 0 #00000000</BoxShadows>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Typeface: Be Vietnam Pro is embedded (Assets/Fonts, SIL OFL 1.1); Segoe UI is the fallback. -->
+  <FontFamily x:Key="VeilFontFamily">avares://Veil/Assets/Fonts#Be Vietnam Pro</FontFamily>
+  <FontFamily x:Key="ContentControlThemeFontFamily">avares://Veil/Assets/Fonts#Be Vietnam Pro</FontFamily>
+
+  <!-- Spacing -->
+  <x:Double x:Key="VeilSpace1">4</x:Double>
+  <x:Double x:Key="VeilSpace2">8</x:Double>
+  <x:Double x:Key="VeilSpace3">12</x:Double>
+  <x:Double x:Key="VeilSpace4">16</x:Double>
+  <x:Double x:Key="VeilSpace5">20</x:Double>
+  <x:Double x:Key="VeilSpace6">24</x:Double>
+  <x:Double x:Key="VeilSpace8">32</x:Double>
+  <x:Double x:Key="VeilSpace10">40</x:Double>
+  <x:Double x:Key="VeilSpace12">48</x:Double>
+
+  <!-- Corner radius -->
+  <CornerRadius x:Key="VeilRadiusControl">4</CornerRadius>
+  <CornerRadius x:Key="VeilRadiusOverlay">8</CornerRadius>
+  <CornerRadius x:Key="VeilRadiusContentLayer">8,0,0,0</CornerRadius>
+
+  <!-- Window caption buttons are drawn by Avalonia 12 (WindowDrawnDecorations); size them to the 48 px title bar. -->
+  <SolidColorBrush x:Key="TitleBarBackgroundBrush">Transparent</SolidColorBrush>
+  <x:Double x:Key="CaptionButtonHeight">48</x:Double>
+  <x:Double x:Key="CaptionButtonWidth">46</x:Double>
+
+  <!-- Layout -->
+  <x:Double x:Key="VeilTitleBarHeight">48</x:Double>
+  <x:Double x:Key="VeilRailWidth">76</x:Double>
+  <x:Double x:Key="VeilRailItemWidth">64</x:Double>
+  <x:Double x:Key="VeilRailItemMinHeight">56</x:Double>
+</ResourceDictionary>

@@ -1,0 +1,94 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Veil.App.ViewModels"
+        xmlns:conv="using:Veil.App.Views.Converters">
+  <!-- Navigation rail (Store-like): icon 24 + label 11/14 in a 64 x >=56 box. Selection = tinted box + filled accent icon, never a one-sided bar. -->
+  <Style Selector="ListBox.rail">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0,4,0,12" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <DockPanel LastChildFill="False" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+
+  <!-- Container: footer entries dock to the bottom, hidden entries stay registered but collapse. -->
+  <Style Selector="ListBox.rail > ListBoxItem" x:DataType="vm:NavItem">
+    <Setter Property="DockPanel.Dock" Value="{Binding IsFooter, Converter={x:Static conv:FooterDockConverter.Instance}}" />
+    <Setter Property="IsVisible" Value="{Binding IsVisible}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border Name="PART_Box"
+                  Width="{StaticResource VeilRailItemWidth}"
+                  MinHeight="{StaticResource VeilRailItemMinHeight}"
+                  CornerRadius="{StaticResource VeilRadiusControl}"
+                  Background="Transparent">
+            <!-- Not named PART_ContentPresenter, so the Fluent selected/hover fills do not apply to it. -->
+            <ContentPresenter Name="PART_RailContent"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="Center"
+                              VerticalContentAlignment="Center" />
+          </Border>
+          <Border Name="PART_Focus"
+                  CornerRadius="{StaticResource VeilRadiusControl}"
+                  BorderBrush="Transparent"
+                  BorderThickness="2"
+                  IsHitTestVisible="False" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ListBox.rail > ListBoxItem:pointerover /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource VeilBgSubtleHoverBrush}" />
+  </Style>
+  <Style Selector="ListBox.rail > ListBoxItem:selected /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource VeilBgSubtleBrush}" />
+  </Style>
+  <Style Selector="ListBox.rail > ListBoxItem:selected:pointerover /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource VeilBgSubtleHoverBrush}" />
+  </Style>
+  <Style Selector="ListBox.rail > ListBoxItem:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+  </Style>
+
+  <!-- Content of one entry (see MainWindow.axaml). -->
+  <Style Selector="ListBox.rail Path.icon">
+    <Setter Property="Fill" Value="{DynamicResource VeilText2Brush}" />
+  </Style>
+  <Style Selector="ListBox.rail Path.icon-filled">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="ListBox.rail > ListBoxItem:pointerover Path.icon">
+    <Setter Property="Fill" Value="{DynamicResource VeilText1Brush}" />
+  </Style>
+  <Style Selector="ListBox.rail > ListBoxItem:selected Path.icon-regular">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="ListBox.rail > ListBoxItem:selected Path.icon-filled">
+    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Fill" Value="{DynamicResource VeilAccentBrush}" />
+  </Style>
+  <Style Selector="ListBox.rail TextBlock.rail-label">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="LineHeight" Value="14" />
+    <Setter Property="TextAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilText2Brush}" />
+  </Style>
+  <Style Selector="ListBox.rail > ListBoxItem:pointerover TextBlock.rail-label">
+    <Setter Property="Foreground" Value="{DynamicResource VeilText1Brush}" />
+  </Style>
+  <Style Selector="ListBox.rail > ListBoxItem:selected TextBlock.rail-label">
+    <Setter Property="Foreground" Value="{DynamicResource VeilText1Brush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+</Styles>

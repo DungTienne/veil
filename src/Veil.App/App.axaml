@@ -1,8 +1,37 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Veil.App.ViewModels"
+             xmlns:views="using:Veil.App.Views"
              x:Class="Veil.App.App"
              RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Veil/Resources/Tokens.axaml" />
+        <ResourceInclude Source="avares://Veil/Resources/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <!-- View locator: one explicit, trim-safe template per page view model (no lookup by type name). -->
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:CleanFilesViewModel">
+      <views:CleanFilesView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PasteTextViewModel">
+      <views:PasteTextView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:RulesViewModel">
+      <views:RulesView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel">
+      <views:SettingsView />
+    </DataTemplate>
+  </Application.DataTemplates>
+
   <Application.Styles>
     <FluentTheme />
+    <StyleInclude Source="avares://Veil/Resources/Typography.axaml" />
+    <StyleInclude Source="avares://Veil/Resources/NavRail.axaml" />
   </Application.Styles>
 </Application>

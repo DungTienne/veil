@@ -26,6 +26,7 @@
 | Be Vietnam Pro (font, SIL OFL 1.1) | Font giao diện, nhúng làm `AvaloniaResource` (ADR-009) | Khởi tạo App |
 | Fluent UI System Icons (MIT) | Icon giao diện (path geometry) (ADR-009) | Khởi tạo App |
 | Microsoft.Extensions.Hosting 10.0.16 (giữ dòng 10, không dùng 11.x) | Generic Host: DI, logging, cấu hình cho App (theo skill desktop-mvvm). Người dùng đồng ý 2026-12-11 | Khởi tạo project |
+| Serilog.Extensions.Hosting 10.0.0 + Serilog.Sinks.File 8.0.0 | Ghi log ra file theo ngày, giữ 7 file, cấu hình bằng code (ADR-012) | #7 App shell |
 
 ### Skills cho stack
 Cài **trong dự án** (`.claude/skills/`) ngày 2026-12-11. Tài liệu dự án luôn được ưu tiên hơn hướng dẫn của skill. Cài lại: chạy lệnh trong cột "Lệnh cài" tại thư mục gốc repo.
@@ -98,7 +99,7 @@ clean-private-data/
 │   │   ├── Metadata/              # F10 xóa metadata
 │   │   ├── Pipeline/              # Scanner (detector + chồng lấn + ngoại lệ), EditBuilder, TextCleaner (F18); sau: ApplyService, BatchRunner, ReportBuilder
 │   │   └── Profiles/              # ProfileStore (JSON)
-│   └── Veil.App/      # Avalonia: Views/, ViewModels/, Resources/Strings.resx, Assets/
+│   └── Veil.App/      # Avalonia: Views/ (+Converters/), ViewModels/, Services/ (IThemeService, SafeExceptionEnricher), Resources/ (Strings.resx, Tokens/Typography/Icons/NavRail.axaml), Assets/Fonts/
 ├── tests/
 │   ├── Veil.Core.Tests/
 │   └── TestFiles/                 # file docx/xlsx/xls mẫu với dữ liệu GIẢ
