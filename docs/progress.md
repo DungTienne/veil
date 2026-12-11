@@ -7,17 +7,16 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | Backlog đã lập, chờ người dùng duyệt thứ tự |
+| 5. Code | Đang làm | #1 xong; tiếp theo #2 |
 
 ## Bước tiếp theo
-1. Người dùng duyệt thứ tự backlog bên dưới.
-2. Bắt đầu phần việc #1 theo quy trình: Plan mode → hỏi quyết định nghiệp vụ → plan → duyệt → lưu `docs/plans/01-...md` → sub-agent Sonnet triển khai → kiểm tra → cập nhật tài liệu.
+1. Phần việc #2 (Core model & interface) theo quy trình: Plan mode → hỏi quyết định nghiệp vụ → plan → duyệt → lưu `docs/plans/01-...md` → sub-agent Sonnet triển khai → kiểm tra → cập nhật tài liệu.
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
 | # | Phần việc | Chức năng | Trạng thái | Plan | Ghi chú |
 |---|---|---|---|---|---|
-| 1 | Khởi tạo solution: git init, `.slnx`, Directory.Build/Packages.props, .editorconfig, .gitattributes, .gitignore; project Core, App (cửa sổ trống), Core.Tests; build 0 warning + test chạy | - | Đang làm | | Ghi phiên bản package chính xác vào architecture.md |
+| 1 | Khởi tạo solution: git init, `.slnx`, Directory.Build/Packages.props, .editorconfig, .gitattributes, .gitignore; project Core, App (cửa sổ trống), Core.Tests; build 0 warning + test chạy | - | Đã xong | `docs/plans/01-khoi-tao-solution.md` | Ghi phiên bản package chính xác vào architecture.md |
 | 2 | Core model & interface: TextSegment, Location, Finding, Rule, Profile, IDocumentHandler, IDetector, IRedactionStrategy | - | Chưa làm | | |
 | 3 | Detector có sẵn: SĐT (di động/bàn/+84/ô số), Email, CCCD, CMND + mức tin cậy + từ khóa ngữ cảnh + allowlist | F02, F07 | Chưa làm | | Bộ test ca đúng/ca dễ nhầm |
 | 4 | 6 cách xử lý + PseudonymMap nhất quán, thứ tự xác định | F04 | Chưa làm | | |
@@ -39,6 +38,12 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test toàn luồng bằng agent-desktop | NFR | Chưa làm | | ADR-005 |
 
 ## Đã xong
+### 2026-12-11 - #1 Khởi tạo solution
+- Đã làm: Veil.slnx (Veil.Core, Veil.App → Veil.exe, Veil.Core.Tests); global.json (SDK 10.0.400, test runner Microsoft Testing Platform); Directory.Build.props (warnings as errors, analyzers latest-recommended); Directory.Packages.props (phiên bản chốt); .editorconfig (quy tắc đặt tên gây lỗi build); .gitattributes/.gitignore; cửa sổ Avalonia trống; 1 smoke test; git init + commit đầu `cc6f8c0`.
+- Kiểm tra: build 0 warning, format sạch, test 1/1 pass, coverlet.MTP ra báo cáo cobertura, agent-desktop thấy cửa sổ "Veil".
+- File chính: `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `global.json`, `src/Veil.App/*`.
+- Tài liệu đã cập nhật: architecture (phiên bản, test MTP), conventions (lệnh độ phủ), decisions (ADR-010), CLAUDE.md (lệnh thường dùng), plan 01 (mục 7 lệch).
+- Còn dở / nợ: `AssemblySmokeTests` là test tạm - xóa ở #2 khi có test thật. Lệnh độ phủ có `--coverlet-threshold 80` chỉ có ý nghĩa từ #2 (Core chưa có code).
 
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
@@ -56,3 +61,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | Nguồn cảm hứng (Store, theo hệ thống, có icon, tránh AI slop); research 2 sub-agent Haiku; thương hiệu Veil (logo B, hổ phách, ADR-009); thêm F20 kiểm chứng sau xuất (ADR-008); design tokens `mockups/styles.css`, icon Fluent `mockups/icons.js`, shell; mockup nhóm 1 Làm sạch + Duyệt | Giai đoạn 4 - chờ góp ý nhóm 1 | Sửa nhóm 1 → làm nhóm 2 |
 | 2026-12-11 | Nhóm 1 duyệt; đổi font Be Vietnam Pro (nhúng `mockups/fonts`), bỏ mọi vạch accent một cạnh; làm mockup nhóm 2 (export, paste-text, rules, settings) | Giai đoạn 4 - chờ góp ý nhóm 2 | Chốt Giai đoạn 4 → backlog Giai đoạn 5 |
 | 2026-12-11 | Chốt Giai đoạn 4 (ghi chú: icon file từ svgl.app, form quy tắc dạng modal); lập backlog Giai đoạn 5 (20 phần việc) | Chờ duyệt thứ tự backlog | Phần việc #1 qua Plan mode |
+| 2026-12-11 | #1 Khởi tạo solution xong (Plan mode → sub-agent Sonnet → kiểm tra → commit cc6f8c0); chuyển test sang Microsoft Testing Platform + coverlet.MTP | - | #2 Core model & interface |

@@ -1,6 +1,6 @@
 # Plan 01: Khởi tạo solution Veil
 
-> Trạng thái: Đã duyệt (2026-12-11)
+> Trạng thái: Đã xong (2026-12-11)
 > Backlog: #1 · Chức năng: - (nền tảng) · Mockup: -
 > Chế độ chạy: Tuần tự
 
@@ -66,7 +66,7 @@ Sau phần này, các lệnh `dotnet build` (0 warning), `dotnet format --verify
 ## 5. Task
 
 ### Đợt 1: cập nhật tài liệu cho tên Veil.\* (phiên chính làm ngay sau khi duyệt)
-- [ ] **T1 - Lưu plan và cập nhật tài liệu**
+- [x] **T1 - Lưu plan và cập nhật tài liệu**
   - Việc:
     - Lưu plan này vào `docs/plans/01-khoi-tao-solution.md`.
     - Ghi ADR-010 (tên code `Veil.*`) vào `docs/decisions.md`.
@@ -76,20 +76,20 @@ Sau phần này, các lệnh `dotnet build` (0 warning), `dotnet format --verify
   - Xong khi: tài liệu không còn chỗ nào dùng `CleanPrivateData.` cho tên code.
 
 ### Đợt 2: dựng khung (sub-agent Sonnet, tuần tự)
-- [ ] **T2 - Cấu hình gốc repo**
+- [x] **T2 - Cấu hình gốc repo**
   - File tạo: `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `.gitignore`, `Veil.slnx`.
   - Phụ thuộc: T1.
   - Xong khi: `dotnet restore` chạy được.
-- [ ] **T3 - Project Veil.Core và Veil.Core.Tests**
+- [x] **T3 - Project Veil.Core và Veil.Core.Tests**
   - File tạo: `src/Veil.Core/Veil.Core.csproj`, `tests/Veil.Core.Tests/Veil.Core.Tests.csproj`, `tests/Veil.Core.Tests/AssemblySmokeTests.cs`, `tests/TestFiles/.gitkeep`.
   - Phụ thuộc: T2.
   - Test: `dotnet test` → 1 test pass. Nếu xunit.v3 4.0.4 không được VSTest nhận diện thì lùi về 3.2.2 và báo lại.
   - Xong khi: test pass, 0 warning.
-- [ ] **T4 - Project Veil.App (cửa sổ trống)**
+- [x] **T4 - Project Veil.App (cửa sổ trống)**
   - File tạo: `src/Veil.App/Veil.App.csproj` (`AssemblyName` Veil, `OutputType` WinExe), `Program.cs`, `App.axaml(.cs)`, `MainWindow.axaml(.cs)`, `app.manifest`.
   - Phụ thuộc: T2.
   - Xong khi: `dotnet build` 0 warning; `dotnet run` mở cửa sổ "Veil".
-- [ ] **T5 - Kiểm tra toàn bộ và commit đầu tiên**
+- [x] **T5 - Kiểm tra toàn bộ và commit đầu tiên**
   - Việc:
     - Chạy `dotnet build`, `dotnet format --verify-no-changes`, `dotnet test`.
     - `git init -b main`, `git add -A`, commit.
