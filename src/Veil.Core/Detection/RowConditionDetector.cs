@@ -6,7 +6,7 @@ namespace Veil.Core.Detection;
 /// Finds every value of the rows that a <see cref="RowConditionRule"/> selects. A row is selected when one of its
 /// value cells sits under a header that contains the rule header text (whole words, case-insensitive, diacritics
 /// significant) and holds the rule value (equal after trimming and collapsing whitespace, ignoring letter case,
-/// diacritics significant). Every value cell and formula string literal of a selected row is a finding; the row is
+/// diacritics significant). Every value cell (of a Word table, every paragraph of a cell) and formula string literal of a selected row is a finding; the row is
 /// kept. Formula cells are never tested against the value.
 /// </summary>
 public sealed class RowConditionDetector : IDetector
@@ -33,7 +33,7 @@ public sealed class RowConditionDetector : IDetector
     public IEnumerable<Finding> Detect(TextSegment segment)
     {
         ArgumentNullException.ThrowIfNull(segment);
-        if (_value.Length == 0 || segment.Row is not { } row || !CustomFinding.IsSheetValue(segment) || !RowMatches(row))
+        if (_value.Length == 0 || segment.Row is not { } row || !CustomFinding.IsTableValue(segment) || !RowMatches(row))
         {
             return [];
         }

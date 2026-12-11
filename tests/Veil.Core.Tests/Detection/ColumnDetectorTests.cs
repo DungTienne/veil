@@ -27,6 +27,28 @@ public sealed class ColumnDetectorTests
     }
 
     [Fact]
+    public void Detect_WordTableParagraphUnderMatchingHeader_ReturnsFinding()
+    {
+        var segment = new TextSegment(new DocxLocation("doc", DocxPart.Body, 0, 4, Cell: new DocxTableCell(0, 1, 2)), "Số 1 Lê Lợi", "Địa chỉ");
+
+        var finding = Assert.Single(Detect(DetectionTestData.Column("Địa chỉ"), segment));
+
+        Assert.Equal(segment.Text, finding.Value);
+    }
+
+    [Theory]
+    [InlineData(DocxContent.Paragraph, false)]
+    [InlineData(DocxContent.DeletedText, true)]
+    [InlineData(DocxContent.FieldCode, true)]
+    [InlineData(DocxContent.AltDescription, true)]
+    public void Detect_WordTextOutsideATableCellValue_ReturnsNothing(DocxContent content, bool inCell)
+    {
+        var location = new DocxLocation("doc", DocxPart.Body, 0, 4, content, Cell: inCell ? new DocxTableCell(0, 1, 2) : null);
+
+        Assert.Empty(Detect(DetectionTestData.Column("Địa chỉ"), new TextSegment(location, "value", "Địa chỉ")));
+    }
+
+    [Fact]
     public void Detect_FormulaLiteralUnderMatchingHeader_ReturnsFinding()
     {
         var segment = DetectionTestData.SheetSegment("Hà Nội", context: "Địa chỉ", part: XlsxPart.Formula);

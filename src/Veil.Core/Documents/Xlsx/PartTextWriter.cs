@@ -87,13 +87,13 @@ internal sealed class PartTextWriter
                 }
             }
 
-            CleanChart(chartPart);
+            _stats.RemovedChartWorkbooks += CleanChart(chartPart);
         }
     }
 
     // Walks the tree in document order and splits the matches into those in normal content and those in the Fallback
     // branch of a markup compatibility block (a copy of the Choice branch that the reader skips).
-    private static void Collect<T>(OpenXmlElement parent, List<T> content, List<T> fallback, bool inFallback)
+    internal static void Collect<T>(OpenXmlElement parent, List<T> content, List<T> fallback, bool inFallback)
         where T : OpenXmlElement
     {
         for (OpenXmlElement? child = parent.FirstChild; child is not null; child = child.NextSibling())
@@ -201,7 +201,7 @@ internal sealed class PartTextWriter
     }
 
     // A fallback paragraph with the old text of an edited paragraph gets the new text, so the old text is not left in the part.
-    private static bool MirrorParagraphs(List<A.Paragraph> copies, Dictionary<string, string>? mirror)
+    internal static bool MirrorParagraphs(List<A.Paragraph> copies, Dictionary<string, string>? mirror)
     {
         if (mirror is null)
         {
@@ -338,14 +338,18 @@ internal sealed class PartTextWriter
         }
     }
 
-    private void CleanChart(ChartPart chartPart)
+    /// <summary>Drops the value caches of a chart and the workbook embedded in it (both copy the data the chart is drawn from).</summary>
+    /// <param name="chartPart">The chart part of the output package.</param>
+    /// <returns>The number of embedded workbooks removed.</returns>
+    internal static int CleanChart(ChartPart chartPart)
     {
         if (chartPart.RootElement is not { } root)
         {
-            return;
+            return 0;
         }
 
         bool changed = false;
+        int removedWorkbooks = 0;
 
         // The caches hold a copy of the cell values the chart is drawn from; Excel rebuilds them from the formulas.
         var caches = root.Descendants().Where(static element => _chartCacheNames.Contains(element.LocalName)).ToList();
@@ -364,7 +368,7 @@ internal sealed class PartTextWriter
                 if (chartPart.TryGetPartById(id, out OpenXmlPart? embedded))
                 {
                     chartPart.DeletePart(embedded);
-                    _stats.RemovedChartWorkbooks++;
+                    removedWorkbooks++;
                 }
                 else if (chartPart.ExternalRelationships.Any(relationship => relationship.Id == id))
                 {
@@ -380,5 +384,7 @@ internal sealed class PartTextWriter
         {
             root.Save();
         }
+
+        return removedWorkbooks;
     }
 }

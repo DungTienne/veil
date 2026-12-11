@@ -70,6 +70,13 @@
   - **Liên kết tới file Excel khác:** xóa bản giá trị lưu sẵn, giữ liên kết (người dùng chọn 2026-12-11).
   - **Tiêu đề Bảng Excel** bị thay mà trùng tên: thêm số 2, 3… (ô tiêu đề đổi theo), công thức tham chiếu tên cột cũ được sửa sang tên mới. Nhóm giá trị trong pivot cũng được làm rỗng (người dùng chọn 2026-12-11).
   - **Ô số bị thay** đổi thành ô chữ, giữ định dạng. Chuỗi dùng chung không còn ô nào dùng thì bị xóa nội dung, để giá trị gốc không còn trong file.
+- **Chi tiết docx** (người dùng chọn 2026-12-11, plan 11):
+  - **Nơi quét:** thân văn bản, bảng, header/footer, footnote/endnote, text box, comment, chữ ẩn, chữ chèn/xóa (tracked), đích và chữ gợi ý của hyperlink, mã trường (field code, vd. `HYPERLINK "mailto:…"`), alt text của ảnh/hình, chữ SmartArt và biểu đồ, content control và bản sao trong custom XML, khối dựng sẵn (glossary). Quét theo **từng đoạn**, ghép các run nên giá trị bị tách định dạng vẫn nhận ra.
+  - **Tracked changes:** file xuất **chấp nhận mọi thay đổi** (chữ bị xóa gỡ hẳn, chữ chèn thành chữ thường, bỏ đánh dấu đổi định dạng). Chữ bị xóa vẫn được quét để báo cáo.
+  - **Ghép run khi thay:** giá trị mới lấy định dạng của run chứa ký tự đầu; phần ở các run sau bị cắt.
+  - **Vị trí:** theo đoạn/bảng (vd. "Thân văn bản · đoạn 15", "Bảng 2 · dòng 3 · cột 1", "Header trang đầu", "Footnote 4", "Comment 2"); không đoán số trang.
+  - **Ngữ cảnh từ khóa:** ngoài chữ cùng đoạn, xét đoạn liền trước cùng khu vực nếu đoạn đó ngắn (≤ 50 ký tự). Ô bảng dưới dòng tiêu đề dùng tiêu đề cột.
+  - **Biểu đồ và đối tượng nhúng:** giống xlsx - xóa dữ liệu lưu sẵn của biểu đồ, gỡ file Excel kèm biểu đồ; đối tượng nhúng (OLE) bị gỡ nội dung, giữ ảnh xem trước, báo cáo cảnh báo.
 
 #### F02 - Phát hiện tự động
 | Loại | Quy tắc nhận diện (đề xuất) |
@@ -113,6 +120,7 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
     - Nhãn ở cuối dòng thì không lấy dòng sau.
   - Văn bản gõ kiểu Unicode tổ hợp (chữ + dấu rời) vẫn khớp từ khóa/nhãn/mẫu viết kiểu dựng sẵn.
 - **Chi tiết theo cột / điều kiện dòng** (người dùng chọn 2026-12-11, plan 10):
+  - **Bảng Word** cũng áp 2 kiểu quy tắc này (người dùng chọn 2026-12-11, plan 11): dòng tiêu đề là nhóm dòng "lặp tiêu đề" ở đầu bảng (lấy dòng cuối nhóm), không có thì dòng 1.
   - Dòng tiêu đề lấy theo cách đoán ở F01 (xlsx). Sheet không có tiêu đề thì 2 kiểu quy tắc này không áp; báo cáo ghi "không tìm thấy dòng tiêu đề". Dòng tiêu đề và các dòng phía trên không bị xử lý.
   - Khớp tiêu đề cột: tiêu đề **chứa** cụm đã nhập, khớp nguyên từ, không phân biệt hoa/thường, vẫn phân biệt dấu. Nhiều cột khớp thì áp cho tất cả.
   - Áp lên giá trị ô (cả ô số) và hằng chuỗi trong công thức; ghi chú/comment không tính. Kết quả phủ cả nội dung ô (bỏ khoảng trắng đầu/cuối).

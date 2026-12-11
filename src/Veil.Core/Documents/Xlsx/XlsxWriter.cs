@@ -69,7 +69,7 @@ internal sealed class XlsxWriter
         return stats.ToReport();
     }
 
-    private static void CopySource(string path, Stream output)
+    internal static void CopySource(string path, Stream output)
     {
         // A second read-only handle: the copy is made from the file, the package of the workbook is for reading elements.
         using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);

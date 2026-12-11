@@ -7,10 +7,10 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#10 xong (**mốc dùng thử sớm** đạt); tiếp theo #11 |
+| 5. Code | Đang làm | #1-#11 xong (**mốc dùng thử sớm** đạt); tiếp theo #12 |
 
 ## Bước tiếp theo
-1. Phần việc #11 (Docx handler: ghép run, bảng, header/footer, footnote, comment, text box, hyperlink mailto + ghi file mới) theo quy trình: Plan mode → hỏi quyết định (tracked changes xử lý thế nào, ghép run giữ định dạng run nào, phạm vi nơi quét) → plan → duyệt → lưu `docs/plans/11-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
+1. Phần việc #12 (Xls handler: đọc bằng ExcelDataReader → ghi xlsx, ADR-004) theo quy trình: Plan mode → hỏi quyết định (giữ những gì khi chuyển xls → xlsx: định dạng, công thức, comment, sheet ẩn; báo cáo phần bị mất) → plan → duyệt → lưu `docs/plans/12-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -26,7 +26,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 8 | Màn Dán văn bản | F18 | Đã xong | `docs/plans/08-man-dan-van-ban.md` | **Mốc dùng thử sớm** đạt; ADR-013 (Veil.App.Tests), 38 test |
 | 9 | Xlsx handler: đọc streaming (shared string, inline, ô số, comment, sheet/dòng/cột ẩn, header/footer, literal trong công thức) + ghi file mới | F01 | Đã xong | `docs/plans/09-xlsx-handler.md` | 225 test Xlsx; hash gốc không đổi; validator sạch |
 | 10 | Quy tắc theo cột & điều kiện dòng (xlsx) | F03 (c, d) | Đã xong | `docs/plans/10-quy-tac-cot-dong.md` | "Xóa dòng" = giữ dòng, xử lý mọi ô |
-| 11 | Docx handler: ghép run, bảng, header/footer, footnote, comment, text box, hyperlink mailto + ghi file mới | F01 | Chưa làm | | |
+| 11 | Docx handler: ghép run, bảng, header/footer, footnote, comment, text box, hyperlink mailto + ghi file mới | F01 | Đã xong | `docs/plans/11-docx-handler.md` | 126 test Docx; chấp nhận mọi tracked changes; quy tắc cột/dòng áp cho bảng Word |
 | 12 | Xls handler: đọc ExcelDataReader → ghi xlsx | F01 | Chưa làm | | ADR-004 |
 | 13 | Xóa metadata từng mục | F10 | Chưa làm | | |
 | 14 | Pipeline lô: BatchRunner song song (file + sheet), tiến độ, hủy; ApplyService (file tạm → đổi tên); ReportBuilder; kiểm chứng sau xuất; ProfileStore + settings JSON | F06, F08, F09, F20 | Chưa làm | | ADR-007, ADR-008 |
@@ -104,6 +104,17 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Tài liệu đã cập nhật: requirements F03, architecture (model, Detection), plan 10 (mục 6).
 - Còn dở / nợ: #14 báo "không tìm thấy dòng tiêu đề" (suy ra từ sheet có ô nhưng không segment nào có `Context`); form #18 cần chuỗi cho 2 mã lỗi mới; `TextSegment.ToString` còn in `Text`.
 
+### 2026-12-11 - #11 Docx handler
+- Đã làm: `DocxHandler` đọc theo từng đoạn, ghép run. Nơi quét gồm thân, bảng, header/footer, footnote/endnote, comment, text box, chữ ẩn, chữ chèn/xóa, hyperlink (đích + tooltip), mã trường, alt text, biểu đồ, SmartArt, custom XML, glossary. `document.xml` đọc/ghi streaming theo đoạn/dòng bảng. `ApplyAsync`/`ApplyWithReportAsync` → `DocxApplyReport`:
+  - chấp nhận mọi tracked changes;
+  - thay theo "run đầu";
+  - Fallback text box chép từ nhánh Choice đã sửa;
+  - xóa cache biểu đồ, gỡ workbook nhúng và đối tượng OLE (giữ ảnh xem trước).
+  - Thêm `DocxLocation`/`DocxPart`/`DocxContent`/`DocxTableCell`; `CustomFinding.IsTableValue` để quy tắc cột/dòng áp cho bảng Word (tiêu đề = dòng "lặp tiêu đề" hoặc dòng 1); ngữ cảnh = đoạn liền trước nếu ≤ 50 ký tự.
+- Kiểm tra: build 0 warning, format sạch, 126 test Docx (~95%) + 234 test Xlsx + 93 test detector cột/dòng pass; file gốc không đổi; `OpenXmlValidator` không thêm lỗi; quét lại file xuất 0 phát hiện, không còn giá trị gốc trong gói.
+- Tài liệu đã cập nhật: requirements F01 (chi tiết docx), F03 (bảng Word), architecture §4, plan 11 (7 quyết định, mục 6).
+- Còn dở / nợ: hạn chế ở plan 11 mục 6 (dấu đoạn bị xóa không gộp đoạn, bảng bị xóa hết dòng, `mc:AlternateContent` bọc dòng bảng); #13 xử lý tác giả comment/revision, `people.xml`; #14 hiển thị chữ bị xóa với ghi chú "sẽ bị gỡ", đưa `DocxApplyReport` vào báo cáo, bỏ `output` khi apply lỗi; #16 dựng chuỗi vị trí từ `DocxLocation`.
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
 
@@ -131,3 +142,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #8 Màn Dán văn bản xong - mốc dùng thử sớm (Plan mode, 3 quyết định: tự làm sạch, chỉ tô khung kết quả, tạo Veil.App.Tests (ADR-013); sub-agent Sonnet; chạy app kiểm tra; commit) | - | Người dùng thử màn Dán văn bản; #9 Xlsx handler |
 | 2026-12-11 | #9 Xlsx handler xong (Plan mode, 4 quyết định + 5 quyết định phát sinh: hyperlink, dữ liệu nhúng, liên kết ngoài, tên cột Bảng trùng, nhóm pivot; 2 sub-agent Sonnet đọc/ghi; commit) | - | #10 Quy tắc theo cột & điều kiện dòng |
 | 2026-12-11 | #10 Quy tắc theo cột & điều kiện dòng xong (Plan mode, 4 quyết định: giữ dòng xử lý mọi ô, khớp tiêu đề chứa nguyên từ, so giá trị bằng, áp ô + công thức; sub-agent Sonnet; commit) | - | #11 Docx handler |
+| 2026-12-11 | #11 Docx handler xong (Plan mode, 7 quyết định: chấp nhận mọi tracked changes, vị trí theo đoạn/bảng, nhúng giống xlsx, quy tắc cột/dòng cho bảng Word, quét thêm field code/alt text/SmartArt/biểu đồ/custom XML/glossary, run đầu, ngữ cảnh đoạn trên ≤ 50 ký tự; 2 sub-agent Sonnet đọc/ghi; commit) | - | #12 Xls handler |

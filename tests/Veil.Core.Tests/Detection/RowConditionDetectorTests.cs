@@ -23,6 +23,16 @@ public sealed class RowConditionDetectorTests
         DetectionTestData.RowCondition(header, value, id: id);
 
     [Fact]
+    public void Detect_WordTableParagraphOfAMatchingRow_ReturnsFinding()
+    {
+        var segment = new TextSegment(new DocxLocation("doc", DocxPart.Body, 0, 4, Cell: new DocxTableCell(0, 1, 0)), "Nguyễn Văn An", "Họ tên", _internalRow);
+        var outside = segment with { Location = new DocxLocation("doc", DocxPart.Body, 0, 4, DocxContent.DeletedText, Cell: new DocxTableCell(0, 1, 0)) };
+
+        Assert.Single(Detect(Rule(), segment));
+        Assert.Empty(Detect(Rule(), outside));
+    }
+
+    [Fact]
     public void Detect_RowMatchesCondition_ReturnsFindingForEveryCellOfTheRow()
     {
         var rule = Rule();

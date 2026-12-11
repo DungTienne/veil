@@ -19,9 +19,13 @@ internal static class CustomFinding
             ruleId);
     }
 
-    /// <summary>True for the text of a spreadsheet cell or of a formula string literal, the only places column and row rules apply to.</summary>
-    public static bool IsSheetValue(TextSegment segment) =>
-        segment.Location is XlsxLocation { Part: XlsxPart.Cell or XlsxPart.Formula };
+    /// <summary>
+    /// True for the text of a spreadsheet cell, of a formula string literal or of a paragraph in a Word table cell, the
+    /// only places column and row rules apply to.
+    /// </summary>
+    public static bool IsTableValue(TextSegment segment) =>
+        segment.Location is XlsxLocation { Part: XlsxPart.Cell or XlsxPart.Formula }
+            or DocxLocation { Content: DocxContent.Paragraph, Cell: not null };
 
     /// <summary>Creates a finding that covers the whole segment text without its leading and trailing whitespace.</summary>
     /// <returns>The finding, or null when the text is blank.</returns>
