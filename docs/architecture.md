@@ -96,7 +96,7 @@ clean-private-data/
 │   │   ├── Documents/             # IDocumentHandler + Docx/, Xlsx/, Xls/, PlainText/
 │   │   ├── Detection/             # IDetector, Phone/Email/CitizenId/LegacyIdDetector, BuiltInDetectors, Allowlist, ContextKeywords; quy tắc riêng: Keyword/Pattern/LabelDetector, Column/RowConditionDetector (xlsx, HeaderMatcher), CustomRuleDetectors, CustomRuleValidator, ComposedText (khớp văn bản tổ hợp)
 │   │   ├── Redaction/             # IRedactionStrategy + strategies, PseudonymMap
-│   │   ├── Metadata/              # F10 xóa metadata
+│   │   ├── Metadata/              # F10: MetadataCleaner (sau apply, trên stream file xuất), MetadataOptions, MetadataReport, PackagePropertiesCleaner, Docx/XlsxMetadataCleaner, AuthorAliases, StreamingPartRewriter (lọc part lớn bằng OpenXmlReader/Writer)
 │   │   ├── Pipeline/              # Scanner (detector + chồng lấn + ngoại lệ), EditBuilder, TextCleaner (F18); sau: ApplyService, BatchRunner, ReportBuilder
 │   │   └── Profiles/              # ProfileStore (JSON)
 │   └── Veil.App/      # Avalonia: Views/ (+Converters/, Behaviors/, Controls/), ViewModels/, Services/ (IThemeService, IClipboardService, INavigationService, SafeExceptionEnricher), Resources/ (Strings.resx, Tokens/Typography/Icons/NavRail/Components.axaml), Assets/Fonts/
@@ -117,7 +117,9 @@ Sau MVP: `src/Veil.Cli/` (F17), `Core/Compare/` (Phase 2), `Documents/Pptx|Pdf` 
 | `Finding` | record bất biến: Location, Start, Length, Kind (Phone/Email/CitizenId/LegacyId/Custom), Value, Confidence (Medium/High), RuleId?. `ToString()` che Value. Trạng thái duyệt nằm ở tầng duyệt, Id do pipeline gán (ADR-011) |
 | `TextEdit` | Location, Start, Length, Replacement - một thay thế đã duyệt gửi cho `ApplyAsync` |
 | `Rule` | abstract record đa hình (JSON `"type"`): Id, Name, Enabled, Redaction (`RedactionOptions`: Method + Label?). Con: `BuiltInRule`(Kind), `KeywordRule`(Values, CaseSensitive=false, WholeWord=true), `PatternRule`(Pattern, IsRegex), `ColumnRule`(HeaderContains), `RowConditionRule`(ColumnHeader, Value), `LabelRule`(Labels, End, WordCount) |
-| `Profile` | SchemaVersion, Name, Rules, Allowlist (`AllowlistEntry`: Value, Note?). Mặc định: `DefaultProfile.Create(name)`. Lưu JSON (`ProfileJsonContext`, source-gen) tại `%APPDATA%\Veil\profiles\`. Tùy chọn xuất thêm ở #13/#14 |
+| `Profile` | SchemaVersion, Name, Rules, Allowlist (`AllowlistEntry`: Value, Note?). Mặc định: `DefaultProfile.Create(name)`. Lưu JSON (`ProfileJsonContext`, source-gen) tại `%APPDATA%\Veil\profiles\`. Tùy chọn xuất thêm ở #14 |
+| `MetadataOptions` | Enabled (công tắc tổng), Authors, CompanyManager, Comments, CustomProperties, UnhideSheets; `Default` = bật tổng + 3 mục đầu (F10). Lưu trong settings ở #14/#19 |
+| `MetadataReport` | số mục đã xóa theo `MetadataCategory` (Authors, CompanyManager, Comments, CustomProperties, HiddenSheets, Thumbnail, RevisionLog, DocumentInfo, Paths, DatesAndHistory) + Total; không chứa giá trị |
 | `PseudonymMap` | (nhãn, giá trị chuẩn hóa `ValueKey`) → mã giả (`[SĐT_001]`) và (loại, giá trị) → dữ liệu giả; dùng chung cho cả lô, gán trên một luồng theo thứ tự file → vị trí (không an toàn đa luồng); `IsGenerated` cho F20; chỉ tồn tại trong bộ nhớ (MVP). Strategy tạo qua `RedactionStrategies.Create(RedactionOptions)` |
 | `Job` | danh sách file, Profile, trạng thái từng file, Report |
 | `Report` | đếm theo loại × file, lỗi; **không chứa giá trị gốc** |
@@ -132,7 +134,7 @@ Không có API mạng (app offline). Ranh giới giữa App và Core là các in
 3. Mỗi file: handler mở **chỉ đọc** (`FileAccess.Read`, `FileShare.Read`); xlsx: quét các sheet song song, mỗi luồng tự mở package chỉ đọc; đọc worksheet bằng `OpenXmlReader` (streaming).
 4. `TextSegment` → các detector → `Finding`; lọc whitelist (F07); gom nhóm theo giá trị để hiển thị (F05).
 5. Người dùng duyệt. Kết quả gửi về Core dạng danh sách edit đã duyệt.
-6. `ApplyService`: gán mã giả theo **thứ tự xác định** (thứ tự file → vị trí) để kết quả lặp lại được; handler ghi file mới vào file tạm cùng thư mục đích, xong mới đổi tên thành `<ten>_cleaned.<ext>` (ghi tuần tự trong 1 file). Xóa metadata (F10) nếu bật.
+6. `ApplyService`: gán mã giả theo **thứ tự xác định** (thứ tự file → vị trí) để kết quả lặp lại được; handler ghi file mới vào file tạm cùng thư mục đích, xong mới đổi tên thành `<ten>_cleaned.<ext>` (ghi tuần tự trong 1 file). Sau khi handler ghi xong, `MetadataCleaner.CleanAsync(stream, type, options)` xóa metadata (F10) trên chính file tạm (ảnh xem trước + nhật ký sửa Excel luôn xóa).
 7. Xuất báo cáo (F06).
 
 **Dán văn bản (F18):** `TextCleaner` (một instance mỗi phiên, giữ `PseudonymMap` tới khi "Bắt đầu lại") tách văn bản theo dòng (`PlainTextDocument`, dùng chung với `PlainTextHandler`) → `Scanner` → `EditBuilder` → văn bản sạch + vị trí các chỗ thay để tô màu → copy ra clipboard. Không có bước duyệt.

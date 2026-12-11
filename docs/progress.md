@@ -7,10 +7,10 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#12, #12a xong (**mốc dùng thử sớm** đạt); tiếp theo #13 |
+| 5. Code | Đang làm | #1-#13, #12a xong (**mốc dùng thử sớm** đạt); tiếp theo #14 |
 
 ## Bước tiếp theo
-1. Phần việc #13 (Xóa metadata từng mục, F10) theo quy trình: Plan mode → hỏi quyết định (mục metadata nào cho docx/xlsx, tác giả comment/revision, `people.xml`; .xls tự sạch) → plan → duyệt → lưu `docs/plans/13-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
+1. Phần việc #14 (Pipeline lô: BatchRunner, ApplyService, ReportBuilder, F20, ProfileStore + settings) theo quy trình: Plan mode → hỏi quyết định → plan → duyệt → lưu `docs/plans/14-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu. Gom các nợ #9-#13 ghi ở mục Đã xong (bỏ `output` khi apply lỗi, `<ten>_cleaned.xlsx` cho .xls, đưa `DocxApplyReport`/`XlsLostContent`/`MetadataReport` vào báo cáo, gọi `MetadataCleaner` sau apply, lưu `MetadataOptions`).
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -29,7 +29,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 11 | Docx handler: ghép run, bảng, header/footer, footnote, comment, text box, hyperlink mailto + ghi file mới | F01 | Đã xong | `docs/plans/11-docx-handler.md` | 126 test Docx; chấp nhận mọi tracked changes; quy tắc cột/dòng áp cho bảng Word |
 | 12 | Xls handler: đọc ExcelDataReader → ghi xlsx | F01 | Đã xong | `docs/plans/12-xls-handler.md` | 189 test Xls; xlsx trong bộ nhớ; báo phần mất cụ thể |
 | 12a | Sửa: header/footer Excel quét theo vùng trái/giữa/phải, bỏ mã định dạng (lỗi từ #9) | F01 | Đã xong | `docs/plans/12a-header-footer-excel.md` | Index = 3 × slot + vùng |
-| 13 | Xóa metadata từng mục | F10 | Chưa làm | | |
+| 13 | Xóa metadata từng mục | F10 | Đã xong | `docs/plans/13-xoa-metadata.md` | 66 test Metadata; ảnh xem trước + nhật ký Excel luôn xóa; bỏ checkbox "Lịch sử sửa" |
 | 14 | Pipeline lô: BatchRunner song song (file + sheet), tiến độ, hủy; ApplyService (file tạm → đổi tên); ReportBuilder; kiểm chứng sau xuất; ProfileStore + settings JSON | F06, F08, F09, F20 | Chưa làm | | ADR-007, ADR-008 |
 | 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Chưa làm | | Icon file từ svgl.app |
 | 16 | Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn) | F05, F07 | Chưa làm | | Danh sách ảo hóa cho hàng chục nghìn dòng |
@@ -127,6 +127,13 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Tài liệu đã cập nhật: requirements F01, architecture §4, plan 12a.
 - Còn dở / nợ: #16 dựng chuỗi vị trí "Header trang lẻ · bên trái/giữa/phải" từ Index.
 
+### 2026-12-11 - #13 Xóa metadata từng mục
+- Đã làm: `Metadata/` - `MetadataCleaner.CleanAsync(stream, type, options)` chạy sau apply trên file xuất; `MetadataOptions` (tổng + 5 mục), `MetadataCategory`, `MetadataReport` (chỉ đếm); `PackagePropertiesCleaner` (core/app/custom/thumbnail, máy in), `DocxMetadataCleaner` (comment + part đi kèm, settings, rsid, docVars, template), `XlsxMetadataCleaner` + `XlsxCommentsCleaner` (revisions, absPath, note/threaded/persons, VML chỉ gỡ shape Note, bỏ ẩn sheet/dòng/cột), `AuthorAliases` ("Tác giả N"/"TGN"), `StreamingPartRewriter` (part lớn qua OpenXmlReader/Writer, buffer > 4 MB ra file tạm).
+- Quyết định: tên tác giả comment → Tác giả N; bỏ ẩn (không xóa); nhật ký Excel + ảnh xem trước luôn xóa kể cả tắt tổng; tiêu đề/ngày giờ/đường dẫn luôn xóa khi bật tổng; bỏ checkbox "Lịch sử sửa".
+- Kiểm tra: build 0 warning, format sạch, 66 test Metadata pass (~96%); validator không thêm lỗi; không còn tên/đường dẫn trong gói; quét lại 0 phát hiện; file gốc không đổi; Word/Excel thật mở file xuất không đòi sửa.
+- Tài liệu đã cập nhật: requirements F10, architecture §3 §4 §6, ui-design §5, mockups export/settings, plan 13 (mục 7).
+- Còn dở / nợ: #14 gọi `MetadataCleaner` sau apply, đưa `MetadataReport` vào báo cáo ("Thông tin ẩn đã xóa"), lưu `MetadataOptions` trong settings; #16 ghi chú "comment sẽ bị gỡ" khi mục Comment bật; #17 UI 5 checkbox + ghi chú luôn xóa; EXIF ảnh, `w:vanish`, `zeroHeight` chưa làm.
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
 
@@ -157,3 +164,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #11 Docx handler xong (Plan mode, 7 quyết định: chấp nhận mọi tracked changes, vị trí theo đoạn/bảng, nhúng giống xlsx, quy tắc cột/dòng cho bảng Word, quét thêm field code/alt text/SmartArt/biểu đồ/custom XML/glossary, run đầu, ngữ cảnh đoạn trên ≤ 50 ký tự; 2 sub-agent Sonnet đọc/ghi; commit) | - | #12 Xls handler |
 | 2026-12-11 | #12 Xls handler xong (Plan mode, 4 quyết định: giữ mọi thứ ExcelDataReader đọc được, báo phần mất cụ thể, giữ + quét header/footer, công thức thành giá trị; 2 sub-agent Sonnet; phát hiện lỗi mã định dạng header/footer từ #9; commit) | - | Quyết định đề xuất header/footer; #13 Xóa metadata |
 | 2026-12-11 | #12a Sửa header/footer Excel (Plan mode, 2 quyết định: quét theo vùng, giữ mã chữ mới vào phần đầu; sub-agent Sonnet; commit) | - | #13 Xóa metadata |
+| 2026-12-11 | #13 Xóa metadata xong (Plan mode, 6 quyết định: Tác giả N, bỏ ẩn, nhật ký Excel luôn xóa, 4 nhóm dấu vết luôn xóa, bỏ checkbox lịch sử, ảnh xem trước + nhật ký xóa cả khi tắt tổng; sub-agent Sonnet 2 đợt; kiểm tra Word/Excel thật; commit) | - | #14 Pipeline lô |

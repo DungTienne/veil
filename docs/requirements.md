@@ -185,6 +185,20 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 - Kết quả theo file: "Đã kiểm chứng - 0 phát hiện còn sót" hoặc "Còn N phát hiện" kèm nút mở duyệt lại.
 - Bật mặc định, tắt được trong Cài đặt. Lý do: công cụ redaction phổ biến (Acrobat) từng bị phát hiện để sót dữ liệu ẩn.
 
+#### F10 - Xóa thông tin ẩn (metadata) (người dùng chọn 2026-12-11, plan 13)
+- Chạy sau khi ghi file mới (`MetadataCleaner`), không đụng file gốc. Công tắc tổng "Xóa thông tin ẩn của file" + 5 mục chọn riêng:
+  - **Tác giả, người sửa cuối** (mặc định bật): người tạo/sửa cuối; nếu giữ comment, tên người viết comment/ghi chú ô/threaded comment đổi thành "Tác giả 1, 2..." (viết tắt TG1...), đánh số theo file, cùng tên → cùng số; chữ "Tên:" đầu ghi chú ô cũng đổi; `fileSharing` userName.
+  - **Công ty, người quản lý** (bật).
+  - **Comment và ghi chú ô** (bật): gỡ hẳn comment Word (kể cả dấu đánh dấu trong văn bản, people.xml), ghi chú ô, threaded comment, persons của Excel; form control trong VML được giữ.
+  - **Thuộc tính tùy chỉnh** (tắt): `custom.xml`, biến tài liệu Word (`docVars`).
+  - **Sheet và dòng/cột ẩn** (tắt): **bỏ ẩn** (sheet ẩn/rất ẩn, dòng, cột hiện ra; cột rộng 0 được đặt lại độ rộng mặc định); không xóa dữ liệu.
+- **Luôn xóa, kể cả khi tắt công tắc tổng** (chứa dữ liệu gốc chưa che): ảnh xem trước (thumbnail), nhật ký sửa của Excel (`xl/revisions`).
+- **Luôn xóa khi bật công tắc tổng** (không có checkbox, màn Xuất ghi chú): tiêu đề/chủ đề/từ khóa/mô tả/danh mục; ngày tạo/sửa/in, số lần lưu, thời gian sửa, rsid của Word, ngày giờ comment; đường dẫn file (`absPath`), template, HyperlinkBase, cài đặt máy in.
+- Tracked changes Word luôn được chấp nhận (F01, plan 11) nên không có mục "Lịch sử sửa" riêng.
+- .xls: file xuất là xlsx do Veil dựng nên không mang thuộc tính tài liệu cũ; vẫn áp mục bỏ ẩn.
+- Báo cáo: đếm số mục đã xóa theo nhóm (`MetadataReport`), không chứa giá trị.
+- Chưa làm: EXIF/GPS trong ảnh nhúng, chữ ẩn Word (`w:vanish`), tên view tùy chỉnh, `zeroHeight` (dòng ẩn mặc định).
+
 #### F06 - Xuất kết quả (xác nhận 2026-12-11 theo đề xuất)
 - **Nguyên tắc cốt lõi (người dùng nhấn mạnh 2026-12-11): file gốc không bao giờ bị sửa.** Mọi thao tác xóa/thay đổi chỉ áp dụng lên **file mới** được xuất ra; mặc định lưu `ten_file_cleaned.docx` cạnh file gốc hoặc thư mục người dùng chọn.
 - Giữ nguyên định dạng (font, màu, bảng, công thức không liên quan, độ rộng cột).
