@@ -66,6 +66,15 @@
 - Người dùng bật/tắt từng loại. (đề xuất - đã xác nhận 2026-12-11)
 - **Bộ quy tắc mặc định** (người dùng chọn 2026-12-11, theo mockup): bật cả 4 loại; SĐT và Email → mã giả nhất quán `[SĐT_001]`/`[EMAIL_001]`; CCCD và CMND → che toàn bộ.
 - Rủi ro nhận nhầm: mã đơn hàng, số hóa đơn, số tiền 9-12 chữ số... → cần F05 xem trước và F07 whitelist.
+- **Chính sách nhận diện** (người dùng chọn 2026-12-11, plan 03):
+  - Mức tin cậy theo độ chặt định dạng: Email luôn Cao. Di động đúng đầu số nhà mạng (032-039, 052/055/056/058/059, 070/076-079, 081-089, 09x): Cao. Máy bàn `02x`: Trung bình, có từ khóa thì Cao. CCCD đúng cấu trúc (mã tỉnh, giới tính/thế kỷ 0-3, năm sinh không ở tương lai): Cao, sai cấu trúc thì bỏ qua. CMND 9 số: Trung bình, có từ khóa thì Cao.
+  - Tổng đài `1900`/`1800` + 4 hoặc 6 số: phát hiện là SĐT, mức Trung bình (có từ khóa thì Cao). Số tổng đài của mình thì thêm vào allowlist.
+  - 9 chữ số (SĐT bị Excel làm mất số 0): chỉ xét khi **cả ô/đoạn** là đúng 9 số và đầu số di động hợp lệ. Có từ khóa CMND → CMND. Có từ khóa SĐT → SĐT mức Cao. Không có từ khóa → SĐT mức Trung bình. Chuỗi 9 số nằm giữa câu chỉ xét là CMND.
+  - Từ khóa ngữ cảnh: không phân biệt hoa/thường, không phân biệt dấu, khớp nguyên từ. Tìm trong 30 ký tự đứng trước giá trị và trong tiêu đề cột. Danh sách:
+    - SĐT: sđt, sdt, đt, điện thoại, di động, dđ, mobile, phone, tel, hotline, zalo, liên hệ.
+    - CCCD: cccd, căn cước, số định danh, định danh cá nhân.
+    - CMND: cmnd, chứng minh, cmt, số cm.
+  - CMND 12 số mẫu cũ (cùng cấu trúc CCCD) được báo là CCCD. CCCD/CMND chỉ bắt dãy số liền, không có dấu cách hay chấm xen giữa.
 
 #### F03 - Quy tắc do người dùng đặt
 Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp nhiều quy tắc:

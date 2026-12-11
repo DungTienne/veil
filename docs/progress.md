@@ -7,10 +7,10 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#2 xong; tiếp theo #3 |
+| 5. Code | Đang làm | #1-#3 xong; tiếp theo #4 |
 
 ## Bước tiếp theo
-1. Phần việc #3 (Detector có sẵn SĐT/Email/CCCD/CMND + mức tin cậy + từ khóa ngữ cảnh + allowlist chuẩn hóa theo F07) theo quy trình: Plan mode → hỏi quyết định nghiệp vụ (vd. danh sách từ khóa ngữ cảnh, khoảng cách tìm từ khóa, CMND 12 số mẫu cũ) → plan → duyệt → lưu `docs/plans/03-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
+1. Phần việc #4 (6 cách xử lý + PseudonymMap nhất quán, thứ tự xác định) theo quy trình: Plan mode → hỏi quyết định nghiệp vụ (vd. che một phần giữ mấy ký tự, định dạng mã giả `[SĐT_001]` khi vượt 999, dữ liệu giả sinh thế nào để lặp lại được, che email ra sao) → plan → duyệt → lưu `docs/plans/04-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -18,7 +18,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 |---|---|---|---|---|---|
 | 1 | Khởi tạo solution: git init, `.slnx`, Directory.Build/Packages.props, .editorconfig, .gitattributes, .gitignore; project Core, App (cửa sổ trống), Core.Tests; build 0 warning + test chạy | - | Đã xong | `docs/plans/01-khoi-tao-solution.md` | Ghi phiên bản package chính xác vào architecture.md |
 | 2 | Core model & interface: TextSegment, Location, Finding, Rule, Profile, IDocumentHandler, IDetector, IRedactionStrategy | - | Đã xong | `docs/plans/02-core-model-interface.md` | ADR-011 |
-| 3 | Detector có sẵn: SĐT (di động/bàn/+84/ô số), Email, CCCD, CMND + mức tin cậy + từ khóa ngữ cảnh + allowlist | F02, F07 | Chưa làm | | Bộ test ca đúng/ca dễ nhầm |
+| 3 | Detector có sẵn: SĐT (di động/bàn/+84/ô số), Email, CCCD, CMND + mức tin cậy + từ khóa ngữ cảnh + allowlist | F02, F07 | Đã xong | `docs/plans/03-detector-co-san.md` | 284 test |
 | 4 | 6 cách xử lý + PseudonymMap nhất quán, thứ tự xác định | F04 | Chưa làm | | |
 | 5 | Quy tắc riêng mức văn bản: Từ khóa/danh sách, Mẫu (#/A), Regex, Sau nhãn | F03 (a, b, e) | Chưa làm | | |
 | 6 | PlainText handler + pipeline quét/áp dụng trên chuỗi | F18 (lõi) | Chưa làm | | |
@@ -51,6 +51,12 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Tài liệu đã cập nhật: decisions (ADR-011), architecture §2 §4, requirements (F02, F03, F07), plan 02.
 - Còn dở / nợ: `PseudonymMap` rỗng (#4); Location cho Docx/Xlsx thêm ở #9/#11; JSON profile đang escape tiếng Việt, xử lý ở `ProfileStore` (#14); hành động "xóa dòng" của RowConditionRule chốt ở #10.
 
+### 2026-12-11 - #3 Detector có sẵn
+- Đã làm: `PhoneDetector` (di động theo đầu số nhà mạng, máy bàn 02x, tổng đài 1900/1800, ô 9 số mất số 0), `EmailDetector`, `CitizenIdDetector` (mã tỉnh, giới tính/thế kỷ, năm sinh), `LegacyIdDetector`; từ khóa ngữ cảnh không dấu, khớp nguyên từ, trong 30 ký tự + tiêu đề cột; `Allowlist` so khớp chuẩn hóa; `BuiltInDetectors.Create(rules)`.
+- Kiểm tra: build 0 warning, format sạch, 284 test Detection pass, độ phủ 98.7%.
+- Tài liệu đã cập nhật: requirements F02 (chính sách nhận diện), architecture §3, plan 03 (mục 6: các điểm lệch, nhận nhầm đã biết).
+- Còn dở / nợ: chưa ghép detector + allowlist trên cả tài liệu (pipeline #6); bỏ trùng giữa các detector khác loại để #6 làm; danh sách từ khóa chưa cho người dùng chỉnh.
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
 
@@ -70,3 +76,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #1 Khởi tạo solution xong (Plan mode → sub-agent Sonnet → kiểm tra → commit cc6f8c0); chuyển test sang Microsoft Testing Platform + coverlet.MTP | - | #2 Core model & interface |
 | 2026-12-11 | Thêm quy tắc người dùng: không bao giờ chạy toàn bộ test, chỉ phần mới/thay đổi/liên quan (conventions §6, CLAUDE.md); chỉnh #20 cho khớp | - | #2 Core model & interface |
 | 2026-12-11 | #2 Core model & interface xong (Plan mode, 4 quyết định, ADR-011, sub-agent Sonnet, đổi tên `Redaction` → `RedactionOptions`, commit) | - | #3 Detector có sẵn |
+| 2026-12-11 | #3 Detector có sẵn xong (Plan mode, 4 quyết định nghiệp vụ, sub-agent Sonnet, thử rồi bỏ quy tắc dấu ngăn cách, commit) | - | #4 Cách xử lý + PseudonymMap |

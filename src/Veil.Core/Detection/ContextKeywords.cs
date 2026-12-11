@@ -1,0 +1,85 @@
+namespace Veil.Core.Detection;
+
+/// <summary>
+/// A set of context keywords (for example "sđt" for phone numbers) used to raise a finding's confidence.
+/// Matching ignores case and diacritics and only accepts whole words.
+/// </summary>
+internal sealed class ContextKeywords
+{
+    // Characters before the match that are searched for a keyword. Wider windows start catching unrelated words.
+    private const int WindowLength = 30;
+
+    private readonly string[] _foldedKeywords;
+
+    private ContextKeywords(string[] keywords)
+    {
+        // Keywords are written with diacritics for readability and folded once here.
+        _foldedKeywords = new string[keywords.Length];
+        for (int i = 0; i < keywords.Length; i++)
+        {
+            _foldedKeywords[i] = TextNormalizer.Fold(keywords[i]);
+        }
+    }
+
+    /// <summary>Keywords that suggest a phone number.</summary>
+    public static ContextKeywords Phone { get; } = new(
+    [
+        "sđt", "sdt", "đt", "điện thoại", "di động", "dđ", "mobile", "phone", "tel", "hotline", "zalo", "liên hệ",
+    ]);
+
+    /// <summary>Keywords that suggest a 12-digit citizen identity number.</summary>
+    public static ContextKeywords CitizenId { get; } = new(
+    [
+        "cccd", "căn cước", "số định danh", "định danh cá nhân",
+    ]);
+
+    /// <summary>Keywords that suggest a 9-digit legacy identity number.</summary>
+    public static ContextKeywords LegacyId { get; } = new(
+    [
+        "cmnd", "chứng minh", "cmt", "số cm",
+    ]);
+
+    /// <summary>Checks the text just before a match and the segment context for a keyword.</summary>
+    /// <param name="segment">The segment that contains the match.</param>
+    /// <param name="matchStart">Start offset of the match in <see cref="Model.TextSegment.Text"/>.</param>
+    /// <returns><see langword="true"/> when a keyword is found.</returns>
+    public bool IsNear(Model.TextSegment segment, int matchStart)
+    {
+        int end = Math.Clamp(matchStart, 0, segment.Text.Length);
+        int start = Math.Max(0, end - WindowLength);
+        if (end > start && ContainsKeyword(TextNormalizer.Fold(segment.Text.AsSpan(start, end - start))))
+        {
+            return true;
+        }
+
+        return !string.IsNullOrEmpty(segment.Context) && ContainsKeyword(TextNormalizer.Fold(segment.Context));
+    }
+
+    private bool ContainsKeyword(string foldedText)
+    {
+        foreach (string keyword in _foldedKeywords)
+        {
+            int from = 0;
+            while (from < foldedText.Length)
+            {
+                int index = foldedText.IndexOf(keyword, from, StringComparison.Ordinal);
+                if (index < 0)
+                {
+                    break;
+                }
+
+                int after = index + keyword.Length;
+                bool startsWord = index == 0 || !char.IsLetterOrDigit(foldedText[index - 1]);
+                bool endsWord = after >= foldedText.Length || !char.IsLetterOrDigit(foldedText[after]);
+                if (startsWord && endsWord)
+                {
+                    return true;
+                }
+
+                from = index + 1;
+            }
+        }
+
+        return false;
+    }
+}
