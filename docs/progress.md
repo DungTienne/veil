@@ -7,10 +7,11 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#13, #12a xong (**mốc dùng thử sớm** đạt); tiếp theo #14 |
+| 5. Code | Đang làm | #1-#14, #12a xong (**mốc dùng thử sớm** đạt); tiếp theo #15 |
 
 ## Bước tiếp theo
-1. Phần việc #14 (Pipeline lô: BatchRunner, ApplyService, ReportBuilder, F20, ProfileStore + settings) theo quy trình: Plan mode → hỏi quyết định → plan → duyệt → lưu `docs/plans/14-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu. Gom các nợ #9-#13 ghi ở mục Đã xong (bỏ `output` khi apply lỗi, `<ten>_cleaned.xlsx` cho .xls, đưa `DocxApplyReport`/`XlsLostContent`/`MetadataReport` vào báo cáo, gọi `MetadataCleaner` sau apply, lưu `MetadataOptions`).
+1. Phần việc #15 (Màn Làm sạch file: trống + đang quét) theo quy trình: Plan mode → hỏi quyết định → plan → duyệt → lưu `docs/plans/15-...md` → sub-agent Sonnet → kiểm tra (agent-desktop headless) → cập nhật tài liệu. Dùng `BatchRunner.ScanAsync` + `PauseGate` + `ScanProgress`, `ProfileStore`/`SettingsStore` (đã đăng ký DI qua `AddVeilCore`); icon file từ svgl.app; cần thêm `IFilePickerService` (chọn file/thư mục) và kéo thả.
+2. Kiểm tra lỗi cũ trong log: exception ở `PasteTextViewModel.CopyAsync` (từ một phiên chạy trước; nợ #8 "Sao chép chưa kiểm tra trên app thật").
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -30,7 +31,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 12 | Xls handler: đọc ExcelDataReader → ghi xlsx | F01 | Đã xong | `docs/plans/12-xls-handler.md` | 189 test Xls; xlsx trong bộ nhớ; báo phần mất cụ thể |
 | 12a | Sửa: header/footer Excel quét theo vùng trái/giữa/phải, bỏ mã định dạng (lỗi từ #9) | F01 | Đã xong | `docs/plans/12a-header-footer-excel.md` | Index = 3 × slot + vùng |
 | 13 | Xóa metadata từng mục | F10 | Đã xong | `docs/plans/13-xoa-metadata.md` | 66 test Metadata; ảnh xem trước + nhật ký Excel luôn xóa; bỏ checkbox "Lịch sử sửa" |
-| 14 | Pipeline lô: BatchRunner song song (file + sheet), tiến độ, hủy; ApplyService (file tạm → đổi tên); ReportBuilder; kiểm chứng sau xuất; ProfileStore + settings JSON | F06, F08, F09, F20 | Chưa làm | | ADR-007, ADR-008 |
+| 14 | Pipeline lô: BatchRunner song song (file + sheet), tiến độ, hủy; ApplyService (file tạm → đổi tên); ReportBuilder; kiểm chứng sau xuất; ProfileStore + settings JSON | F06, F08, F09, F20 | Đã xong | `docs/plans/14-pipeline-lo.md` | 497 test liên quan; báo cáo xlsx |
 | 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Chưa làm | | Icon file từ svgl.app |
 | 16 | Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn) | F05, F07 | Chưa làm | | Danh sách ảo hóa cho hàng chục nghìn dòng |
 | 17 | Màn Xuất & báo cáo | F06, F10, F20 | Chưa làm | | |
@@ -134,6 +135,16 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Tài liệu đã cập nhật: requirements F10, architecture §3 §4 §6, ui-design §5, mockups export/settings, plan 13 (mục 7).
 - Còn dở / nợ: #14 gọi `MetadataCleaner` sau apply, đưa `MetadataReport` vào báo cáo ("Thông tin ẩn đã xóa"), lưu `MetadataOptions` trong settings; #16 ghi chú "comment sẽ bị gỡ" khi mục Comment bật; #17 UI 5 checkbox + ghi chú luôn xóa; EXIF ảnh, `w:vanish`, `zeroHeight` chưa làm.
 
+### 2026-12-11 - #14 Pipeline lô
+- Đã làm (4 đợt):
+  - `Profiles/`: `AppSettings` + `SettingsStore`, `ProfileStore` (list/load/save/rename/delete/import/export/khôi phục Mặc định), ghi nguyên tử, JSON tiếng Việt không escape.
+  - `Pipeline/`: `BatchRunner` (N file song song, sheet xlsx song song với giới hạn chung, `PauseGate`, hủy không ném, `FileStamp`, `SheetsWithoutHeader`, `XlsLost`); `ApplyService` (mã giả cả lô trên 1 luồng theo thứ tự file → vị trí, `OutputPathResolver` với `Veil_cleaned` + thêm số, file tạm ẩn → `MetadataCleaner` → F20 → đổi tên, xóa file tạm khi lỗi/hủy, `SourceChanged`); `ReportBuilder` + `ReportWriter` (xlsx 3 sheet, streaming) + `IReportText`.
+  - App: `AddVeilCore` đăng ký dịch vụ Core, `ReportText` (140 khóa resx).
+- Quyết định: thư mục con `Veil_cleaned`; trùng tên thêm số; F20 tách giá trị đã bỏ qua; báo cáo xlsx luôn có sheet Vị trí; hủy xuất giữ file đã xong; gốc đổi sau quét → báo quét lại; "Mặc định" sửa được + khôi phục.
+- Kiểm tra: build 0 warning, format sạch, test liên quan pass (Profiles 123, BatchRunner/PauseGate/XlsxHandlerExtract 97, ApplyService/OutputPathResolver 51, Report 30, App 196); hash file gốc không đổi; báo cáo không chứa giá trị gốc/mã giả; app khởi động bình thường.
+- Tài liệu đã cập nhật: requirements (F06, F09, F20, Profile), architecture (§1, §3, §4, §6, §7), decisions (ADR-006), ui-design §5, plan 14 (mục 6).
+- Còn dở / nợ: #15-#17 nối UI vào `BatchRunner`/`ApplyService`/`ReportWriter`; #18 `ProfileStore` + chuỗi lỗi `ProfileErrorCode`; #19 `SettingsStore` (theme hiện chưa đọc từ settings); `Random` dùng chung trong `ApplyService`; hiển thị chữ bị xóa docx "sẽ bị gỡ" (#16).
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
 
@@ -165,3 +176,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #12 Xls handler xong (Plan mode, 4 quyết định: giữ mọi thứ ExcelDataReader đọc được, báo phần mất cụ thể, giữ + quét header/footer, công thức thành giá trị; 2 sub-agent Sonnet; phát hiện lỗi mã định dạng header/footer từ #9; commit) | - | Quyết định đề xuất header/footer; #13 Xóa metadata |
 | 2026-12-11 | #12a Sửa header/footer Excel (Plan mode, 2 quyết định: quét theo vùng, giữ mã chữ mới vào phần đầu; sub-agent Sonnet; commit) | - | #13 Xóa metadata |
 | 2026-12-11 | #13 Xóa metadata xong (Plan mode, 6 quyết định: Tác giả N, bỏ ẩn, nhật ký Excel luôn xóa, 4 nhóm dấu vết luôn xóa, bỏ checkbox lịch sử, ảnh xem trước + nhật ký xóa cả khi tắt tổng; sub-agent Sonnet 2 đợt; kiểm tra Word/Excel thật; commit) | - | #14 Pipeline lô |
+| 2026-12-11 | #14 Pipeline lô xong (Plan mode, 8 quyết định: Veil_cleaned, thêm số, F20 tách bỏ qua, báo cáo xlsx + sheet Vị trí, hủy giữ file xong, gốc đổi → quét lại, Mặc định sửa được; 4 đợt sub-agent Sonnet, commit từng đợt) | - | #15 Màn Làm sạch file |

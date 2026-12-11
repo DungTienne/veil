@@ -27,6 +27,7 @@
 | Fluent UI System Icons (MIT) | Icon giao diện (path geometry) (ADR-009) | Khởi tạo App |
 | Microsoft.Extensions.Hosting 10.0.16 (giữ dòng 10, không dùng 11.x) | Generic Host: DI, logging, cấu hình cho App (theo skill desktop-mvvm). Người dùng đồng ý 2026-12-11 | Khởi tạo project |
 | Serilog.Extensions.Hosting 10.0.0 + Serilog.Sinks.File 8.0.0 | Ghi log ra file theo ngày, giữ 7 file, cấu hình bằng code (ADR-012) | #7 App shell |
+| Microsoft.Extensions.Logging.Abstractions 10.0.16 | `ILogger<T>` trong Core (BatchRunner, ApplyService, stores), cùng dòng với Hosting | #14 Pipeline lô |
 
 ### Skills cho stack
 Cài **trong dự án** (`.claude/skills/`) ngày 2026-12-11. Tài liệu dự án luôn được ưu tiên hơn hướng dẫn của skill. Cài lại: chạy lệnh trong cột "Lệnh cài" tại thư mục gốc repo.
@@ -97,8 +98,8 @@ clean-private-data/
 │   │   ├── Detection/             # IDetector, Phone/Email/CitizenId/LegacyIdDetector, BuiltInDetectors, Allowlist, ContextKeywords; quy tắc riêng: Keyword/Pattern/LabelDetector, Column/RowConditionDetector (xlsx, HeaderMatcher), CustomRuleDetectors, CustomRuleValidator, ComposedText (khớp văn bản tổ hợp)
 │   │   ├── Redaction/             # IRedactionStrategy + strategies, PseudonymMap
 │   │   ├── Metadata/              # F10: MetadataCleaner (sau apply, trên stream file xuất), MetadataOptions, MetadataReport, PackagePropertiesCleaner, Docx/XlsxMetadataCleaner, AuthorAliases, StreamingPartRewriter (lọc part lớn bằng OpenXmlReader/Writer)
-│   │   ├── Pipeline/              # Scanner (detector + chồng lấn + ngoại lệ), EditBuilder, TextCleaner (F18); sau: ApplyService, BatchRunner, ReportBuilder
-│   │   └── Profiles/              # ProfileStore (JSON)
+│   │   ├── Pipeline/              # Scanner (detector + chồng lấn + ngoại lệ), EditBuilder, TextCleaner (F18); BatchRunner (quét lô song song, PauseGate, ScanJob/FileScanResult/FileStamp), ApplyService (xuất + metadata + F20, OutputPathResolver, ExportRequest/ExportResult), ReportBuilder + ReportWriter (báo cáo xlsx, chuỗi qua IReportText)
+│   │   └── Profiles/              # ProfileStore, SettingsStore + AppSettings (JSON, ghi nguyên tử qua AtomicFile, tiếng Việt không escape)
 │   └── Veil.App/      # Avalonia: Views/ (+Converters/, Behaviors/, Controls/), ViewModels/, Services/ (IThemeService, IClipboardService, INavigationService, SafeExceptionEnricher), Resources/ (Strings.resx, Tokens/Typography/Icons/NavRail/Components.axaml), Assets/Fonts/
 ├── tests/
 │   ├── Veil.Core.Tests/
@@ -117,12 +118,14 @@ Sau MVP: `src/Veil.Cli/` (F17), `Core/Compare/` (Phase 2), `Documents/Pptx|Pdf` 
 | `Finding` | record bất biến: Location, Start, Length, Kind (Phone/Email/CitizenId/LegacyId/Custom), Value, Confidence (Medium/High), RuleId?. `ToString()` che Value. Trạng thái duyệt nằm ở tầng duyệt, Id do pipeline gán (ADR-011) |
 | `TextEdit` | Location, Start, Length, Replacement - một thay thế đã duyệt gửi cho `ApplyAsync` |
 | `Rule` | abstract record đa hình (JSON `"type"`): Id, Name, Enabled, Redaction (`RedactionOptions`: Method + Label?). Con: `BuiltInRule`(Kind), `KeywordRule`(Values, CaseSensitive=false, WholeWord=true), `PatternRule`(Pattern, IsRegex), `ColumnRule`(HeaderContains), `RowConditionRule`(ColumnHeader, Value), `LabelRule`(Labels, End, WordCount) |
-| `Profile` | SchemaVersion, Name, Rules, Allowlist (`AllowlistEntry`: Value, Note?). Mặc định: `DefaultProfile.Create(name)`. Lưu JSON (`ProfileJsonContext`, source-gen) tại `%APPDATA%\Veil\profiles\`. Tùy chọn xuất thêm ở #14 |
-| `MetadataOptions` | Enabled (công tắc tổng), Authors, CompanyManager, Comments, CustomProperties, UnhideSheets; `Default` = bật tổng + 3 mục đầu (F10). Lưu trong settings ở #14/#19 |
+| `Profile` | SchemaVersion, Name, Rules, Allowlist (`AllowlistEntry`: Value, Note?). Mặc định: `DefaultProfile.Create(name)`. Lưu JSON (`ProfileJsonContext`, source-gen) tại `%APPDATA%\Veil\profiles\` qua `ProfileStore` (khớp theo Name trong file, không phân biệt hoa/thường; lỗi dự kiến trả `ProfileErrorCode`) |
+| `MetadataOptions` | Enabled (công tắc tổng), Authors, CompanyManager, Comments, CustomProperties, UnhideSheets; `Default` = bật tổng + 3 mục đầu (F10). Lưu trong `AppSettings.Metadata` |
 | `MetadataReport` | số mục đã xóa theo `MetadataCategory` (Authors, CompanyManager, Comments, CustomProperties, HiddenSheets, Thumbnail, RevisionLog, DocumentInfo, Paths, DatesAndHistory) + Total; không chứa giá trị |
 | `PseudonymMap` | (nhãn, giá trị chuẩn hóa `ValueKey`) → mã giả (`[SĐT_001]`) và (loại, giá trị) → dữ liệu giả; dùng chung cho cả lô, gán trên một luồng theo thứ tự file → vị trí (không an toàn đa luồng); `IsGenerated` cho F20; chỉ tồn tại trong bộ nhớ (MVP). Strategy tạo qua `RedactionStrategies.Create(RedactionOptions)` |
-| `Job` | danh sách file, Profile, trạng thái từng file, Report |
-| `Report` | đếm theo loại × file, lỗi; **không chứa giá trị gốc** |
+| `AppSettings` | Theme, MaxParallelFiles (null = min(CPU-1, 4)), OutputFolder (`Veil_cleaned` cạnh gốc / cạnh gốc / tùy chọn) + CustomOutputFolder, FileNameSuffix `_cleaned`, VerifyAfterExport, Metadata, HideValuesInReview, LastProfileName |
+| `ScanJob` / `FileScanResult` | kết quả quét lô: Profile, từng file (Path, Source?, `FileStamp`, trạng thái, mã lỗi, Findings theo thứ tự xác định, sheet, sheet không có dòng tiêu đề, `XlsLostContent`), quy tắc lỗi, regex quá giờ. In ra không lộ giá trị |
+| `ExportRequest` / `ExportResult` | đầu vào xuất (file + finding đã duyệt + `ExportOptions`) / kết quả từng file (`FileExportResult`: đường dẫn đích, số thay, số bỏ qua, `Verification` (Clean/Remaining + SkippedFound), `MetadataReport`, báo cáo handler) |
+| `JobReport` / `FileReport` / `ReportLocation` / `ReportWarning` | báo cáo (F06): đếm theo loại × file, giá trị khác nhau, cảnh báo, vị trí từng chỗ thay; **không chứa giá trị gốc hay giá trị mới** |
 
 ## 5. API
 Không có API mạng (app offline). Ranh giới giữa App và Core là các interface ở mục 2.
@@ -135,7 +138,8 @@ Không có API mạng (app offline). Ranh giới giữa App và Core là các in
 4. `TextSegment` → các detector → `Finding`; lọc whitelist (F07); gom nhóm theo giá trị để hiển thị (F05).
 5. Người dùng duyệt. Kết quả gửi về Core dạng danh sách edit đã duyệt.
 6. `ApplyService`: gán mã giả theo **thứ tự xác định** (thứ tự file → vị trí) để kết quả lặp lại được; handler ghi file mới vào file tạm cùng thư mục đích, xong mới đổi tên thành `<ten>_cleaned.<ext>` (ghi tuần tự trong 1 file). Sau khi handler ghi xong, `MetadataCleaner.CleanAsync(stream, type, options)` xóa metadata (F10) trên chính file tạm (ảnh xem trước + nhật ký sửa Excel luôn xóa).
-7. Xuất báo cáo (F06).
+7. F20: nếu bật, quét lại file tạm bằng cùng profile (bỏ giá trị Veil sinh qua `PseudonymMap.IsGenerated`); giá trị người dùng đã bỏ qua đếm riêng. Rồi `File.Move` sang tên thật (trùng → thêm số).
+8. `ReportBuilder` → `JobReport`; `ReportWriter` ghi xlsx (3 sheet) khi người dùng bấm Lưu báo cáo; chuỗi do App cấp qua `IReportText` (`ReportText`, Strings.resx). App đăng ký mọi dịch vụ Core bằng `AddVeilCore` (`Services/ServiceCollectionExtensions.cs`).
 
 **Dán văn bản (F18):** `TextCleaner` (một instance mỗi phiên, giữ `PseudonymMap` tới khi "Bắt đầu lại") tách văn bản theo dòng (`PlainTextDocument`, dùng chung với `PlainTextHandler`) → `Scanner` → `EditBuilder` → văn bản sạch + vị trí các chỗ thay để tô màu → copy ra clipboard. Không có bước duyệt.
 
@@ -147,7 +151,7 @@ Không có API mạng (app offline). Ranh giới giữa App và Core là các in
 ## 7. Môi trường & cấu hình
 | Mục | Vị trí | Ghi chú |
 |---|---|---|
-| Cài đặt app | `%APPDATA%\Veil\settings.json` | số luồng, thư mục xuất mặc định, ngôn ngữ |
+| Cài đặt app | `%APPDATA%\Veil\settings.json` | `AppSettings`: theme, số luồng, thư mục xuất, hậu tố, kiểm chứng, metadata, ẩn giá trị khi duyệt, bộ quy tắc gần nhất. File hỏng/phiên bản lạ → mặc định |
 | Profile | `%APPDATA%\Veil\profiles\*.json` | chia sẻ được |
 | Log | `%LOCALAPPDATA%\Veil\logs\` | chỉ log sự kiện/lỗi, **không log giá trị nhạy cảm** |
 

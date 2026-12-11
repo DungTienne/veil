@@ -176,7 +176,7 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
   - Đọc file theo kiểu streaming/tiết kiệm bộ nhớ, không nạp toàn bộ định dạng khi chỉ cần quét.
   - Màn hình duyệt phải chịu được **hàng chục nghìn kết quả**: danh sách ảo (virtualized), lọc theo loại/sheet/độ tin cậy, **gom nhóm theo giá trị** (1 SĐT xuất hiện 500 lần = 1 dòng duyệt).
 - Song song **theo file**: hàng đợi nhiều file, chạy N file cùng lúc (N mặc định = số nhân CPU - 1, tối đa 4; cho chỉnh trong cài đặt). Mỗi file xử lý độc lập nên 1 file lỗi không làm hỏng file khác.
-- Giao diện không bị treo khi đang quét (quét chạy nền), có thanh tiến độ theo file và theo sheet, nút **Hủy**.
+- Giao diện không bị treo khi đang quét (quét chạy nền), có thanh tiến độ theo file và theo sheet (xlsx), nút **Tạm dừng** và **Hủy**. Hủy khi quét: file đã quét xong giữ kết quả, file còn lại "Đã hủy" (plan 14).
 - Xem trước khi chạy nhiều file: bảng tổng hợp theo file (số phát hiện theo loại) → bấm vào file để duyệt chi tiết, hoặc "Duyệt tất cả" cho kết quả độ tin cậy cao.
 - Bộ quy tắc và cách xử lý áp dụng chung cho cả lô; mã giả nhất quán (`[SĐT_001]`) dùng chung cho cả lô để cùng 1 số ở nhiều file ra cùng mã.
 
@@ -184,6 +184,7 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 - Sau khi ghi file mới, Veil quét lại file đó bằng cùng profile (bỏ qua các giá trị trong allowlist và các mã/nhãn do chính Veil chèn vào).
 - Kết quả theo file: "Đã kiểm chứng - 0 phát hiện còn sót" hoặc "Còn N phát hiện" kèm nút mở duyệt lại.
 - Bật mặc định, tắt được trong Cài đặt. Lý do: công cụ redaction phổ biến (Acrobat) từng bị phát hiện để sót dữ liệu ẩn.
+- (người dùng chọn 2026-12-11, plan 14) Giá trị người dùng đã cố ý bỏ qua ở màn Duyệt được **đếm riêng** ("0 phát hiện còn sót · 2 giá trị bạn đã bỏ qua"); chỉ phần sót thật mới là cảnh báo. Kiểm chứng chạy trên file tạm trước khi đổi tên; còn sót thì file vẫn được lưu.
 
 #### F10 - Xóa thông tin ẩn (metadata) (người dùng chọn 2026-12-11, plan 13)
 - Chạy sau khi ghi file mới (`MetadataCleaner`), không đụng file gốc. Công tắc tổng "Xóa thông tin ẩn của file" + 5 mục chọn riêng:
@@ -200,14 +201,16 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 - Chưa làm: EXIF/GPS trong ảnh nhúng, chữ ẩn Word (`w:vanish`), tên view tùy chỉnh, `zeroHeight` (dòng ẩn mặc định).
 
 #### F06 - Xuất kết quả (xác nhận 2026-12-11 theo đề xuất)
-- **Nguyên tắc cốt lõi (người dùng nhấn mạnh 2026-12-11): file gốc không bao giờ bị sửa.** Mọi thao tác xóa/thay đổi chỉ áp dụng lên **file mới** được xuất ra; mặc định lưu `ten_file_cleaned.docx` cạnh file gốc hoặc thư mục người dùng chọn.
+- **Nguyên tắc cốt lõi (người dùng nhấn mạnh 2026-12-11): file gốc không bao giờ bị sửa.** Mọi thao tác xóa/thay đổi chỉ áp dụng lên **file mới** được xuất ra; mặc định lưu `ten_file_cleaned.docx` trong **thư mục con `Veil_cleaned` cạnh file gốc**; chọn được "cùng thư mục file gốc" hoặc thư mục tùy chọn; hậu tố `_cleaned` chỉnh được (người dùng chọn 2026-12-11, plan 14).
+- (plan 14) Tên đích đã tồn tại hoặc trùng trong lô → **tự thêm số** `ten_cleaned (2).docx`, không bao giờ ghi đè. `.xls` → `ten_cleaned.xlsx`. Ghi vào file tạm cùng thư mục rồi mới đổi tên; lỗi/hủy thì xóa file tạm. File gốc bị sửa sau khi quét → báo lỗi "hãy quét lại" cho file đó. Hủy khi đang xuất: giữ file đã xuất xong.
 - Giữ nguyên định dạng (font, màu, bảng, công thức không liên quan, độ rộng cột).
 - Báo cáo tóm tắt: số lượng theo loại, theo file. Báo cáo **không chứa giá trị gốc** (nếu không thì báo cáo lại thành file nhạy cảm).
+- (người dùng chọn 2026-12-11, plan 14) "Lưu báo cáo" ghi file **Excel .xlsx**, 3 sheet: Tóm tắt, Từng file, **Vị trí** (luôn kèm: file, vị trí, loại, quy tắc theo mã, cách xử lý; không có giá trị gốc/giá trị mới). Kèm cảnh báo: quy tắc không hợp lệ, regex quá giờ, sheet không thấy dòng tiêu đề, phần bị mất khi chuyển .xls, tracked changes/đối tượng nhúng/pivot/biểu đồ được xử lý.
 
 ## 4. Đối tượng dữ liệu chính (đề xuất - đã xác nhận 2026-12-11)
 - **Tài liệu (Document)**: đường dẫn, loại file, trạng thái xử lý.
 - **Quy tắc (Rule)**: loại (có sẵn/từ khóa/pattern/cột/điều kiện), bật/tắt, cách xử lý.
-- **Bộ quy tắc (Profile)**: tên, tập Rule, whitelist. Lưu thành file để chia sẻ cho đồng nghiệp.
+- **Bộ quy tắc (Profile)**: tên, tập Rule, whitelist. Lưu thành file để chia sẻ cho đồng nghiệp. (plan 14) Tên không phân biệt hoa/thường; nhập trùng tên → "Tên (2)"; file của phiên bản mới hơn bị từ chối. Bộ "Mặc định" sửa được, có khôi phục; xóa hết thì tự tạo lại.
 - **Kết quả phát hiện (Finding)**: tài liệu, vị trí, loại, giá trị, mức tin cậy, được duyệt hay không.
 - **Phiên xử lý (Job)**: danh sách tài liệu, profile dùng, thời gian, báo cáo.
 

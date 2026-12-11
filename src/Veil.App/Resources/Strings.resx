@@ -228,4 +228,564 @@
     <value>nếu cần.</value>
     <comment>Reminder text after the link to the rules page.</comment>
   </data>
+  <data name="Report_SummarySheet_Name" xml:space="preserve">
+    <value>Tóm tắt</value>
+    <comment>Report: name of the summary sheet (at most 31 characters).</comment>
+  </data>
+  <data name="Report_FilesSheet_Name" xml:space="preserve">
+    <value>Từng file</value>
+    <comment>Report: name of the per-file sheet (at most 31 characters).</comment>
+  </data>
+  <data name="Report_LocationsSheet_Name" xml:space="preserve">
+    <value>Vị trí</value>
+    <comment>Report: name of the places sheet (at most 31 characters).</comment>
+  </data>
+  <data name="Report_Title_Text" xml:space="preserve">
+    <value>Báo cáo làm sạch dữ liệu</value>
+    <comment>Report: title at the top of the summary sheet.</comment>
+  </data>
+  <data name="Report_CreatedAt_Label" xml:space="preserve">
+    <value>Thời điểm tạo báo cáo</value>
+    <comment>Report summary row.</comment>
+  </data>
+  <data name="Report_Profile_Label" xml:space="preserve">
+    <value>Bộ quy tắc</value>
+    <comment>Report summary row.</comment>
+  </data>
+  <data name="Report_Duration_Label" xml:space="preserve">
+    <value>Thời gian xử lý (giây)</value>
+    <comment>Report summary row.</comment>
+  </data>
+  <data name="Report_FileCount_Label" xml:space="preserve">
+    <value>Số file</value>
+    <comment>Report summary row.</comment>
+  </data>
+  <data name="Report_ExportedCount_Label" xml:space="preserve">
+    <value>Số file đã xuất</value>
+    <comment>Report summary row.</comment>
+  </data>
+  <data name="Report_FailedCount_Label" xml:space="preserve">
+    <value>Số file lỗi</value>
+    <comment>Report summary row.</comment>
+  </data>
+  <data name="Report_CancelledCount_Label" xml:space="preserve">
+    <value>Số file đã hủy</value>
+    <comment>Report summary row.</comment>
+  </data>
+  <data name="Report_DistinctValues_Label" xml:space="preserve">
+    <value>Số giá trị đã xử lý (không trùng)</value>
+    <comment>Report summary row and column.</comment>
+  </data>
+  <data name="Report_Replacements_Label" xml:space="preserve">
+    <value>Số lần thay thế</value>
+    <comment>Report summary row and column.</comment>
+  </data>
+  <data name="Report_MetadataRemoved_Label" xml:space="preserve">
+    <value>Thông tin ẩn đã xóa</value>
+    <comment>Report summary row.</comment>
+  </data>
+  <data name="Report_KindSection_Title" xml:space="preserve">
+    <value>Theo loại dữ liệu</value>
+    <comment>Report summary section title.</comment>
+  </data>
+  <data name="Report_MetadataSection_Title" xml:space="preserve">
+    <value>Thông tin ẩn đã xóa theo nhóm</value>
+    <comment>Report summary section title.</comment>
+  </data>
+  <data name="Report_WarningSection_Title" xml:space="preserve">
+    <value>Cảnh báo</value>
+    <comment>Report summary section title.</comment>
+  </data>
+  <data name="Report_Kind_Header" xml:space="preserve">
+    <value>Loại dữ liệu</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Category_Header" xml:space="preserve">
+    <value>Nhóm</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Count_Header" xml:space="preserve">
+    <value>Số lượng</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_SourceFile_Header" xml:space="preserve">
+    <value>File gốc</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_NewFile_Header" xml:space="preserve">
+    <value>File mới</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_FileType_Header" xml:space="preserve">
+    <value>Loại file</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Status_Header" xml:space="preserve">
+    <value>Trạng thái</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Error_Header" xml:space="preserve">
+    <value>Lỗi</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Skipped_Header" xml:space="preserve">
+    <value>Giữ nguyên (đã bỏ qua)</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Allowed_Header" xml:space="preserve">
+    <value>Thuộc danh sách ngoại lệ</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Verification_Header" xml:space="preserve">
+    <value>Kiểm tra lại</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Remaining_Header" xml:space="preserve">
+    <value>Còn sót</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_SkippedFound_Header" xml:space="preserve">
+    <value>Giá trị đã bỏ qua</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_MetadataTotal_Header" xml:space="preserve">
+    <value>Thông tin ẩn đã xóa</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Size_Header" xml:space="preserve">
+    <value>Dung lượng (KB)</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_FileWarnings_Header" xml:space="preserve">
+    <value>Cảnh báo</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_File_Header" xml:space="preserve">
+    <value>File</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Location_Header" xml:space="preserve">
+    <value>Vị trí</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Rule_Header" xml:space="preserve">
+    <value>Quy tắc</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_Method_Header" xml:space="preserve">
+    <value>Cách xử lý</value>
+    <comment>Report column header.</comment>
+  </data>
+  <data name="Report_FileType_Docx_Text" xml:space="preserve">
+    <value>Word (.docx)</value>
+    <comment>Report: type of file.</comment>
+  </data>
+  <data name="Report_FileType_Xlsx_Text" xml:space="preserve">
+    <value>Excel (.xlsx)</value>
+    <comment>Report: type of file.</comment>
+  </data>
+  <data name="Report_FileType_Xls_Text" xml:space="preserve">
+    <value>Excel cũ (.xls)</value>
+    <comment>Report: type of file.</comment>
+  </data>
+  <data name="Report_FileType_PlainText_Text" xml:space="preserve">
+    <value>Văn bản</value>
+    <comment>Report: type of file.</comment>
+  </data>
+  <data name="Report_Status_Exported_Text" xml:space="preserve">
+    <value>Đã xuất</value>
+    <comment>Report: how the export of a file ended.</comment>
+  </data>
+  <data name="Report_Status_Failed_Text" xml:space="preserve">
+    <value>Lỗi</value>
+    <comment>Report: how the export of a file ended.</comment>
+  </data>
+  <data name="Report_Status_Cancelled_Text" xml:space="preserve">
+    <value>Đã hủy</value>
+    <comment>Report: how the export of a file ended.</comment>
+  </data>
+  <data name="Report_Status_Skipped_Text" xml:space="preserve">
+    <value>Không xuất (quét không xong)</value>
+    <comment>Report: how the export of a file ended.</comment>
+  </data>
+  <data name="Report_Error_PasswordProtected_Text" xml:space="preserve">
+    <value>File có mật khẩu</value>
+    <comment>Report: why a file was not exported.</comment>
+  </data>
+  <data name="Report_Error_Locked_Text" xml:space="preserve">
+    <value>File đang được chương trình khác mở</value>
+    <comment>Report: why a file was not exported.</comment>
+  </data>
+  <data name="Report_Error_Corrupted_Text" xml:space="preserve">
+    <value>File bị hỏng hoặc không đọc được</value>
+    <comment>Report: why a file was not exported.</comment>
+  </data>
+  <data name="Report_Error_UnsupportedFormat_Text" xml:space="preserve">
+    <value>Định dạng file không được hỗ trợ</value>
+    <comment>Report: why a file was not exported.</comment>
+  </data>
+  <data name="Report_Error_OutputNotWritable_Text" xml:space="preserve">
+    <value>Không ghi được vào thư mục đích</value>
+    <comment>Report: why a file was not exported.</comment>
+  </data>
+  <data name="Report_Error_Cancelled_Text" xml:space="preserve">
+    <value>Đã hủy</value>
+    <comment>Report: why a file was not exported.</comment>
+  </data>
+  <data name="Report_Error_NotFound_Text" xml:space="preserve">
+    <value>Không tìm thấy file</value>
+    <comment>Report: why a file was not exported.</comment>
+  </data>
+  <data name="Report_Error_SourceChanged_Text" xml:space="preserve">
+    <value>File gốc đã thay đổi sau khi quét, hãy quét lại</value>
+    <comment>Report: why a file was not exported.</comment>
+  </data>
+  <data name="Report_Error_OutputSameAsSource_Text" xml:space="preserve">
+    <value>Đường dẫn file mới trùng với file gốc</value>
+    <comment>Report: why a file was not exported.</comment>
+  </data>
+  <data name="Report_Verification_NotRun_Text" xml:space="preserve">
+    <value>Không kiểm tra</value>
+    <comment>Report: result of the check of a new file.</comment>
+  </data>
+  <data name="Report_Verification_Clean_Text" xml:space="preserve">
+    <value>Sạch</value>
+    <comment>Report: result of the check of a new file.</comment>
+  </data>
+  <data name="Report_Verification_Remaining_Text" xml:space="preserve">
+    <value>Còn sót dữ liệu</value>
+    <comment>Report: result of the check of a new file.</comment>
+  </data>
+  <data name="Report_Metadata_Authors_Text" xml:space="preserve">
+    <value>Tác giả và người sửa</value>
+    <comment>Report: group of hidden information.</comment>
+  </data>
+  <data name="Report_Metadata_CompanyManager_Text" xml:space="preserve">
+    <value>Công ty, người quản lý</value>
+    <comment>Report: group of hidden information.</comment>
+  </data>
+  <data name="Report_Metadata_Comments_Text" xml:space="preserve">
+    <value>Bình luận và ghi chú</value>
+    <comment>Report: group of hidden information.</comment>
+  </data>
+  <data name="Report_Metadata_CustomProperties_Text" xml:space="preserve">
+    <value>Thuộc tính tùy chỉnh</value>
+    <comment>Report: group of hidden information.</comment>
+  </data>
+  <data name="Report_Metadata_HiddenSheets_Text" xml:space="preserve">
+    <value>Sheet, hàng, cột bị ẩn</value>
+    <comment>Report: group of hidden information.</comment>
+  </data>
+  <data name="Report_Metadata_Thumbnail_Text" xml:space="preserve">
+    <value>Ảnh xem trước</value>
+    <comment>Report: group of hidden information.</comment>
+  </data>
+  <data name="Report_Metadata_RevisionLog_Text" xml:space="preserve">
+    <value>Nhật ký sửa đổi</value>
+    <comment>Report: group of hidden information.</comment>
+  </data>
+  <data name="Report_Metadata_DocumentInfo_Text" xml:space="preserve">
+    <value>Thông tin tài liệu (tiêu đề, từ khóa...)</value>
+    <comment>Report: group of hidden information.</comment>
+  </data>
+  <data name="Report_Metadata_Paths_Text" xml:space="preserve">
+    <value>Đường dẫn trên máy tác giả</value>
+    <comment>Report: group of hidden information.</comment>
+  </data>
+  <data name="Report_Metadata_DatesAndHistory_Text" xml:space="preserve">
+    <value>Ngày giờ và lịch sử chỉnh sửa</value>
+    <comment>Report: group of hidden information.</comment>
+  </data>
+  <data name="Report_RuleError_None_Text" xml:space="preserve">
+    <value>Hợp lệ</value>
+    <comment>Report: why a rule is invalid.</comment>
+  </data>
+  <data name="Report_RuleError_NoValues_Text" xml:space="preserve">
+    <value>chưa có từ khóa</value>
+    <comment>Report: why a rule is invalid.</comment>
+  </data>
+  <data name="Report_RuleError_EmptyPattern_Text" xml:space="preserve">
+    <value>mẫu trống</value>
+    <comment>Report: why a rule is invalid.</comment>
+  </data>
+  <data name="Report_RuleError_InvalidRegex_Text" xml:space="preserve">
+    <value>biểu thức chính quy không hợp lệ</value>
+    <comment>Report: why a rule is invalid.</comment>
+  </data>
+  <data name="Report_RuleError_InvalidWordCount_Text" xml:space="preserve">
+    <value>số từ phải từ 1 trở lên</value>
+    <comment>Report: why a rule is invalid.</comment>
+  </data>
+  <data name="Report_RuleError_NoLabels_Text" xml:space="preserve">
+    <value>chưa có nhãn</value>
+    <comment>Report: why a rule is invalid.</comment>
+  </data>
+  <data name="Report_RuleError_NoColumnHeader_Text" xml:space="preserve">
+    <value>chưa có tên cột</value>
+    <comment>Report: why a rule is invalid.</comment>
+  </data>
+  <data name="Report_RuleError_NoConditionValue_Text" xml:space="preserve">
+    <value>chưa có giá trị so sánh</value>
+    <comment>Report: why a rule is invalid.</comment>
+  </data>
+  <data name="Report_Warning_InvalidRule_Format" xml:space="preserve">
+    <value>Quy tắc không hợp lệ, đã bỏ qua: {0} ({1}).</value>
+    <comment>Report warning. {0} = rule id, {1} = reason.</comment>
+  </data>
+  <data name="Report_Warning_RuleTimedOut_Format" xml:space="preserve">
+    <value>Quy tắc chạy quá thời gian, kết quả có thể thiếu: {0}.</value>
+    <comment>Report warning. {0} = rule id.</comment>
+  </data>
+  <data name="Report_Warning_SheetWithoutHeader_Format" xml:space="preserve">
+    <value>Sheet không tìm thấy dòng tiêu đề nên quy tắc theo cột hoặc dòng không áp dụng: {0}.</value>
+    <comment>Report warning. {0} = sheet name.</comment>
+  </data>
+  <data name="Report_Warning_XlsLostUnknown_Text" xml:space="preserve">
+    <value>Không kiểm tra được nội dung của file .xls sẽ mất khi chuyển sang .xlsx.</value>
+    <comment>Report warning.</comment>
+  </data>
+  <data name="Report_Warning_XlsLostFormulas_Format" xml:space="preserve">
+    <value>Chuyển .xls sang .xlsx: {0} công thức chỉ còn kết quả.</value>
+    <comment>Report warning. {0} = count.</comment>
+  </data>
+  <data name="Report_Warning_XlsLostComments_Format" xml:space="preserve">
+    <value>Chuyển .xls sang .xlsx: {0} ghi chú không được giữ lại.</value>
+    <comment>Report warning. {0} = count.</comment>
+  </data>
+  <data name="Report_Warning_XlsLostDrawingObjects_Format" xml:space="preserve">
+    <value>Chuyển .xls sang .xlsx: {0} hình, khung văn bản hoặc biểu đồ không được giữ lại.</value>
+    <comment>Report warning. {0} = count.</comment>
+  </data>
+  <data name="Report_Warning_XlsLostHyperlinks_Format" xml:space="preserve">
+    <value>Chuyển .xls sang .xlsx: {0} liên kết không được giữ lại.</value>
+    <comment>Report warning. {0} = count.</comment>
+  </data>
+  <data name="Report_Warning_XlsLostDataValidations_Format" xml:space="preserve">
+    <value>Chuyển .xls sang .xlsx: {0} quy tắc nhập liệu (như danh sách thả xuống) không được giữ lại.</value>
+    <comment>Report warning. {0} = count.</comment>
+  </data>
+  <data name="Report_Warning_XlsLostDefinedNames_Format" xml:space="preserve">
+    <value>Chuyển .xls sang .xlsx: {0} tên do người dùng đặt không được giữ lại.</value>
+    <comment>Report warning. {0} = count.</comment>
+  </data>
+  <data name="Report_Warning_XlsLostChartSheets_Format" xml:space="preserve">
+    <value>Chuyển .xls sang .xlsx: {0} sheet biểu đồ không được giữ lại.</value>
+    <comment>Report warning. {0} = count.</comment>
+  </data>
+  <data name="Report_Warning_XlsLostMacros_Text" xml:space="preserve">
+    <value>Chuyển .xls sang .xlsx: macro không được giữ lại.</value>
+    <comment>Report warning.</comment>
+  </data>
+  <data name="Report_Warning_DocxAcceptedRevisions_Format" xml:space="preserve">
+    <value>{0} thay đổi đang theo dõi (tracked changes) đã được chấp nhận.</value>
+    <comment>Report warning. {0} = count.</comment>
+  </data>
+  <data name="Report_Warning_DocxChartsRedrawn_Text" xml:space="preserve">
+    <value>Số liệu lưu sẵn trong biểu đồ đã bị xóa, Word sẽ vẽ lại khi mở file.</value>
+    <comment>Report warning.</comment>
+  </data>
+  <data name="Report_Warning_DocxRemovedChartWorkbooks_Format" xml:space="preserve">
+    <value>{0} bảng dữ liệu nhúng trong biểu đồ đã được gỡ.</value>
+    <comment>Report warning. {0} = count.</comment>
+  </data>
+  <data name="Report_Warning_DocxRemovedEmbeddedObjects_Format" xml:space="preserve">
+    <value>Nội dung của {0} đối tượng nhúng đã được gỡ, ảnh xem trước vẫn còn.</value>
+    <comment>Report warning. {0} = count.</comment>
+  </data>
+  <data name="Report_Warning_XlsxRemovedPivotTable_Format" xml:space="preserve">
+    <value>PivotTable ở sheet {0} đã được gỡ, các ô được giữ lại dưới dạng giá trị.</value>
+    <comment>Report warning. {0} = sheet name.</comment>
+  </data>
+  <data name="Report_Warning_XlsxPivotTablesRefreshed_Text" xml:space="preserve">
+    <value>Dữ liệu lưu sẵn của PivotTable đã bị xóa, Excel sẽ làm mới khi mở file.</value>
+    <comment>Report warning.</comment>
+  </data>
+  <data name="Report_Warning_XlsxChartsRedrawn_Text" xml:space="preserve">
+    <value>Số liệu lưu sẵn trong biểu đồ đã bị xóa, Excel sẽ vẽ lại khi mở file.</value>
+    <comment>Report warning.</comment>
+  </data>
+  <data name="Report_Warning_XlsxRemovedChartWorkbooks_Format" xml:space="preserve">
+    <value>{0} bảng dữ liệu nhúng trong biểu đồ đã được gỡ.</value>
+    <comment>Report warning. {0} = count.</comment>
+  </data>
+  <data name="Report_Warning_XlsxExternalLinksCleared_Text" xml:space="preserve">
+    <value>Giá trị lưu sẵn từ các file liên kết đã bị xóa, liên kết vẫn được giữ.</value>
+    <comment>Report warning.</comment>
+  </data>
+  <data name="Report_Location_Separator_Text" xml:space="preserve">
+    <value> · </value>
+    <comment>Report: separator between the parts of a place.</comment>
+  </data>
+  <data name="Report_Location_Unknown_Text" xml:space="preserve">
+    <value>Không xác định</value>
+    <comment>Report: place of an unknown kind.</comment>
+  </data>
+  <data name="Report_Location_Line_Format" xml:space="preserve">
+    <value>Dòng {0}</value>
+    <comment>Report: line of a text; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_SheetCell_Format" xml:space="preserve">
+    <value>{0}!{1}</value>
+    <comment>Report: cell of a sheet; {0} = sheet name (quoted when needed), {1} = cell or range.</comment>
+  </data>
+  <data name="Report_Location_Formula_Format" xml:space="preserve">
+    <value>Chuỗi trong công thức {0}</value>
+    <comment>Report: text literal in a formula; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_Note_Text" xml:space="preserve">
+    <value>Ghi chú</value>
+    <comment>Report: note of a cell.</comment>
+  </data>
+  <data name="Report_Location_ThreadedComment_Format" xml:space="preserve">
+    <value>Bình luận {0}</value>
+    <comment>Report: threaded comment; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_Slot_OddHeader_Text" xml:space="preserve">
+    <value>Header trang lẻ</value>
+    <comment>Report: header or footer of a sheet.</comment>
+  </data>
+  <data name="Report_Location_Slot_OddFooter_Text" xml:space="preserve">
+    <value>Footer trang lẻ</value>
+    <comment>Report: header or footer of a sheet.</comment>
+  </data>
+  <data name="Report_Location_Slot_EvenHeader_Text" xml:space="preserve">
+    <value>Header trang chẵn</value>
+    <comment>Report: header or footer of a sheet.</comment>
+  </data>
+  <data name="Report_Location_Slot_EvenFooter_Text" xml:space="preserve">
+    <value>Footer trang chẵn</value>
+    <comment>Report: header or footer of a sheet.</comment>
+  </data>
+  <data name="Report_Location_Slot_FirstHeader_Text" xml:space="preserve">
+    <value>Header trang đầu</value>
+    <comment>Report: header or footer of a sheet.</comment>
+  </data>
+  <data name="Report_Location_Slot_FirstFooter_Text" xml:space="preserve">
+    <value>Footer trang đầu</value>
+    <comment>Report: header or footer of a sheet.</comment>
+  </data>
+  <data name="Report_Location_Region_Left_Text" xml:space="preserve">
+    <value>bên trái</value>
+    <comment>Report: region of a header or footer.</comment>
+  </data>
+  <data name="Report_Location_Region_Center_Text" xml:space="preserve">
+    <value>ở giữa</value>
+    <comment>Report: region of a header or footer.</comment>
+  </data>
+  <data name="Report_Location_Region_Right_Text" xml:space="preserve">
+    <value>bên phải</value>
+    <comment>Report: region of a header or footer.</comment>
+  </data>
+  <data name="Report_Location_Drawing_Format" xml:space="preserve">
+    <value>Hình vẽ hoặc khung văn bản, đoạn {0}</value>
+    <comment>Report: text in a drawing; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_XlsxChart_Format" xml:space="preserve">
+    <value>Biểu đồ, đoạn {0}</value>
+    <comment>Report: text in a chart of a sheet; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_DataValidation_Format" xml:space="preserve">
+    <value>Danh sách nhập liệu {0}</value>
+    <comment>Report: list of a data validation rule; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_XlsxSmartArt_Format" xml:space="preserve">
+    <value>SmartArt, đoạn {0}</value>
+    <comment>Report: text in a SmartArt of a sheet; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_HyperlinkTarget_Text" xml:space="preserve">
+    <value>Đường dẫn liên kết</value>
+    <comment>Report: target of a hyperlink.</comment>
+  </data>
+  <data name="Report_Location_HyperlinkTooltip_Text" xml:space="preserve">
+    <value>Chú thích liên kết</value>
+    <comment>Report: tooltip of a hyperlink.</comment>
+  </data>
+  <data name="Report_Location_HyperlinkDisplay_Text" xml:space="preserve">
+    <value>Chữ hiển thị của liên kết</value>
+    <comment>Report: display text of a hyperlink.</comment>
+  </data>
+  <data name="Report_Location_AltDescription_Text" xml:space="preserve">
+    <value>Mô tả văn bản thay thế</value>
+    <comment>Report: alternative text description of an object.</comment>
+  </data>
+  <data name="Report_Location_AltTitle_Text" xml:space="preserve">
+    <value>Tiêu đề văn bản thay thế</value>
+    <comment>Report: alternative text title of an object.</comment>
+  </data>
+  <data name="Report_Location_Body_Text" xml:space="preserve">
+    <value>Thân bài</value>
+    <comment>Report: main text of a Word document.</comment>
+  </data>
+  <data name="Report_Location_Header_Format" xml:space="preserve">
+    <value>Header {0} ({1})</value>
+    <comment>Report: page header; {0} = section number from 1, {1} = kind of header.</comment>
+  </data>
+  <data name="Report_Location_Footer_Format" xml:space="preserve">
+    <value>Footer {0} ({1})</value>
+    <comment>Report: page footer; {0} = section number from 1, {1} = kind of footer.</comment>
+  </data>
+  <data name="Report_Location_HeaderKind_Default_Text" xml:space="preserve">
+    <value>mặc định</value>
+    <comment>Report: kind of header or footer.</comment>
+  </data>
+  <data name="Report_Location_HeaderKind_First_Text" xml:space="preserve">
+    <value>trang đầu</value>
+    <comment>Report: kind of header or footer.</comment>
+  </data>
+  <data name="Report_Location_HeaderKind_Even_Text" xml:space="preserve">
+    <value>trang chẵn</value>
+    <comment>Report: kind of header or footer.</comment>
+  </data>
+  <data name="Report_Location_Footnote_Format" xml:space="preserve">
+    <value>Chú thích cuối trang {0}</value>
+    <comment>Report: footnote; {0} = id of the note.</comment>
+  </data>
+  <data name="Report_Location_Endnote_Format" xml:space="preserve">
+    <value>Chú thích cuối tài liệu {0}</value>
+    <comment>Report: endnote; {0} = id of the note.</comment>
+  </data>
+  <data name="Report_Location_Comment_Format" xml:space="preserve">
+    <value>Bình luận {0}</value>
+    <comment>Report: comment of a Word document; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_Glossary_Text" xml:space="preserve">
+    <value>Thư viện khối dựng sẵn</value>
+    <comment>Report: glossary of a Word document.</comment>
+  </data>
+  <data name="Report_Location_DocxChart_Format" xml:space="preserve">
+    <value>Biểu đồ {0}</value>
+    <comment>Report: chart of a Word document; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_DocxSmartArt_Format" xml:space="preserve">
+    <value>SmartArt {0}</value>
+    <comment>Report: SmartArt of a Word document; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_CustomXml_Format" xml:space="preserve">
+    <value>Dữ liệu XML tùy chỉnh {0}</value>
+    <comment>Report: custom XML part; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_Paragraph_Format" xml:space="preserve">
+    <value>Đoạn {0}</value>
+    <comment>Report: paragraph; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_XmlNode_Format" xml:space="preserve">
+    <value>Nút văn bản {0}</value>
+    <comment>Report: text node of a custom XML part; {0} = number from 1.</comment>
+  </data>
+  <data name="Report_Location_TableCell_Format" xml:space="preserve">
+    <value>Bảng {0} · dòng {1} · cột {2}</value>
+    <comment>Report: table cell; all numbers from 1.</comment>
+  </data>
+  <data name="Report_Location_TextBox_Text" xml:space="preserve">
+    <value>Khung văn bản</value>
+    <comment>Report: text box.</comment>
+  </data>
+  <data name="Report_Location_DeletedText_Text" xml:space="preserve">
+    <value>Chữ đã xóa (theo dõi thay đổi)</value>
+    <comment>Report: text deleted by a tracked change.</comment>
+  </data>
+  <data name="Report_Location_FieldCode_Text" xml:space="preserve">
+    <value>Mã trường</value>
+    <comment>Report: field code.</comment>
+  </data>
 </root>

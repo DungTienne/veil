@@ -1,6 +1,6 @@
 # Plan 14: Pipeline lô - quét song song, xuất, kiểm chứng, báo cáo, profile + settings
 
-> Trạng thái: Đang làm (duyệt 2026-12-11)
+> Trạng thái: Đã xong (2026-12-11)
 > Backlog: #14 · Chức năng: F06, F08, F09, F10 (gọi cleaner), F20 · ADR-007, ADR-008 · Mockup: `clean-files.html` (đang quét), `export.html`, `settings.html`
 > Chế độ chạy: Tuần tự, 1 sub-agent Sonnet, 4 đợt. Sau khi duyệt: lưu plan này thành `docs/plans/14-pipeline-lo.md`.
 
@@ -76,3 +76,20 @@ Mỗi đợt: `dotnet build Veil.slnx` 0 warning · `dotnet format Veil.slnx --v
 
 ## 5. Cập nhật tài liệu khi xong
 requirements (F06 nơi lưu + trùng tên + báo cáo xlsx, F08 profile, F09 tạm dừng, F20 tách bỏ qua), architecture (§3 Profiles/Pipeline, §4 Job/Report/AppSettings, §6 luồng, §7 settings), decisions (sửa ADR-006 đường dẫn `%APPDATA%\Veil`), ui-design (ghi chú nơi lưu mặc định), progress (#14 xong, nợ chuyển #15-#19), plan 14 mục 6 điểm lệch.
+
+## 6. Kết quả & điểm lệch so với plan
+Commit: `43d7481` (đợt 1), `4ff7625` (đợt 2), `ac48132` (đợt 3), đợt 4 + tài liệu. Test: Profiles 123, BatchRunner/PauseGate/XlsxHandlerExtract 97, ApplyService/OutputPathResolver 51, ReportBuilder/ReportWriter 30, App ReportText/ServiceRegistration 196 - tất cả pass; độ phủ lớp mới 87-100%.
+- Thêm package `Microsoft.Extensions.Logging.Abstractions` 10.0.16 vào Core (chưa có logging trong Core).
+- `AppSettings` là record vị trí có tham số mặc định (source-gen JSON bỏ qua giá trị khởi tạo của `init`). JSON options sao từ context + `UnsafeRelaxedJsonEscaping`.
+- `ProfileStore` là `IDisposable` (SemaphoreSlim tuần tự hóa thao tác); mọi thao tác ghi trả `ProfileOperationResult`; `SaveAsync(profile, previousName: null)` = tạo mới (trùng → `NameTaken`).
+- `FileScanResult` có thêm `Path` (luôn có), `Source` null khi đuôi không hỗ trợ. `FileErrorCode` thêm `NotFound`, `SourceChanged`, `OutputSameAsSource`.
+- Tiến độ theo sheet chỉ cho xlsx; docx/xls chỉ báo bắt đầu/xong (`SheetsTotal` = 0). Danh sách sheet của .xls lấy từ segment (chỉ sheet có chữ).
+- Hủy (quét và xuất) không ném exception: trả kết quả, file chưa xong = `Cancelled`.
+- Lỗi bất ngờ: log Error kèm exception (sink Serilog dùng `SafeExceptionEnricher`, không ghi message), mã `Corrupted`. Lỗi IO ở thư mục đích → `OutputNotWritable`.
+- Đường dẫn đích được cấp trước, theo thứ tự file, trên một luồng (đánh số trùng tên xác định); trùng tên phát sinh lúc đổi tên → thử số tiếp (tối đa 5 lần).
+- Finding đã duyệt so theo (Location, Start, Length); finding không thuộc file → `ArgumentException` trước khi ghi. `Stamp` null → `SourceChanged`. File 0 finding được duyệt vẫn xuất (để xóa metadata).
+- `DistinctValuesByKind`/`TotalReplacements` chỉ tính file xuất thành công. `Random` truyền vào `ApplyService` dùng chung nên với seed cố định chỉ chạy 1 lần xuất mỗi lúc.
+- Báo cáo: `JobReport` thêm `CancelledCount`; `FailedCount` gồm cả file quét lỗi. Quy tắc lỗi/quá giờ và sheet Vị trí ghi **mã quy tắc**, không ghi tên quy tắc (tên có thể chứa từ khóa nhạy cảm). `IReportText.FormatWarning` thay cho nhiều hàm nhỏ. Header/footer docx: số section suy ra từ `PartIndex` (part không được tham chiếu có số section ước lượng).
+- App: `AddVeilCore(dataFolder, defaultProfileName)` (internal) đăng ký dịch vụ Core; 140 khóa `Report_*` trong Strings.resx. Khởi động app không resolve dịch vụ Core (chưa màn nào dùng) - DI được kiểm bằng `ServiceRegistrationTests`.
+- `AtomicFile` thêm `WriteAsync(path, Func<Stream,...>)`, stream tạm mở ReadWrite.
+- Còn để sau: #15-#17 dùng `BatchRunner`/`ApplyService`/`ReportWriter`; #18 dùng `ProfileStore`; #19 dùng `SettingsStore`.

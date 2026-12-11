@@ -79,7 +79,7 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 - **Ngày:** 2026-12-11
 - **Trạng thái:** Đã chấp nhận
 - **Bối cảnh:** Chỉ cần lưu settings và profile; không lưu lịch sử chứa dữ liệu nhạy cảm.
-- **Quyết định:** File JSON trong `%APPDATA%\CleanPrivateData\`.
+- **Quyết định:** File JSON trong `%APPDATA%\Veil\` (`settings.json`, `profiles\*.json`; đổi tên thư mục theo ADR-010, cập nhật ở plan 14).
 - **Lý do:** Đơn giản, chia sẻ profile bằng cách gửi file.
 
 ## ADR-007: Song song theo file và theo sheet

@@ -102,6 +102,7 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 - Không dùng chỉ màu để truyền tải: chip/trạng thái/độ tin cậy đều có icon + chữ.
 - **Cấm "vạch màu một cạnh"** (người dùng 2026-12-11: dấu hiệu giao diện AI): không dùng border/box-shadow accent chỉ ở cạnh trái (hay một cạnh) để đánh dấu mục chọn, card, thông báo. Trạng thái chọn = nền tô nhạt (+ viền đủ 4 cạnh nếu cần) + chữ/icon đậm.
 - Xuất: cho chọn **từng mục** metadata cần xóa (không "tất cả hoặc không"; 5 mục, bỏ mục "Lịch sử sửa" vì luôn xóa - plan 13), dưới danh sách có ghi chú những thứ luôn xóa; file còn giá trị chưa duyệt được cảnh báo trước khi xuất; sau khi xuất hiện kết quả kiểm chứng từng file (F20) và nút xem lại phát hiện còn sót.
+- Nơi lưu mặc định (plan 14): thư mục con `Veil_cleaned` cạnh file gốc (Cài đặt: "Thư mục con Veil_cleaned" / "Cạnh file gốc" / thư mục tùy chọn); trùng tên tự thêm " (2)". Kết quả kiểm chứng tách "phát hiện còn sót" và "giá trị bạn đã bỏ qua". "Lưu báo cáo" ra file .xlsx.
 - Dán văn bản: 2 khung song song gốc │ đã làm sạch, giá trị bị thay được tô; nói rõ văn bản không được lưu; nhắc rằng họ tên chưa tự nhận diện (F12 sau MVP).
 - Quy tắc: thêm quy tắc bằng 5 thẻ kiểu (Từ khóa, Mẫu, Theo cột, Điều kiện dòng, Sau nhãn) + ô "Thử với văn bản" xem trước ngay.
 

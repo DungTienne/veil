@@ -1,0 +1,65 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Veil.Core.Documents;
+using Veil.Core.Documents.Docx;
+using Veil.Core.Documents.PlainText;
+using Veil.Core.Documents.Xls;
+using Veil.Core.Documents.Xlsx;
+using Veil.Core.Metadata;
+using Veil.Core.Pipeline;
+using Veil.Core.Profiles;
+
+namespace Veil.App.Services;
+
+/// <summary>Registers the services of <c>Veil.Core</c> and the report texts of the App.</summary>
+internal static class ServiceCollectionExtensions
+{
+    private const string SettingsFileName = "settings.json";
+    private const string ProfilesFolderName = "profiles";
+
+    /// <summary>Registers the document handlers, the pipeline, the stores and the report writer as singletons.</summary>
+    /// <param name="services">The collection to add to.</param>
+    /// <param name="dataFolder">The folder of the user data (<c>%APPDATA%\Veil</c>): <c>settings.json</c> and the <c>profiles</c> folder go inside.</param>
+    /// <param name="defaultProfileName">The name of the default profile (a UI string).</param>
+    /// <returns>The same collection.</returns>
+    public static IServiceCollection AddVeilCore(this IServiceCollection services, string dataFolder, string defaultProfileName)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentException.ThrowIfNullOrWhiteSpace(dataFolder);
+        ArgumentException.ThrowIfNullOrWhiteSpace(defaultProfileName);
+
+        services.TryAddSingleton(TimeProvider.System);
+
+        // Stateless handlers, shared by the scan and the export.
+        services.AddSingleton<IDocumentHandler>(_ => new DocxHandler());
+        services.AddSingleton<IDocumentHandler>(_ => new XlsxHandler());
+        services.AddSingleton<IDocumentHandler>(_ => new XlsHandler());
+        services.AddSingleton<IDocumentHandler>(_ => new PlainTextHandler());
+        services.AddSingleton(_ => new MetadataCleaner());
+
+        // Factories because the constructors have optional parameters (logger, random, clock).
+        services.AddSingleton(provider => new BatchRunner(
+            provider.GetServices<IDocumentHandler>(),
+            provider.GetService<ILogger<BatchRunner>>(),
+            provider.GetRequiredService<TimeProvider>()));
+        services.AddSingleton(provider => new ApplyService(
+            provider.GetServices<IDocumentHandler>(),
+            provider.GetRequiredService<MetadataCleaner>(),
+            provider.GetService<ILogger<ApplyService>>(),
+            random: null,
+            provider.GetRequiredService<TimeProvider>()));
+
+        services.AddSingleton(provider => new SettingsStore(
+            Path.Combine(dataFolder, SettingsFileName),
+            provider.GetService<ILogger<SettingsStore>>()));
+        services.AddSingleton(provider => new ProfileStore(
+            Path.Combine(dataFolder, ProfilesFolderName),
+            defaultProfileName,
+            provider.GetService<ILogger<ProfileStore>>()));
+
+        services.AddSingleton(_ => new ReportWriter());
+        services.AddSingleton<IReportText, ReportText>();
+        return services;
+    }
+}

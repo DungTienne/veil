@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
+using Veil.App.Resources;
 using Veil.App.Services;
 using Veil.App.ViewModels;
 using Veil.App.Views;
@@ -73,6 +74,10 @@ internal static class Program
 
         builder.Logging.ClearProviders();
         builder.Services.AddSerilog(Log.Logger);
+
+        // User data lives in %APPDATA%\Veil (settings.json and the profiles folder); logs stay in %LOCALAPPDATA%.
+        var dataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Veil");
+        builder.Services.AddVeilCore(dataFolder, Strings.Profile_Default_Name);
 
         builder.Services.AddSingleton<IThemeService, ThemeService>();
         builder.Services.AddSingleton<IClipboardService, ClipboardService>();
