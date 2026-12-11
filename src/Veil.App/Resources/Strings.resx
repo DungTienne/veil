@@ -68,4 +68,164 @@
     <value>Cài đặt</value>
     <comment>Page title.</comment>
   </data>
+  <data name="Profile_Default_Name" xml:space="preserve">
+    <value>Mặc định</value>
+    <comment>Name of the default rule profile.</comment>
+  </data>
+  <data name="Profile_Method_Remove_Text" xml:space="preserve">
+    <value>xóa</value>
+    <comment>Redaction method in the profile summary.</comment>
+  </data>
+  <data name="Profile_Method_MaskAll_Text" xml:space="preserve">
+    <value>che toàn bộ</value>
+    <comment>Redaction method in the profile summary.</comment>
+  </data>
+  <data name="Profile_Method_MaskPartial_Text" xml:space="preserve">
+    <value>che một phần</value>
+    <comment>Redaction method in the profile summary.</comment>
+  </data>
+  <data name="Profile_Method_Label_Text" xml:space="preserve">
+    <value>thay bằng nhãn</value>
+    <comment>Redaction method in the profile summary.</comment>
+  </data>
+  <data name="Profile_Method_Pseudonym_Text" xml:space="preserve">
+    <value>mã giả</value>
+    <comment>Redaction method in the profile summary.</comment>
+  </data>
+  <data name="Profile_Method_Fake_Text" xml:space="preserve">
+    <value>dữ liệu giả</value>
+    <comment>Redaction method in the profile summary.</comment>
+  </data>
+  <data name="Profile_Summary_Group_Format" xml:space="preserve">
+    <value>{0} → {1}</value>
+    <comment>Profile summary group: {0} = data kinds, {1} = redaction method.</comment>
+  </data>
+  <data name="Profile_Summary_Separator_Text" xml:space="preserve">
+    <value> · </value>
+    <comment>Separator between profile summary groups.</comment>
+  </data>
+  <data name="Profile_Summary_CustomRules_Format" xml:space="preserve">
+    <value>{0} quy tắc riêng</value>
+    <comment>Profile summary: {0} = number of enabled custom rules.</comment>
+  </data>
+  <data name="Profile_Summary_None_Text" xml:space="preserve">
+    <value>Chưa bật quy tắc nào</value>
+    <comment>Profile summary when no rule is enabled.</comment>
+  </data>
+  <data name="Common_ListSeparator_Text" xml:space="preserve">
+    <value>, </value>
+    <comment>Separator between items of an inline list.</comment>
+  </data>
+  <data name="Kind_Phone_Name" xml:space="preserve">
+    <value>SĐT</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_Email_Name" xml:space="preserve">
+    <value>email</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_CitizenId_Name" xml:space="preserve">
+    <value>CCCD</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_LegacyId_Name" xml:space="preserve">
+    <value>CMND</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_Custom_Name" xml:space="preserve">
+    <value>Quy tắc riêng</value>
+    <comment>Fallback name of a custom rule.</comment>
+  </data>
+  <data name="PasteText_Profile_Label" xml:space="preserve">
+    <value>Bộ quy tắc đang dùng</value>
+    <comment>Accessible name of the read-only profile label.</comment>
+  </data>
+  <data name="PasteText_Privacy_Text" xml:space="preserve">
+    <value>Văn bản chỉ nằm trong bộ nhớ, không được lưu</value>
+    <comment>Privacy note at the top of the page.</comment>
+  </data>
+  <data name="PasteText_Input_Title" xml:space="preserve">
+    <value>Văn bản gốc</value>
+    <comment>Title of the input card.</comment>
+  </data>
+  <data name="PasteText_Input_Placeholder" xml:space="preserve">
+    <value>Dán hoặc gõ văn bản cần làm sạch vào đây</value>
+    <comment>Placeholder of the input box.</comment>
+  </data>
+  <data name="PasteText_Paste_Button" xml:space="preserve">
+    <value>Dán</value>
+    <comment>Pastes the clipboard text into the input box.</comment>
+  </data>
+  <data name="PasteText_Clear_Button" xml:space="preserve">
+    <value>Xóa</value>
+    <comment>Clears the input box.</comment>
+  </data>
+  <data name="PasteText_CharacterCount_Format" xml:space="preserve">
+    <value>{0:N0} ký tự</value>
+    <comment>Character count of the input: {0} = count.</comment>
+  </data>
+  <data name="PasteText_Shortcuts_Text" xml:space="preserve">
+    <value>Ctrl+V để dán · Ctrl+Enter để làm sạch</value>
+    <comment>Keyboard shortcut hint under the input box.</comment>
+  </data>
+  <data name="PasteText_Output_Title" xml:space="preserve">
+    <value>Đã làm sạch</value>
+    <comment>Title of the output card.</comment>
+  </data>
+  <data name="PasteText_Output_Empty_Text" xml:space="preserve">
+    <value>Kết quả đã làm sạch sẽ hiện ở đây</value>
+    <comment>Placeholder of the empty output card.</comment>
+  </data>
+  <data name="PasteText_StartOver_Button" xml:space="preserve">
+    <value>Bắt đầu lại</value>
+    <comment>Restarts pseudonym numbering.</comment>
+  </data>
+  <data name="PasteText_StartOver_Tooltip" xml:space="preserve">
+    <value>Đánh số mã giả lại từ đầu</value>
+    <comment>Tooltip of the start over button.</comment>
+  </data>
+  <data name="PasteText_Copy_Button" xml:space="preserve">
+    <value>Sao chép kết quả</value>
+    <comment>Copies the cleaned text.</comment>
+  </data>
+  <data name="PasteText_Copied_Text" xml:space="preserve">
+    <value>Đã sao chép</value>
+    <comment>Confirmation shown for a moment after copying.</comment>
+  </data>
+  <data name="PasteText_Chips_Label" xml:space="preserve">
+    <value>Số lượng đã che theo loại</value>
+    <comment>Accessible name of the list of kind chips.</comment>
+  </data>
+  <data name="PasteText_Chip_Format" xml:space="preserve">
+    <value>{0} {1}</value>
+    <comment>Kind chip: {0} = count, {1} = kind name.</comment>
+  </data>
+  <data name="PasteText_Allowlist_Values_Format" xml:space="preserve">
+    <value>{0} nằm trong danh sách ngoại lệ</value>
+    <comment>Allowlist note: {0} = the allowed values (at most three).</comment>
+  </data>
+  <data name="PasteText_Allowlist_Count_Format" xml:space="preserve">
+    <value>{0} giá trị nằm trong danh sách ngoại lệ</value>
+    <comment>Allowlist note: {0} = number of allowed values.</comment>
+  </data>
+  <data name="PasteText_RuleWarning_Invalid_Format" xml:space="preserve">
+    <value>Quy tắc không hợp lệ, đã bỏ qua: {0}.</value>
+    <comment>Rule warning: {0} = rule names.</comment>
+  </data>
+  <data name="PasteText_RuleWarning_TimedOut_Format" xml:space="preserve">
+    <value>Quy tắc chạy quá thời gian, kết quả có thể thiếu: {0}.</value>
+    <comment>Rule warning: {0} = rule names.</comment>
+  </data>
+  <data name="PasteText_NameReminder_Before_Text" xml:space="preserve">
+    <value>Họ tên người (như &quot;Nguyễn Thu Hà&quot;) chưa được tự nhận diện ở phiên bản này. Thêm tên cần che vào</value>
+    <comment>Reminder text before the link to the rules page.</comment>
+  </data>
+  <data name="PasteText_NameReminder_Link" xml:space="preserve">
+    <value>quy tắc riêng</value>
+    <comment>Link to the rules page.</comment>
+  </data>
+  <data name="PasteText_NameReminder_After_Text" xml:space="preserve">
+    <value>nếu cần.</value>
+    <comment>Reminder text after the link to the rules page.</comment>
+  </data>
 </root>

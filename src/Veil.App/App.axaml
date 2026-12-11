@@ -33,5 +33,6 @@
     <FluentTheme />
     <StyleInclude Source="avares://Veil/Resources/Typography.axaml" />
     <StyleInclude Source="avares://Veil/Resources/NavRail.axaml" />
+    <StyleInclude Source="avares://Veil/Resources/Components.axaml" />
   </Application.Styles>
 </Application>

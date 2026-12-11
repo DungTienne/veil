@@ -110,6 +110,11 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 |---|---|---|---|
 | Khung app | Nút thu nhỏ/phóng to/đóng do Avalonia vẽ (46×48), màu hover theo mặc định Fluent | Avalonia 12 tự vẽ decorations khi mở rộng client area | 2026-12-11 |
 | Khung app | Nhãn rail "Làm sạch file", "Dán văn bản" xuống 2 dòng | Khung 64px, chữ 11px | 2026-12-11 |
+| Dán văn bản | Khung "Văn bản gốc" không tô gạch sóng các giá trị; chỉ khung kết quả được tô | Người dùng chọn (ô nhập Avalonia không tô từng đoạn được) | 2026-12-11 |
+| Dán văn bản | Bộ quy tắc là nhãn chỉ đọc "Mặc định", chưa có dropdown | Chưa có ProfileStore (#14) và màn Quy tắc (#18) | 2026-12-11 |
+| Dán văn bản | Thêm nút "Bắt đầu lại" ở đầu khung kết quả | Mã giả nhất quán suốt phiên (plan 06) | 2026-12-11 |
+| Dán văn bản | Giá trị đã thay không bo góc như `.rep` | `Run` trong Avalonia không có padding/bo góc | 2026-12-11 |
+| Dán văn bản | Tự làm sạch khi ngừng gõ 0,3 giây, Ctrl+Enter làm sạch ngay | Người dùng chọn | 2026-12-11 |
 ## 7. Ghi chú người dùng khi chốt (2026-12-11) - áp dụng khi code
 - **Icon loại file (Word/Excel):** tải SVG từ **svgl.app** (thư viện logo thương hiệu) thay cho ô icon tô màu tự vẽ trong mockup. svgl.app không có icon giao diện → icon giao diện vẫn dùng Fluent UI System Icons. Lưu ý: logo Word/Excel là nhãn hiệu Microsoft - dùng cá nhân được; khi thương mại hóa cần xem lại hướng dẫn thương hiệu.
 - **Form "Thêm/Sửa quy tắc"** (màn Quy tắc): làm dạng **modal dialog** (ContentDialog kiểu Fluent, bo 8px, nền mờ phía sau), không mở rộng inline như mockup. Nội dung form giữ nguyên (5 thẻ kiểu + trường + "Thử với văn bản").

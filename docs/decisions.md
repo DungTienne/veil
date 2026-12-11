@@ -17,6 +17,7 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 | ADR-010 | Tên trong code: Veil.* thay CleanPrivateData.* | Đã chấp nhận | 2026-12-11 |
 | ADR-011 | Chỉnh chữ ký interface Core và data model (DocumentSource, Stream output, Finding bất biến, Rule đa hình) | Đã chấp nhận | 2026-12-11 |
 | ADR-012 | Ghi log ra file bằng Serilog | Đã chấp nhận | 2026-12-11 |
+| ADR-013 | Thêm project test `tests/Veil.App.Tests` cho ViewModel | Đã chấp nhận | 2026-12-11 |
 
 ---
 
@@ -132,3 +133,11 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 - **Quyết định:** Thêm `Serilog.Extensions.Hosting` 10.0.0 (dòng 10, khớp M.E.Hosting 10) và `Serilog.Sinks.File` 8.0.0, cấu hình bằng code, không dùng `Serilog.Settings.Configuration` vì dựa vào reflection. Ghi `veil-YYYYMMDD.log`, mỗi ngày một file, giữ 7 file, mức tối thiểu Information. Code vẫn ghi qua `ILogger<T>`.
 - **Lý do:** Người dùng chọn 2026-12-11 thay cho phương án tự viết bộ ghi file nhỏ: thư viện phổ biến, ổn định, nhiều tính năng.
 - **Hệ quả:** Thêm 3 assembly (Serilog, Serilog.Extensions.*, Serilog.Sinks.File) vào bản single-file. Quy tắc không log nội dung nhạy cảm vẫn giữ nguyên; message của exception cũng không ghi.
+
+## ADR-013: Thêm project test cho App
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Phần việc #8 (plan `docs/plans/08-man-dan-van-ban.md`). Màn Dán văn bản có logic ViewModel thật (làm sạch tự động có debounce, đếm theo loại, Bắt đầu lại, sao chép). Conventions §6 yêu cầu test logic ViewModel quan trọng, nhưng cấu trúc thư mục đã chốt chỉ có `tests/Veil.Core.Tests`.
+- **Quyết định:** Thêm `tests/Veil.App.Tests` (xUnit v3 trên Microsoft Testing Platform, giống Core.Tests), tham chiếu `Veil.App`. Test ViewModel không mở cửa sổ. Clipboard và điều hướng qua interface, test dùng bản giả tự viết, không thêm package. View không unit test (vẫn smoke test bằng agent-desktop).
+- **Lý do:** Người dùng chọn 2026-12-11.
+- **Hệ quả:** Cập nhật architecture §3, conventions §6 và CLAUDE.md (lệnh test App). Vẫn giữ quy tắc chỉ chạy test liên quan.

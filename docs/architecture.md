@@ -99,9 +99,10 @@ clean-private-data/
 │   │   ├── Metadata/              # F10 xóa metadata
 │   │   ├── Pipeline/              # Scanner (detector + chồng lấn + ngoại lệ), EditBuilder, TextCleaner (F18); sau: ApplyService, BatchRunner, ReportBuilder
 │   │   └── Profiles/              # ProfileStore (JSON)
-│   └── Veil.App/      # Avalonia: Views/ (+Converters/), ViewModels/, Services/ (IThemeService, SafeExceptionEnricher), Resources/ (Strings.resx, Tokens/Typography/Icons/NavRail.axaml), Assets/Fonts/
+│   └── Veil.App/      # Avalonia: Views/ (+Converters/, Behaviors/, Controls/), ViewModels/, Services/ (IThemeService, IClipboardService, INavigationService, SafeExceptionEnricher), Resources/ (Strings.resx, Tokens/Typography/Icons/NavRail/Components.axaml), Assets/Fonts/
 ├── tests/
 │   ├── Veil.Core.Tests/
+│   ├── Veil.App.Tests/            # test ViewModel (ADR-013)
 │   └── TestFiles/                 # file docx/xlsx/xls mẫu với dữ liệu GIẢ
 ├── docs/
 └── mockups/

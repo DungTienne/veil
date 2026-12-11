@@ -1,0 +1,117 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Reusable components of the mockup (.card, .btn, .kind, .infobar). Source: mockups/styles.css. -->
+
+  <!-- Card: 1px stroke, 8px radius; use card-head / card-foot for the divided header and footer rows. -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource VeilBgCardBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource VeilRadiusOverlay}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource VeilShadowCard}" />
+  </Style>
+  <Style Selector="Border.card-head">
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.card-foot">
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="MinHeight" Value="41" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+
+  <!-- Buttons: 32px high, 4px radius. "accent" comes from the Fluent theme (the Veil amber replaces its accent). -->
+  <Style Selector="Button.btn">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="CornerRadius" Value="{StaticResource VeilRadiusControl}" />
+  </Style>
+  <Style Selector="Button.btn.icon-only">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Button.btn.accent">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.btn.accent /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource VeilAccentOnBrush}" />
+  </Style>
+  <Style Selector="Button.btn.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="Button.subtle">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.subtle /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.subtle:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilBgSubtleHoverBrush}" />
+  </Style>
+  <Style Selector="Button.subtle:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilBgSubtleBrush}" />
+  </Style>
+  <!-- A button that reads as a link inside a sentence. -->
+  <Style Selector="Button.link">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.link /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilAccentTextBrush}" />
+  </Style>
+  <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilAccentHoverBrush}" />
+  </Style>
+  <Style Selector="Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilAccentPressedBrush}" />
+  </Style>
+
+  <!-- KindChip: 24px high pill with icon + text; the colors are inherited by the icon and the text. -->
+  <Style Selector="Border.kind">
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="CornerRadius" Value="{StaticResource VeilRadiusControl}" />
+  </Style>
+  <Style Selector="Border.kind.phone">
+    <Setter Property="Background" Value="{DynamicResource VeilKindPhoneBgBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilKindPhoneBrush}" />
+  </Style>
+  <Style Selector="Border.kind.email">
+    <Setter Property="Background" Value="{DynamicResource VeilKindEmailBgBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilKindEmailBrush}" />
+  </Style>
+  <Style Selector="Border.kind.id">
+    <Setter Property="Background" Value="{DynamicResource VeilKindIdBgBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilKindIdBrush}" />
+  </Style>
+  <Style Selector="Border.kind.custom">
+    <Setter Property="Background" Value="{DynamicResource VeilKindCustomBgBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilKindCustomBrush}" />
+  </Style>
+
+  <!-- InfoBar: tinted background with a full 1px stroke (never a one-sided bar). -->
+  <Style Selector="Border.infobar">
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="CornerRadius" Value="{StaticResource VeilRadiusControl}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.infobar.info">
+    <Setter Property="Background" Value="{DynamicResource VeilInfoBgBrush}" />
+  </Style>
+  <Style Selector="Border.infobar.warn">
+    <Setter Property="Background" Value="{DynamicResource VeilCautionBgBrush}" />
+  </Style>
+</Styles>

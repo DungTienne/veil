@@ -2,15 +2,283 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Veil.App.ViewModels"
              xmlns:res="using:Veil.App.Resources"
+             xmlns:conv="using:Veil.App.Views.Converters"
+             xmlns:behaviors="using:Veil.App.Views.Behaviors"
+             xmlns:controls="using:Veil.App.Views.Controls"
              x:Class="Veil.App.Views.PasteTextView"
              x:DataType="vm:PasteTextViewModel">
-  <!-- Page padding 32 top / 40 sides, as .page in the mockup. -->
-  <StackPanel Margin="40,32,40,48" Spacing="4" HorizontalAlignment="Left">
-    <TextBlock Classes="Title"
-               Text="{x:Static res:Strings.PasteText_Title_Text}"
-               AutomationProperties.HeadingLevel="1" />
-    <TextBlock Classes="Body Secondary"
-               Text="{x:Static res:Strings.PasteText_Description_Text}"
-               TextWrapping="Wrap" />
-  </StackPanel>
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Ctrl+Enter" Command="{Binding CleanNowCommand}" />
+  </UserControl.KeyBindings>
+
+  <UserControl.Styles>
+    <!-- The input is a borderless editor that fills its card (.editor-body in the mockup). -->
+    <Style Selector="TextBox.editor">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="20,16" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="LineHeight" Value="24" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="TextBox.editor:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBox.editor:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <!-- Page padding 32 top / 40 sides / 48 bottom and max width 1480, as .page in the mockup. -->
+    <Grid Margin="40,32,40,48"
+          MaxWidth="1480"
+          HorizontalAlignment="Stretch"
+          RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+      <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,24">
+        <TextBlock Classes="Title"
+                   Text="{x:Static res:Strings.PasteText_Title_Text}"
+                   AutomationProperties.HeadingLevel="1" />
+        <TextBlock Classes="Body Secondary"
+                   Text="{x:Static res:Strings.PasteText_Description_Text}"
+                   TextWrapping="Wrap" />
+      </StackPanel>
+
+      <!-- Profile (read-only until profiles can be chosen), its summary and the privacy note. -->
+      <Grid Grid.Row="1" Margin="0,0,0,16" ColumnDefinitions="Auto,*,Auto">
+        <Border Grid.Column="0"
+                Height="32"
+                MinWidth="240"
+                Padding="12,0"
+                Background="{DynamicResource VeilBgControlBrush}"
+                BorderBrush="{DynamicResource VeilStrokeControlBrush}"
+                BorderThickness="1"
+                CornerRadius="{StaticResource VeilRadiusControl}"
+                AutomationProperties.Name="{x:Static res:Strings.PasteText_Profile_Label}">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.options.regular}" />
+            <TextBlock Classes="Body" Text="{Binding ProfileName}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <TextBlock Grid.Column="1"
+                   Classes="Caption Secondary"
+                   Margin="12,0"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis"
+                   Text="{Binding ProfileSummary}" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <controls:Icon Width="16" Height="16" Foreground="{DynamicResource VeilText2Brush}" Data="{DynamicResource Icon.shield_checkmark.regular}" />
+          <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.PasteText_Privacy_Text}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+
+      <!-- Rules that were skipped or ran out of time (caution). -->
+      <Border Grid.Row="2"
+              Classes="infobar warn"
+              Margin="0,0,0,16"
+              IsVisible="{Binding HasRuleWarning}">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <controls:Icon Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.filled}" />
+          <TextBlock Classes="Body"
+                     Text="{Binding RuleWarning}"
+                     TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+      </Border>
+
+      <!-- Two cards side by side: original | cleaned. -->
+      <Grid Grid.Row="3" MinHeight="460" ColumnDefinitions="*,16,*">
+        <Border Grid.Column="0" Classes="card">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Border Grid.Row="0" Classes="card-head">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <controls:Icon Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Data="{DynamicResource Icon.document_text.regular}" />
+                <TextBlock Grid.Column="1"
+                           Classes="BodyStrong"
+                           VerticalAlignment="Center"
+                           Text="{x:Static res:Strings.PasteText_Input_Title}"
+                           AutomationProperties.HeadingLevel="2" />
+                <Button Grid.Column="2"
+                        Classes="btn subtle"
+                        Margin="8,0,0,0"
+                        Command="{Binding PasteCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.PasteText_Paste_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.clipboard_paste.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.PasteText_Paste_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="3"
+                        Classes="btn subtle icon-only"
+                        Margin="8,0,0,0"
+                        Command="{Binding ClearCommand}"
+                        ToolTip.Tip="{x:Static res:Strings.PasteText_Clear_Button}"
+                        AutomationProperties.Name="{x:Static res:Strings.PasteText_Clear_Button}">
+                  <controls:Icon Data="{DynamicResource Icon.delete.regular}" />
+                </Button>
+              </Grid>
+            </Border>
+
+            <TextBox Grid.Row="1"
+                     x:Name="InputBox"
+                     Classes="editor"
+                     Text="{Binding InputText}"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     PlaceholderText="{x:Static res:Strings.PasteText_Input_Placeholder}"
+                     AutomationProperties.Name="{x:Static res:Strings.PasteText_Input_Title}" />
+
+            <Border Grid.Row="2" Classes="card-foot">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0"
+                           Classes="Caption Secondary"
+                           VerticalAlignment="Center"
+                           Text="{Binding CharacterCountText}" />
+                <TextBlock Grid.Column="1"
+                           Classes="Caption Secondary"
+                           VerticalAlignment="Center"
+                           Text="{x:Static res:Strings.PasteText_Shortcuts_Text}" />
+              </Grid>
+            </Border>
+          </Grid>
+        </Border>
+
+        <Border Grid.Column="2" Classes="card">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Border Grid.Row="0" Classes="card-head">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                <controls:Icon Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Data="{DynamicResource Icon.shield_checkmark.regular}" />
+                <TextBlock Grid.Column="1"
+                           Classes="BodyStrong"
+                           VerticalAlignment="Center"
+                           Text="{x:Static res:Strings.PasteText_Output_Title}"
+                           AutomationProperties.HeadingLevel="2" />
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            Spacing="6"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding IsCopiedNoticeVisible}">
+                  <controls:Icon Width="16" Height="16" Foreground="{DynamicResource VeilSuccessBrush}" Data="{DynamicResource Icon.checkmark.regular}" />
+                  <TextBlock Classes="Caption Strong"
+                             Foreground="{DynamicResource VeilSuccessBrush}"
+                             Text="{x:Static res:Strings.PasteText_Copied_Text}"
+                             AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+                <Button Grid.Column="3"
+                        Classes="btn subtle"
+                        Margin="8,0,0,0"
+                        Command="{Binding StartOverCommand}"
+                        ToolTip.Tip="{x:Static res:Strings.PasteText_StartOver_Tooltip}"
+                        AutomationProperties.Name="{x:Static res:Strings.PasteText_StartOver_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.arrow_counterclockwise.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.PasteText_StartOver_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="4"
+                        Classes="btn accent"
+                        Margin="8,0,0,0"
+                        Command="{Binding CopyCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.PasteText_Copy_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.copy.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.PasteText_Copy_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+
+            <Panel Grid.Row="1">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Auto"
+                            IsVisible="{Binding HasOutput}">
+                <SelectableTextBlock Margin="20,16"
+                                     FontSize="14"
+                                     LineHeight="24"
+                                     TextWrapping="Wrap"
+                                     behaviors:HighlightedText.Pieces="{Binding OutputPieces}"
+                                     AutomationProperties.Name="{x:Static res:Strings.PasteText_Output_Title}" />
+              </ScrollViewer>
+              <TextBlock Classes="Body"
+                         Margin="20,16"
+                         Foreground="{DynamicResource VeilText3Brush}"
+                         Text="{x:Static res:Strings.PasteText_Output_Empty_Text}"
+                         IsVisible="{Binding !HasOutput}" />
+            </Panel>
+
+            <Border Grid.Row="2" Classes="card-foot">
+              <Grid ColumnDefinitions="*,Auto">
+                <ItemsControl Grid.Column="0"
+                              ItemsSource="{Binding KindChips}"
+                              AutomationProperties.Name="{x:Static res:Strings.PasteText_Chips_Label}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel ItemSpacing="8" LineSpacing="4" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:KindChip">
+                      <Border Classes="kind"
+                              Classes.phone="{Binding IsPhone}"
+                              Classes.email="{Binding IsEmail}"
+                              Classes.id="{Binding IsId}"
+                              Classes.custom="{Binding IsCustom}"
+                              AutomationProperties.Name="{Binding Text}">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <controls:Icon Width="16"
+                                         Height="16"
+                                         Data="{Binding IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                          <TextBlock Classes="Caption Strong" Text="{Binding Text}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            Margin="12,0,0,0"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding HasAllowlistNote}">
+                  <controls:Icon Width="16" Height="16" Foreground="{DynamicResource VeilText2Brush}" Data="{DynamicResource Icon.info.regular}" />
+                  <TextBlock Classes="Caption Secondary" Text="{Binding AllowlistNote}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- Names are not detected by the built-in rules: point to the rules page. -->
+      <Border Grid.Row="4" Classes="infobar info" Margin="0,16,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <controls:Icon Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" />
+          <WrapPanel VerticalAlignment="Center">
+            <TextBlock Classes="Body"
+                       VerticalAlignment="Center"
+                       Text="{x:Static res:Strings.PasteText_NameReminder_Before_Text}" />
+            <Button Classes="link"
+                    Margin="4,0"
+                    VerticalAlignment="Center"
+                    Command="{Binding OpenRulesCommand}"
+                    AutomationProperties.Name="{x:Static res:Strings.PasteText_NameReminder_Link}">
+              <TextBlock Classes="Body"
+                         Text="{x:Static res:Strings.PasteText_NameReminder_Link}"
+                         TextDecorations="Underline" />
+            </Button>
+            <TextBlock Classes="Body"
+                       VerticalAlignment="Center"
+                       Text="{x:Static res:Strings.PasteText_NameReminder_After_Text}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </ScrollViewer>
 </UserControl>

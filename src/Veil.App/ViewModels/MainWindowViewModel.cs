@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Veil.App.Resources;
+using Veil.App.Services;
 
 namespace Veil.App.ViewModels;
 
@@ -11,9 +12,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     private readonly Dictionary<NavKey, ViewModelBase> _pages = [];
 
     /// <summary>Initializes the shell and opens the default page (clean files).</summary>
-    public MainWindowViewModel(IServiceProvider services)
+    public MainWindowViewModel(IServiceProvider services, INavigationService navigation)
     {
         ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(navigation);
         _services = services;
 
         NavItems =
@@ -26,6 +28,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         ];
 
         SelectedItem = NavItems[0];
+
+        // The shell lives as long as the app, so the subscription is never removed.
+        navigation.NavigationRequested += (_, key) => Select(key);
     }
 
     /// <summary>Gets all rail entries, including hidden ones.</summary>
@@ -38,6 +43,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     /// <summary>Gets the page view model shown in the content area.</summary>
     [ObservableProperty]
     public partial ViewModelBase? CurrentPage { get; private set; }
+
+    private void Select(NavKey key) => SelectedItem = NavItems.FirstOrDefault(item => item.Key == key) ?? SelectedItem;
 
     partial void OnSelectedItemChanged(NavItem? value)
     {

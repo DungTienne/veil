@@ -113,6 +113,7 @@
   <!-- Typeface: Be Vietnam Pro is embedded (Assets/Fonts, SIL OFL 1.1); Segoe UI is the fallback. -->
   <FontFamily x:Key="VeilFontFamily">avares://Veil/Assets/Fonts#Be Vietnam Pro</FontFamily>
   <FontFamily x:Key="ContentControlThemeFontFamily">avares://Veil/Assets/Fonts#Be Vietnam Pro</FontFamily>
+  <FontFamily x:Key="VeilMonoFontFamily">Cascadia Mono, Consolas, Courier New</FontFamily>
 
   <!-- Spacing -->
   <x:Double x:Key="VeilSpace1">4</x:Double>

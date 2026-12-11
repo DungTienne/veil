@@ -44,7 +44,7 @@ Cài trong `.claude/skills/` (lệnh cài lại: `docs/architecture.md` mục Sk
 Chạy ở thư mục gốc repo (PowerShell). Trước mỗi commit phải pass 3 lệnh đầu.
 - Build (0 warning): `dotnet build Veil.slnx`
 - Format: `dotnet format Veil.slnx --verify-no-changes` (sửa tự động: bỏ `--verify-no-changes`)
-- Test (Microsoft Testing Platform) - **không bao giờ chạy toàn bộ**, chỉ phần mới/thay đổi/liên quan: `dotnet test --project tests/Veil.Core.Tests --filter-namespace "<ns>"` (hoặc `--filter-class`, `--filter-method`)
+- Test (Microsoft Testing Platform) - **không bao giờ chạy toàn bộ**, chỉ phần mới/thay đổi/liên quan: `dotnet test --project tests/Veil.Core.Tests --filter-namespace "<ns>"` (hoặc `--filter-class`, `--filter-method`); ViewModel: `dotnet test --project tests/Veil.App.Tests --filter-namespace "<ns>"`
 - Độ phủ (phạm vi liên quan): thêm `--coverlet --coverlet-output-format cobertura --coverlet-include "[Veil.Core]<ns>.*" --coverlet-threshold 80`
 - Chạy app: `dotnet run --project src/Veil.App` · kiểm tra UI: `agent-desktop snapshot --app Veil -i` (headless)
 

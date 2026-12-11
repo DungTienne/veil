@@ -7,10 +7,11 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#7 xong; tiếp theo #8 |
+| 5. Code | Đang làm | #1-#8 xong (**mốc dùng thử sớm** đạt); tiếp theo #9 |
 
 ## Bước tiếp theo
-1. Phần việc #8 (màn Dán văn bản - **mốc dùng thử sớm**) theo quy trình: Plan mode → hỏi quyết định (vd. tạo `tests/Veil.App.Tests` để test ViewModel hay không - đổi cấu trúc thư mục, nguồn profile khi chưa có ProfileStore #14, tô màu trong khung kết quả, nút "Bắt đầu lại", phím tắt Ctrl+Enter) → plan → duyệt → lưu `docs/plans/08-...md` → sub-agent Sonnet → kiểm tra (agent-desktop, chỉ màn Dán văn bản) → cập nhật tài liệu.
+1. Người dùng dùng thử màn Dán văn bản (`dotnet run --project src/Veil.App`), đặc biệt kiểm tra Sao chép/Dán và Ctrl+Enter (phiên tự động chưa kiểm tra được), góp ý nếu có.
+2. Phần việc #9 (Xlsx handler: đọc streaming + ghi file mới, F01) theo quy trình: Plan mode → hỏi quyết định (vd. ô số mất số 0, shared string dùng chung, công thức có chuỗi, comment/header/footer, sheet ẩn) → plan → duyệt → lưu `docs/plans/09-...md` → sub-agent Sonnet → kiểm tra (test hash file gốc không đổi) → cập nhật tài liệu.
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -23,7 +24,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 5 | Quy tắc riêng mức văn bản: Từ khóa/danh sách, Mẫu (#/A), Regex, Sau nhãn | F03 (a, b, e) | Đã xong | `docs/plans/05-quy-tac-rieng-van-ban.md` | 490 test Detection |
 | 6 | PlainText handler + pipeline quét/áp dụng trên chuỗi | F18 (lõi) | Đã xong | `docs/plans/06-plaintext-pipeline.md` | 144 test Pipeline + Documents |
 | 7 | App shell: Generic Host/DI, theme sáng/tối theo hệ thống, design tokens, Be Vietnam Pro, icon Fluent, rail điều hướng, Strings.resx | - | Đã xong | `docs/plans/07-app-shell.md` | ADR-012 Serilog |
-| 8 | Màn Dán văn bản | F18 | Chưa làm | | **Mốc dùng thử sớm**: bản chạy được đầu tiên |
+| 8 | Màn Dán văn bản | F18 | Đã xong | `docs/plans/08-man-dan-van-ban.md` | **Mốc dùng thử sớm** đạt; ADR-013 (Veil.App.Tests), 38 test |
 | 9 | Xlsx handler: đọc streaming (shared string, inline, ô số, comment, sheet/dòng/cột ẩn, header/footer, literal trong công thức) + ghi file mới | F01 | Chưa làm | | Test hash file gốc không đổi |
 | 10 | Quy tắc theo cột & điều kiện dòng (xlsx) | F03 (c, d) | Chưa làm | | Cần chốt "xóa dòng" = xóa nội dung hay xóa hẳn dòng |
 | 11 | Docx handler: ghép run, bảng, header/footer, footnote, comment, text box, hyperlink mailto + ghi file mới | F01 | Chưa làm | | |
@@ -81,6 +82,12 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Tài liệu đã cập nhật: decisions (ADR-012), architecture (thư viện phụ, §3), ui-design §6, plan 07 (mục 6).
 - Còn dở / nợ: chưa xem theme sáng và nền đặc trên Windows 10 bằng mắt; lỗi UI chưa bắt chưa có dialog thân thiện; icon `.ico` ở #20; chọn theme trong Cài đặt ở #19.
 
+### 2026-12-11 - #8 Màn Dán văn bản
+- Đã làm: `PasteTextViewModel` (tự làm sạch sau 0,3 giây, Ctrl+Enter, Dán, Xóa, Sao chép + "Đã sao chép", Bắt đầu lại, chip theo loại, ghi chú ngoại lệ, cảnh báo quy tắc); `PasteTextView` 2 khung theo mockup, tô chỗ đã thay; `IClipboardService`, `INavigationService`; `ProfileSummaryFormatter`; `Components.axaml`, control `Icon`; project `tests/Veil.App.Tests` (ADR-013).
+- Kiểm tra: build 0 warning, format sạch, 38 test ViewModel pass; chạy app với văn bản mẫu: kết quả + chip đúng, log không chứa giá trị.
+- Tài liệu đã cập nhật: decisions (ADR-013), architecture §3, conventions §6, CLAUDE.md, ui-design §6, plan 08 (mục 6).
+- Còn dở / nợ: Sao chép/Dán và Ctrl+Enter chưa kiểm tra trên app thật; bộ quy tắc mặc định chưa có ngoại lệ nên tổng đài 1900 6868 bị che; dropdown bộ quy tắc chờ #14/#18.
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
 
@@ -105,3 +112,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #5 Quy tắc riêng mức văn bản xong (Plan mode, 4 quyết định + 2 điểm lệch người dùng chốt: nhãn khớp nguyên từ ở bất kỳ đâu, regex quá giờ giữ kết quả đã tìm; sub-agent Sonnet, commit) | - | #6 PlainText handler + pipeline |
 | 2026-12-11 | #6 PlainText handler + pipeline xong (Plan mode, 3 quyết định: chồng lấn, mã giả suốt phiên, che cả mức Trung bình; sub-agent Sonnet; bổ sung `PatternDetector.RuleId`; commit) | - | #7 App shell |
 | 2026-12-11 | #7 App shell xong (Plan mode, 3 quyết định: title bar tự vẽ + Mica, Serilog (ADR-012), màn đầu Làm sạch file; sub-agent Sonnet; smoke test agent-desktop; commit) | - | #8 Màn Dán văn bản |
+| 2026-12-11 | #8 Màn Dán văn bản xong - mốc dùng thử sớm (Plan mode, 3 quyết định: tự làm sạch, chỉ tô khung kết quả, tạo Veil.App.Tests (ADR-013); sub-agent Sonnet; chạy app kiểm tra; commit) | - | Người dùng thử màn Dán văn bản; #9 Xlsx handler |

@@ -94,6 +94,7 @@ Không có API mạng. Hợp đồng giữa App và Core là các interface tron
   dotnet test --project tests/Veil.Core.Tests --filter-namespace "Veil.Core.Tests.Detection"
   dotnet test --project tests/Veil.Core.Tests --filter-class "Veil.Core.Tests.Detection.PhoneDetectorTests" "Veil.Core.Tests.Redaction.PseudonymMapTests"
   dotnet test --project tests/Veil.Core.Tests --filter-method "*Detect_PhoneWithDots*"
+  dotnet test --project tests/Veil.App.Tests --filter-namespace "Veil.App.Tests.ViewModels"   # ViewModel (ADR-013)
   ```
   Khi sửa interface/model dùng chung, xác định các class phụ thuộc rồi chạy test của chúng (không chạy cả solution). Plan mỗi phần việc ghi rõ phạm vi test sẽ chạy. Build và `dotnet format` vẫn chạy cho cả solution (đó là kiểm tra biên dịch/định dạng, không phải test).- **Bắt buộc test cho:**
   - Mỗi detector: `[Theory]` với bảng ca **đúng** (phải bắt) và ca **dễ nhầm** (không được bắt: mã đơn hàng, số tiền, ngày tháng...).
