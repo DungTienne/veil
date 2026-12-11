@@ -508,6 +508,45 @@ public sealed class XlsxHandlerExtractTests : IDisposable
     }
 
     [Fact]
+    public void GetSheetNames_FullSample_ListsEverySheetInWorkbookOrderHiddenOnesIncluded()
+    {
+        var source = Save(XlsxTestFileBuilder.CreateFullSample());
+
+        Assert.Equal(["Data", "Pivot", "Secret"], new XlsxHandler().GetSheetNames(source));
+    }
+
+    [Fact]
+    public void GetSheetNames_ChartSheetAndNamesWithSpecialCharacters_AreListedAtTheirSheetIndex()
+    {
+        var builder = SingleSheet(out var sheet, "Khách & hàng");
+        sheet.AddRow(1, builder.Shared("A1", "x"));
+        builder.AddChartSheet("Biểu đồ", new XlsxTestFileBuilder.ChartSpec("Title", "Axis"));
+        var source = Save(builder);
+        var handler = new XlsxHandler();
+
+        IReadOnlyList<string> names = handler.GetSheetNames(source);
+
+        Assert.Equal(["Khách & hàng", "Biểu đồ"], names);
+        Assert.Equal(handler.GetSheetCount(source), names.Count);
+    }
+
+    [Fact]
+    public void GetSheetNames_TextSource_ThrowsArgumentException()
+    {
+        Assert.Throws<ArgumentException>(() => new XlsxHandler().GetSheetNames(DocumentSource.FromText("hello")));
+    }
+
+    [Fact]
+    public void GetSheetNames_DamagedFile_ThrowsDocumentReadExceptionCorrupted()
+    {
+        var source = WriteBytes("not a workbook"u8.ToArray());
+
+        var failure = Assert.Throws<DocumentReadException>(() => new XlsxHandler().GetSheetNames(source));
+
+        Assert.Equal(FileErrorCode.Corrupted, failure.Code);
+    }
+
+    [Fact]
     public async Task ExtractSheetAsync_EachSheet_TogetherEqualsExtractAsync()
     {
         var handler = new XlsxHandler();

@@ -59,6 +59,24 @@ public sealed class XlsxHandler : IDocumentHandler
         return workbook.Sheets.Count;
     }
 
+    /// <summary>Lists the names of the sheets of the workbook in workbook order, hidden ones included.</summary>
+    /// <param name="source">An .xlsx file.</param>
+    /// <returns>The sheet names; the position of a name is the sheet index used by <see cref="ExtractSheetAsync"/>.</returns>
+    /// <exception cref="ArgumentException">The source is not an .xlsx file.</exception>
+    /// <exception cref="DocumentReadException">The file is encrypted, open elsewhere or damaged.</exception>
+    [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Instance API next to ExtractAsync so callers hold one handler.")]
+    public IReadOnlyList<string> GetSheetNames(DocumentSource source)
+    {
+        using XlsxWorkbook workbook = XlsxWorkbook.Open(source);
+        var names = new List<string>(workbook.Sheets.Count);
+        foreach (XlsxSheetInfo sheet in workbook.Sheets)
+        {
+            names.Add(sheet.Name);
+        }
+
+        return names;
+    }
+
     /// <summary>Streams the segments of one sheet, so a caller can read the sheets of a workbook in parallel.</summary>
     /// <param name="source">An .xlsx file.</param>
     /// <param name="sheetIndex">Zero-based position of the sheet, from 0 to <see cref="GetSheetCount"/> - 1.</param>

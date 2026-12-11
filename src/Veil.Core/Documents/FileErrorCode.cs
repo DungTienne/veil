@@ -20,4 +20,13 @@ public enum FileErrorCode
 
     /// <summary>The operation was cancelled.</summary>
     Cancelled,
+
+    /// <summary>The file does not exist (it was moved or deleted).</summary>
+    NotFound,
+
+    /// <summary>The source file changed after it was scanned, so the scan result no longer matches it; scan it again.</summary>
+    SourceChanged,
+
+    /// <summary>The output path is the path of the source file; the source is never overwritten.</summary>
+    OutputSameAsSource,
 }
