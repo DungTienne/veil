@@ -65,6 +65,7 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 - **Quyết định:** Phương án 1 cho MVP.
 - **Lý do:** Ít rủi ro license, đủ dùng (mục tiêu là dữ liệu sạch); file .xls ngày càng hiếm.
 - **Hệ quả:** File .xls xuất ra mất màu/font/viền; giữ giá trị, tên sheet, định dạng số. Thông báo rõ cho người dùng trong app. Nếu cần giữ định dạng → cân nhắc phương án 3 qua ADR mới.
+- **Bổ sung (2026-12-11, plan 12):** ngoài giá trị/tên sheet/định dạng số, giữ thêm những gì ExcelDataReader đọc được (sheet/dòng/cột ẩn, độ rộng, chiều cao, ô gộp, căn lề, header/footer); phần không đọc được (công thức, comment, hình vẽ, hyperlink, data validation, tên vùng, macro) được đếm từ bản ghi BIFF và báo cụ thể. Quyết định không đổi.
 
 ## ADR-005: Đóng gói portable self-contained single-file
 - **Ngày:** 2026-12-11

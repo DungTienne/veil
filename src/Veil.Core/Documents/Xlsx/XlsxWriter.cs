@@ -41,16 +41,39 @@ internal sealed class XlsxWriter
         string path = XlsxWorkbook.GetFilePath(source);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(edits);
-        if (!output.CanRead || !output.CanWrite || !output.CanSeek)
+        ThrowIfOutputNotUsable(output);
+
+        ct.ThrowIfCancellationRequested();
+        using FileStream input = XlsxWorkbook.OpenFile(path);
+        return Apply(input, source.DocumentId, output, edits, ct);
+    }
+
+    /// <summary>Writes the edited copy of a workbook held in a stream (for example one a converter built in memory).</summary>
+    /// <param name="sourceContent">Readable, seekable stream with the bytes of the source .xlsx package. It is only read, and
+    /// not closed; its position is not restored. It must not be the same stream as <paramref name="output"/>.</param>
+    /// <param name="documentId">Id used in the locations of the edits (the same value the extraction used).</param>
+    /// <param name="output">Readable, writable and seekable stream that receives the new workbook; it is not closed.</param>
+    /// <param name="edits">The approved edits.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <exception cref="ArgumentException">The streams cannot be used, or an edit is invalid.</exception>
+    /// <exception cref="DocumentReadException">The source is encrypted or damaged.</exception>
+    public XlsxApplyReport Apply(Stream sourceContent, string documentId, Stream output, IReadOnlyList<TextEdit> edits, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(sourceContent);
+        ArgumentNullException.ThrowIfNull(documentId);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(edits);
+        ThrowIfOutputNotUsable(output);
+        if (ReferenceEquals(sourceContent, output))
         {
-            throw new ArgumentException("The output stream must be readable, writable and seekable.", nameof(output));
+            throw new ArgumentException("The output stream must not be the source stream.", nameof(output));
         }
 
         ct.ThrowIfCancellationRequested();
-        using XlsxWorkbook workbook = XlsxWorkbook.Open(source);
+        using XlsxWorkbook workbook = XlsxWorkbook.Open(sourceContent, documentId);
         EditIndex index = EditIndex.Build(edits, workbook.DocumentId, workbook.Sheets);
 
-        CopySource(path, output);
+        CopySource(sourceContent, output);
         var stats = new XlsxApplyStats();
         try
         {
@@ -73,11 +96,26 @@ internal sealed class XlsxWriter
     {
         // A second read-only handle: the copy is made from the file, the package of the workbook is for reading elements.
         using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        CopySource(input, output);
+    }
+
+    // The package of the workbook reads the source stream by seeking before every read, so copying it whole in between is safe.
+    internal static void CopySource(Stream input, Stream output)
+    {
+        input.Position = 0;
         output.Position = 0;
         output.SetLength(0);
         input.CopyTo(output);
         output.Flush();
         output.Position = 0;
+    }
+
+    private static void ThrowIfOutputNotUsable(Stream output)
+    {
+        if (!output.CanRead || !output.CanWrite || !output.CanSeek)
+        {
+            throw new ArgumentException("The output stream must be readable, writable and seekable.", nameof(output));
+        }
     }
 
     private void Rewrite(XlsxWorkbook workbook, WorkbookPart outputWorkbook, EditIndex index, XlsxApplyStats stats, CancellationToken ct)

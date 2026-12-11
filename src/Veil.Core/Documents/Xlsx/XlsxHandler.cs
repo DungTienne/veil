@@ -111,6 +111,31 @@ public sealed class XlsxHandler : IDocumentHandler
         return Task.Run(() => _writer.Apply(source, output, edits, ct), ct);
     }
 
+    /// <summary>
+    /// Streams the segments of every sheet of an opened workbook, in sheet order. A damaged part is reported as
+    /// <see cref="FileErrorCode.Corrupted"/>, as for the other reading paths. The workbook stays open (the caller disposes it).
+    /// </summary>
+    /// <param name="workbook">The opened workbook; its document id is used in the locations.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <exception cref="DocumentReadException">Thrown while enumerating: a part of the workbook is damaged.</exception>
+    internal static async IAsyncEnumerable<TextSegment> ReadWorkbookAsync(
+        XlsxWorkbook workbook, [EnumeratorCancellation] CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(workbook);
+
+        // The package is read synchronously; this keeps the method an async iterator.
+        await Task.CompletedTask.ConfigureAwait(false);
+
+        foreach (XlsxSheetInfo sheet in workbook.Sheets)
+        {
+            ct.ThrowIfCancellationRequested();
+            foreach (TextSegment segment in Guard(ReadSheet(workbook, sheet, ct)))
+            {
+                yield return segment;
+            }
+        }
+    }
+
     private static async IAsyncEnumerable<TextSegment> IterateAsync(
         DocumentSource source, int? sheetIndex, [EnumeratorCancellation] CancellationToken ct)
     {
@@ -133,13 +158,9 @@ public sealed class XlsxHandler : IDocumentHandler
             yield break;
         }
 
-        foreach (XlsxSheetInfo sheet in workbook.Sheets)
+        await foreach (TextSegment segment in ReadWorkbookAsync(workbook, ct).ConfigureAwait(false))
         {
-            ct.ThrowIfCancellationRequested();
-            foreach (TextSegment segment in Guard(ReadSheet(workbook, sheet, ct)))
-            {
-                yield return segment;
-            }
+            yield return segment;
         }
     }
 

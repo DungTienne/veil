@@ -7,7 +7,8 @@ using DocumentFormat.OpenXml.Spreadsheet;
 namespace Veil.Core.Documents.Xlsx;
 
 /// <summary>
-/// A source workbook opened read-only for reading. It owns the file stream and the package, so dispose it when done.
+/// A source workbook opened read-only for reading. It owns the package, and the file stream when it was opened from a
+/// file (not when the caller passed a stream), so dispose it when done.
 /// Each instance is for one thread; open one per sheet to read sheets in parallel.
 /// </summary>
 internal sealed class XlsxWorkbook : IDisposable
@@ -17,15 +18,17 @@ internal sealed class XlsxWorkbook : IDisposable
     private const int ErrorLockViolation = 33;
     private const string EncryptionInfoStream = "EncryptionInfo";
 
-    private readonly FileStream _stream;
+    private readonly Stream _stream;
+    private readonly bool _ownsStream;
     private readonly SpreadsheetDocument _document;
     private SharedStringReader? _sharedStrings;
     private DateStyles? _dateStyles;
 
-    private XlsxWorkbook(string documentId, FileStream stream, SpreadsheetDocument document, WorkbookPart workbookPart)
+    private XlsxWorkbook(string documentId, Stream stream, bool ownsStream, SpreadsheetDocument document, WorkbookPart workbookPart)
     {
         DocumentId = documentId;
         _stream = stream;
+        _ownsStream = ownsStream;
         _document = document;
         WorkbookPart = workbookPart;
         Sheets = ListSheets(workbookPart);
@@ -66,17 +69,46 @@ internal sealed class XlsxWorkbook : IDisposable
     public static XlsxWorkbook Open(DocumentSource source)
     {
         string path = GetFilePath(source);
+        return Open(OpenFile(path), source.DocumentId, ownsStream: true);
+    }
 
-        FileStream stream;
+    /// <summary>
+    /// Opens a workbook held in a stream (for example the .xlsx a converter built in memory), read-only. The workbook does
+    /// not own the stream: disposing the workbook leaves it open, and the caller must keep it open and unchanged until then.
+    /// </summary>
+    /// <param name="content">A readable, seekable stream with the bytes of an .xlsx package; its position is not restored.</param>
+    /// <param name="documentId">Id used in the locations of the workbook.</param>
+    /// <exception cref="ArgumentException">The stream cannot be read and sought.</exception>
+    /// <exception cref="DocumentReadException">The content is encrypted or damaged.</exception>
+    public static XlsxWorkbook Open(Stream content, string documentId)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(documentId);
+        if (!content.CanRead || !content.CanSeek)
+        {
+            throw new ArgumentException("The workbook stream must be readable and seekable.", nameof(content));
+        }
+
+        return Open(content, documentId, ownsStream: false);
+    }
+
+    /// <summary>Opens a source file with <c>FileAccess.Read, FileShare.Read</c>.</summary>
+    /// <exception cref="DocumentReadException">The file is open for writing in another program.</exception>
+    internal static FileStream OpenFile(string path)
+    {
         try
         {
-            stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         }
         catch (IOException ex) when ((ex.HResult & 0xFFFF) is ErrorSharingViolation or ErrorLockViolation)
         {
             throw new DocumentReadException(FileErrorCode.Locked, "The file is open in another program.", ex);
         }
+    }
 
+    // Shared by both Open overloads. A stream the workbook owns is disposed with it, and on every failure here.
+    private static XlsxWorkbook Open(Stream stream, string documentId, bool ownsStream)
+    {
         try
         {
             ThrowIfNotZipPackage(stream);
@@ -87,7 +119,7 @@ internal sealed class XlsxWorkbook : IDisposable
             {
                 WorkbookPart workbookPart = document.WorkbookPart
                     ?? throw new DocumentReadException(FileErrorCode.Corrupted, "The file has no workbook.");
-                return new XlsxWorkbook(source.DocumentId, stream, document, workbookPart);
+                return new XlsxWorkbook(documentId, stream, ownsStream, document, workbookPart);
             }
             catch
             {
@@ -97,18 +129,26 @@ internal sealed class XlsxWorkbook : IDisposable
         }
         catch (DocumentReadException)
         {
-            stream.Dispose();
+            DisposeIfOwned(stream, ownsStream);
             throw;
         }
         catch (Exception ex) when (IsCorruption(ex))
         {
-            stream.Dispose();
+            DisposeIfOwned(stream, ownsStream);
             throw new DocumentReadException(FileErrorCode.Corrupted, "The file is damaged or is not a valid workbook.", ex);
         }
         catch
         {
-            stream.Dispose();
+            DisposeIfOwned(stream, ownsStream);
             throw;
+        }
+    }
+
+    private static void DisposeIfOwned(Stream stream, bool ownsStream)
+    {
+        if (ownsStream)
+        {
+            stream.Dispose();
         }
     }
 
@@ -121,12 +161,13 @@ internal sealed class XlsxWorkbook : IDisposable
     public void Dispose()
     {
         _document.Dispose();
-        _stream.Dispose();
+        DisposeIfOwned(_stream, _ownsStream);
     }
 
-    private static void ThrowIfNotZipPackage(FileStream stream)
+    private static void ThrowIfNotZipPackage(Stream stream)
     {
         Span<byte> signature = stackalloc byte[8];
+        stream.Position = 0;
         int read = stream.ReadAtLeast(signature, signature.Length, throwOnEndOfStream: false);
         stream.Position = 0;
 

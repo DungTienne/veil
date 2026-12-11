@@ -7,10 +7,11 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#11 xong (**mốc dùng thử sớm** đạt); tiếp theo #12 |
+| 5. Code | Đang làm | #1-#12 xong (**mốc dùng thử sớm** đạt); tiếp theo #13 |
 
 ## Bước tiếp theo
-1. Phần việc #12 (Xls handler: đọc bằng ExcelDataReader → ghi xlsx, ADR-004) theo quy trình: Plan mode → hỏi quyết định (giữ những gì khi chuyển xls → xlsx: định dạng, công thức, comment, sheet ẩn; báo cáo phần bị mất) → plan → duyệt → lưu `docs/plans/12-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
+1. Người dùng quyết định đề xuất sửa lỗi mã định dạng header/footer (mục "Đề xuất cải tiến").
+2. Phần việc #13 (Xóa metadata từng mục, F10) theo quy trình: Plan mode → hỏi quyết định (mục metadata nào cho docx/xlsx, tác giả comment/revision, `people.xml`; .xls tự sạch) → plan → duyệt → lưu `docs/plans/13-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -27,7 +28,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 9 | Xlsx handler: đọc streaming (shared string, inline, ô số, comment, sheet/dòng/cột ẩn, header/footer, literal trong công thức) + ghi file mới | F01 | Đã xong | `docs/plans/09-xlsx-handler.md` | 225 test Xlsx; hash gốc không đổi; validator sạch |
 | 10 | Quy tắc theo cột & điều kiện dòng (xlsx) | F03 (c, d) | Đã xong | `docs/plans/10-quy-tac-cot-dong.md` | "Xóa dòng" = giữ dòng, xử lý mọi ô |
 | 11 | Docx handler: ghép run, bảng, header/footer, footnote, comment, text box, hyperlink mailto + ghi file mới | F01 | Đã xong | `docs/plans/11-docx-handler.md` | 126 test Docx; chấp nhận mọi tracked changes; quy tắc cột/dòng áp cho bảng Word |
-| 12 | Xls handler: đọc ExcelDataReader → ghi xlsx | F01 | Chưa làm | | ADR-004 |
+| 12 | Xls handler: đọc ExcelDataReader → ghi xlsx | F01 | Đã xong | `docs/plans/12-xls-handler.md` | 189 test Xls; xlsx trong bộ nhớ; báo phần mất cụ thể |
 | 13 | Xóa metadata từng mục | F10 | Chưa làm | | |
 | 14 | Pipeline lô: BatchRunner song song (file + sheet), tiến độ, hủy; ApplyService (file tạm → đổi tên); ReportBuilder; kiểm chứng sau xuất; ProfileStore + settings JSON | F06, F08, F09, F20 | Chưa làm | | ADR-007, ADR-008 |
 | 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Chưa làm | | Icon file từ svgl.app |
@@ -115,8 +116,14 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Tài liệu đã cập nhật: requirements F01 (chi tiết docx), F03 (bảng Word), architecture §4, plan 11 (7 quyết định, mục 6).
 - Còn dở / nợ: hạn chế ở plan 11 mục 6 (dấu đoạn bị xóa không gộp đoạn, bảng bị xóa hết dòng, `mc:AlternateContent` bọc dòng bảng); #13 xử lý tác giả comment/revision, `people.xml`; #14 hiển thị chữ bị xóa với ghi chú "sẽ bị gỡ", đưa `DocxApplyReport` vào báo cáo, bỏ `output` khi apply lỗi; #16 dựng chuỗi vị trí từ `DocxLocation`.
 
+### 2026-12-11 - #12 Xls handler
+- Đã làm: `XlsHandler` (Extract/Apply/ApplyWithReport/`InspectAsync`) chuyển .xls → xlsx trong bộ nhớ bằng `XlsToXlsxConverter` (ExcelDataReader) rồi dùng lại đường đọc/ghi xlsx (`XlsxWorkbook.Open(Stream)`, `XlsxHandler.ReadWorkbookAsync`, `XlsxWriter.Apply(Stream)`); giữ giá trị, sheet ẩn/rất ẩn, sheet đang mở, dòng/cột ẩn, độ rộng, chiều cao, ô gộp, căn lề, định dạng số, header/footer; công thức → giá trị, ô lỗi giữ mã. `BiffContentScanner` + `XlsLostContent` đếm phần bị mất (công thức, comment, hình vẽ, hyperlink, DV, tên vùng, chart sheet, macro); `CompoundFile.TryReadStream/HasEntry/HasAnyStream`. File mẫu thật sinh bằng Excel (`tests/TestFiles/xls/`, script `make-xls-fixtures.ps1`).
+- Kiểm tra: build 0 warning, format sạch, 189 test Xls (91,8%) + 248 test Xlsx + 126 test Docx pass; file gốc không đổi; validator sạch; quét lại 0 phát hiện, không còn giá trị gốc; Excel thật mở file xuất không đòi sửa.
+- Tài liệu đã cập nhật: requirements F01 (chi tiết xls), architecture §4 §6, decisions (bổ sung ADR-004), plan 12 (mục 6).
+- Còn dở / nợ: #13 ghi chú .xls tự sạch metadata; #14 đặt đuôi `<ten>_cleaned.xlsx` cho .xls, đưa `XlsLostContent` vào báo cáo, .xls song song theo file (không theo sheet); #15/#16 hiện "sẽ xuất ra .xlsx" + phần bị mất; mất wrap text, cột ẩn sau cột dữ liệu cuối; đo hiệu năng ở #20.
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
--
+- (2026-12-11, phát hiện ở #12) **Header/footer Excel quét cả mã định dạng**: chuỗi `&Lcskh@example.com` (mã `&L` = căn trái) cho ra email `Lcskh@example.com`; thay thế sẽ ăn mất chữ `L`, làm hỏng mã định dạng. Đề xuất: tách header/footer theo mã `&L/&C/&R`, `&"font"`, `&12`… thành các đoạn chữ thuần, chỉ quét và thay phần chữ (ảnh hưởng xlsx + xls).
 
 ## Nhật ký phiên
 | Ngày | Đã làm | Đang dở | Bước tiếp theo |
@@ -143,3 +150,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #9 Xlsx handler xong (Plan mode, 4 quyết định + 5 quyết định phát sinh: hyperlink, dữ liệu nhúng, liên kết ngoài, tên cột Bảng trùng, nhóm pivot; 2 sub-agent Sonnet đọc/ghi; commit) | - | #10 Quy tắc theo cột & điều kiện dòng |
 | 2026-12-11 | #10 Quy tắc theo cột & điều kiện dòng xong (Plan mode, 4 quyết định: giữ dòng xử lý mọi ô, khớp tiêu đề chứa nguyên từ, so giá trị bằng, áp ô + công thức; sub-agent Sonnet; commit) | - | #11 Docx handler |
 | 2026-12-11 | #11 Docx handler xong (Plan mode, 7 quyết định: chấp nhận mọi tracked changes, vị trí theo đoạn/bảng, nhúng giống xlsx, quy tắc cột/dòng cho bảng Word, quét thêm field code/alt text/SmartArt/biểu đồ/custom XML/glossary, run đầu, ngữ cảnh đoạn trên ≤ 50 ký tự; 2 sub-agent Sonnet đọc/ghi; commit) | - | #12 Xls handler |
+| 2026-12-11 | #12 Xls handler xong (Plan mode, 4 quyết định: giữ mọi thứ ExcelDataReader đọc được, báo phần mất cụ thể, giữ + quét header/footer, công thức thành giá trị; 2 sub-agent Sonnet; phát hiện lỗi mã định dạng header/footer từ #9; commit) | - | Quyết định đề xuất header/footer; #13 Xóa metadata |

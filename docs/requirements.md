@@ -77,6 +77,12 @@
   - **Vị trí:** theo đoạn/bảng (vd. "Thân văn bản · đoạn 15", "Bảng 2 · dòng 3 · cột 1", "Header trang đầu", "Footnote 4", "Comment 2"); không đoán số trang.
   - **Ngữ cảnh từ khóa:** ngoài chữ cùng đoạn, xét đoạn liền trước cùng khu vực nếu đoạn đó ngắn (≤ 50 ký tự). Ô bảng dưới dòng tiêu đề dùng tiêu đề cột.
   - **Biểu đồ và đối tượng nhúng:** giống xlsx - xóa dữ liệu lưu sẵn của biểu đồ, gỡ file Excel kèm biểu đồ; đối tượng nhúng (OLE) bị gỡ nội dung, giữ ảnh xem trước, báo cáo cảnh báo.
+- **Chi tiết xls** (người dùng chọn 2026-12-11, plan 12):
+  - **Xuất ra `.xlsx`**, dựng lại từ những gì ExcelDataReader đọc được: giá trị ô, tên và thứ tự sheet, sheet ẩn/rất ẩn, sheet đang mở, dòng/cột ẩn, độ rộng cột, chiều cao dòng, ô gộp, căn lề (ngang/dọc/thụt lề), định dạng số/ngày, header/footer. **Mất:** font, màu, viền, xuống dòng trong ô (wrap), chart sheet.
+  - **Nơi quét:** ô (kể cả sheet/dòng/cột ẩn), header/footer. Áp dụng đủ quy tắc cột/điều kiện dòng như xlsx.
+  - **Công thức:** ghi kết quả thành giá trị (kết quả chữ vẫn được quét); ô lỗi giữ mã lỗi (`#N/A`…).
+  - **Phần không đọc được** (công thức, comment, hình vẽ/ảnh/text box/biểu đồ, hyperlink, data validation, tên vùng, macro, chart sheet) không được quét nhưng **không còn trong file xuất** (không rò rỉ). App **báo cụ thể từng loại và số lượng** (đếm từ bản ghi BIFF); không đếm được (file lạ) thì báo câu chung.
+  - Metadata của file .xls (tác giả, công ty…) không chép sang file xuất.
 
 #### F02 - Phát hiện tự động
 | Loại | Quy tắc nhận diện (đề xuất) |
