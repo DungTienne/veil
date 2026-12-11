@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Veil - Mockup</title>
+<link rel="stylesheet" href="styles.css">
+<script src="icons.js"></script>
+<style>
+  main { max-width: 880px; margin: 0 auto; padding: 48px 40px; }
+  .list a { display: flex; align-items: center; gap: 16px; padding: 14px 20px; color: var(--text-1); text-decoration: none; }
+  .list a + a { border-top: 1px solid var(--stroke); }
+  .list a:hover { background: var(--bg-card-hover); }
+  .list .grow .caption { margin-top: 2px; }
+  .head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  .head svg { width: 48px; height: 48px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="#12161B"/><path d="M15 15 L32 50 L49 15" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="26" width="48" height="9" fill="var(--accent)"/></svg>
+    <div><h1>Veil · Mockup giao diện</h1><p class="muted">HTML tĩnh. Theme theo hệ thống; nút trên title bar mỗi trang để xem sáng/tối.</p></div>
+  </div>
+
+  <div class="section-title"><h2>Nhóm 1 · Luồng chính</h2></div>
+  <div class="card list">
+    <a href="clean-files.html"><i data-icon="broom" data-size="24"></i><div class="grow"><div>Làm sạch file</div><div class="caption">F01, F09 · trạng thái trống + đang quét</div></div><i data-icon="chevron_right"></i></a>
+    <a href="review.html"><i data-icon="document_search" data-size="24"></i><div class="grow"><div>Duyệt kết quả</div><div class="caption">F05, F07 · bàn làm việc 3 khung</div></div><i data-icon="chevron_right"></i></a>
+  </div>
+
+  <div class="section-title"><h2>Nhóm 2</h2></div>
+  <div class="card list">
+    <a href="export.html"><i data-icon="arrow_export_ltr" data-size="24"></i><div class="grow"><div>Xuất & báo cáo</div><div class="caption">F06, F10, F20 · trước + sau khi xuất (kiểm chứng)</div></div><i data-icon="chevron_right"></i></a>
+    <a href="paste-text.html"><i data-icon="clipboard_paste" data-size="24"></i><div class="grow"><div>Dán văn bản</div><div class="caption">F18</div></div><i data-icon="chevron_right"></i></a>
+    <a href="rules.html"><i data-icon="options" data-size="24"></i><div class="grow"><div>Quy tắc & bộ quy tắc</div><div class="caption">F02, F03, F04, F07, F08</div></div><i data-icon="chevron_right"></i></a>
+    <a href="settings.html"><i data-icon="settings" data-size="24"></i><div class="grow"><div>Cài đặt</div><div class="caption">Giao diện, xử lý, an toàn (F20), giới thiệu</div></div><i data-icon="chevron_right"></i></a>
+  </div>
+
+  <div class="section-title"><h2>Thương hiệu</h2></div>
+  <div class="card list">
+    <a href="brand/index.html"><i data-icon="tag" data-size="24"></i><div class="grow"><div>Logo & màu (các phương án)</div><div class="caption">Đã chọn: logo B, màu hổ phách</div></div><i data-icon="chevron_right"></i></a>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,167 @@
+# Kiến trúc & tech stack
+
+> Trạng thái: **Đã chốt (2026-12-11)**
+> Mọi thay đổi ở đây phải có ADR tương ứng trong `decisions.md`.
+
+## 1. Tech stack
+| Thành phần | Lựa chọn | Phiên bản | ADR |
+|---|---|---|---|
+| Ngôn ngữ / runtime | C# 14 / .NET 10 (LTS) | SDK 10.0.4xx (máy dev: 10.0.403) | ADR-001 |
+| Giao diện | Avalonia UI + `Avalonia.Themes.Fluent` (giao diện kiểu Windows 11) | 12.2.1 | ADR-001 |
+| MVVM | CommunityToolkit.Mvvm | 8.4.2 | ADR-001 |
+| Bảng dữ liệu lớn | `Avalonia.Controls.DataGrid` (cùng phiên bản Avalonia) - kiểm tra lại lúc khởi tạo | 12.2.x | ADR-001 |
+| Đọc/ghi docx, xlsx | DocumentFormat.OpenXml (Open XML SDK, MIT) | 3.5.1 | ADR-002 |
+| Đọc xls | ExcelDataReader (MIT) | 3.9.0 | ADR-004 |
+| Nhận diện | `System.Text.RegularExpressions` với `[GeneratedRegex]` (source generator) | có sẵn .NET 10 | ADR-003 |
+| Lưu cấu hình / profile | File JSON (`System.Text.Json`), không database | có sẵn | ADR-006 |
+| Test | xunit.v3 trên Microsoft Testing Platform (`global.json` → `test.runner`) + coverlet.MTP (độ phủ) | 4.0.4 / 10.1.1 | - |
+| Đóng gói | `dotnet publish` self-contained, single-file, `win-x64`, portable (không installer) | - | ADR-005 |
+| Quản lý package | Central Package Management (`Directory.Packages.props`) | - | - |
+
+> Phiên bản ghi "x" = dùng bản patch mới nhất của dòng đó tại lúc khởi tạo project, rồi ghi số chính xác vào đây.
+
+### Thư viện phụ đã dùng
+| Thư viện | Mục đích | Thêm ở phần việc |
+|---|---|---|
+| Be Vietnam Pro (font, SIL OFL 1.1) | Font giao diện, nhúng làm `AvaloniaResource` (ADR-009) | Khởi tạo App |
+| Fluent UI System Icons (MIT) | Icon giao diện (path geometry) (ADR-009) | Khởi tạo App |
+| Microsoft.Extensions.Hosting 10.0.16 (giữ dòng 10, không dùng 11.x) | Generic Host: DI, logging, cấu hình cho App (theo skill desktop-mvvm). Người dùng đồng ý 2026-12-11 | Khởi tạo project |
+
+### Skills cho stack
+Cài **trong dự án** (`.claude/skills/`) ngày 2026-12-11. Tài liệu dự án luôn được ưu tiên hơn hướng dẫn của skill. Cài lại: chạy lệnh trong cột "Lệnh cài" tại thư mục gốc repo.
+| Phần | Skill | Nguồn | Lệnh cài | Phạm vi cài | Ngày |
+|---|---|---|---|---|---|
+| UI (Avalonia, MVVM) | `desktop-mvvm` | codewithmukesh/dotnet-agent-kit | `npx skills add codewithmukesh/dotnet-agent-kit@desktop-mvvm -a claude-code -y` | project | 2026-12-11 |
+| Core (hiệu năng .NET) | `analyzing-dotnet-performance` | dotnet/skills (Microsoft) | `npx skills add dotnet/skills@analyzing-dotnet-performance -a claude-code -y` | project | 2026-12-11 |
+| Test (xUnit) | `csharp-xunit` | github/awesome-copilot | `npx skills add github/awesome-copilot@csharp-xunit -a claude-code -y` | project | 2026-12-11 |
+| Test giao diện desktop | `agent-desktop`, `agent-desktop-windows` | vercel-labs/agent-desktop | `npx skills add vercel-labs/agent-desktop@agent-desktop -a claude-code -y` (+ `@agent-desktop-windows`) và CLI `npm install -g agent-desktop` (v1.4.1) | skill: project; CLI: global | 2026-12-11 |
+| Test trình duyệt | không dùng agent-browser (app không phải web) | | | | 2026-12-11 |
+
+Đã cân nhắc và loại: `github/awesome-copilot@dotnet-best-practices` (ép MSTest, Semantic Kernel), các skill "Zafiro" (kéo framework khác), skill OpenXML (< 30 lượt cài).
+Lưu ý: agent-desktop đọc cây UI Automation → control Avalonia cần `AutomationProperties.Name` rõ ràng để test được (ghi vào conventions).
+
+## 2. Tổng quan kiến trúc
+
+Ứng dụng desktop 1 tiến trình, tách 2 tầng (ADR-003):
+
+```mermaid
+flowchart LR
+  subgraph App["Veil.App (Avalonia, MVVM)"]
+    V[Views XAML] --> VM[ViewModels]
+  end
+  subgraph Core["Veil.Core (không phụ thuộc UI)"]
+    P[Pipeline: Scan / Apply / Batch]
+    H[IDocumentHandler<br/>Docx · Xlsx · Xls · PlainText]
+    D[IDetector<br/>Phone · Email · CitizenId · Keyword · Pattern · Column · RowCondition · Label]
+    R[IRedactionStrategy<br/>Remove · MaskAll · MaskPartial · Label · Pseudonym · Fake]
+    M[MetadataCleaner]
+    S[ProfileStore JSON]
+  end
+  VM --> P
+  P --> H
+  P --> D
+  P --> R
+  P --> M
+  VM --> S
+  H -->|đọc chỉ-đọc| SRC[(File gốc)]
+  H -->|ghi| OUT[(File mới _cleaned)]
+```
+
+**Mô hình trung gian chung:** mọi handler chuyển file về chuỗi `TextSegment` (đoạn chữ + `Location`). Detector chỉ làm việc trên `TextSegment`, không biết định dạng file. Phase 2 (so sánh) dùng lại đúng `Extract()` này.
+
+```
+IDocumentHandler
+  Extract(path, ct)            → IAsyncEnumerable<TextSegment>   // streaming
+  Apply(source, output, edits) → ghi file MỚI; không bao giờ mở source để ghi
+IDetector
+  Detect(TextSegment)          → IEnumerable<Finding>
+IRedactionStrategy
+  Replace(Finding, PseudonymMap) → string
+```
+
+## 3. Cấu trúc thư mục
+```
+clean-private-data/
+├── Veil.slnx
+├── Directory.Build.props          # cấu hình chung: net10.0, Nullable, TreatWarningsAsErrors...
+├── Directory.Packages.props       # phiên bản package tập trung
+├── src/
+│   ├── Veil.Core/
+│   │   ├── Model/                 # TextSegment, Location, Finding, Rule, Profile, Job, Report
+│   │   ├── Documents/             # IDocumentHandler + Docx/, Xlsx/, Xls/, PlainText/
+│   │   ├── Detection/             # IDetector + Detectors/, Whitelist
+│   │   ├── Redaction/             # IRedactionStrategy + strategies, PseudonymMap
+│   │   ├── Metadata/              # F10 xóa metadata
+│   │   ├── Pipeline/              # ScanService, ApplyService, BatchRunner, ReportBuilder
+│   │   └── Profiles/              # ProfileStore (JSON)
+│   └── Veil.App/      # Avalonia: Views/, ViewModels/, Resources/Strings.resx, Assets/
+├── tests/
+│   ├── Veil.Core.Tests/
+│   └── TestFiles/                 # file docx/xlsx/xls mẫu với dữ liệu GIẢ
+├── docs/
+└── mockups/
+```
+Sau MVP: `src/Veil.Cli/` (F17), `Core/Compare/` (Phase 2), `Documents/Pptx|Pdf` (F15), `Detection/Ner/` (F12).
+
+## 4. Data model (trong bộ nhớ, không có database)
+| Đối tượng | Trường chính |
+|---|---|
+| `Location` | FileId, kiểu (docx: phần/đoạn/run offset; xlsx: sheet, ô, vùng: giá trị/comment/header...) , mô tả hiển thị (`Sheet3!B120`, `Trang/đoạn 15`) |
+| `TextSegment` | Location, Text, ngữ cảnh lân cận (cho detector dùng từ khóa) |
+| `Finding` | Id, Location, khoảng ký tự, Loại (SĐT/Email/CCCD/CMND/Custom:RuleId), giá trị, mức tin cậy, Approved |
+| `Rule` | Id, kiểu (BuiltIn / Keyword / Pattern / Regex / Column / RowCondition / Label), tham số, cách xử lý, bật/tắt |
+| `Profile` | Tên, danh sách Rule, Whitelist, cách xử lý mặc định theo loại, tùy chọn xuất. Lưu JSON tại `%APPDATA%\Veil\profiles\` |
+| `PseudonymMap` | giá trị chuẩn hóa → mã giả (`[SĐT_001]`), dùng chung cho cả lô; chỉ tồn tại trong bộ nhớ (MVP) |
+| `Job` | danh sách file, Profile, trạng thái từng file, Report |
+| `Report` | đếm theo loại × file, lỗi; **không chứa giá trị gốc** |
+
+## 5. API
+Không có API mạng (app offline). Ranh giới giữa App và Core là các interface ở mục 2.
+
+## 6. Luồng chính
+**Quét → duyệt → xuất (F01-F10):**
+1. Người dùng chọn file/thư mục (F01, F09) và profile (F08).
+2. `BatchRunner` tạo hàng đợi file; chạy song song tối đa N file (N = min(CPU-1, 4), chỉnh được) (ADR-007).
+3. Mỗi file: handler mở **chỉ đọc** (`FileAccess.Read`, `FileShare.Read`); xlsx: quét các sheet song song, mỗi luồng tự mở package chỉ đọc; đọc worksheet bằng `OpenXmlReader` (streaming).
+4. `TextSegment` → các detector → `Finding`; lọc whitelist (F07); gom nhóm theo giá trị để hiển thị (F05).
+5. Người dùng duyệt. Kết quả gửi về Core dạng danh sách edit đã duyệt.
+6. `ApplyService`: gán mã giả theo **thứ tự xác định** (thứ tự file → vị trí) để kết quả lặp lại được; handler ghi file mới vào file tạm cùng thư mục đích, xong mới đổi tên thành `<ten>_cleaned.<ext>` (ghi tuần tự trong 1 file). Xóa metadata (F10) nếu bật.
+7. Xuất báo cáo (F06).
+
+**Dán văn bản (F18):** `PlainTextHandler` trên chuỗi trong bộ nhớ → cùng pipeline → copy kết quả ra clipboard.
+
+**Lưu ý kỹ thuật đã biết:**
+- docx: một chuỗi có thể bị tách nhiều run → ghép text đoạn kèm bảng ánh xạ offset→run; khi thay, đặt giá trị mới vào run đầu và cắt phần ở các run sau, giữ định dạng run đầu.
+- xlsx: shared string dùng chung nhiều ô → nếu chỉ một số ô được duyệt, tạo chuỗi mới thay vì sửa chuỗi dùng chung. Ô kiểu số (SĐT mất số 0) → đổi thành ô chuỗi khi thay. Hằng chuỗi trong công thức: quét và thay trong literal.
+- xls: đọc giá trị bằng ExcelDataReader → sinh xlsx mới (giữ giá trị, tên sheet, định dạng số; **mất định dạng trình bày**) (ADR-004).
+
+## 7. Môi trường & cấu hình
+| Mục | Vị trí | Ghi chú |
+|---|---|---|
+| Cài đặt app | `%APPDATA%\Veil\settings.json` | số luồng, thư mục xuất mặc định, ngôn ngữ |
+| Profile | `%APPDATA%\Veil\profiles\*.json` | chia sẻ được |
+| Log | `%LOCALAPPDATA%\Veil\logs\` | chỉ log sự kiện/lỗi, **không log giá trị nhạy cảm** |
+
+Không dùng biến môi trường.
+
+## 8. Bảo mật
+- **File gốc không bao giờ bị ghi** (nguyên tắc sản phẩm): handler chỉ mở source chế độ đọc; `ApplyService` từ chối khi đường dẫn đích trùng nguồn; có unit test cho điều này.
+- Offline: không gọi mạng, không telemetry.
+- Giá trị nhạy cảm chỉ nằm trong bộ nhớ trong phiên; không ghi ra log, cache, báo cáo. File tạm khi ghi bị xóa nếu lỗi/hủy.
+- Đóng gói chưa ký số (MVP) → Windows SmartScreen có thể cảnh báo lần đầu; chạy từ thư mục người dùng (không cần admin).
+
+## 9. Phụ lục: khả năng mở rộng sau MVP (đã trình 2026-12-11)
+| Tính năng | Khả năng | Cách làm |
+|---|---|---|
+| F11 thêm loại dữ liệu | Dễ | Detector mới + checksum (Luhn...) |
+| F12 tên/địa chỉ (NER) | Làm được, công lớn | ONNX Runtime + model NER tiếng Việt; dự phòng: tiến trình Python sidecar |
+| F15 pptx/csv/txt | Dễ | Handler mới (pptx dùng Open XML SDK) |
+| F15 PDF | Trung bình | Đọc text dễ; xóa thật (true redaction) khó, có thể cần thư viện thương mại |
+| F15 OCR | Trung bình | Tesseract hoặc PaddleOCR (ONNX), đa nền tảng |
+| F16/F19 khôi phục | Dễ | AES-GCM có sẵn .NET, file mapping mã hóa |
+| F17 CLI | Rất dễ | Project Cli gọi Core |
+| Phase 2 so sánh docx | Tốt | DiffPlex + AvaloniaEdit |
+| Phase 2 so sánh xlsx | Tốt | Tự viết ghép dòng theo vị trí / cột khóa; DataGrid ảo hóa |
+| macOS | Có | Avalonia/Open XML SDK đa nền tảng; cần ký số Apple khi phát hành |
+| Thương mại (cập nhật, cài không admin) | Có | Velopack (MIT) |
+| Đa ngôn ngữ | Có | `.resx` - mọi chuỗi UI để trong resource ngay từ MVP |

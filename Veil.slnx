@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Veil.App/Veil.App.csproj" />
+    <Project Path="src/Veil.Core/Veil.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Veil.Core.Tests/Veil.Core.Tests.csproj" />
+  </Folder>
+</Solution>

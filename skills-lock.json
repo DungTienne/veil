@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "agent-desktop": {
+      "commit": "4527a30fd7af0dfdb1866d6f68524b8ffa79b778",
+      "computedHash": "b8a89ed69839d90cedc1e05c50f96846ef84f66baed93852a66a638d0a99e9b1",
+      "skillPath": "skills/agent-desktop/SKILL.md",
+      "source": "vercel-labs/agent-desktop",
+      "sourceType": "github"
+    },
+    "agent-desktop-windows": {
+      "commit": "4527a30fd7af0dfdb1866d6f68524b8ffa79b778",
+      "computedHash": "544979c62ec3c5b12e895c444e87efedac17519ae1de5c2cfd162f8047d8280c",
+      "skillPath": "skills/agent-desktop-windows/SKILL.md",
+      "source": "vercel-labs/agent-desktop",
+      "sourceType": "github"
+    },
+    "analyzing-dotnet-performance": {
+      "commit": "486119e60351cac21adcbb4cbe8fae48b6e6d47c",
+      "computedHash": "54439c853c77eb28c3ed44c12e2405d53409d37496b55b17fe386f0adc2ab85d",
+      "skillPath": "plugins/dotnet-diag/skills/analyzing-dotnet-performance/SKILL.md",
+      "source": "dotnet/skills",
+      "sourceType": "github"
+    },
+    "csharp-xunit": {
+      "commit": "104906fb35e7e9a9d4149a3217f29937eabcf2a4",
+      "computedHash": "0b2a4fec896ffd99ee11fc47417705ad23e59575c1f67aa411abf3614743611e",
+      "skillPath": "skills/csharp-xunit/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "desktop-mvvm": {
+      "commit": "8a45240877e59bba6420a6d03992f5893d52ccfd",
+      "computedHash": "689431719b83af1403843afa6bdcc0aef2b6c9325e699f887dc461dbfe0747b5",
+      "skillPath": "skills/desktop-mvvm/SKILL.md",
+      "source": "codewithmukesh/dotnet-agent-kit",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Veil - Cài đặt</title>
+<link rel="stylesheet" href="styles.css">
+<script src="icons.js"></script>
+<script src="shell.js"></script>
+<style>
+  .page { max-width: 1000px; }
+  .stepper-num { display: inline-flex; align-items: center; border: 1px solid var(--stroke-control); border-bottom-color: var(--stroke-control-bottom); border-radius: var(--radius-control); background: var(--bg-control); }
+  .stepper-num span { min-width: 40px; text-align: center; }
+  .stepper-num button { width: 32px; height: 30px; border: 0; background: transparent; color: var(--text-1); font: inherit; cursor: pointer; }
+  .stepper-num button:hover { background: var(--bg-subtle-hover); }
+  .about { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-5); }
+  .about svg { width: 48px; height: 48px; }
+</style>
+</head>
+<body data-page="settings">
+<div class="app" id="app">
+<main class="content">
+  <div class="page">
+    <div class="page-header"><div class="grow"><h1>Cài đặt</h1></div></div>
+
+    <div class="section-title" style="margin-top:0"><h2>Giao diện</h2></div>
+    <div class="card">
+      <div class="setting-row">
+        <div class="icon-box"><i data-icon="eye" data-size="24"></i></div>
+        <div class="text"><div>Chế độ màu</div><div class="caption">Sáng, tối hoặc theo Windows</div></div>
+        <div class="select"><span>Theo hệ thống</span><i data-icon="chevron_down" data-size="16"></i></div>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>Xử lý</h2></div>
+    <div class="card">
+      <div class="setting-row">
+        <div class="icon-box"><i data-icon="document_multiple" data-size="24"></i></div>
+        <div class="text"><div>Số file xử lý cùng lúc</div><div class="caption">Máy này có 8 nhân CPU. Tăng lên quét nhanh hơn nhưng tốn RAM hơn.</div></div>
+        <div class="stepper-num"><button>−</button><span>4</span><button>+</button></div>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><i data-icon="folder_open" data-size="24"></i></div>
+        <div class="text"><div>Thư mục xuất mặc định</div><div class="caption">Thư mục con "Veil_cleaned" cạnh file gốc</div></div>
+        <div class="select" style="min-width:220px"><span>Cạnh file gốc</span><i data-icon="chevron_down" data-size="16"></i></div>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><i data-icon="text_t" data-size="24"></i></div>
+        <div class="text"><div>Hậu tố tên file mới</div><div class="caption">bao_cao.xlsx → bao_cao<b>_cleaned</b>.xlsx</div></div>
+        <div class="input" style="width:160px"><input value="_cleaned"></div>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>An toàn</h2></div>
+    <div class="card">
+      <div class="setting-row">
+        <div class="icon-box"><i data-icon="shield_checkmark" data-size="24"></i></div>
+        <div class="text"><div>Kiểm chứng sau khi xuất</div><div class="caption">Quét lại file mới để chắc chắn không còn sót dữ liệu nhạy cảm</div></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><i data-icon="document_search" data-size="24"></i></div>
+        <div class="text"><div>Mặc định xóa thông tin ẩn của file</div><div class="caption">Tác giả, công ty, comment, lịch sử sửa</div></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><i data-icon="eye_off" data-size="24"></i></div>
+        <div class="text"><div>Ẩn giá trị khi duyệt</div><div class="caption">Hiện dạng 091•••678 trong màn Duyệt, tiện khi chia sẻ màn hình</div></div>
+        <span class="toggle"></span>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>Giới thiệu</h2></div>
+    <div class="card">
+      <div class="about">
+        <svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="#12161B"/><path d="M15 15 L32 50 L49 15" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="26" width="48" height="9" fill="var(--accent)"/></svg>
+        <div class="grow"><h3>Veil</h3><div class="caption">Phiên bản 0.1.0 (MVP) · Windows x64</div></div>
+        <button class="btn subtle"><i data-icon="document_text"></i>Giấy phép mã nguồn mở</button>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><i data-icon="shield_checkmark" data-size="24"></i></div>
+        <div class="text"><div>Hoạt động hoàn toàn offline</div><div class="caption">Veil không kết nối mạng, không gửi nội dung file hay thống kê sử dụng. Nhật ký chỉ ghi tên file và số lượng, không ghi dữ liệu.</div></div>
+        <button class="btn subtle"><i data-icon="folder_open"></i>Mở thư mục nhật ký</button>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+</body>
+</html>

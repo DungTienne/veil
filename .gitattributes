@@ -1,0 +1,8 @@
+* text=auto eol=crlf
+
+*.ttf binary
+*.png binary
+*.ico binary
+*.docx binary
+*.xlsx binary
+*.xls binary

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Veil - Quy tắc</title>
+<link rel="stylesheet" href="styles.css">
+<script src="icons.js"></script>
+<script src="shell.js"></script>
+<style>
+  .page { max-width: 1120px; }
+  .profile-bar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); }
+  .method { min-width: 260px; }
+  .rule-editor { padding: var(--space-5) var(--space-6); border-top: 1px solid var(--stroke); background: var(--bg-layer); }
+  .types { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-2); margin-top: var(--space-3); }
+  .type { border: 1px solid var(--stroke); border-radius: var(--radius-overlay); padding: var(--space-3); background: var(--bg-card); cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+  .type.on { border-color: var(--accent); background: var(--accent-subtle); }
+  .type .caption { line-height: 16px; }
+  .form { display: grid; grid-template-columns: 160px 1fr; gap: var(--space-3) var(--space-4); align-items: center; margin-top: var(--space-5); }
+  .form label { color: var(--text-2); }
+  .preview { font-family: var(--font-mono); font-size: 13px; line-height: 22px; padding: var(--space-3) var(--space-4); border: 1px solid var(--stroke); border-radius: var(--radius-control); background: var(--bg-card); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-4) var(--space-5); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 10px; border: 1px solid var(--stroke); border-radius: 14px; background: var(--bg-card); font-family: var(--font-mono); font-size: 13px; }
+  .chip .x { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); }
+  .chip .x:hover { background: var(--bg-subtle-hover); }
+  .chip .note { font-family: var(--font-text); font-size: var(--fs-caption); color: var(--text-2); }
+</style>
+</head>
+<body data-page="rules">
+<div class="app" id="app">
+<main class="content">
+  <div class="page">
+    <div class="page-header">
+      <div class="grow">
+        <h1>Quy tắc</h1>
+        <p>Chọn loại dữ liệu cần tìm, cách xử lý, và thêm quy tắc riêng của bạn.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="profile-bar">
+        <i data-icon="options" data-size="24"></i>
+        <div class="grow"><div class="caption">Bộ quy tắc đang dùng</div></div>
+        <div class="select" style="min-width:260px"><span>Mặc định - gửi AI</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <button class="btn"><i data-icon="save"></i>Lưu</button>
+        <button class="btn"><i data-icon="add"></i>Tạo bộ mới</button>
+        <button class="btn subtle icon-only" title="Nhập / xuất file bộ quy tắc"><i data-icon="more_horizontal"></i></button>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>Tự nhận diện</h2></div>
+    <div class="card">
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind phone" style="padding:0 6px"><i data-icon="phone" data-size="16"></i></span></div>
+        <div class="text"><div>Số điện thoại</div><div class="caption">Di động 03/05/07/08/09, máy bàn 02x, dạng +84, có dấu cách/chấm/gạch, cả ô Excel kiểu số</div></div>
+        <div class="select method"><span class="row"><i data-icon="key" data-size="16"></i>Mã giả nhất quán [SĐT_001]</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind email" style="padding:0 6px"><i data-icon="mail" data-size="16"></i></span></div>
+        <div class="text"><div>Email</div><div class="caption">Cả trong liên kết mailto:</div></div>
+        <div class="select method"><span class="row"><i data-icon="key" data-size="16"></i>Mã giả nhất quán [EMAIL_001]</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind id" style="padding:0 6px"><i data-icon="contact_card" data-size="16"></i></span></div>
+        <div class="text"><div>Căn cước công dân (12 số)</div><div class="caption">Kiểm tra mã tỉnh, mã giới tính/thế kỷ, năm sinh để giảm nhầm</div></div>
+        <div class="select method"><span class="row"><i data-icon="eye_off" data-size="16"></i>Che toàn bộ ************</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind id" style="padding:0 6px"><i data-icon="contact_card" data-size="16"></i></span></div>
+        <div class="text"><div>Chứng minh nhân dân (9 số)</div><div class="caption">Dễ nhầm với mã đơn, số tiền. Chỉ tính là tin cậy cao khi có từ khóa "CMND", "số CM" gần đó</div></div>
+        <div class="select method"><span class="row"><i data-icon="eye_off" data-size="16"></i>Che toàn bộ *********</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+    </div>
+
+    <div class="section-title"><h2 class="grow">Quy tắc riêng</h2><button class="btn accent"><i data-icon="add"></i>Thêm quy tắc</button></div>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>Tên</th><th>Kiểu</th><th>Điều kiện</th><th>Cách xử lý</th><th class="num">Bật</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="kind custom"><i data-icon="tag" data-size="16"></i>Tên KH lớn</span></td><td><span class="row"><i data-icon="text_t" data-size="16"></i>Từ khóa / danh sách</span></td><td class="muted ellipsis" style="max-width:280px">Công ty TNHH Minh Phát, Tập đoàn Hưng Thịnh, +8</td><td>Mã giả [KHACH_HANG_A]</td><td class="num"><span class="toggle on" style="display:inline-block"></span></td><td class="num"><button class="btn subtle icon-only"><i data-icon="more_horizontal"></i></button></td></tr>
+          <tr><td><span class="kind custom"><i data-icon="tag" data-size="16"></i>Mã khách hàng</span></td><td><span class="row"><i data-icon="slash_forward" data-size="16"></i>Mẫu</span></td><td class="mono muted">KH-####</td><td>Thay nhãn [MA_KH]</td><td class="num"><span class="toggle on" style="display:inline-block"></span></td><td class="num"><button class="btn subtle icon-only"><i data-icon="more_horizontal"></i></button></td></tr>
+          <tr><td><span class="kind custom"><i data-icon="tag" data-size="16"></i>Cột Địa chỉ</span></td><td><span class="row"><i data-icon="table" data-size="16"></i>Theo cột Excel</span></td><td class="muted">Tiêu đề cột chứa "Địa chỉ"</td><td>Xóa nội dung</td><td class="num"><span class="toggle on" style="display:inline-block"></span></td><td class="num"><button class="btn subtle icon-only"><i data-icon="more_horizontal"></i></button></td></tr>
+          <tr><td><span class="kind custom"><i data-icon="tag" data-size="16"></i>Dòng nội bộ</span></td><td><span class="row"><i data-icon="filter" data-size="16"></i>Điều kiện dòng</span></td><td class="muted">Cột "Phân loại" = "Nội bộ"</td><td>Xóa cả dòng</td><td class="num"><span class="toggle" style="display:inline-block"></span></td><td class="num"><button class="btn subtle icon-only"><i data-icon="more_horizontal"></i></button></td></tr>
+        </tbody>
+      </table>
+
+      <!-- Add rule editor (expanded) -->
+      <div class="rule-editor">
+        <div class="row"><h3 class="grow">Thêm quy tắc mới</h3><button class="btn subtle icon-only"><i data-icon="dismiss"></i></button></div>
+        <div class="types">
+          <div class="type"><i data-icon="text_t"></i><b>Từ khóa</b><span class="caption">Một hoặc nhiều từ/cụm từ cụ thể</span></div>
+          <div class="type"><i data-icon="slash_forward"></i><b>Mẫu</b><span class="caption"># là số, A là chữ. Có chế độ regex nâng cao</span></div>
+          <div class="type"><i data-icon="table"></i><b>Theo cột</b><span class="caption">Mọi ô trong cột có tiêu đề khớp</span></div>
+          <div class="type"><i data-icon="filter"></i><b>Điều kiện dòng</b><span class="caption">Xử lý cả dòng khi một cột thỏa điều kiện</span></div>
+          <div class="type on"><i data-icon="tag" data-variant="filled"></i><b>Sau nhãn</b><span class="caption">Giá trị đứng ngay sau một nhãn</span></div>
+        </div>
+        <div class="form">
+          <label>Tên quy tắc</label><div class="input"><input value="Người liên hệ"></div>
+          <label>Nhãn</label><div class="row"><div class="input grow"><input value="Người liên hệ:"></div><div class="input grow"><input value="Đầu mối:"></div><button class="btn subtle"><i data-icon="add"></i>Thêm nhãn</button></div>
+          <label>Lấy giá trị đến</label><div class="segmented" style="justify-self:start"><span class="on">Hết dòng</span><span>Dấu phẩy / chấm</span><span>N từ</span></div>
+          <label>Cách xử lý</label><div class="select" style="justify-self:start;min-width:280px"><span class="row"><i data-icon="key" data-size="16"></i>Mã giả nhất quán [NGUOI_LIEN_HE_001]</span><i data-icon="chevron_down" data-size="16"></i></div>
+          <label>Thử với văn bản</label>
+          <div class="preview">Người liên hệ: <mark class="hit">Lê Văn Tùng</mark>, SĐT 0912 345 678<br>Đầu mối: <mark class="hit">Phạm Thị Lan (phòng mua hàng)</mark></div>
+        </div>
+        <div class="row mt-4" style="justify-content:flex-end"><button class="btn">Hủy</button><button class="btn accent"><i data-icon="checkmark"></i>Thêm quy tắc</button></div>
+      </div>
+    </div>
+
+    <div class="section-title"><h2 class="grow">Danh sách ngoại lệ</h2><span class="caption">Giá trị không bao giờ bị xử lý</span></div>
+    <div class="card">
+      <div class="chips">
+        <span class="chip">1900 6868 <span class="note">hotline công ty</span><span class="x"><i data-icon="dismiss" data-size="16"></i></span></span>
+        <span class="chip">cskh@veil-demo.vn<span class="x"><i data-icon="dismiss" data-size="16"></i></span></span>
+        <span class="chip">024 3999 8888 <span class="note">tổng đài</span><span class="x"><i data-icon="dismiss" data-size="16"></i></span></span>
+        <div class="input" style="width:260px;height:28px"><i data-icon="add" data-size="16"></i><input placeholder="Thêm giá trị và nhấn Enter"></div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+</body>
+</html>

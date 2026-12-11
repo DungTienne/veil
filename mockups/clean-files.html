@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Veil - Làm sạch file</title>
+<link rel="stylesheet" href="styles.css">
+<script src="icons.js"></script>
+<script src="shell.js"></script>
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 340px; gap: var(--space-6); align-items: start; }
+  .dropzone { border: 1px dashed var(--stroke-strong); border-radius: var(--radius-overlay); padding: var(--space-10) var(--space-6); display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; background: var(--bg-card); }
+  .dropzone .big { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-subtle); color: var(--accent-text); }
+  .dropzone.compact { flex-direction: row; padding: var(--space-3) var(--space-4); text-align: left; gap: var(--space-3); }
+  .dropzone.compact .big { width: 36px; height: 36px; }
+  .batch-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--stroke); }
+  .batch-progress { padding: var(--space-3) var(--space-5) var(--space-4); border-bottom: 1px solid var(--stroke); }
+  .mini-progress { width: 120px; }
+  .side .card + .card { margin-top: var(--space-3); }
+  .kind-line { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
+  .kind-line .grow { font-size: var(--fs-body); }
+  .state-tabs { margin-left: auto; }
+  body.s-empty [data-state]:not([data-state~="empty"]),
+  body.s-scan [data-state]:not([data-state~="scan"]) { display: none !important; }
+  .privacy { display: flex; gap: var(--space-2); align-items: flex-start; color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+</style>
+</head>
+<body data-page="clean" class="s-scan">
+<div class="app" id="app">
+<main class="content">
+  <div class="page">
+    <div class="page-header">
+      <div class="grow">
+        <h1>Làm sạch file</h1>
+        <p>Tìm và che SĐT, email, số CCCD/CMND trong file Word và Excel. File gốc không bao giờ bị sửa.</p>
+      </div>
+      <div class="segmented state-tabs" title="Chỉ có trong mockup: xem các trạng thái">
+        <span onclick="document.body.className='s-empty';this.classList.add('on');this.nextElementSibling.classList.remove('on')">Trạng thái trống</span>
+        <span class="on" onclick="document.body.className='s-scan';this.classList.add('on');this.previousElementSibling.classList.remove('on')">Đang quét</span>
+      </div>
+    </div>
+
+    <div class="stepper">
+      <div class="step current" data-state="empty"><span class="num">1</span>Chọn file</div>
+      <div class="step done" data-state="scan"><span class="num"><i data-icon="checkmark" data-size="16"></i></span>Chọn file</div>
+      <div class="step-line"></div>
+      <div class="step" data-state="empty"><span class="num">2</span>Quét</div>
+      <div class="step current" data-state="scan"><span class="num">2</span>Quét</div>
+      <div class="step-line"></div>
+      <div class="step"><span class="num">3</span>Duyệt</div>
+      <div class="step-line"></div>
+      <div class="step"><span class="num">4</span>Xuất</div>
+    </div>
+
+    <!-- ================= EMPTY STATE ================= -->
+    <div class="layout" data-state="empty">
+      <div>
+        <div class="dropzone">
+          <div class="big"><i data-icon="arrow_upload" data-size="24"></i></div>
+          <h2>Kéo thả file hoặc thư mục vào đây</h2>
+          <p class="muted">Hỗ trợ .docx, .xlsx, .xls · chọn nhiều file cùng lúc hoặc cả thư mục</p>
+          <div class="row mt-2">
+            <button class="btn accent"><i data-icon="document_multiple"></i>Chọn file</button>
+            <button class="btn"><i data-icon="folder_open"></i>Chọn thư mục</button>
+          </div>
+        </div>
+        <div class="section-title"><h2>Gần đây</h2></div>
+        <div class="card">
+          <table class="table">
+            <tbody>
+              <tr><td><div class="file-cell"><span class="file-ico xlsx"><i data-icon="document_table"></i></span><div><div>DS_KhachHang_Q3_2026.xlsx</div><div class="caption">D:\BaoCao\2026\Q3</div></div></div></td><td class="caption">Làm sạch hôm qua, 16:42</td><td class="num"><button class="btn subtle"><i data-icon="add"></i>Thêm lại</button></td></tr>
+              <tr><td><div class="file-cell"><span class="file-ico docx"><i data-icon="document_text"></i></span><div><div>HopDong_DaiLy_MienBac.docx</div><div class="caption">D:\HopDong\DaiLy</div></div></div></td><td class="caption">08/12/2026</td><td class="num"><button class="btn subtle"><i data-icon="add"></i>Thêm lại</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="card card-pad">
+          <h3>Bộ quy tắc</h3>
+          <div class="select mt-3" style="width:100%"><span class="row"><i data-icon="options"></i>Mặc định - gửi AI</span><i data-icon="chevron_down" data-size="16"></i></div>
+          <div class="mt-4 col">
+            <div class="kind-line"><span class="kind phone"><i data-icon="phone" data-size="16"></i>SĐT</span><span class="grow"></span><span class="caption">Thay mã giả</span></div>
+            <div class="kind-line"><span class="kind email"><i data-icon="mail" data-size="16"></i>Email</span><span class="grow"></span><span class="caption">Thay mã giả</span></div>
+            <div class="kind-line"><span class="kind id"><i data-icon="contact_card" data-size="16"></i>CCCD/CMND</span><span class="grow"></span><span class="caption">Che toàn bộ</span></div>
+            <div class="kind-line"><span class="kind custom"><i data-icon="tag" data-size="16"></i>3 quy tắc riêng</span><span class="grow"></span><a href="rules.html">Xem</a></div>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div class="privacy"><i data-icon="shield_checkmark" data-size="16"></i><span>Mọi xử lý diễn ra trên máy này. Veil không gửi nội dung file đi đâu cả.</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ================= SCANNING STATE ================= -->
+    <div class="layout" data-state="scan">
+      <div>
+        <div class="card">
+          <div class="batch-head">
+            <div class="grow">
+              <h3>6 file · 412 MB</h3>
+              <div class="caption">Đang quét song song 3 file</div>
+            </div>
+            <button class="btn"><i data-icon="add"></i>Thêm file</button>
+            <button class="btn subtle"><i data-icon="pause"></i>Tạm dừng</button>
+            <button class="btn subtle"><i data-icon="dismiss"></i>Hủy</button>
+          </div>
+          <div class="batch-progress">
+            <div class="row" style="justify-content:space-between"><span class="caption">Đã quét 3/6 file · 41/78 sheet</span><span class="caption">Còn khoảng 25 giây</span></div>
+            <div class="progress mt-2"><i style="width:54%"></i></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>File</th><th>Sheet / trang</th><th>Trạng thái</th><th class="num">Phát hiện</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="file-cell"><span class="file-ico xlsx"><i data-icon="document_table"></i></span><div><div>DS_KhachHang_Q3_2026.xlsx</div><div class="caption">D:\BaoCao\2026\Q3 · 86 MB</div></div></div></td>
+                <td class="muted">28 sheet</td>
+                <td><span class="status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Đã quét</span></td>
+                <td class="num">8.412</td>
+                <td class="num"><button class="btn subtle icon-only" title="Bỏ khỏi danh sách"><i data-icon="dismiss" data-size="16"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="file-cell"><span class="file-ico docx"><i data-icon="document_text"></i></span><div><div>HopDong_DaiLy_MienBac.docx</div><div class="caption">D:\HopDong\DaiLy · 2,1 MB</div></div></div></td>
+                <td class="muted">34 trang</td>
+                <td><span class="status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Đã quét</span></td>
+                <td class="num">57</td>
+                <td class="num"><button class="btn subtle icon-only"><i data-icon="dismiss" data-size="16"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="file-cell"><span class="file-ico xlsx"><i data-icon="document_table"></i></span><div><div>BaoCao_ThuHoiNo_T11.xlsx</div><div class="caption">D:\TaiChinh\ThuHoiNo · 164 MB</div></div></div></td>
+                <td class="muted">12/30 sheet</td>
+                <td><div class="row"><div class="progress mini-progress"><i style="width:40%"></i></div><span class="caption">Sheet "HN_Q4"</span></div></td>
+                <td class="num muted">2.031</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><div class="file-cell"><span class="file-ico xlsx"><i data-icon="document_table"></i></span><div><div>NhanSu_HopDongLaoDong.xlsx</div><div class="caption">D:\NhanSu · 38 MB</div></div></div></td>
+                <td class="muted">1/9 sheet</td>
+                <td><div class="row"><div class="progress mini-progress"><i style="width:11%"></i></div><span class="caption">Sheet "Tong hop"</span></div></td>
+                <td class="num muted">96</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><div class="file-cell"><span class="file-ico xls"><i data-icon="document_table"></i></span><div><div>DanhBa_NhaCungCap_2019.xls</div><div class="caption">D:\MuaHang · 4,8 MB · sẽ xuất ra .xlsx</div></div></div></td>
+                <td class="muted">3 sheet</td>
+                <td><span class="status"><i data-icon="clock" data-size="16"></i>Đang chờ</span></td>
+                <td class="num muted">-</td>
+                <td class="num"><button class="btn subtle icon-only"><i data-icon="dismiss" data-size="16"></i></button></td>
+              </tr>
+              <tr>
+                <td><div class="file-cell"><span class="file-ico xlsx"><i data-icon="document_table"></i></span><div><div>LuongThuong_2026_BAOMAT.xlsx</div><div class="caption">D:\NhanSu · 1,2 MB</div></div></div></td>
+                <td class="muted">-</td>
+                <td><span class="status err"><i data-icon="error_circle" data-variant="filled" data-size="16"></i>File có mật khẩu - bỏ qua</span></td>
+                <td class="num muted">-</td>
+                <td class="num"><button class="btn subtle icon-only"><i data-icon="dismiss" data-size="16"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="infobar info mt-4">
+          <i data-icon="info" data-variant="filled"></i>
+          <div class="grow">Bạn có thể bắt đầu duyệt các file đã quét xong trong khi Veil quét tiếp phần còn lại.</div>
+          <a href="review.html" class="btn">Duyệt file đã xong</a>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="card card-pad">
+          <h3>Đã phát hiện</h3>
+          <div class="caption">Cập nhật trong khi quét</div>
+          <div class="mt-3 col">
+            <div class="kind-line"><span class="kind phone"><i data-icon="phone" data-size="16"></i>SĐT</span><span class="grow"></span><b>6.204</b></div>
+            <div class="kind-line"><span class="kind email"><i data-icon="mail" data-size="16"></i>Email</span><span class="grow"></span><b>2.877</b></div>
+            <div class="kind-line"><span class="kind id"><i data-icon="contact_card" data-size="16"></i>CCCD/CMND</span><span class="grow"></span><b>1.395</b></div>
+            <div class="kind-line"><span class="kind custom"><i data-icon="tag" data-size="16"></i>Quy tắc riêng</span><span class="grow"></span><b>120</b></div>
+          </div>
+          <div class="divider mt-3"></div>
+          <div class="row mt-3"><span class="grow muted">Tổng</span><b>10.596</b></div>
+        </div>
+        <div class="card card-pad">
+          <div class="row"><i data-icon="options"></i><span class="grow">Mặc định - gửi AI</span><a href="rules.html">Đổi</a></div>
+        </div>
+        <button class="btn accent lg mt-4" style="width:100%" disabled><i data-icon="arrow_right"></i>Duyệt kết quả (khi quét xong)</button>
+      </aside>
+    </div>
+  </div>
+</main>
+</div>
+</body>
+</html>

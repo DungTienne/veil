@@ -1,0 +1,163 @@
+# Yêu cầu & nghiệp vụ
+
+> Trạng thái: **Đã chốt (2026-12-11)**
+>
+> Quy ước: mục ghi "(đề xuất - đã xác nhận 2026-12-11)" là ý tưởng Claude bổ sung khi brainstorm, chưa được người dùng duyệt.
+
+## 1. Tổng quan
+- **Vấn đề cần giải quyết:** File văn phòng (Word, Excel) chứa dữ liệu cá nhân nhạy cảm (SĐT, email, số CCCD/CMND...). Trước khi chia sẻ ra ngoài (đối tác, môi trường test, đưa vào công cụ AI...) cần loại bỏ các dữ liệu này. Làm tay bằng Find/Replace thì chậm, dễ sót và dễ làm hỏng định dạng.
+- **Ý tưởng sản phẩm:** Desktop app chạy **offline hoàn toàn** trên máy người dùng: mở file → tự phát hiện dữ liệu nhạy cảm → (xem trước) → xuất bản sạch, giữ nguyên định dạng.
+- **Bối cảnh sử dụng (xác nhận 2026-12-11):** nhân viên / người dùng AI làm sạch file **trước khi gửi đối tác hoặc đưa vào công cụ AI**.
+- **Mục tiêu / tiêu chí thành công:** (đề xuất - đã xác nhận 2026-12-11) tỷ lệ phát hiện đúng SĐT/email/CCCD ≥ 99% trên bộ file mẫu; không làm hỏng định dạng file; quét 1 file Excel 30 sheet × 30.000 dòng (~1 triệu ô) trong < 1 phút, không treo giao diện, RAM < 2 GB.
+- **Loại dự án (xác nhận 2026-12-11):** trước mắt công cụ cá nhân (chỉ người dùng tự dùng), sau có thể thương mại hóa → kiến trúc nên dễ mở rộng (license, đa ngôn ngữ, macOS) nhưng MVP không làm các phần đó.
+- **Đội phát triển:** người dùng + Claude. MVP càng sớm càng tốt.
+
+## 2. Người dùng & vai trò
+| Vai trò | Mô tả | Quyền chính |
+|---|---|---|
+| Người dùng | Nhân viên văn phòng / người dùng công cụ AI, không nhất thiết rành kỹ thuật | Dùng toàn bộ chức năng |
+
+(đề xuất - đã xác nhận 2026-12-11) MVP chỉ có 1 vai trò, không đăng nhập (app desktop cá nhân).
+
+## 3. Chức năng
+
+| Mã | Chức năng | Ưu tiên | Ghi chú |
+|---|---|---|---|
+| F01 | Mở/nạp file docx, xlsx, xls (kéo-thả, chọn file) | MVP | Người dùng nêu |
+| F02 | Phát hiện tự động dữ liệu nhạy cảm có sẵn: SĐT, email, CCCD/CMND | MVP | Người dùng nêu |
+| F03 | Quy tắc do người dùng tự đặt: cả 5 kiểu (a-e) ở chi tiết F03 | MVP | Người dùng xác nhận 2026-12-11 |
+| F04 | Chọn cách xử lý: xóa / che / thay nhãn / giả lập (đủ 6 cách) | MVP | Người dùng xác nhận 2026-12-11 |
+| F05 | Xem trước & duyệt kết quả trước khi áp dụng | MVP | Người dùng xác nhận 2026-12-11 |
+| F06 | Xuất file sạch (giữ định dạng, không ghi đè bản gốc) + báo cáo tóm tắt | MVP | Người dùng xác nhận 2026-12-11 (theo đề xuất) |
+| F07 | Danh sách ngoại lệ (whitelist) - giá trị không bao giờ xóa | MVP | Người dùng xác nhận 2026-12-11 (theo đề xuất) |
+| F08 | Lưu/nạp bộ quy tắc (profile) để dùng lại | MVP | Người dùng xác nhận 2026-12-11 (theo đề xuất) |
+| F09 | Xử lý hàng loạt nhiều file / cả thư mục, xử lý song song | MVP | Xác nhận 2026-12-11; cách song song xem chi tiết F09 |
+| F10 | Xóa metadata file (tác giả, công ty, lịch sử sửa, comment) | MVP | Xác nhận 2026-12-11 |
+| F11 | Phát hiện thêm loại dữ liệu: STK ngân hàng, số thẻ, MST, hộ chiếu, BHXH, ngày sinh, biển số xe | Sau | (đề xuất - đã xác nhận 2026-12-11) |
+| F12 | Phát hiện họ tên người, địa chỉ (cần NLP/model offline cho tiếng Việt) | Sau | (đề xuất - đã xác nhận 2026-12-11) |
+| F13 | So sánh khác biệt 2 file | Sau (Phase 2) | Người dùng nêu |
+| F14 | So sánh "trước - sau làm sạch" để kiểm chứng | Sau (Phase 2) | (đề xuất - đã xác nhận 2026-12-11) |
+| F15 | Hỗ trợ thêm định dạng: csv, txt, pptx, pdf (text), ảnh/PDF scan (OCR) | Sau | (đề xuất - đã xác nhận 2026-12-11) |
+| F16 | Pseudonymize có thể khôi phục (file mapping mã hóa bằng mật khẩu) | Sau | 2026-12-11: người dùng ưu tiên giữ file gốc nguyên vẹn; khôi phục để sau |
+| F17 | Chế độ dòng lệnh (CLI) để tích hợp script/tự động | Sau | (đề xuất - đã xác nhận 2026-12-11) |
+| F18 | Dán văn bản → làm sạch → copy vào AI (không cần file) | MVP | Xác nhận 2026-12-11 |
+| F19 | Khôi phục câu trả lời AI: thay `[SĐT_001]` về giá trị gốc dựa trên mapping của phiên | Sau (gắn với F16) | 2026-12-11: để sau |
+| F20 | Kiểm chứng sau khi xuất: tự quét lại file đã làm sạch bằng cùng bộ quy tắc, báo số phát hiện còn sót (mục tiêu 0) | MVP | Bổ sung sau khi chốt, người dùng đồng ý 2026-12-11 (ADR-008) |
+
+### Chi tiết chức năng
+
+#### F01 - Nạp file
+- docx: quét **toàn bộ** nơi có chữ: thân văn bản, bảng, header/footer, footnote/endnote, text box, comment, hyperlink (vd. `mailto:`), tracked changes. (đề xuất - đã xác nhận 2026-12-11)
+- xlsx/xls: quét mọi sheet, **kể cả sheet/dòng/cột ẩn**, cell note/comment, header/footer, công thức có chứa hằng chuỗi. (đề xuất - đã xác nhận 2026-12-11)
+- Lưu ý kỹ thuật cần giữ: Word hay tách một chuỗi thành nhiều "run" định dạng (vd. `0912` + `345678`) → phải ghép để phát hiện mà vẫn giữ định dạng.
+- Excel hay lưu SĐT dạng **số** (mất số 0 đầu: `912345678`) → cần nhận diện cả dạng này.
+- **Câu hỏi:** file `.xls` cũ khi xuất ra giữ `.xls` hay chuyển sang `.xlsx`? (đề xuất: xuất `.xlsx` - đã xác nhận 2026-12-11)
+- File có mật khẩu / bị khóa: báo lỗi rõ ràng, không xử lý. (đề xuất - đã xác nhận 2026-12-11)
+
+#### F02 - Phát hiện tự động
+| Loại | Quy tắc nhận diện (đề xuất) |
+|---|---|
+| SĐT di động VN | 10 số, đầu `03/05/07/08/09`; chấp nhận `+84`/`84`, dấu cách, chấm, gạch (`0912.345.678`, `+84 912 345 678`) |
+| SĐT bàn | `02x` + 8 số (10-11 số) |
+| Email | Chuẩn RFC đơn giản hóa; cả trong hyperlink `mailto:` |
+| CCCD | 12 số; 3 số đầu là mã tỉnh hợp lệ (001-096); số thứ 4 là mã giới tính/thế kỷ; số 5-6 là năm sinh → dùng để giảm nhận nhầm |
+| CMND | 9 số (hoặc 12 số mẫu cũ) - dễ nhầm với số khác → nên kết hợp từ khóa ngữ cảnh ("CMND", "số CM") |
+- Mỗi kết quả có **mức tin cậy** (cao/trung bình): khớp định dạng + có từ khóa ngữ cảnh gần đó ("SĐT:", "ĐT", "CCCD số") → cao. (đề xuất - đã xác nhận 2026-12-11)
+- Người dùng bật/tắt từng loại. (đề xuất - đã xác nhận 2026-12-11)
+- Rủi ro nhận nhầm: mã đơn hàng, số hóa đơn, số tiền 9-12 chữ số... → cần F05 xem trước và F07 whitelist.
+
+#### F03 - Quy tắc do người dùng đặt
+Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp nhiều quy tắc:
+1. **Từ khóa / danh sách giá trị**: xóa mọi chỗ có "Công ty ABC", danh sách tên khách hàng dán vào.
+2. **Mẫu (pattern)**: dạng đơn giản cho người không biết kỹ thuật (vd. `KH-####`) và dạng regex cho người rành.
+3. **Theo cột Excel**: xóa/che toàn bộ cột có tiêu đề "Họ tên", "Địa chỉ"...
+4. **Theo điều kiện dòng**: xóa cả dòng nếu cột "Trạng thái" = "Nội bộ".
+5. **Theo ngữ cảnh**: xóa giá trị đứng sau nhãn "Người liên hệ:".
+
+#### F04 - Cách xử lý (xác nhận 2026-12-11: làm đủ các cách dưới đây)
+| Cách | Ví dụ `0912345678` | Khi nào dùng |
+|---|---|---|
+| Xóa hẳn | `` | Chỉ cần loại bỏ |
+| Che toàn bộ | `**********` | Giữ độ dài, dễ thấy đã che |
+| Che một phần | `091****678` | Vẫn cần nhận dạng sơ bộ |
+| Thay nhãn | `[SĐT]` | Gửi cho AI/đối tác, giữ ngữ nghĩa |
+| Giả lập nhất quán | `[SĐT_001]` (cùng số → cùng mã) | Dữ liệu test, phân tích mà vẫn giữ quan hệ |
+| Dữ liệu giả cùng định dạng | `0387654321` | Dữ liệu test cần "trông thật" |
+- Mỗi loại dữ liệu có thể chọn cách xử lý riêng.
+
+#### F05 - Xem trước & duyệt (xác nhận 2026-12-11: bắt buộc có trong MVP)
+- Danh sách kết quả: loại, giá trị (đã che một phần), vị trí (trang/đoạn hoặc sheet!ô), đoạn ngữ cảnh xung quanh.
+- Bỏ chọn từng kết quả; "bỏ qua giá trị này ở mọi nơi" (thêm vào whitelist).
+
+#### F09 - Xử lý hàng loạt & song song (đề xuất - đã xác nhận 2026-12-11)
+- Quy mô thực tế (xác nhận 2026-12-11): **tới 20-30 sheet/file, mỗi sheet vài nghìn tới vài chục nghìn dòng** (~ tới 1 triệu ô/file).
+- Hệ quả (đề xuất - đã xác nhận 2026-12-11):
+  - **Quét song song theo sheet** bên trong 1 file (quét là việc tốn CPU, các sheet độc lập); **ghi file kết quả tuần tự** (1 file chỉ ghi được bởi 1 luồng).
+  - Đọc file theo kiểu streaming/tiết kiệm bộ nhớ, không nạp toàn bộ định dạng khi chỉ cần quét.
+  - Màn hình duyệt phải chịu được **hàng chục nghìn kết quả**: danh sách ảo (virtualized), lọc theo loại/sheet/độ tin cậy, **gom nhóm theo giá trị** (1 SĐT xuất hiện 500 lần = 1 dòng duyệt).
+- Song song **theo file**: hàng đợi nhiều file, chạy N file cùng lúc (N mặc định = số nhân CPU - 1, tối đa 4; cho chỉnh trong cài đặt). Mỗi file xử lý độc lập nên 1 file lỗi không làm hỏng file khác.
+- Giao diện không bị treo khi đang quét (quét chạy nền), có thanh tiến độ theo file và theo sheet, nút **Hủy**.
+- Xem trước khi chạy nhiều file: bảng tổng hợp theo file (số phát hiện theo loại) → bấm vào file để duyệt chi tiết, hoặc "Duyệt tất cả" cho kết quả độ tin cậy cao.
+- Bộ quy tắc và cách xử lý áp dụng chung cho cả lô; mã giả nhất quán (`[SĐT_001]`) dùng chung cho cả lô để cùng 1 số ở nhiều file ra cùng mã.
+
+#### F20 - Kiểm chứng sau khi xuất (thêm 2026-12-11)
+- Sau khi ghi file mới, Veil quét lại file đó bằng cùng profile (bỏ qua các giá trị trong allowlist và các mã/nhãn do chính Veil chèn vào).
+- Kết quả theo file: "Đã kiểm chứng - 0 phát hiện còn sót" hoặc "Còn N phát hiện" kèm nút mở duyệt lại.
+- Bật mặc định, tắt được trong Cài đặt. Lý do: công cụ redaction phổ biến (Acrobat) từng bị phát hiện để sót dữ liệu ẩn.
+
+#### F06 - Xuất kết quả (xác nhận 2026-12-11 theo đề xuất)
+- **Nguyên tắc cốt lõi (người dùng nhấn mạnh 2026-12-11): file gốc không bao giờ bị sửa.** Mọi thao tác xóa/thay đổi chỉ áp dụng lên **file mới** được xuất ra; mặc định lưu `ten_file_cleaned.docx` cạnh file gốc hoặc thư mục người dùng chọn.
+- Giữ nguyên định dạng (font, màu, bảng, công thức không liên quan, độ rộng cột).
+- Báo cáo tóm tắt: số lượng theo loại, theo file. Báo cáo **không chứa giá trị gốc** (nếu không thì báo cáo lại thành file nhạy cảm).
+
+## 4. Đối tượng dữ liệu chính (đề xuất - đã xác nhận 2026-12-11)
+- **Tài liệu (Document)**: đường dẫn, loại file, trạng thái xử lý.
+- **Quy tắc (Rule)**: loại (có sẵn/từ khóa/pattern/cột/điều kiện), bật/tắt, cách xử lý.
+- **Bộ quy tắc (Profile)**: tên, tập Rule, whitelist. Lưu thành file để chia sẻ cho đồng nghiệp.
+- **Kết quả phát hiện (Finding)**: tài liệu, vị trí, loại, giá trị, mức tin cậy, được duyệt hay không.
+- **Phiên xử lý (Job)**: danh sách tài liệu, profile dùng, thời gian, báo cáo.
+
+## 5. Quy trình & trạng thái
+Luồng chính (đề xuất - đã xác nhận 2026-12-11):
+`Chọn file` → `Chọn/chỉnh profile quy tắc` → `Quét` → `Xem trước & duyệt` → `Xuất file sạch` → `Xem báo cáo`
+
+## 6. Yêu cầu phi chức năng
+- **Nền tảng (xác nhận 2026-12-11):** Desktop, **Windows trước, macOS sau** → chọn công nghệ chạy được cả hai.
+- **Cài đặt:** máy nhân viên **bị khóa quyền admin** → phải có bản **portable / cài cho user hiện tại không cần admin**.
+- **File .xls:** xuất ra `.xlsx` (xác nhận 2026-12-11).
+- **Offline:** (đề xuất - đã xác nhận 2026-12-11) **Không gửi dữ liệu ra ngoài máy**, không telemetry chứa nội dung file. Đây là điểm bán hàng chính và phù hợp quy định bảo vệ dữ liệu cá nhân.
+- **Không lưu nội dung nhạy cảm**: log/cache/lịch sử không chứa giá trị gốc. (đề xuất - đã xác nhận 2026-12-11)
+- **Quy mô:** tới 20-30 sheet × vài chục nghìn dòng mỗi file; nhiều file mỗi lần.
+- **Ngôn ngữ giao diện:** Tiếng Việt (đề xuất thêm tiếng Anh sau - đã xác nhận 2026-12-11)
+- **Thời hạn:** MVP càng sớm càng tốt → ưu tiên công nghệ quen thuộc, ít rủi ro.
+- **Thương mại sau này:** chưa làm license/auto-update trong MVP, nhưng không chọn thứ cản trở (vd. thư viện có license cấm dùng thương mại).
+
+## 7. Ngoài phạm vi
+- MVP không xử lý: ảnh, PDF, OCR, nhận diện họ tên/địa chỉ bằng AI (F12), loại dữ liệu mở rộng (F11), khôi phục (F16/F19), CLI (F17), macOS, license, đồng bộ cloud, tài khoản người dùng, so sánh file (Phase 2).
+
+## 8. Phase 2 - So sánh 2 file (F13, F14) - ý tưởng (đề xuất - đã xác nhận 2026-12-11)
+- **docx**: so sánh theo đoạn và theo từ, hiển thị 2 cột song song hoặc gộp (thêm xanh / xóa đỏ); tùy chọn bỏ qua khác biệt khoảng trắng, hoa/thường, định dạng.
+- **xlsx**: so sánh theo ô (cùng vị trí) **hoặc theo cột khóa** (vd. mã KH) để phát hiện dòng thêm/xóa/sửa dù thứ tự dòng thay đổi; so sánh cả công thức hay chỉ giá trị; so sánh theo từng sheet.
+- Điều hướng "khác biệt tiếp theo", thống kê số thay đổi.
+- Xuất báo cáo khác biệt (Excel/HTML/docx có đánh dấu).
+- Dùng để kiểm chứng làm sạch (F14): đảm bảo chỉ dữ liệu nhạy cảm bị đổi, không thay đổi gì khác.
+
+## 9. Giải pháp có sẵn trên thị trường (để cân nhắc)
+- **Word "Inspect Document"**: chỉ xóa metadata/comment, không tìm SĐT/CCCD.
+- **Adobe Acrobat Redact**: mạnh nhưng chỉ cho PDF, trả phí.
+- **Microsoft Presidio** (mã nguồn mở): thư viện phát hiện PII, cần lập trình, hỗ trợ tiếng Việt và giấy tờ VN yếu.
+- **Word Compare / Excel Spreadsheet Compare** (có sẵn trong Office bản Pro): đã đáp ứng một phần F13.
+- → Khoảng trống: công cụ **offline, giao diện đơn giản, hiểu định dạng giấy tờ VN, làm việc trực tiếp với docx/xlsx và giữ định dạng**.
+
+## 10. Câu hỏi còn mở
+- [x] Q1. Người dùng: nhân viên/người dùng AI, làm sạch trước khi gửi đối tác hoặc AI (2026-12-11)
+- [x] Q2. F03: cả 5 kiểu (2026-12-11)
+- [x] Q3. F04: làm theo đề xuất, đủ 6 cách (2026-12-11)
+- [x] Q4. F05: cần xem trước & duyệt (2026-12-11)
+- [x] Q5. Vài sheet × vài nghìn dòng/file; song song → đề xuất ở F09 (đã xác nhận 2026-12-11)
+- [x] Q6. Windows trước, macOS sau; máy khóa admin; .xls → .xlsx (2026-12-11)
+- [x] Q7. Cá nhân trước, có thể thương mại sau (2026-12-11)
+- [x] Q8. Giữ file gốc nguyên vẹn; F16/F19 để sau (2026-12-11)
+- [x] Q9. F10, F18 vào MVP (2026-12-11)
+- [x] Q10. Người dùng + Claude; MVP càng sớm càng tốt (2026-12-11)
+- [x] Q11. Tên sản phẩm: **Veil**; tên trong code `Veil.*`, file chạy `Veil.exe` (2026-12-11, ADR-009/010)

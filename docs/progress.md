@@ -1,0 +1,58 @@
+# Tiến độ
+
+## Trạng thái giai đoạn
+| Giai đoạn | Trạng thái | Ghi chú |
+|---|---|---|
+| 1. Yêu cầu & nghiệp vụ | Đã chốt (2026-12-11) | |
+| 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
+| 3. Conventions | Đã chốt (2026-12-11) | |
+| 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
+| 5. Code | Đang làm | Backlog đã lập, chờ người dùng duyệt thứ tự |
+
+## Bước tiếp theo
+1. Người dùng duyệt thứ tự backlog bên dưới.
+2. Bắt đầu phần việc #1 theo quy trình: Plan mode → hỏi quyết định nghiệp vụ → plan → duyệt → lưu `docs/plans/01-...md` → sub-agent Sonnet triển khai → kiểm tra → cập nhật tài liệu.
+
+## Backlog (giai đoạn 5)
+Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
+| # | Phần việc | Chức năng | Trạng thái | Plan | Ghi chú |
+|---|---|---|---|---|---|
+| 1 | Khởi tạo solution: git init, `.slnx`, Directory.Build/Packages.props, .editorconfig, .gitattributes, .gitignore; project Core, App (cửa sổ trống), Core.Tests; build 0 warning + test chạy | - | Đang làm | | Ghi phiên bản package chính xác vào architecture.md |
+| 2 | Core model & interface: TextSegment, Location, Finding, Rule, Profile, IDocumentHandler, IDetector, IRedactionStrategy | - | Chưa làm | | |
+| 3 | Detector có sẵn: SĐT (di động/bàn/+84/ô số), Email, CCCD, CMND + mức tin cậy + từ khóa ngữ cảnh + allowlist | F02, F07 | Chưa làm | | Bộ test ca đúng/ca dễ nhầm |
+| 4 | 6 cách xử lý + PseudonymMap nhất quán, thứ tự xác định | F04 | Chưa làm | | |
+| 5 | Quy tắc riêng mức văn bản: Từ khóa/danh sách, Mẫu (#/A), Regex, Sau nhãn | F03 (a, b, e) | Chưa làm | | |
+| 6 | PlainText handler + pipeline quét/áp dụng trên chuỗi | F18 (lõi) | Chưa làm | | |
+| 7 | App shell: Generic Host/DI, theme sáng/tối theo hệ thống, design tokens, Be Vietnam Pro, icon Fluent, rail điều hướng, Strings.resx | - | Chưa làm | | Đối chiếu `mockups/styles.css`, `shell.js` |
+| 8 | Màn Dán văn bản | F18 | Chưa làm | | **Mốc dùng thử sớm**: bản chạy được đầu tiên |
+| 9 | Xlsx handler: đọc streaming (shared string, inline, ô số, comment, sheet/dòng/cột ẩn, header/footer, literal trong công thức) + ghi file mới | F01 | Chưa làm | | Test hash file gốc không đổi |
+| 10 | Quy tắc theo cột & điều kiện dòng (xlsx) | F03 (c, d) | Chưa làm | | Cần chốt "xóa dòng" = xóa nội dung hay xóa hẳn dòng |
+| 11 | Docx handler: ghép run, bảng, header/footer, footnote, comment, text box, hyperlink mailto + ghi file mới | F01 | Chưa làm | | |
+| 12 | Xls handler: đọc ExcelDataReader → ghi xlsx | F01 | Chưa làm | | ADR-004 |
+| 13 | Xóa metadata từng mục | F10 | Chưa làm | | |
+| 14 | Pipeline lô: BatchRunner song song (file + sheet), tiến độ, hủy; ApplyService (file tạm → đổi tên); ReportBuilder; kiểm chứng sau xuất; ProfileStore + settings JSON | F06, F08, F09, F20 | Chưa làm | | ADR-007, ADR-008 |
+| 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Chưa làm | | Icon file từ svgl.app |
+| 16 | Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn) | F05, F07 | Chưa làm | | Danh sách ảo hóa cho hàng chục nghìn dòng |
+| 17 | Màn Xuất & báo cáo | F06, F10, F20 | Chưa làm | | |
+| 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Chưa làm | | |
+| 19 | Màn Cài đặt | - | Chưa làm | | |
+| 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test toàn luồng bằng agent-desktop | NFR | Chưa làm | | ADR-005 |
+
+## Đã xong
+
+## Đề xuất cải tiến (chờ người dùng quyết định)
+-
+
+## Nhật ký phiên
+| Ngày | Đã làm | Đang dở | Bước tiếp theo |
+|---|---|---|---|
+| 2026-12-11 | Khởi tạo tài liệu; brainstorm nháp requirements (F01-F17, Phase 2) | Giai đoạn 1 - chờ trả lời đợt câu hỏi 1 | Cập nhật requirements theo câu trả lời |
+| 2026-12-11 | Cập nhật requirements theo trả lời đợt 1 (F03-F09 xác nhận, đề xuất song song theo file, thêm F18-F19) | Giai đoạn 1 - chờ đợt 2 | Hỏi/ghi Q6-Q10, rồi trình chốt Giai đoạn 1 |
+| 2026-12-11 | Ghi trả lời đợt 2 (Q6-Q10): Windows trước, portable no-admin, quy mô lớn, F10/F18 MVP, F16/F19 sau | Chờ chốt Giai đoạn 1 | Chốt requirements → Giai đoạn 2 |
+| 2026-12-11 | Chốt Giai đoạn 1; bắt đầu Giai đoạn 2, trình 3 phương án stack | Giai đoạn 2 - chờ chọn stack | Viết architecture.md + ADR, tìm skills |
+| 2026-12-11 | Chọn .NET 10 + Avalonia 12; viết architecture.md + ADR-001..007 | Chờ duyệt kiến trúc | Duyệt → chốt → tìm skills cho stack → Giai đoạn 3 |
+| 2026-12-11 | Chốt kiến trúc; thêm M.E.Hosting; cài skills desktop-mvvm, analyzing-dotnet-performance, csharp-xunit, agent-desktop(+windows) vào project + CLI agent-desktop global; soạn nháp conventions | Giai đoạn 3 - chờ người dùng chọn các điểm conventions | Chốt conventions → Giai đoạn 4 |
+| 2026-12-11 | Chốt conventions (comment/commit tiếng Anh, commit thẳng main, warnings-as-errors, coverage Core ≥ 80%); global settings thêm attribution.sessionUrl=false | Giai đoạn 4 - chờ nguồn cảm hứng + duyệt danh sách màn hình | Research → định hướng → mockup |
+| 2026-12-11 | Nguồn cảm hứng (Store, theo hệ thống, có icon, tránh AI slop); research 2 sub-agent Haiku; thương hiệu Veil (logo B, hổ phách, ADR-009); thêm F20 kiểm chứng sau xuất (ADR-008); design tokens `mockups/styles.css`, icon Fluent `mockups/icons.js`, shell; mockup nhóm 1 Làm sạch + Duyệt | Giai đoạn 4 - chờ góp ý nhóm 1 | Sửa nhóm 1 → làm nhóm 2 |
+| 2026-12-11 | Nhóm 1 duyệt; đổi font Be Vietnam Pro (nhúng `mockups/fonts`), bỏ mọi vạch accent một cạnh; làm mockup nhóm 2 (export, paste-text, rules, settings) | Giai đoạn 4 - chờ góp ý nhóm 2 | Chốt Giai đoạn 4 → backlog Giai đoạn 5 |
+| 2026-12-11 | Chốt Giai đoạn 4 (ghi chú: icon file từ svgl.app, form quy tắc dạng modal); lập backlog Giai đoạn 5 (20 phần việc) | Chờ duyệt thứ tự backlog | Phần việc #1 qua Plan mode |

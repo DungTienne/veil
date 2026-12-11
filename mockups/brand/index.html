@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Veil - Logo & nhận diện (phương án)</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #F3F3F3; --surface: #FFFFFF; --stroke: #E5E5E5; --text: #1A1A1A; --text-2: #5C5C5C;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #202020; --surface: #2B2B2B; --stroke: #3A3A3A; --text: #FFFFFF; --text-2: #C5C5C5; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 40px 64px; }
+  h1 { font: 600 28px/36px "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 0 0 4px; }
+  h2 { font: 600 20px/28px "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 40px 0 12px; }
+  h3 { font-size: 14px; font-weight: 600; margin: 0 0 12px; }
+  p.lead { color: var(--text-2); margin: 0 0 8px; font-size: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--stroke); border-radius: 8px; padding: 20px 24px; margin-bottom: 12px; }
+  .row { display: grid; grid-template-columns: 220px 1fr 1fr; gap: 24px; align-items: center; }
+  .meta { font-size: 13px; color: var(--text-2); line-height: 20px; }
+  .meta strong { color: var(--text); font-size: 14px; display: block; margin-bottom: 2px; }
+  .stage { display: flex; align-items: flex-end; gap: 20px; padding: 16px; border-radius: 6px; }
+  .stage.light { background: #FAFAFA; border: 1px solid #E5E5E5; }
+  .stage.dark { background: #1C1C1C; border: 1px solid #333; }
+  .stage svg { display: block; }
+  .wordmark { display: flex; align-items: center; gap: 10px; font: 600 26px "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -0.2px; }
+  .stage.light .wordmark { color: #12161B; } .stage.dark .wordmark { color: #FFFFFF; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sw { width: 112px; font-size: 12px; color: var(--text-2); }
+  .sw span { display: block; height: 40px; border-radius: 4px; border: 1px solid rgba(0,0,0,.08); margin-bottom: 4px; }
+  /* palettes */
+  .p-teal  { --logo-tile: #0E6F6A; --logo-bar: #12161B; --logo-bg: #12161B; --logo-ink: #12161B; }
+  .p-teal .dark  { --logo-tile: #2FA39A; --logo-bar: #12161B; --logo-bg: #12161B; --logo-ink: #12161B; }
+  .p-amber { --logo-tile: #B5560F; --logo-bar: #12161B; --logo-bg: #12161B; --logo-ink: #12161B; }
+  .p-amber .dark { --logo-tile: #E08A3C; --logo-bar: #12161B; --logo-bg: #12161B; --logo-ink: #12161B; }
+  .p-ink   { --logo-tile: #3B4A6B; --logo-bar: #0B0D10; --logo-bg: #0B0D10; --logo-ink: #0B0D10; }
+  .p-ink .dark   { --logo-tile: #8FA3CC; --logo-bar: #0B0D10; --logo-bg: #0B0D10; --logo-ink: #0B0D10; }
+  .p-amber .stage.dark svg .bg-dark, .p-teal .stage.dark svg .bg-dark { stroke: #555; }
+  .note { font-size: 13px; color: var(--text-2); margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Veil · Logo &amp; nhận diện</h1>
+  <p class="lead">3 phương án logo × 3 phương án màu nhấn. Mỗi logo xem ở 64 / 32 / 24 / 16 px (16 px là cỡ trên taskbar và tab) trên nền sáng và tối.</p>
+
+  <template id="logo-a"><svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="var(--logo-tile)"/><rect x="14" y="16" width="36" height="5" rx="2.5" fill="#fff"/><rect x="14" y="29" width="36" height="9" rx="2" fill="var(--logo-bar)"/><rect x="14" y="44" width="24" height="5" rx="2.5" fill="#fff"/></svg></template>
+  <template id="logo-b"><svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="var(--logo-bg)"/><path d="M15 15 L32 50 L49 15" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="26" width="48" height="9" fill="var(--logo-tile)"/></svg></template>
+  <template id="logo-c"><svg viewBox="0 0 64 64"><path d="M14 4 H40 L52 16 V58 A2 2 0 0 1 50 60 H14 A2 2 0 0 1 12 58 V6 A2 2 0 0 1 14 4 Z" fill="#fff" stroke="var(--logo-ink)" stroke-width="3" stroke-linejoin="round"/><path d="M40 4 V16 H52" fill="none" stroke="var(--logo-ink)" stroke-width="3" stroke-linejoin="round"/><rect x="19" y="22" width="22" height="4" rx="2" fill="var(--logo-ink)"/><rect x="19" y="31" width="26" height="4" rx="2" fill="var(--logo-ink)"/><path d="M12 40 H52 V58 A2 2 0 0 1 50 60 H14 A2 2 0 0 1 12 58 Z" fill="var(--logo-tile)"/></svg></template>
+
+  <div id="palettes"></div>
+
+  <h2>Typography</h2>
+  <div class="card">
+    <div style="font: 600 28px/36px 'Segoe UI Variable Display','Segoe UI',sans-serif">Làm sạch file trước khi gửi đi</div>
+    <div style="font: 600 20px/28px 'Segoe UI Variable Display','Segoe UI',sans-serif; margin-top:8px">Duyệt kết quả · 1.284 phát hiện</div>
+    <div style="font: 400 14px/20px 'Segoe UI Variable Text','Segoe UI',sans-serif; margin-top:8px">Veil quét SĐT, email, số CCCD/CMND trong file Word và Excel, ngay trên máy của bạn. File gốc không bao giờ bị sửa.</div>
+    <div style="font: 400 12px/16px 'Segoe UI Variable Text','Segoe UI',sans-serif; color: var(--text-2); margin-top:8px">Caption · Sheet3!B120 · Độ tin cậy cao</div>
+    <p class="note">Font: Segoe UI Variable (font hệ thống Windows 11) - không cần nhúng font, app trông như app gốc của Windows. Thang chữ theo Fluent: 28 / 20 / 14 / 12.</p>
+  </div>
+</main>
+<script>
+  const palettes = [
+    { cls: 'p-teal',  name: 'Teal mực (đề xuất)', desc: 'Xanh mòng két đậm: tin cậy, riêng tư, khác hẳn xanh dương mặc định của Windows. Kết hợp thanh che đen.', colors: [['#0E6F6A','Accent sáng'],['#2FA39A','Accent tối'],['#12161B','Mực (thanh che)'],['#E6F2F1','Nền nhấn nhạt']] },
+    { cls: 'p-amber', name: 'Hổ phách', desc: 'Cam đất ấm: gợi "cảnh báo / dữ liệu nhạy cảm", nổi bật, ít app văn phòng dùng.', colors: [['#B5560F','Accent sáng'],['#E08A3C','Accent tối'],['#12161B','Mực'],['#FBEFE4','Nền nhấn nhạt']] },
+    { cls: 'p-ink',   name: 'Chàm xám', desc: 'Xanh chàm trầm: nghiêm túc, doanh nghiệp, kín đáo nhất.', colors: [['#3B4A6B','Accent sáng'],['#8FA3CC','Accent tối'],['#0B0D10','Mực'],['#ECEFF5','Nền nhấn nhạt']] },
+  ];
+  const logos = [
+    ['logo-a', 'A · Dòng bị che', 'Ba dòng chữ, dòng giữa thay bằng thanh che đen - ký hiệu kinh điển của tài liệu đã che dữ liệu. Rõ nhất ở 16 px.'],
+    ['logo-b', 'B · Chữ V dưới tấm màn', 'Chữ V (Veil) bị một dải màu nhấn che ngang - tên + ý nghĩa trong một hình.'],
+    ['logo-c', 'C · Tài liệu được phủ', 'Trang tài liệu, nửa dưới được phủ kín bằng màu nhấn. Gần icon file, dễ hiểu nhưng nhỏ thì kém rõ.'],
+  ];
+  const sizes = [64, 32, 24, 16];
+  const root = document.getElementById('palettes');
+  for (const p of palettes) {
+    const sec = document.createElement('section');
+    sec.className = p.cls;
+    sec.innerHTML = `<h2>Màu: ${p.name}</h2><p class="lead">${p.desc}</p>
+      <div class="card"><div class="swatches">${p.colors.map(c => `<div class="sw"><span style="background:${c[0]}"></span>${c[1]}<br>${c[0]}</div>`).join('')}</div></div>`;
+    for (const [id, title, desc] of logos) {
+      const svg = document.getElementById(id).innerHTML;
+      const icons = sizes.map(s => svg.replace('<svg ', `<svg width="${s}" height="${s}" `)).join('');
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<div class="row">
+        <div class="meta"><strong>${title}</strong>${desc}</div>
+        <div class="stage light">${icons}<div class="wordmark">${svg.replace('<svg ', '<svg width="32" height="32" ')}Veil</div></div>
+        <div class="stage dark">${icons}<div class="wordmark">${svg.replace('<svg ', '<svg width="32" height="32" ')}Veil</div></div>
+      </div>`;
+      card.querySelector('.stage.dark').classList.add('dark');
+      sec.appendChild(card);
+    }
+    root.appendChild(sec);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Veil logo C - document with veil">
+  <path d="M14 4 H40 L52 16 V58 A2 2 0 0 1 50 60 H14 A2 2 0 0 1 12 58 V6 A2 2 0 0 1 14 4 Z" fill="#FFFFFF" stroke="var(--logo-ink, #12161B)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 4 V16 H52" fill="none" stroke="var(--logo-ink, #12161B)" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="19" y="22" width="22" height="4" rx="2" fill="var(--logo-ink, #12161B)"/>
+  <rect x="19" y="31" width="26" height="4" rx="2" fill="var(--logo-ink, #12161B)"/>
+  <path d="M12 40 H52 V58 A2 2 0 0 1 50 60 H14 A2 2 0 0 1 12 58 Z" fill="var(--logo-tile, #0E6F6A)"/>
+</svg>

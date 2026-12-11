@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Veil - Dán văn bản</title>
+<link rel="stylesheet" href="styles.css">
+<script src="icons.js"></script>
+<script src="shell.js"></script>
+<style>
+  .bar { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .editor { display: flex; flex-direction: column; min-height: 460px; }
+  .editor-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--stroke); }
+  .editor-body { flex: 1; padding: var(--space-4) var(--space-5); font-size: 14px; line-height: 24px; white-space: pre-wrap; outline: none; }
+  .editor-foot { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--stroke); }
+  .rep { background: var(--accent-subtle); color: var(--accent-text); border-radius: 3px; padding: 1px 4px; font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+  .src { background: var(--bg-subtle-hover); border-radius: 3px; padding: 1px 2px; text-decoration: underline wavy var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .found { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+</style>
+</head>
+<body data-page="paste">
+<div class="app" id="app">
+<main class="content">
+  <div class="page">
+    <div class="page-header">
+      <div class="grow">
+        <h1>Dán văn bản</h1>
+        <p>Dán đoạn văn bản, Veil che dữ liệu nhạy cảm, bạn sao chép kết quả sang công cụ AI hoặc email.</p>
+      </div>
+    </div>
+
+    <div class="bar">
+      <div class="select" style="min-width:240px"><span class="row"><i data-icon="options" data-size="16"></i>Mặc định - gửi AI</span><i data-icon="chevron_down" data-size="16"></i></div>
+      <span class="caption">SĐT, email → mã giả · CCCD → che toàn bộ · 3 quy tắc riêng</span>
+      <span class="grow"></span>
+      <span class="caption row"><i data-icon="shield_checkmark" data-size="16"></i>Văn bản chỉ nằm trong bộ nhớ, không được lưu</span>
+    </div>
+
+    <div class="split">
+      <div class="card editor">
+        <div class="editor-head"><i data-icon="document_text"></i><h3 class="grow">Văn bản gốc</h3><button class="btn subtle"><i data-icon="clipboard_paste"></i>Dán</button><button class="btn subtle icon-only" title="Xóa"><i data-icon="delete"></i></button></div>
+        <div class="editor-body" contenteditable="true">Chào anh, em gửi danh sách khách hàng cần gọi lại tuần này:
+
+1. Chị Nguyễn Thu Hà - SĐT <span class="src">0912 345 678</span>, email <span class="src">nguyen.thu.ha@gmail.com</span>. Khách cũ của <span class="src">Công ty TNHH Minh Phát</span>, cần xác minh lại CCCD <span class="src">001095012345</span>.
+2. Anh Trần Minh Quân - <span class="src">+84 987 654 321</span>, phụ trách kế toán bên đối tác (<span class="src">ketoan@minhphat.com.vn</span>).
+
+Nếu khách hỏi thì cho số tổng đài 1900 6868 nhé.</div>
+        <div class="editor-foot"><span class="caption grow">412 ký tự</span><span class="caption">Ctrl+V để dán · Ctrl+Enter để làm sạch</span></div>
+      </div>
+
+      <div class="card editor">
+        <div class="editor-head"><i data-icon="shield_checkmark"></i><h3 class="grow">Đã làm sạch</h3><button class="btn accent"><i data-icon="copy"></i>Sao chép kết quả</button></div>
+        <div class="editor-body">Chào anh, em gửi danh sách khách hàng cần gọi lại tuần này:
+
+1. Chị Nguyễn Thu Hà - SĐT <span class="rep">[SĐT_001]</span>, email <span class="rep">[EMAIL_001]</span>. Khách cũ của <span class="rep">[KHACH_HANG_A]</span>, cần xác minh lại CCCD <span class="rep">************</span>.
+2. Anh Trần Minh Quân - <span class="rep">[SĐT_002]</span>, phụ trách kế toán bên đối tác (<span class="rep">[EMAIL_002]</span>).
+
+Nếu khách hỏi thì cho số tổng đài 1900 6868 nhé.</div>
+        <div class="editor-foot">
+          <div class="found grow">
+            <span class="kind phone"><i data-icon="phone" data-size="16"></i>2 SĐT</span>
+            <span class="kind email"><i data-icon="mail" data-size="16"></i>2 email</span>
+            <span class="kind id"><i data-icon="contact_card" data-size="16"></i>1 CCCD</span>
+            <span class="kind custom"><i data-icon="tag" data-size="16"></i>1 tên KH</span>
+          </div>
+          <span class="caption row"><i data-icon="info" data-size="16"></i>1900 6868 nằm trong danh sách ngoại lệ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="infobar info mt-4">
+      <i data-icon="info" data-variant="filled"></i>
+      <div class="grow">Họ tên người (như "Nguyễn Thu Hà") chưa được tự nhận diện ở phiên bản này. Thêm tên cần che vào <a href="rules.html">quy tắc riêng</a> nếu cần.</div>
+    </div>
+  </div>
+</main>
+</div>
+</body>
+</html>

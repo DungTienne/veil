@@ -1,0 +1,112 @@
+# Nhật ký quyết định (ADR)
+
+Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ: khi đổi ý, tạo ADR mới và đánh dấu ADR cũ là "Bị thay thế".
+
+## Mục lục
+| ADR | Tiêu đề | Trạng thái | Ngày |
+|---|---|---|---|
+| ADR-001 | Desktop stack: .NET 10 + Avalonia 12 (Fluent) | Đã chấp nhận | 2026-12-11 |
+| ADR-002 | Sửa trực tiếp Open XML, chỉ thay node chữ, đọc streaming | Đã chấp nhận | 2026-12-11 |
+| ADR-003 | Tách Core/App, mô hình trung gian TextSegment, handler/detector/strategy cắm thêm | Đã chấp nhận | 2026-12-11 |
+| ADR-004 | Đọc .xls bằng ExcelDataReader, xuất xlsx chỉ giữ giá trị | Đã chấp nhận | 2026-12-11 |
+| ADR-005 | Đóng gói portable self-contained single-file | Đã chấp nhận | 2026-12-11 |
+| ADR-006 | Lưu cấu hình/profile bằng JSON, không database | Đã chấp nhận | 2026-12-11 |
+| ADR-007 | Song song: theo file và theo sheet khi quét, ghi tuần tự | Đã chấp nhận | 2026-12-11 |
+| ADR-008 | Thêm F20 (kiểm chứng sau khi xuất) vào MVP sau khi đã chốt requirements | Đã chấp nhận | 2026-12-11 |
+| ADR-009 | Thương hiệu Veil: logo B, màu hổ phách, icon Fluent UI System Icons | Đã chấp nhận | 2026-12-11 |
+| ADR-010 | Tên trong code: Veil.* thay CleanPrivateData.* | Đã chấp nhận | 2026-12-11 |
+
+---
+
+## ADR-001: Desktop stack .NET 10 + Avalonia 12 (Fluent)
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Người dùng quen C# nhất; muốn giao diện kiểu Windows 11; Windows trước, macOS sau; đội = người dùng + Claude; MVP càng sớm càng tốt.
+- **Các phương án:**
+  1. Python + PySide6: nhanh ra MVP, thư viện văn bản mạnh; người dùng không quen Python, app nặng.
+  2. Tauri 2 (web UI + Rust): nhẹ, nhanh; Rust khó cho người dùng, hệ sinh thái docx/xlsx mỏng.
+  3. .NET + WPF/WPF-UI: giống Win 11 nhất, quen thuộc; chỉ Windows → phải viết lại UI cho macOS.
+  4. .NET + WinUI 3: chuẩn Win 11; chỉ Windows, đóng gói portable kém ổn định.
+  5. .NET + Avalonia 12: Fluent theme kiểu Win 11, đa nền tảng, XAML gần WPF.
+- **Quyết định:** .NET 10 LTS + Avalonia 12.2.x + Avalonia.Themes.Fluent + CommunityToolkit.Mvvm.
+- **Lý do:** Duy nhất phương án vừa C#, vừa giao diện Win 11, vừa chạy macOS sau này không viết lại.
+- **Hệ quả:** FluentAvalonia (NavigationView...) mới có v3 prerelease cho Avalonia 12 → MVP chỉ dùng Fluent theme có sẵn, xem lại khi v3 ổn định.
+
+## ADR-002: Sửa trực tiếp Open XML, chỉ thay node chữ
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Phải giữ nguyên định dạng file; file tới ~1 triệu ô.
+- **Các phương án:**
+  1. Thư viện mô hình cao (ClosedXML, EPPlus...): dễ code; dựng lại cả file → dễ mất thành phần, tốn RAM; EPPlus có license thương mại.
+  2. Open XML SDK, chỉ sửa phần chữ cần thay, các part khác giữ nguyên; đọc sheet bằng `OpenXmlReader` streaming.
+- **Quyết định:** Phương án 2 (DocumentFormat.OpenXml 3.5.x, MIT).
+- **Lý do:** Giữ định dạng tối đa, nhanh, ít RAM, license MIT phù hợp thương mại.
+- **Hệ quả:** Phải tự xử lý run bị tách (docx), shared string dùng chung, ô số (xlsx). Cần bộ file mẫu để test hồi quy.
+
+## ADR-003: Tách Core/App với mô hình trung gian và thành phần cắm thêm
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Nhiều tính năng sau MVP (định dạng mới, detector mới, CLI, so sánh file).
+- **Quyết định:** `Core` không phụ thuộc UI; `IDocumentHandler` (Extract/Apply), `IDetector`, `IRedactionStrategy` trên mô hình chung `TextSegment` + `Location`. Regex dùng `[GeneratedRegex]`.
+- **Lý do:** Thêm định dạng/loại dữ liệu = thêm 1 class; CLI và Phase 2 dùng lại Core; test Core độc lập.
+- **Hệ quả:** Thêm chút trừu tượng ban đầu.
+
+## ADR-004: Đọc .xls bằng ExcelDataReader, xuất xlsx chỉ giữ giá trị
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** .xls là định dạng nhị phân cũ; người dùng đồng ý xuất ra .xlsx.
+- **Các phương án:**
+  1. ExcelDataReader 3.9 (MIT): đọc giá trị nhanh; không đọc định dạng trình bày.
+  2. NPOI 2.8.x: đọc được cả định dạng; từ 2.8.0 bản binary kèm EULA yêu cầu phí bảo trì cho người dùng có doanh thu ≥ 10.000 USD/năm → vướng khi thương mại.
+  3. NPOI 2.7.x (Apache-2.0, trước EULA): đọc định dạng, nhưng kẹt ở bản cũ.
+- **Quyết định:** Phương án 1 cho MVP.
+- **Lý do:** Ít rủi ro license, đủ dùng (mục tiêu là dữ liệu sạch); file .xls ngày càng hiếm.
+- **Hệ quả:** File .xls xuất ra mất màu/font/viền; giữ giá trị, tên sheet, định dạng số. Thông báo rõ cho người dùng trong app. Nếu cần giữ định dạng → cân nhắc phương án 3 qua ADR mới.
+
+## ADR-005: Đóng gói portable self-contained single-file
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Máy công ty khóa quyền admin; chạy từ thư mục người dùng thì không bị chặn.
+- **Quyết định:** `dotnet publish -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`; không trimming/NativeAOT trong MVP. Velopack khi thương mại hóa.
+- **Lý do:** Không cần cài .NET, không cần admin, chép là chạy.
+- **Hệ quả:** File ~60-80 MB; chưa ký số → có thể có cảnh báo SmartScreen.
+
+## ADR-006: JSON thay cho database
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Chỉ cần lưu settings và profile; không lưu lịch sử chứa dữ liệu nhạy cảm.
+- **Quyết định:** File JSON trong `%APPDATA%\CleanPrivateData\`.
+- **Lý do:** Đơn giản, chia sẻ profile bằng cách gửi file.
+
+## ADR-007: Song song theo file và theo sheet
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Tới 30 sheet × vài chục nghìn dòng mỗi file, nhiều file mỗi lô (requirements F09).
+- **Quyết định:** Tối đa N file song song (N = min(CPU-1, 4), chỉnh được); trong 1 xlsx quét các sheet song song, mỗi luồng mở package chỉ đọc riêng; ghi file kết quả tuần tự trong 1 file. Mã giả gán sau khi quét theo thứ tự xác định.
+- **Lý do:** Quét tốn CPU và độc lập theo sheet; package Open XML không an toàn đa luồng khi ghi.
+- **Hệ quả:** RAM tăng theo số luồng → giới hạn N; có nút Hủy (CancellationToken).
+
+## ADR-008: Thêm F20 - kiểm chứng sau khi xuất
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Research Giai đoạn 4: Acrobat từng bị Cơ quan An ninh mạng Úc (ACSC) phát hiện để sót dữ liệu ẩn sau khi "áp dụng redaction". Requirements đã chốt chưa có bước kiểm chứng.
+- **Quyết định:** Thêm F20 vào MVP: quét lại file đã xuất bằng cùng profile, báo số phát hiện còn sót; bật mặc định.
+- **Lý do:** Công sức thấp (dùng lại pipeline quét), củng cố lời hứa cốt lõi "file sạch thật sự".
+- **Hệ quả:** Pipeline sau Apply gọi lại Scan trên file đích; detector phải bỏ qua nhãn/mã giả do Veil chèn.
+
+## ADR-009: Thương hiệu Veil
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Chưa có thương hiệu; người dùng muốn giao diện kiểu Microsoft Store, có icon, không "AI slop".
+- **Các phương án:** Tên Kín / Gôm / Mờ / Veil; logo A (dòng bị che) / B (chữ V dưới tấm màn) / C (tài liệu được phủ); màu Teal / Hổ phách / Chàm.
+- **Quyết định:** Tên **Veil**, logo **B**, màu nhấn **hổ phách** (#B5560F nền sáng, #E08A3C nền tối), mực #12161B. Icon: Fluent UI System Icons (MIT). Font: **Be Vietnam Pro** (SIL OFL 1.1, nhúng vào app) - người dùng đổi từ Segoe UI Variable cùng ngày.
+- **Lý do:** Người dùng chọn. Tên tiếng Anh thuận lợi nếu thương mại quốc tế; hổ phách gợi "dữ liệu nhạy cảm", ít app văn phòng dùng. Fluent UI System Icons cùng phong cách Windows 11 và chạy được trên macOS.
+- **Hệ quả:** Design tokens trong `mockups/styles.css`; logo gốc `mockups/brand/logo-b.svg`; font `mockups/fonts/` (nhúng làm resource Avalonia, kèm OFL.txt trong mục giấy phép). Quy tắc thị giác: không dùng vạch accent một cạnh.
+
+## ADR-010: Tên trong code là Veil.*
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Architecture/conventions viết trước khi có thương hiệu, dùng `CleanPrivateData.*`. Sản phẩm đã đặt tên Veil (ADR-009).
+- **Quyết định:** Solution `Veil.slnx`; project `Veil.Core`, `Veil.App` (file chạy `Veil.exe`), `Veil.Core.Tests`; namespace `Veil.<Project>.<Folder>`; thư mục dữ liệu `%APPDATA%\Veil\`, `%LOCALAPPDATA%\Veil\logs\` (thay đường dẫn ghi ở ADR-006). Thư mục repo giữ `clean-private-data`.
+- **Lý do:** Người dùng chọn; khớp thương hiệu, tên exe/đường dẫn người dùng nhìn thấy là "Veil".
+- **Hệ quả:** Đã cập nhật architecture.md, conventions.md, CLAUDE.md.

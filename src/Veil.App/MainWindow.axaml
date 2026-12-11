@@ -1,0 +1,9 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Veil.App.MainWindow"
+        Title="Veil"
+        Width="1440"
+        Height="900"
+        MinWidth="1200"
+        MinHeight="760">
+</Window>

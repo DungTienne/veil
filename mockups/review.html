@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Veil - Duyệt kết quả</title>
+<link rel="stylesheet" href="styles.css">
+<script src="icons.js"></script>
+<script src="shell.js"></script>
+<style>
+  .content { display: flex; flex-direction: column; overflow: hidden; }
+  .rv-head { padding: var(--space-5) var(--space-6) var(--space-3); display: flex; align-items: center; gap: var(--space-4); }
+  .rv-head .stepper { margin: 0 0 0 auto; }
+  .rv-summary { display: flex; gap: var(--space-2); padding: 0 var(--space-6) var(--space-3); flex-wrap: wrap; }
+  .sum-tile { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3); background: var(--bg-card); border: 1px solid var(--stroke); border-radius: var(--radius-overlay); cursor: pointer; }
+  .sum-tile.on { background: var(--accent-subtle); border-color: var(--accent); }
+  .sum-tile b { font-size: var(--fs-body-lg); font-family: var(--font-display); }
+  .workbench { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px 1fr 380px; border-top: 1px solid var(--stroke); }
+  .pane { min-height: 0; overflow: auto; }
+  .pane + .pane { border-left: 1px solid var(--stroke); }
+  .files { padding: var(--space-2); }
+  .files .pane-title { padding: var(--space-2) var(--space-2) var(--space-2); }
+  .file-item { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2); border-radius: var(--radius-control); cursor: pointer; }
+  .file-item:hover { background: var(--bg-subtle-hover); }
+  .file-item.on { background: var(--bg-subtle-hover); }
+  .file-item.on .meta > div:first-child { font-weight: 600; }
+  .file-item .file-ico { width: 28px; height: 28px; }
+  .file-item .meta { flex: 1; min-width: 0; }
+  .file-item .bar { height: 2px; background: var(--stroke-strong); border-radius: 1px; margin-top: 6px; }
+  .file-item .bar i { display: block; height: 100%; background: var(--success); border-radius: 1px; }
+  .grid-pane { display: flex; flex-direction: column; background: var(--bg-card); }
+  .toolbar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--stroke); flex-wrap: wrap; }
+  .toolbar .input { width: 220px; }
+  .toolbar { flex-wrap: nowrap; }
+  .select { white-space: nowrap; }
+  .file-picker { display: none; }
+  /* Laptop / scaled displays: collapse the file pane into a picker, slimmer detail pane */
+  @media (max-width: 1520px) {
+    .workbench { grid-template-columns: 1fr 340px; }
+    .pane.files { display: none; }
+    .grid-pane { border-left: 0 !important; }
+    .file-picker { display: inline-flex; }
+    .col-where { display: none; }
+    .toolbar .input { width: 180px; }
+  }
+  @media (max-width: 1320px) {
+    .workbench { grid-template-columns: 1fr 300px; }
+    .toolbar .input { width: 140px; }
+    .detail .row { flex-wrap: wrap; }
+  }
+  .grid-wrap { flex: 1; overflow: auto; }
+  .grid-pane .table td { height: 44px; }
+  .val { font-family: var(--font-mono); font-size: 13px; }
+  .arrow { color: var(--text-3); }
+  .result { font-family: var(--font-mono); font-size: 13px; color: var(--text-2); }
+  tr.skipped td { color: var(--text-3); }
+  tr.skipped .val { text-decoration: line-through; }
+  .bulkbar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--accent-subtle); border-bottom: 1px solid var(--stroke); }
+  .detail { padding: var(--space-5); }
+  .detail .big-val { font-family: var(--font-mono); font-size: 20px; line-height: 28px; margin: var(--space-2) 0 var(--space-1); }
+  .reasons { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+  .reasons li { display: flex; gap: var(--space-2); align-items: flex-start; padding: 3px 0; color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+  .reasons li .icon { color: var(--success); margin-top: -1px; }
+  .field { margin-top: var(--space-4); }
+  .field label { display: block; font-size: var(--fs-caption); color: var(--text-2); margin-bottom: var(--space-1); }
+  .occ { border: 1px solid var(--stroke); border-radius: var(--radius-control); margin-top: var(--space-2); }
+  .occ-item { padding: var(--space-2) var(--space-3); display: flex; gap: var(--space-3); align-items: flex-start; }
+  .occ-item + .occ-item { border-top: 1px solid var(--stroke); }
+  .occ-item .loc { font-size: var(--fs-caption); color: var(--text-2); min-width: 92px; }
+  .occ-item .ctx { font-size: 13px; line-height: 18px; }
+  .footer { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-6); border-top: 1px solid var(--stroke); background: var(--bg-layer); }
+  .footer .stats { display: flex; gap: var(--space-5); }
+  .footer .stats span b { font-weight: 600; color: var(--text-1); }
+</style>
+</head>
+<body data-page="clean">
+<div class="app" id="app">
+<main class="content">
+  <div class="rv-head">
+    <div>
+      <h1 style="font-size:var(--fs-subtitle);line-height:var(--lh-subtitle)">Duyệt kết quả</h1>
+      <div class="caption">5 file · 10.596 phát hiện, gom thành 3.142 giá trị khác nhau</div>
+    </div>
+    <div class="stepper">
+      <div class="step done"><span class="num"><i data-icon="checkmark" data-size="16"></i></span>Chọn file</div>
+      <div class="step-line"></div>
+      <div class="step done"><span class="num"><i data-icon="checkmark" data-size="16"></i></span>Quét</div>
+      <div class="step-line"></div>
+      <div class="step current"><span class="num">3</span>Duyệt</div>
+      <div class="step-line"></div>
+      <div class="step"><span class="num">4</span>Xuất</div>
+    </div>
+  </div>
+
+  <div class="rv-summary">
+    <div class="sum-tile on"><i data-icon="document_search"></i><div><b>3.142</b><div class="caption">Tất cả giá trị</div></div></div>
+    <div class="sum-tile"><span class="kind phone"><i data-icon="phone" data-size="16"></i></span><div><b>1.806</b><div class="caption">SĐT</div></div></div>
+    <div class="sum-tile"><span class="kind email"><i data-icon="mail" data-size="16"></i></span><div><b>942</b><div class="caption">Email</div></div></div>
+    <div class="sum-tile"><span class="kind id"><i data-icon="contact_card" data-size="16"></i></span><div><b>371</b><div class="caption">CCCD/CMND</div></div></div>
+    <div class="sum-tile"><span class="kind custom"><i data-icon="tag" data-size="16"></i></span><div><b>23</b><div class="caption">Quy tắc riêng</div></div></div>
+    <div class="sum-tile"><i data-icon="warning" style="color:var(--caution)"></i><div><b>64</b><div class="caption">Cần xem lại (tin cậy thấp)</div></div></div>
+  </div>
+
+  <div class="workbench">
+    <!-- Pane 1: files -->
+    <div class="pane files">
+      <div class="pane-title row"><h3 class="grow">File</h3><span class="caption">Đã duyệt</span></div>
+      <div class="file-item"><i data-icon="document_multiple"></i><div class="meta"><div>Tất cả file</div><div class="caption">3.142 giá trị</div></div></div>
+      <div class="file-item on"><span class="file-ico xlsx"><i data-icon="document_table" data-size="16"></i></span><div class="meta"><div class="ellipsis">DS_KhachHang_Q3_2026.xlsx</div><div class="caption">2.380 giá trị · 28 sheet</div><div class="bar"><i style="width:72%"></i></div></div></div>
+      <div class="file-item"><span class="file-ico docx"><i data-icon="document_text" data-size="16"></i></span><div class="meta"><div class="ellipsis">HopDong_DaiLy_MienBac.docx</div><div class="caption">41 giá trị · 34 trang</div><div class="bar"><i style="width:100%"></i></div></div></div>
+      <div class="file-item"><span class="file-ico xlsx"><i data-icon="document_table" data-size="16"></i></span><div class="meta"><div class="ellipsis">BaoCao_ThuHoiNo_T11.xlsx</div><div class="caption">604 giá trị · 30 sheet</div><div class="bar"><i style="width:0%"></i></div></div></div>
+      <div class="file-item"><span class="file-ico xlsx"><i data-icon="document_table" data-size="16"></i></span><div class="meta"><div class="ellipsis">NhanSu_HopDongLaoDong.xlsx</div><div class="caption">88 giá trị · 9 sheet</div><div class="bar"><i style="width:0%"></i></div></div></div>
+      <div class="file-item"><span class="file-ico xls"><i data-icon="document_table" data-size="16"></i></span><div class="meta"><div class="ellipsis">DanhBa_NhaCungCap_2019.xls</div><div class="caption">29 giá trị · 3 sheet</div><div class="bar"><i style="width:0%"></i></div></div></div>
+    </div>
+
+    <!-- Pane 2: grouped findings grid -->
+    <div class="pane grid-pane">
+      <div class="toolbar">
+        <div class="select file-picker" style="min-width:220px"><span class="row"><i data-icon="document_table" data-size="16"></i>DS_KhachHang_Q3_2026.xlsx</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <div class="input"><i data-icon="search" data-size="16"></i><input placeholder="Tìm giá trị..."></div>
+        <div class="select" style="min-width:140px"><span class="row"><i data-icon="table" data-size="16"></i>Mọi sheet</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <div class="select" style="min-width:150px"><span class="row"><i data-icon="filter" data-size="16"></i>Mọi độ tin cậy</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="grow"></span>
+        <button class="btn" title="Chấp nhận mọi kết quả có độ tin cậy cao"><i data-icon="checkmark_circle"></i>Chấp nhận tin cậy cao</button>
+        <button class="btn subtle icon-only" title="Ẩn/hiện giá trị"><i data-icon="eye"></i></button>
+      </div>
+      <div class="bulkbar">
+        <span class="checkbox mixed"></span><span><b>3</b> giá trị đang chọn</span>
+        <button class="btn subtle"><i data-icon="checkmark"></i>Xử lý</button>
+        <button class="btn subtle"><i data-icon="eye_off"></i>Bỏ qua</button>
+        <button class="btn subtle"><i data-icon="shield_checkmark"></i>Luôn bỏ qua (thêm vào danh sách ngoại lệ)</button>
+      </div>
+      <div class="grid-wrap">
+        <table class="table">
+          <thead><tr><th style="width:36px"><span class="checkbox"></span></th><th>Loại</th><th>Giá trị</th><th class="num">Số lần</th><th class="col-where">Xuất hiện ở</th><th>Tin cậy</th><th>Kết quả sau khi xử lý</th></tr></thead>
+          <tbody>
+            <tr class="selected"><td><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span></td><td><span class="kind phone"><i data-icon="phone" data-size="16"></i>SĐT</span></td><td class="val">0912 345 678</td><td class="num">512</td><td class="caption col-where">KH_HaNoi, KH_HCM +6 sheet</td><td><span class="conf high"><span class="bars"><i></i><i></i><i></i></span>Cao</span></td><td><span class="arrow">→</span> <span class="result">[SĐT_001]</span></td></tr>
+            <tr class="selected"><td><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span></td><td><span class="kind email"><i data-icon="mail" data-size="16"></i>Email</span></td><td class="val">nguyen.thu.ha@gmail.com</td><td class="num">214</td><td class="caption col-where">KH_HaNoi, LienHe</td><td><span class="conf high"><span class="bars"><i></i><i></i><i></i></span>Cao</span></td><td><span class="arrow">→</span> <span class="result">[EMAIL_001]</span></td></tr>
+            <tr class="selected"><td><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span></td><td><span class="kind id"><i data-icon="contact_card" data-size="16"></i>CCCD</span></td><td class="val">001095012345</td><td class="num">3</td><td class="caption col-where">KH_HaNoi</td><td><span class="conf high"><span class="bars"><i></i><i></i><i></i></span>Cao</span></td><td><span class="arrow">→</span> <span class="result">************</span></td></tr>
+            <tr><td><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span></td><td><span class="kind phone"><i data-icon="phone" data-size="16"></i>SĐT</span></td><td class="val">+84 987 654 321</td><td class="num">48</td><td class="caption col-where">KH_HCM</td><td><span class="conf high"><span class="bars"><i></i><i></i><i></i></span>Cao</span></td><td><span class="arrow">→</span> <span class="result">[SĐT_002]</span></td></tr>
+            <tr><td><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span></td><td><span class="kind phone"><i data-icon="phone" data-size="16"></i>SĐT</span></td><td class="val">0356.789.012</td><td class="num">17</td><td class="caption col-where">KH_DaNang</td><td><span class="conf high"><span class="bars"><i></i><i></i><i></i></span>Cao</span></td><td><span class="arrow">→</span> <span class="result">[SĐT_003]</span></td></tr>
+            <tr><td><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span></td><td><span class="kind phone"><i data-icon="phone" data-size="16"></i>SĐT</span></td><td class="val">912345678</td><td class="num">9</td><td class="caption col-where">Import_CRM <span title="Excel lưu dạng số, mất số 0 đầu">· ô kiểu số</span></td><td><span class="conf mid"><span class="bars"><i></i><i></i><i></i></span>Trung bình</span></td><td><span class="arrow">→</span> <span class="result">[SĐT_001]</span></td></tr>
+            <tr><td><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span></td><td><span class="kind email"><i data-icon="mail" data-size="16"></i>Email</span></td><td class="val">tran.minh.quan@abcgroup.vn</td><td class="num">6</td><td class="caption col-where">LienHe</td><td><span class="conf high"><span class="bars"><i></i><i></i><i></i></span>Cao</span></td><td><span class="arrow">→</span> <span class="result">[EMAIL_002]</span></td></tr>
+            <tr><td><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span></td><td><span class="kind id"><i data-icon="contact_card" data-size="16"></i>CMND</span></td><td class="val">025631478</td><td class="num">2</td><td class="caption col-where">KH_HCM</td><td><span class="conf mid"><span class="bars"><i></i><i></i><i></i></span>Trung bình</span></td><td><span class="arrow">→</span> <span class="result">*********</span></td></tr>
+            <tr><td><span class="checkbox"></span></td><td><span class="kind id"><i data-icon="contact_card" data-size="16"></i>CMND?</span></td><td class="val">202611045</td><td class="num">31</td><td class="caption col-where">DonHang</td><td><span class="conf low"><span class="bars"><i></i><i></i><i></i></span>Thấp</span></td><td><span class="status warn"><i data-icon="warning" data-size="16"></i>Cần xem lại</span></td></tr>
+            <tr class="skipped"><td><span class="checkbox"></span></td><td><span class="kind phone"><i data-icon="phone" data-size="16"></i>SĐT</span></td><td class="val">1900 6868</td><td class="num">140</td><td class="caption col-where">Mọi sheet (chân trang)</td><td><span class="conf mid"><span class="bars"><i></i><i></i><i></i></span>Trung bình</span></td><td><span class="status"><i data-icon="shield_checkmark" data-size="16"></i>Ngoại lệ: hotline công ty</span></td></tr>
+            <tr><td><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span></td><td><span class="kind custom"><i data-icon="tag" data-size="16"></i>Tên KH lớn</span></td><td class="val">Công ty TNHH Minh Phát</td><td class="num">22</td><td class="caption col-where">DoanhThu_KH</td><td><span class="conf high"><span class="bars"><i></i><i></i><i></i></span>Cao</span></td><td><span class="arrow">→</span> <span class="result">[KHACH_HANG_A]</span></td></tr>
+            <tr><td><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span></td><td><span class="kind phone"><i data-icon="phone" data-size="16"></i>SĐT</span></td><td class="val">024 3826 4545</td><td class="num">5</td><td class="caption col-where">NhaCungCap</td><td><span class="conf high"><span class="bars"><i></i><i></i><i></i></span>Cao</span></td><td><span class="arrow">→</span> <span class="result">[SĐT_004]</span></td></tr>
+            <tr><td><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span></td><td><span class="kind email"><i data-icon="mail" data-size="16"></i>Email</span></td><td class="val">ketoan@minhphat.com.vn</td><td class="num">4</td><td class="caption col-where">NhaCungCap</td><td><span class="conf high"><span class="bars"><i></i><i></i><i></i></span>Cao</span></td><td><span class="arrow">→</span> <span class="result">[EMAIL_003]</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pane 3: detail -->
+    <div class="pane detail">
+      <span class="kind phone"><i data-icon="phone" data-size="16"></i>SĐT di động</span>
+      <div class="big-val">0912 345 678</div>
+      <div class="caption">Xuất hiện 512 lần · 8 sheet · 2 file (gom cả dạng 912345678, +84912345678)</div>
+      <ul class="reasons">
+        <li><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Đúng định dạng di động Việt Nam (đầu số 091)</li>
+        <li><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Nằm trong cột có tiêu đề "Số điện thoại"</li>
+        <li><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Có từ khóa "SĐT" ngay trước giá trị (trong Word)</li>
+      </ul>
+
+      <div class="field">
+        <label>Cách xử lý giá trị này</label>
+        <div class="select" style="width:100%"><span class="row"><i data-icon="key" data-size="16"></i>Mã giả nhất quán → [SĐT_001]</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <div class="caption mt-2">Theo bộ quy tắc "Mặc định - gửi AI". Đổi ở đây chỉ áp dụng cho giá trị này.</div>
+      </div>
+
+      <div class="row mt-4">
+        <button class="btn"><i data-icon="eye_off"></i>Bỏ qua lần này</button>
+        <button class="btn subtle"><i data-icon="shield_checkmark"></i>Luôn bỏ qua</button>
+      </div>
+
+      <div class="row mt-6"><h3 class="grow">Vị trí xuất hiện</h3><span class="caption">1-4 / 512</span></div>
+      <div class="occ">
+        <div class="occ-item"><div class="loc mono">KH_HaNoi!D15</div><div class="ctx">Nguyễn Thu Hà · <mark class="hit">0912345678</mark> · 12 Láng Hạ, Đống Đa</div></div>
+        <div class="occ-item"><div class="loc mono">KH_HaNoi!D88</div><div class="ctx">Nguyễn Thu Hà (mua lần 2) · <mark class="hit">0912 345 678</mark></div></div>
+        <div class="occ-item"><div class="loc mono">Import_CRM!F2041</div><div class="ctx"><mark class="hit">912345678</mark> <span class="caption">(ô kiểu số)</span></div></div>
+        <div class="occ-item"><div class="loc">HopDong_DaiLy · trang 3</div><div class="ctx">…liên hệ bà Hà, SĐT: <mark class="hit">0912.345.678</mark> để xác nhận đơn hàng…</div></div>
+      </div>
+      <button class="btn subtle mt-2" style="width:100%"><i data-icon="chevron_down"></i>Xem thêm vị trí</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="stats caption">
+      <span><b>2.958</b> giá trị sẽ được xử lý</span>
+      <span><b>120</b> bỏ qua</span>
+      <span style="color:var(--caution)"><i data-icon="warning" data-size="16"></i> <b style="color:inherit">64</b> cần xem lại</span>
+    </div>
+    <span class="grow"></span>
+    <a class="btn" href="clean-files.html"><i data-icon="arrow_left"></i>Quay lại</a>
+    <a class="btn accent lg" href="export.html">Tiếp tục: Xuất file<i data-icon="arrow_right"></i></a>
+  </div>
+</main>
+</div>
+</body>
+</html>
