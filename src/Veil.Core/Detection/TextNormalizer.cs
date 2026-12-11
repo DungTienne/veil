@@ -54,7 +54,7 @@ internal static class TextNormalizer
         return new string(buffer[..length]);
     }
 
-    private static string ReplaceLoneSurrogates(ReadOnlySpan<char> text)
+    internal static string ReplaceLoneSurrogates(ReadOnlySpan<char> text)
     {
         var result = new char[text.Length];
         for (int i = 0; i < text.Length; i++)

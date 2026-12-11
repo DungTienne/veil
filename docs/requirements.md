@@ -84,6 +84,18 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 4. **Theo điều kiện dòng**: xóa cả dòng nếu cột "Trạng thái" = "Nội bộ".
 5. **Theo ngữ cảnh**: xóa giá trị đứng sau nhãn "Người liên hệ:".
 - Quy tắc Từ khóa / danh sách (người dùng chọn 2026-12-11): mặc định **không phân biệt hoa/thường** và **khớp nguyên từ** ("An" không khớp trong "Anh"); vẫn phân biệt dấu tiếng Việt. Mỗi quy tắc chỉnh riêng được.
+- **Chi tiết mức văn bản** (người dùng chọn 2026-12-11, plan 05):
+  - Kết quả từ quy tắc riêng luôn có mức tin cậy **Cao**.
+  - **Mẫu đơn giản**: `#` = 1 chữ số, `A` = 1 chữ cái (kể cả chữ có dấu), `*` = 1 chữ hoặc số. Ký tự khác là chữ cố định, so không phân biệt hoa/thường. Khoảng trắng trong mẫu khớp một hay nhiều khoảng trắng. Mẫu chỉ khớp nguyên cụm (`KH-####` không khớp trong `KH-12345`).
+  - **Regex**: sai cú pháp thì form không cho lưu. Mỗi lần so khớp giới hạn 200 ms/đoạn. Quá giờ thì dừng đoạn đó, giữ các kết quả đã tìm được và báo cáo ghi "quy tắc X không quét hết". Phân biệt hoa/thường như người dùng viết (`(?i)` để bỏ). Lấy cả đoạn khớp.
+  - **Từ khóa**: bỏ khoảng trắng đầu/cuối, bỏ dòng trống và trùng lặp. Khoảng trắng giữa các từ khớp một hay nhiều khoảng trắng bất kỳ. Từ khóa chồng nhau thì lấy từ dài hơn.
+  - **Sau nhãn**: nhãn không phân biệt hoa/thường, vẫn phân biệt dấu, khớp nguyên từ ở bất kỳ đâu ("Tên" không khớp trong "Tênh", nhưng có khớp trong "Họ tên: An", người dùng chọn 2026-12-11). Dấu `:` / `-` / `–` / `=` sau nhãn có hay không đều được. Chỉ xử lý giá trị, giữ nhãn, bỏ khoảng trắng đầu/cuối. Kết thúc:
+    - "Hết dòng" = tới chỗ xuống dòng hoặc hết ô/đoạn.
+    - "Dấu phẩy / chấm" dừng ở `,` `;` `!` `?`, ở `.` theo sau là khoảng trắng/hết đoạn, hoặc ở chỗ xuống dòng.
+    - "N từ" không qua dòng mới.
+    - Nhãn ở cuối dòng thì không lấy dòng sau.
+  - Văn bản gõ kiểu Unicode tổ hợp (chữ + dấu rời) vẫn khớp từ khóa/nhãn/mẫu viết kiểu dựng sẵn.
+  - Quy tắc không hợp lệ (danh sách rỗng, mẫu rỗng, regex sai, số từ < 1) không được lưu. Nếu có sẵn trong profile thì bị bỏ qua khi quét và được báo lại.
 
 #### F04 - Cách xử lý (xác nhận 2026-12-11: làm đủ các cách dưới đây)
 | Cách | Ví dụ `0912345678` | Khi nào dùng |

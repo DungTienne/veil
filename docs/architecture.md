@@ -93,7 +93,7 @@ clean-private-data/
 │   ├── Veil.Core/
 │   │   ├── Model/                 # TextSegment, Location, Finding, Rule, Profile, Job, Report
 │   │   ├── Documents/             # IDocumentHandler + Docx/, Xlsx/, Xls/, PlainText/
-│   │   ├── Detection/             # IDetector, Phone/Email/CitizenId/LegacyIdDetector, BuiltInDetectors, Allowlist, ContextKeywords
+│   │   ├── Detection/             # IDetector, Phone/Email/CitizenId/LegacyIdDetector, BuiltInDetectors, Allowlist, ContextKeywords; quy tắc riêng: Keyword/Pattern/LabelDetector, CustomRuleDetectors, CustomRuleValidator, ComposedText (khớp văn bản tổ hợp)
 │   │   ├── Redaction/             # IRedactionStrategy + strategies, PseudonymMap
 │   │   ├── Metadata/              # F10 xóa metadata
 │   │   ├── Pipeline/              # ScanService, ApplyService, BatchRunner, ReportBuilder
