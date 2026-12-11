@@ -10,7 +10,7 @@
 | 5. Code | Đang làm | #1 xong; tiếp theo #2 |
 
 ## Bước tiếp theo
-1. Phần việc #2 (Core model & interface) theo quy trình: Plan mode → hỏi quyết định nghiệp vụ → plan → duyệt → lưu `docs/plans/01-...md` → sub-agent Sonnet triển khai → kiểm tra → cập nhật tài liệu.
+1. Phần việc #2 (Core model & interface) theo quy trình: Plan mode → hỏi quyết định nghiệp vụ → plan → duyệt → lưu `docs/plans/02-...md` → sub-agent Sonnet triển khai → kiểm tra → cập nhật tài liệu.
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
