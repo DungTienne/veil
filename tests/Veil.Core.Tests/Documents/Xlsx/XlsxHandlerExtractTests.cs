@@ -358,6 +358,109 @@ public sealed class XlsxHandlerExtractTests : IDisposable
     }
 
     [Fact]
+    public async Task ExtractAsync_RowBelowHeader_CarriesTheValueCellsOfItsRowAsync()
+    {
+        var builder = SingleSheet(out var sheet);
+        sheet.AddRow(1, builder.Shared("A1", "Customer report"));
+        sheet.AddRow(2, builder.Shared("A2", "Name"), builder.Shared("B2", "Type"), builder.Shared("C2", "Remark"), builder.Shared("D2", "Phone"));
+        sheet.AddRow(
+            3,
+            builder.Shared("A3", "Nguyen Van A"),
+            builder.Shared("B3", "Internal"),
+            XlsxTestFileBuilder.Formula("C3", "\"literal\"", "literal"),
+            XlsxTestFileBuilder.Number("D3", "912345678"),
+            XlsxTestFileBuilder.Inline("E3", "no header"));
+        sheet.AddRow(4, builder.Shared("A4", "Tran Thi B"), builder.Shared("B4", "Public"));
+
+        var segments = await ExtractAsync(Save(builder));
+
+        RowCell[] expectedRow3 = [new("Name", "Nguyen Van A"), new("Type", "Internal"), new("Phone", "912345678")];
+        foreach (string text in new[] { "Nguyen Van A", "Internal", "literal", "912345678", "no header" })
+        {
+            Assert.Equal(expectedRow3, segments.Single(segment => segment.Text == text).Row);
+        }
+
+        // One list is shared by all the segments of the row.
+        Assert.Same(
+            segments.Single(segment => segment.Text == "Nguyen Van A").Row,
+            segments.Single(segment => segment.Text == "literal").Row);
+        RowCell[] expectedRow4 = [new("Name", "Tran Thi B"), new("Type", "Public")];
+        Assert.Equal(expectedRow4, segments.Single(segment => segment.Text == "Tran Thi B").Row);
+        Assert.Equal(expectedRow4, segments.Single(segment => segment.Text == "Public").Row);
+    }
+
+    [Fact]
+    public async Task ExtractAsync_HeaderRowAndRowsAboveIt_HaveNoRowAsync()
+    {
+        var builder = SingleSheet(out var sheet);
+        sheet.AddRow(1, builder.Shared("A1", "Customer report"));
+        sheet.AddRow(2, builder.Shared("A2", "Name"), builder.Shared("B2", "Type"));
+        sheet.AddRow(3, builder.Shared("A3", "value A"), builder.Shared("B3", "value B"));
+
+        var segments = await ExtractAsync(Save(builder));
+
+        Assert.Null(segments.Single(segment => segment.Text == "Customer report").Row);
+        Assert.Null(segments.Single(segment => segment.Text == "Name").Row);
+        Assert.Null(segments.Single(segment => segment.Text == "Type").Row);
+        Assert.NotNull(segments.Single(segment => segment.Text == "value A").Row);
+    }
+
+    [Fact]
+    public async Task ExtractAsync_SheetWithoutHeader_HasNoRowAsync()
+    {
+        var builder = SingleSheet(out var sheet);
+        sheet.AddRow(1, builder.Shared("A1", "Name"), XlsxTestFileBuilder.Number("B1", "1"));
+        sheet.AddRow(2, builder.Shared("A2", "value"), builder.Shared("B2", "value 2"));
+
+        var segments = await ExtractAsync(Save(builder));
+
+        Assert.NotEmpty(segments);
+        Assert.All(segments, segment => Assert.Null(segment.Row));
+    }
+
+    [Fact]
+    public async Task ExtractAsync_RowWithOnlyUnheaderedOrFormulaCells_HasNoRowAsync()
+    {
+        var builder = SingleSheet(out var sheet);
+        sheet.AddRow(1, builder.Shared("A1", "Name"), builder.Shared("B1", "Remark"));
+        sheet.AddRow(2, XlsxTestFileBuilder.Formula("B2", "\"literal\"", "literal"), XlsxTestFileBuilder.Inline("C2", "no header"));
+
+        var segments = await ExtractAsync(Save(builder));
+
+        Assert.Null(segments.Single(segment => segment.Text == "literal").Row);
+        Assert.Null(segments.Single(segment => segment.Text == "no header").Row);
+    }
+
+    [Fact]
+    public async Task ExtractAsync_RowCellsAndNotesAndHeaderFooter_NotesHaveNoRowAsync()
+    {
+        var builder = SingleSheet(out var sheet);
+        sheet.AddRow(1, builder.Shared("A1", "Name"), builder.Shared("B1", "Type"));
+        sheet.AddRow(2, builder.Shared("A2", "An"), builder.Shared("B2", "Internal"));
+        sheet.Notes.Add(("A2", "note text"));
+        sheet.HeaderFooterXml = "<oddHeader>Header text</oddHeader>";
+
+        var segments = await ExtractAsync(Save(builder));
+
+        Assert.Null(segments.Single(segment => segment.Text == "note text").Row);
+        Assert.Null(segments.Single(segment => segment.Text == "Header text").Row);
+        Assert.NotNull(segments.Single(segment => segment.Text == "An").Row);
+    }
+
+    [Fact]
+    public async Task ExtractAsync_SegmentsBelowHeader_KeepFileOrderAsync()
+    {
+        var builder = SingleSheet(out var sheet);
+        sheet.AddRow(1, builder.Shared("A1", "Name"), builder.Shared("B1", "Type"));
+        sheet.AddRow(2, builder.Shared("A2", "a2"), XlsxTestFileBuilder.Formula("B2", "\"f2\"", "f2"), builder.Shared("C2", "c2"));
+        sheet.AddRow(3, builder.Shared("A3", "a3"), builder.Shared("B3", "b3"));
+
+        var segments = await ExtractAsync(Save(builder));
+
+        Assert.Equal(["Name", "Type", "a2", "f2", "c2", "a3", "b3"], segments.Select(segment => segment.Text));
+    }
+
+    [Fact]
     public async Task ExtractAsync_NoHeaderInFirstTenRows_ReturnsNoContextAsync()
     {
         var builder = SingleSheet(out var sheet);

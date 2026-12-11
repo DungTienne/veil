@@ -103,6 +103,64 @@ public sealed class CustomRuleValidatorTests
     }
 
     [Fact]
+    public void Validate_ColumnRuleWithHeader_IsValid()
+    {
+        Assert.Equal(CustomRuleError.None, CustomRuleValidator.Validate(DetectionTestData.Column("Địa chỉ")));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  \t")]
+    public void Validate_ColumnRuleWithBlankHeader_ReturnsNoColumnHeader(string header)
+    {
+        Assert.Equal(CustomRuleError.NoColumnHeader, CustomRuleValidator.Validate(DetectionTestData.Column(header)));
+    }
+
+    [Fact]
+    public void Validate_ColumnRuleWithNullHeader_ReturnsNoColumnHeader()
+    {
+        var rule = DetectionTestData.Column("x") with { HeaderContains = null! };
+
+        Assert.Equal(CustomRuleError.NoColumnHeader, CustomRuleValidator.Validate(rule));
+    }
+
+    [Fact]
+    public void Validate_RowConditionRuleWithHeaderAndValue_IsValid()
+    {
+        Assert.Equal(CustomRuleError.None, CustomRuleValidator.Validate(DetectionTestData.RowCondition("Phân loại", "Nội bộ")));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Validate_RowConditionRuleWithBlankHeader_ReturnsNoColumnHeader(string header)
+    {
+        Assert.Equal(CustomRuleError.NoColumnHeader, CustomRuleValidator.Validate(DetectionTestData.RowCondition(header, "Nội bộ")));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  \t")]
+    public void Validate_RowConditionRuleWithBlankValue_ReturnsNoConditionValue(string value)
+    {
+        Assert.Equal(CustomRuleError.NoConditionValue, CustomRuleValidator.Validate(DetectionTestData.RowCondition("Phân loại", value)));
+    }
+
+    [Fact]
+    public void Validate_RowConditionRuleWithBlankHeaderAndValue_ReportsTheHeaderFirst()
+    {
+        Assert.Equal(CustomRuleError.NoColumnHeader, CustomRuleValidator.Validate(DetectionTestData.RowCondition("", "")));
+    }
+
+    [Fact]
+    public void Validate_RowConditionRuleWithNullValue_ReturnsNoConditionValue()
+    {
+        var rule = DetectionTestData.RowCondition("Phân loại", "x") with { Value = null! };
+
+        Assert.Equal(CustomRuleError.NoConditionValue, CustomRuleValidator.Validate(rule));
+    }
+
+    [Fact]
     public void Validate_OtherRuleKinds_ReturnNone()
     {
         Assert.Equal(CustomRuleError.None, CustomRuleValidator.Validate(DetectionTestData.Rule(FindingKind.Phone)));

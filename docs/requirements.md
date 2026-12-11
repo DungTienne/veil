@@ -112,7 +112,13 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
     - "N từ" không qua dòng mới.
     - Nhãn ở cuối dòng thì không lấy dòng sau.
   - Văn bản gõ kiểu Unicode tổ hợp (chữ + dấu rời) vẫn khớp từ khóa/nhãn/mẫu viết kiểu dựng sẵn.
-  - Quy tắc không hợp lệ (danh sách rỗng, mẫu rỗng, regex sai, số từ < 1) không được lưu. Nếu có sẵn trong profile thì bị bỏ qua khi quét và được báo lại.
+- **Chi tiết theo cột / điều kiện dòng** (người dùng chọn 2026-12-11, plan 10):
+  - Dòng tiêu đề lấy theo cách đoán ở F01 (xlsx). Sheet không có tiêu đề thì 2 kiểu quy tắc này không áp; báo cáo ghi "không tìm thấy dòng tiêu đề". Dòng tiêu đề và các dòng phía trên không bị xử lý.
+  - Khớp tiêu đề cột: tiêu đề **chứa** cụm đã nhập, khớp nguyên từ, không phân biệt hoa/thường, vẫn phân biệt dấu. Nhiều cột khớp thì áp cho tất cả.
+  - Áp lên giá trị ô (cả ô số) và hằng chuỗi trong công thức; ghi chú/comment không tính. Kết quả phủ cả nội dung ô (bỏ khoảng trắng đầu/cuối).
+  - Điều kiện dòng: ô ở cột điều kiện **bằng** giá trị sau khi bỏ khoảng trắng đầu/cuối và gộp khoảng trắng, không phân biệt hoa/thường, phân biệt dấu; ô công thức ở cột điều kiện không xét.
+  - "Xóa cả dòng" = **giữ dòng**, xử lý mọi ô có chữ/số trong dòng bằng cách xử lý của quy tắc ("Xóa hẳn" → dòng trống). Không gỡ dòng khỏi sheet.
+  - Quy tắc không hợp lệ (danh sách rỗng, mẫu rỗng, regex sai, số từ < 1, tiêu đề cột trống, giá trị điều kiện trống) không được lưu. Nếu có sẵn trong profile thì bị bỏ qua khi quét và được báo lại.
 
 #### F04 - Cách xử lý (xác nhận 2026-12-11: làm đủ các cách dưới đây)
 | Cách | Ví dụ `0912345678` | Khi nào dùng |

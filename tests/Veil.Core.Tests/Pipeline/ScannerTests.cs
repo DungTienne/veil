@@ -201,6 +201,56 @@ public sealed class ScannerTests
     }
 
     [Fact]
+    public void Scan_ColumnRuleCoveringAPhoneCell_WinsOverTheBuiltInPhone()
+    {
+        var column = DetectionTestData.Column("Liên hệ", id: "col");
+        var scanner = new Scanner(PipelineTestData.WithRules([column]));
+
+        SegmentScan scan = scanner.Scan(DetectionTestData.SheetSegment(" 0912 345 678 ext 5 ", context: "Liên hệ"));
+
+        var finding = Assert.Single(scan.Findings);
+        Assert.Equal(("col", FindingKind.Custom, "0912 345 678 ext 5"), (finding.RuleId, finding.Kind, finding.Value));
+    }
+
+    [Fact]
+    public void Scan_RowConditionRule_CoversEveryCellOfTheSelectedRowOnly()
+    {
+        var rule = DetectionTestData.RowCondition("Phân loại", "Nội bộ", id: "row");
+        var scanner = new Scanner(PipelineTestData.OnlyRules(rule));
+        RowCell[] selected = [new("Họ tên", "An"), new("Phân loại", "Nội bộ")];
+        RowCell[] other = [new("Họ tên", "Bình"), new("Phân loại", "Công khai")];
+
+        Assert.Equal("An", Assert.Single(scanner.Scan(DetectionTestData.SheetSegment("An", "Họ tên", selected)).Findings).Value);
+        Assert.Equal("Nội bộ", Assert.Single(scanner.Scan(DetectionTestData.SheetSegment("Nội bộ", "Phân loại", selected)).Findings).Value);
+        Assert.Empty(scanner.Scan(DetectionTestData.SheetSegment("Bình", "Họ tên", other)).Findings);
+    }
+
+    [Fact]
+    public void Scan_ColumnRuleValueOnTheAllowlist_IsReturnedAsAllowed()
+    {
+        var column = DetectionTestData.Column("Hotline", id: "col");
+        var scanner = new Scanner(PipelineTestData.OnlyRules(column) with { Allowlist = [new AllowlistEntry("1900 6868")] });
+
+        SegmentScan scan = scanner.Scan(DetectionTestData.SheetSegment("1900 6868", context: "Hotline"));
+
+        Assert.Empty(scan.Findings);
+        Assert.Equal("1900 6868", Assert.Single(scan.Allowed).Value);
+    }
+
+    [Fact]
+    public void Scan_InvalidColumnAndRowConditionRules_AreReported()
+    {
+        var profile = PipelineTestData.OnlyRules(
+            DetectionTestData.Column("", id: "col"),
+            DetectionTestData.RowCondition("Loại", "", id: "row"));
+        var scanner = new Scanner(profile);
+
+        Assert.Equal(
+            [new InvalidRule("col", CustomRuleError.NoColumnHeader), new InvalidRule("row", CustomRuleError.NoConditionValue)],
+            scanner.InvalidRules);
+    }
+
+    [Fact]
     public void Scan_EmptySegment_ReturnsEmpty()
     {
         var scanner = new Scanner(PipelineTestData.Default());

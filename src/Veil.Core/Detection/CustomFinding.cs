@@ -18,4 +18,24 @@ internal static class CustomFinding
             Confidence.High,
             ruleId);
     }
+
+    /// <summary>True for the text of a spreadsheet cell or of a formula string literal, the only places column and row rules apply to.</summary>
+    public static bool IsSheetValue(TextSegment segment) =>
+        segment.Location is XlsxLocation { Part: XlsxPart.Cell or XlsxPart.Formula };
+
+    /// <summary>Creates a finding that covers the whole segment text without its leading and trailing whitespace.</summary>
+    /// <returns>The finding, or null when the text is blank.</returns>
+    public static Finding? CreateWholeText(TextSegment segment, string ruleId)
+    {
+        ComposedText composed = ComposedText.From(segment.Text);
+        ReadOnlySpan<char> text = composed.Text;
+        ReadOnlySpan<char> trimmed = text.Trim();
+        if (trimmed.IsEmpty)
+        {
+            return null;
+        }
+
+        int start = text.Length - text.TrimStart().Length;
+        return Create(segment, composed, start, trimmed.Length, ruleId);
+    }
 }

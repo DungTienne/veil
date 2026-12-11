@@ -101,6 +101,21 @@ internal sealed class LiteralSetRegex
         return result;
     }
 
+    /// <summary>Tells whether any literal occurs in a text.</summary>
+    /// <param name="text">The composed text.</param>
+    public bool IsMatch(string text)
+    {
+        foreach (Regex regex in _regexes)
+        {
+            if (regex.IsMatch(text))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Finds the non-overlapping matches in a text, earliest first and longest first among equal starts.</summary>
     /// <param name="text">The composed text.</param>
     /// <returns>The matches, or null when there is none.</returns>

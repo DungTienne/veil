@@ -17,7 +17,8 @@ internal sealed class WorksheetReader
     private readonly XlsxWorkbook _workbook;
     private readonly XlsxSheetInfo _sheet;
     private readonly HeaderRowTracker _headerRow = new();
-    private readonly List<TextSegment> _pending = [];
+    private readonly List<PendingSegment> _pending = [];
+    private readonly List<TextSegment> _ready = [];
     private readonly List<FormulaLiteral> _literals = [];
     private List<DeferredDisplay>? _displays;
 
@@ -44,12 +45,23 @@ internal sealed class WorksheetReader
         int hyperlinkIndex = 0;
         Dictionary<string, string>? externalTargets = null;
 
+        // Cells below the header row are held until the end of their row, so each one can carry the other cells of the row.
+        bool holdRow = false;
+
         while (reader.Read())
         {
             if (reader.IsEndElement)
             {
                 if (reader.ElementType == typeof(Row))
                 {
+                    holdRow = false;
+                    FlushPending(attachRow: true);
+                    foreach (TextSegment segment in _ready)
+                    {
+                        yield return segment;
+                    }
+
+                    _ready.Clear();
                     _headerRow.EndRow();
                 }
 
@@ -68,17 +80,22 @@ internal sealed class WorksheetReader
                 rowNumber = ReadRowNumber(reader, rowNumber + 1);
                 nextColumn = 0;
                 _headerRow.BeginRow(rowNumber);
+                holdRow = _headerRow.Found && rowNumber > _headerRow.HeaderRow;
             }
             else if (elementType == typeof(Cell))
             {
                 var cell = (Cell)reader.LoadCurrentElement()!;
                 nextColumn = ReadCell(cell, rowNumber, nextColumn);
-                foreach (TextSegment segment in _pending)
+                if (!holdRow)
                 {
-                    yield return segment;
-                }
+                    FlushPending(attachRow: false);
+                    foreach (TextSegment segment in _ready)
+                    {
+                        yield return segment;
+                    }
 
-                _pending.Clear();
+                    _ready.Clear();
+                }
             }
             else if (elementType == typeof(DataValidation))
             {
@@ -219,11 +236,40 @@ internal sealed class WorksheetReader
         }
 
         reference ??= CellReferences.Build(column, row);
-        _pending.Add(new TextSegment(
+        _pending.Add(new PendingSegment(
             CreateLocation(XlsxPart.Cell, reference, index: 0),
             text,
             _headerRow.GetContext(row, column)));
         return column + 1;
+    }
+
+    // Moves the pending segments to _ready. With attachRow, the value cells that sit under a header become the Row
+    // of every segment (one shared list per row); formula literals are left out of it.
+    private void FlushPending(bool attachRow)
+    {
+        if (_pending.Count == 0)
+        {
+            return;
+        }
+
+        List<RowCell>? rowCells = null;
+        if (attachRow)
+        {
+            foreach (PendingSegment pending in _pending)
+            {
+                if (pending.Location.Part == XlsxPart.Cell && pending.Context is not null)
+                {
+                    (rowCells ??= []).Add(new RowCell(pending.Context, pending.Text));
+                }
+            }
+        }
+
+        foreach (PendingSegment pending in _pending)
+        {
+            _ready.Add(new TextSegment(pending.Location, pending.Text, pending.Context, rowCells));
+        }
+
+        _pending.Clear();
     }
 
     private void AddFormulaLiterals(string formula, string? reference, int row, int column)
@@ -242,7 +288,7 @@ internal sealed class WorksheetReader
             string text = _literals[ordinal].Text;
             if (!string.IsNullOrWhiteSpace(text))
             {
-                _pending.Add(new TextSegment(CreateLocation(XlsxPart.Formula, reference, ordinal), text, context));
+                _pending.Add(new PendingSegment(CreateLocation(XlsxPart.Formula, reference, ordinal), text, context));
             }
         }
     }
@@ -318,6 +364,8 @@ internal sealed class WorksheetReader
 
     private XlsxLocation CreateLocation(XlsxPart part, string? cellReference, int index) =>
         new(_workbook.DocumentId, _sheet.Index, _sheet.Name, part, cellReference, index);
+
+    private readonly record struct PendingSegment(XlsxLocation Location, string Text, string? Context);
 
     private readonly record struct DeferredDisplay(string Reference, string CellReference, int Index, string Text);
 }

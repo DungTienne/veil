@@ -7,10 +7,10 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#9 xong (**mốc dùng thử sớm** đạt); tiếp theo #10 |
+| 5. Code | Đang làm | #1-#10 xong (**mốc dùng thử sớm** đạt); tiếp theo #11 |
 
 ## Bước tiếp theo
-1. Phần việc #10 (Quy tắc theo cột & điều kiện dòng cho xlsx, F03 c/d) theo quy trình: Plan mode → hỏi quyết định (nhất là "xóa dòng" = xóa nội dung hay xóa hẳn dòng; khớp tiêu đề cột thế nào; dòng tiêu đề lấy theo cách đoán của #9) → plan → duyệt → lưu `docs/plans/10-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
+1. Phần việc #11 (Docx handler: ghép run, bảng, header/footer, footnote, comment, text box, hyperlink mailto + ghi file mới) theo quy trình: Plan mode → hỏi quyết định (tracked changes xử lý thế nào, ghép run giữ định dạng run nào, phạm vi nơi quét) → plan → duyệt → lưu `docs/plans/11-...md` → sub-agent Sonnet → kiểm tra → cập nhật tài liệu.
 
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -25,7 +25,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 7 | App shell: Generic Host/DI, theme sáng/tối theo hệ thống, design tokens, Be Vietnam Pro, icon Fluent, rail điều hướng, Strings.resx | - | Đã xong | `docs/plans/07-app-shell.md` | ADR-012 Serilog |
 | 8 | Màn Dán văn bản | F18 | Đã xong | `docs/plans/08-man-dan-van-ban.md` | **Mốc dùng thử sớm** đạt; ADR-013 (Veil.App.Tests), 38 test |
 | 9 | Xlsx handler: đọc streaming (shared string, inline, ô số, comment, sheet/dòng/cột ẩn, header/footer, literal trong công thức) + ghi file mới | F01 | Đã xong | `docs/plans/09-xlsx-handler.md` | 225 test Xlsx; hash gốc không đổi; validator sạch |
-| 10 | Quy tắc theo cột & điều kiện dòng (xlsx) | F03 (c, d) | Chưa làm | | Cần chốt "xóa dòng" = xóa nội dung hay xóa hẳn dòng |
+| 10 | Quy tắc theo cột & điều kiện dòng (xlsx) | F03 (c, d) | Đã xong | `docs/plans/10-quy-tac-cot-dong.md` | "Xóa dòng" = giữ dòng, xử lý mọi ô |
 | 11 | Docx handler: ghép run, bảng, header/footer, footnote, comment, text box, hyperlink mailto + ghi file mới | F01 | Chưa làm | | |
 | 12 | Xls handler: đọc ExcelDataReader → ghi xlsx | F01 | Chưa làm | | ADR-004 |
 | 13 | Xóa metadata từng mục | F10 | Chưa làm | | |
@@ -98,6 +98,12 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Tài liệu đã cập nhật: requirements F01 (chi tiết xlsx), architecture §4, plan 09 (9 quyết định, mục 6).
 - Còn dở / nợ: chữ trong khung ghi chú VML cũ, tên vùng, `x14`, custom XML, alt text trong biểu đồ, tham chiếu cấu trúc trong định dạng có điều kiện; chưa kiểm tra bằng Excel thật rằng pivot đã làm rỗng mở không bị đòi sửa file; đo hiệu năng file 1 triệu ô ở #20; #14 phải bỏ `output` khi `ApplyAsync` lỗi giữa chừng.
 
+### 2026-12-11 - #10 Quy tắc theo cột & điều kiện dòng
+- Đã làm: `ColumnDetector`, `RowConditionDetector`, `HeaderMatcher` (chứa, nguyên từ, không phân biệt hoa/thường); `TextSegment.Row` + `RowCell` (reader giữ một dòng rồi phát kèm các ô cùng dòng); `CustomRuleError.NoColumnHeader/NoConditionValue`; nối vào `CustomRuleDetectors` (Scanner không đổi). Quyết định: giữ dòng và xử lý mọi ô; so giá trị bằng sau chuẩn hóa; áp cho ô + hằng chuỗi công thức; không có tiêu đề thì không áp.
+- Kiểm tra: build 0 warning, format sạch, 234 test Documents.Xlsx + 165 test liên quan pass, độ phủ lớp mới 100%; test đầu-cuối xuất file (che cột, xóa dòng, file gốc không đổi).
+- Tài liệu đã cập nhật: requirements F03, architecture (model, Detection), plan 10 (mục 6).
+- Còn dở / nợ: #14 báo "không tìm thấy dòng tiêu đề" (suy ra từ sheet có ô nhưng không segment nào có `Context`); form #18 cần chuỗi cho 2 mã lỗi mới; `TextSegment.ToString` còn in `Text`.
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
 
@@ -124,3 +130,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #7 App shell xong (Plan mode, 3 quyết định: title bar tự vẽ + Mica, Serilog (ADR-012), màn đầu Làm sạch file; sub-agent Sonnet; smoke test agent-desktop; commit) | - | #8 Màn Dán văn bản |
 | 2026-12-11 | #8 Màn Dán văn bản xong - mốc dùng thử sớm (Plan mode, 3 quyết định: tự làm sạch, chỉ tô khung kết quả, tạo Veil.App.Tests (ADR-013); sub-agent Sonnet; chạy app kiểm tra; commit) | - | Người dùng thử màn Dán văn bản; #9 Xlsx handler |
 | 2026-12-11 | #9 Xlsx handler xong (Plan mode, 4 quyết định + 5 quyết định phát sinh: hyperlink, dữ liệu nhúng, liên kết ngoài, tên cột Bảng trùng, nhóm pivot; 2 sub-agent Sonnet đọc/ghi; commit) | - | #10 Quy tắc theo cột & điều kiện dòng |
+| 2026-12-11 | #10 Quy tắc theo cột & điều kiện dòng xong (Plan mode, 4 quyết định: giữ dòng xử lý mọi ô, khớp tiêu đề chứa nguyên từ, so giá trị bằng, áp ô + công thức; sub-agent Sonnet; commit) | - | #11 Docx handler |

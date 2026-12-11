@@ -80,6 +80,81 @@ public sealed class CustomRuleDetectorsTests
     }
 
     [Fact]
+    public void Create_ColumnAndRowConditionRules_AreCreatedInRuleOrder()
+    {
+        Rule[] rules =
+        [
+            DetectionTestData.RowCondition("Phân loại", "Nội bộ", id: "row"),
+            DetectionTestData.Keywords(["ABC"], id: "keyword"),
+            DetectionTestData.Column("Địa chỉ", id: "column"),
+        ];
+
+        var set = CustomRuleDetectors.Create(rules);
+
+        Assert.Empty(set.Invalid);
+        Assert.Collection(
+            set.Detectors,
+            detector => Assert.IsType<RowConditionDetector>(detector),
+            detector => Assert.IsType<KeywordDetector>(detector),
+            detector => Assert.IsType<ColumnDetector>(detector));
+    }
+
+    [Fact]
+    public void Create_DisabledColumnAndRowConditionRules_AreSkippedWithoutBeingReported()
+    {
+        Rule[] rules =
+        [
+            DetectionTestData.Column("", enabled: false),
+            DetectionTestData.RowCondition("", "", enabled: false),
+        ];
+
+        var set = CustomRuleDetectors.Create(rules);
+
+        Assert.Empty(set.Detectors);
+        Assert.Empty(set.Invalid);
+    }
+
+    [Fact]
+    public void Create_InvalidColumnAndRowConditionRules_AreSkippedAndReportedInOrder()
+    {
+        Rule[] rules =
+        [
+            DetectionTestData.Column(" ", id: "col-empty"),
+            DetectionTestData.Column("Tên", id: "col-ok"),
+            DetectionTestData.RowCondition("", "x", id: "row-no-header"),
+            DetectionTestData.RowCondition("Loại", " ", id: "row-no-value"),
+            DetectionTestData.RowCondition("Loại", "x", id: "row-ok"),
+        ];
+
+        var set = CustomRuleDetectors.Create(rules);
+
+        Assert.Equal(2, set.Detectors.Count);
+        Assert.Equal(
+            [
+                new InvalidRule("col-empty", CustomRuleError.NoColumnHeader),
+                new InvalidRule("row-no-header", CustomRuleError.NoColumnHeader),
+                new InvalidRule("row-no-value", CustomRuleError.NoConditionValue),
+            ],
+            set.Invalid);
+    }
+
+    [Fact]
+    public void Create_ColumnAndRowConditionDetectors_ProduceFindingsWithTheirRuleIds()
+    {
+        var set = CustomRuleDetectors.Create(
+        [
+            DetectionTestData.Column("Tên", id: "column"),
+            DetectionTestData.RowCondition("Loại", "Nội bộ", id: "row"),
+        ]);
+        RowCell[] row = [new("Họ tên", "An"), new("Loại", "Nội bộ")];
+        var segment = DetectionTestData.SheetSegment("An", context: "Họ tên", row: row);
+
+        string?[] ruleIds = [.. set.Detectors.SelectMany(detector => detector.Detect(segment)).Select(finding => finding.RuleId)];
+
+        Assert.Equal(["column", "row"], ruleIds);
+    }
+
+    [Fact]
     public void Create_Detectors_ProduceFindingsWithTheirRuleIds()
     {
         var set = CustomRuleDetectors.Create(

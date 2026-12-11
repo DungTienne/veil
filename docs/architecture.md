@@ -94,7 +94,7 @@ clean-private-data/
 │   ├── Veil.Core/
 │   │   ├── Model/                 # TextSegment, Location, Finding, Rule, Profile, Job, Report
 │   │   ├── Documents/             # IDocumentHandler + Docx/, Xlsx/, Xls/, PlainText/
-│   │   ├── Detection/             # IDetector, Phone/Email/CitizenId/LegacyIdDetector, BuiltInDetectors, Allowlist, ContextKeywords; quy tắc riêng: Keyword/Pattern/LabelDetector, CustomRuleDetectors, CustomRuleValidator, ComposedText (khớp văn bản tổ hợp)
+│   │   ├── Detection/             # IDetector, Phone/Email/CitizenId/LegacyIdDetector, BuiltInDetectors, Allowlist, ContextKeywords; quy tắc riêng: Keyword/Pattern/LabelDetector, Column/RowConditionDetector (xlsx, HeaderMatcher), CustomRuleDetectors, CustomRuleValidator, ComposedText (khớp văn bản tổ hợp)
 │   │   ├── Redaction/             # IRedactionStrategy + strategies, PseudonymMap
 │   │   ├── Metadata/              # F10 xóa metadata
 │   │   ├── Pipeline/              # Scanner (detector + chồng lấn + ngoại lệ), EditBuilder, TextCleaner (F18); sau: ApplyService, BatchRunner, ReportBuilder
@@ -113,7 +113,7 @@ Sau MVP: `src/Veil.Cli/` (F17), `Core/Compare/` (Phase 2), `Documents/Pptx|Pdf` 
 | Đối tượng | Trường chính |
 |---|---|
 | `Location` | abstract record: `DocumentId` + dữ liệu có cấu trúc theo loại file (`TextLocation`: SegmentIndex; `XlsxLocation`: SheetIndex, SheetName, `XlsxPart` (Cell/Formula/Note/ThreadedComment/HeaderFooter/Drawing/Chart/DataValidation/Hyperlink/AltText/SmartArt), CellReference, Index - quy ước Index ở XML doc; Docx thêm ở #11). **Không** chứa chuỗi hiển thị - App tự tạo (`Sheet3!B120`, `Trang/đoạn 15`) (ADR-011) |
-| `TextSegment` | Location, Text, Context? (ngữ cảnh lân cận cho detector dùng từ khóa, vd. tiêu đề cột) |
+| `TextSegment` | Location, Text, Context? (ngữ cảnh lân cận cho detector dùng từ khóa, vd. tiêu đề cột), Row? (xlsx: các ô giá trị cùng dòng có tiêu đề, kiểu `RowCell(Header, Text)`, dùng chung cho mọi segment của dòng; so sánh bằng theo từng ô) |
 | `Finding` | record bất biến: Location, Start, Length, Kind (Phone/Email/CitizenId/LegacyId/Custom), Value, Confidence (Medium/High), RuleId?. `ToString()` che Value. Trạng thái duyệt nằm ở tầng duyệt, Id do pipeline gán (ADR-011) |
 | `TextEdit` | Location, Start, Length, Replacement - một thay thế đã duyệt gửi cho `ApplyAsync` |
 | `Rule` | abstract record đa hình (JSON `"type"`): Id, Name, Enabled, Redaction (`RedactionOptions`: Method + Label?). Con: `BuiltInRule`(Kind), `KeywordRule`(Values, CaseSensitive=false, WholeWord=true), `PatternRule`(Pattern, IsRegex), `ColumnRule`(HeaderContains), `RowConditionRule`(ColumnHeader, Value), `LabelRule`(Labels, End, WordCount) |

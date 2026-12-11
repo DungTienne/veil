@@ -20,4 +20,10 @@ public enum CustomRuleError
 
     /// <summary>A label rule has no label (the list is empty or all entries are blank).</summary>
     NoLabels,
+
+    /// <summary>A column rule or a row condition rule has a blank column header.</summary>
+    NoColumnHeader,
+
+    /// <summary>A row condition rule has a blank value to compare with.</summary>
+    NoConditionValue,
 }
