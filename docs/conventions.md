@@ -65,7 +65,7 @@ public partial class ReviewViewModel
 - `Directory.Build.props`: `<Nullable>enable</Nullable>`, `<ImplicitUsings>enable</ImplicitUsings>`, `<AnalysisLevel>latest-recommended</AnalysisLevel>`, `<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>`, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` (đã chốt).
 - Avalonia: compiled bindings (mặc định Avalonia 12), mọi View/DataTemplate có `x:DataType`.
 - Indent 4 space (C#), 2 space (XAML/JSON/XML); UTF-8; xuống dòng CRLF (Windows) - cố định bằng `.gitattributes`.
-- Lệnh kiểm tra trước khi coi một phần việc là xong: `dotnet build` (0 warning) → `dotnet format --verify-no-changes` → `dotnet test`.
+- Lệnh kiểm tra trước khi coi một phần việc là xong: `dotnet build` (0 warning) → `dotnet format --verify-no-changes` → `dotnet test` **chỉ phần liên quan** (xem §6 "Phạm vi chạy test").
 
 ## 4. Xử lý lỗi & logging
 - **Lỗi dự kiến** (file có mật khẩu, file đang mở bởi app khác, định dạng hỏng, không đủ quyền ghi thư mục đích): trả về kết quả có mã lỗi, không ném exception ra UI.
@@ -89,15 +89,21 @@ Không có API mạng. Hợp đồng giữa App và Core là các interface tron
 
 ## 6. Test
 - **Công cụ:** xunit.v3 chạy trên **Microsoft Testing Platform** (bật trong `global.json`; .NET 10 không còn chạy xunit.v3 qua VSTest), project `tests/Veil.Core.Tests` (cấu trúc thư mục giống `Core`). Dùng skill `csharp-xunit`.
-- **Bắt buộc test cho:**
+- **Phạm vi chạy test (quy tắc người dùng 2026-12-11): KHÔNG BAO GIỜ chạy toàn bộ test.** Chỉ chạy test của code **mới**, **vừa thay đổi**, hoặc **có liên quan** (code gọi tới / bị gọi bởi phần vừa sửa, dùng chung model/interface vừa đổi). Lọc bằng tùy chọn xunit.v3 trên Microsoft Testing Platform:
+  ```powershell
+  dotnet test --project tests/Veil.Core.Tests --filter-namespace "Veil.Core.Tests.Detection"
+  dotnet test --project tests/Veil.Core.Tests --filter-class "Veil.Core.Tests.Detection.PhoneDetectorTests" "Veil.Core.Tests.Redaction.PseudonymMapTests"
+  dotnet test --project tests/Veil.Core.Tests --filter-method "*Detect_PhoneWithDots*"
+  ```
+  Khi sửa interface/model dùng chung, xác định các class phụ thuộc rồi chạy test của chúng (không chạy cả solution). Plan mỗi phần việc ghi rõ phạm vi test sẽ chạy. Build và `dotnet format` vẫn chạy cho cả solution (đó là kiểm tra biên dịch/định dạng, không phải test).- **Bắt buộc test cho:**
   - Mỗi detector: `[Theory]` với bảng ca **đúng** (phải bắt) và ca **dễ nhầm** (không được bắt: mã đơn hàng, số tiền, ngày tháng...).
   - Mỗi handler: round-trip với file mẫu → file xuất mở được, **chỉ** các chuỗi đã duyệt bị đổi, phần còn lại giữ nguyên.
   - **File gốc không đổi**: so hash SHA-256 file nguồn trước/sau `Apply` (mọi handler).
   - Mỗi redaction strategy; mã giả nhất quán và lặp lại được.
   - Log/báo cáo không chứa giá trị gốc.
 - **Dữ liệu test:** `tests/TestFiles/`, chỉ dữ liệu **giả** (không bao giờ commit dữ liệu thật). File lớn cho test hiệu năng được sinh bằng code, không commit.
-- **Độ bao phủ** (đã chốt): Core ≥ 80% dòng, đo bằng coverlet.MTP: `dotnet test Veil.slnx --coverlet --coverlet-output-format cobertura --coverlet-include "[Veil.Core]*" --coverlet-threshold 80` (báo cáo ở `TestResults/`); ViewModel test logic quan trọng; App (View) không unit test.
-- **Kiểm tra giao diện:** sau mỗi phần việc có UI, chạy app và smoke test luồng chính bằng `agent-desktop` (headless). Control tương tác phải có `AutomationProperties.Name` (lấy từ resource):
+- **Độ bao phủ** (đã chốt): code Core mới/thay đổi ≥ 80% dòng, đo bằng coverlet.MTP **trên phạm vi liên quan**, vd. `dotnet test --project tests/Veil.Core.Tests --filter-namespace "Veil.Core.Tests.Detection" --coverlet --coverlet-output-format cobertura --coverlet-include "[Veil.Core]Veil.Core.Detection.*" --coverlet-threshold 80` (báo cáo ở `TestResults/`); ViewModel test logic quan trọng; App (View) không unit test.
+- **Kiểm tra giao diện:** sau mỗi phần việc có UI, chạy app và smoke test **chỉ màn hình/luồng vừa làm hoặc bị ảnh hưởng** bằng `agent-desktop` (headless). Control tương tác phải có `AutomationProperties.Name` (lấy từ resource):
   ``xml
   <Button Content="{x:Static res:Strings.Review_ApproveAll_Button}"
           AutomationProperties.Name="{x:Static res:Strings.Review_ApproveAll_Button}"

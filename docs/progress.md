@@ -35,7 +35,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 17 | Màn Xuất & báo cáo | F06, F10, F20 | Chưa làm | | |
 | 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Chưa làm | | |
 | 19 | Màn Cài đặt | - | Chưa làm | | |
-| 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test toàn luồng bằng agent-desktop | NFR | Chưa làm | | ADR-005 |
+| 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test bằng agent-desktop **chỉ phần bị ảnh hưởng bởi đóng gói** (khởi động, font/icon nhúng, đọc/ghi file từ bản portable) | NFR | Chưa làm | | ADR-005 |
 
 ## Đã xong
 ### 2026-12-11 - #1 Khởi tạo solution
@@ -62,3 +62,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | Nhóm 1 duyệt; đổi font Be Vietnam Pro (nhúng `mockups/fonts`), bỏ mọi vạch accent một cạnh; làm mockup nhóm 2 (export, paste-text, rules, settings) | Giai đoạn 4 - chờ góp ý nhóm 2 | Chốt Giai đoạn 4 → backlog Giai đoạn 5 |
 | 2026-12-11 | Chốt Giai đoạn 4 (ghi chú: icon file từ svgl.app, form quy tắc dạng modal); lập backlog Giai đoạn 5 (20 phần việc) | Chờ duyệt thứ tự backlog | Phần việc #1 qua Plan mode |
 | 2026-12-11 | #1 Khởi tạo solution xong (Plan mode → sub-agent Sonnet → kiểm tra → commit cc6f8c0); chuyển test sang Microsoft Testing Platform + coverlet.MTP | - | #2 Core model & interface |
+| 2026-12-11 | Thêm quy tắc người dùng: không bao giờ chạy toàn bộ test, chỉ phần mới/thay đổi/liên quan (conventions §6, CLAUDE.md); chỉnh #20 cho khớp | - | #2 Core model & interface |

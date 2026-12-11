@@ -12,8 +12,9 @@ Desktop app chạy offline giúp phát hiện và xóa/che dữ liệu cá nhân
 ## Quy tắc bắt buộc
 - **Nguyên tắc sản phẩm:** file gốc của người dùng KHÔNG BAO GIỜ bị sửa, mọi thay đổi chỉ ghi ra file mới. App chạy offline, không gửi nội dung file ra ngoài, log/cache không chứa giá trị nhạy cảm gốc.
 - **Không tự ý thay đổi** tech stack, kiến trúc, cấu trúc thư mục, conventions, design tokens hay phạm vi chức năng đã chốt. Nếu thấy cần đổi hoặc yêu cầu mâu thuẫn với tài liệu: dừng lại, giải thích ảnh hưởng, hỏi người dùng. Nếu được đồng ý thì ghi ADR vào `docs/decisions.md`, cập nhật tài liệu, rồi mới sửa code.
+- **Test: KHÔNG BAO GIỜ chạy toàn bộ test.** Chỉ test những gì mới, có thay đổi, hoặc liên quan tới phần vừa làm (lọc bằng `--filter-namespace/--filter-class/--filter-method`; xem `docs/conventions.md` §6). Áp dụng cả cho sub-agent và smoke test giao diện.
 - Code theo đúng `docs/conventions.md` và theo pattern của code hiện có. Tên + comment tiếng Anh; chuỗi UI tiếng Việt trong `Strings.resx`.
-- Git: commit thẳng vào `main`, Conventional Commits tiếng Anh, **không** thêm `Co-Authored-By`/attribution. Trước commit: build 0 warning, `dotnet format --verify-no-changes`, test pass.
+- Git: commit thẳng vào `main`, Conventional Commits tiếng Anh, **không** thêm `Co-Authored-By`/attribution. Trước commit: build 0 warning, `dotnet format --verify-no-changes`, test **phần liên quan** pass.
 - Mỗi phần việc ở giai đoạn 5: vào **Plan mode** trước khi sửa code, hỏi người dùng mọi quyết định nghiệp vụ (không tự quyết), chia plan thành task/đợt, chờ duyệt, lưu plan vào `docs/plans/NN-ten-phan-viec.md`, rồi giao sub-agent triển khai. Mặc định tuần tự; **chỉ chạy song song khi người dùng đồng ý**.
 - Chọn model cho sub-agent: research/phân tích → nhẹ (Haiku); triển khai → tầm trung (Sonnet); brainstorm, nghiệp vụ, lập plan → phiên chính (model hiện tại/mạnh).
 - Làm xong một phần việc thì **cập nhật tài liệu** (progress, và architecture/requirements/decisions/ui-design nếu bị ảnh hưởng). Tài liệu chưa cập nhật thì chưa tính là xong.
@@ -43,8 +44,8 @@ Cài trong `.claude/skills/` (lệnh cài lại: `docs/architecture.md` mục Sk
 Chạy ở thư mục gốc repo (PowerShell). Trước mỗi commit phải pass 3 lệnh đầu.
 - Build (0 warning): `dotnet build Veil.slnx`
 - Format: `dotnet format Veil.slnx --verify-no-changes` (sửa tự động: bỏ `--verify-no-changes`)
-- Test (Microsoft Testing Platform): `dotnet test Veil.slnx`
-- Độ phủ Core: `dotnet test Veil.slnx --coverlet --coverlet-output-format cobertura --coverlet-include "[Veil.Core]*" --coverlet-threshold 80`
+- Test (Microsoft Testing Platform) - **không bao giờ chạy toàn bộ**, chỉ phần mới/thay đổi/liên quan: `dotnet test --project tests/Veil.Core.Tests --filter-namespace "<ns>"` (hoặc `--filter-class`, `--filter-method`)
+- Độ phủ (phạm vi liên quan): thêm `--coverlet --coverlet-output-format cobertura --coverlet-include "[Veil.Core]<ns>.*" --coverlet-threshold 80`
 - Chạy app: `dotnet run --project src/Veil.App` · kiểm tra UI: `agent-desktop snapshot --app Veil -i` (headless)
 
 ## Bản đồ tài liệu
