@@ -15,6 +15,7 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 | ADR-008 | Thêm F20 (kiểm chứng sau khi xuất) vào MVP sau khi đã chốt requirements | Đã chấp nhận | 2026-12-11 |
 | ADR-009 | Thương hiệu Veil: logo B, màu hổ phách, icon Fluent UI System Icons | Đã chấp nhận | 2026-12-11 |
 | ADR-010 | Tên trong code: Veil.* thay CleanPrivateData.* | Đã chấp nhận | 2026-12-11 |
+| ADR-011 | Chỉnh chữ ký interface Core và data model (DocumentSource, Stream output, Finding bất biến, Rule đa hình) | Đã chấp nhận | 2026-12-11 |
 
 ---
 
@@ -110,3 +111,15 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 - **Quyết định:** Solution `Veil.slnx`; project `Veil.Core`, `Veil.App` (file chạy `Veil.exe`), `Veil.Core.Tests`; namespace `Veil.<Project>.<Folder>`; thư mục dữ liệu `%APPDATA%\Veil\`, `%LOCALAPPDATA%\Veil\logs\` (thay đường dẫn ghi ở ADR-006). Thư mục repo giữ `clean-private-data`.
 - **Lý do:** Người dùng chọn; khớp thương hiệu, tên exe/đường dẫn người dùng nhìn thấy là "Veil".
 - **Hệ quả:** Đã cập nhật architecture.md, conventions.md, CLAUDE.md.
+
+## ADR-011: Chỉnh chữ ký interface Core và data model
+- **Ngày:** 2026-12-11
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Khi định nghĩa model ở phần việc #2 (plan `docs/plans/02-core-model-interface.md`), bản phác ở architecture.md §2 và §4 có mấy điểm chưa khớp: tên method chưa có hậu tố `Async`, F18 cần xử lý chuỗi trong bộ nhớ, `Finding` vừa bất biến vừa có `Approved`, và chuỗi hiển thị tiếng Việt nằm trong `Location`.
+- **Quyết định:**
+  1. `IDocumentHandler.ExtractAsync(DocumentSource, ct)` và `ApplyAsync(DocumentSource, Stream output, IReadOnlyList<TextEdit>, ct)`. `DocumentSource` là file hoặc chuỗi trong bộ nhớ. Stream đầu ra do `ApplyService` mở (file tạm, rồi đổi tên).
+  2. `Finding` là record bất biến, không có `Approved` và `Id`. Trạng thái duyệt nằm ở tầng duyệt (#16), Id do pipeline gán nếu cần.
+  3. `Location` chỉ chứa dữ liệu có cấu trúc, chuỗi hiển thị do App tạo.
+  4. `Rule` đa hình (mỗi kiểu một record con), lưu JSON bằng System.Text.Json source-gen, profile có `SchemaVersion`.
+- **Lý do:** Theo conventions (hậu tố Async, Core không chứa chuỗi UI, ưu tiên record bất biến). Handler không bao giờ nhận đường dẫn để ghi, nên củng cố nguyên tắc file gốc. F18 dùng chung pipeline.
+- **Hệ quả:** Đã cập nhật architecture.md §2 và §4. Người dùng đồng ý 2026-12-11.

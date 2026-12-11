@@ -64,6 +64,7 @@
 | CMND | 9 số (hoặc 12 số mẫu cũ) - dễ nhầm với số khác → nên kết hợp từ khóa ngữ cảnh ("CMND", "số CM") |
 - Mỗi kết quả có **mức tin cậy** (cao/trung bình): khớp định dạng + có từ khóa ngữ cảnh gần đó ("SĐT:", "ĐT", "CCCD số") → cao. (đề xuất - đã xác nhận 2026-12-11)
 - Người dùng bật/tắt từng loại. (đề xuất - đã xác nhận 2026-12-11)
+- **Bộ quy tắc mặc định** (người dùng chọn 2026-12-11, theo mockup): bật cả 4 loại; SĐT và Email → mã giả nhất quán `[SĐT_001]`/`[EMAIL_001]`; CCCD và CMND → che toàn bộ.
 - Rủi ro nhận nhầm: mã đơn hàng, số hóa đơn, số tiền 9-12 chữ số... → cần F05 xem trước và F07 whitelist.
 
 #### F03 - Quy tắc do người dùng đặt
@@ -73,6 +74,7 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 3. **Theo cột Excel**: xóa/che toàn bộ cột có tiêu đề "Họ tên", "Địa chỉ"...
 4. **Theo điều kiện dòng**: xóa cả dòng nếu cột "Trạng thái" = "Nội bộ".
 5. **Theo ngữ cảnh**: xóa giá trị đứng sau nhãn "Người liên hệ:".
+- Quy tắc Từ khóa / danh sách (người dùng chọn 2026-12-11): mặc định **không phân biệt hoa/thường** và **khớp nguyên từ** ("An" không khớp trong "Anh"); vẫn phân biệt dấu tiếng Việt. Mỗi quy tắc chỉnh riêng được.
 
 #### F04 - Cách xử lý (xác nhận 2026-12-11: làm đủ các cách dưới đây)
 | Cách | Ví dụ `0912345678` | Khi nào dùng |
@@ -88,6 +90,9 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 #### F05 - Xem trước & duyệt (xác nhận 2026-12-11: bắt buộc có trong MVP)
 - Danh sách kết quả: loại, giá trị (đã che một phần), vị trí (trang/đoạn hoặc sheet!ô), đoạn ngữ cảnh xung quanh.
 - Bỏ chọn từng kết quả; "bỏ qua giá trị này ở mọi nơi" (thêm vào whitelist).
+
+#### F07 - Danh sách ngoại lệ (allowlist)
+- So khớp **chuẩn hóa** (người dùng chọn 2026-12-11): SĐT/CCCD/CMND chỉ so phần chữ số (bỏ dấu cách, chấm, gạch; `+84`/`84` đầu số ≡ `0`), nên `1900 6868`, `19006868` và `1900.6868` là cùng một giá trị. Email và từ khóa so không phân biệt hoa/thường.
 
 #### F09 - Xử lý hàng loạt & song song (đề xuất - đã xác nhận 2026-12-11)
 - Quy mô thực tế (xác nhận 2026-12-11): **tới 20-30 sheet/file, mỗi sheet vài nghìn tới vài chục nghìn dòng** (~ tới 1 triệu ô/file).

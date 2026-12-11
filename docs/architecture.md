@@ -70,14 +70,18 @@ flowchart LR
 **Mô hình trung gian chung:** mọi handler chuyển file về chuỗi `TextSegment` (đoạn chữ + `Location`). Detector chỉ làm việc trên `TextSegment`, không biết định dạng file. Phase 2 (so sánh) dùng lại đúng `Extract()` này.
 
 ```
-IDocumentHandler
-  Extract(path, ct)            → IAsyncEnumerable<TextSegment>   // streaming
-  Apply(source, output, edits) → ghi file MỚI; không bao giờ mở source để ghi
+IDocumentHandler                                   // ADR-011
+  Type                                             → DocumentType (Docx/Xlsx/Xls/PlainText)
+  ExtractAsync(DocumentSource source, ct)          → IAsyncEnumerable<TextSegment>   // streaming
+  ApplyAsync(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, ct)
+                                                   // ghi vào stream do ApplyService mở (file tạm); source chỉ mở để đọc
 IDetector
-  Detect(TextSegment)          → IEnumerable<Finding>
+  Detect(TextSegment)                              → IEnumerable<Finding>
 IRedactionStrategy
-  Replace(Finding, PseudonymMap) → string
+  Method                                           → RedactionMethod
+  Replace(Finding, PseudonymMap)                   → string
 ```
+`DocumentSource` = file (`FromFile`, loại suy từ đuôi) hoặc chuỗi trong bộ nhớ (`FromText`, cho F18).
 
 ## 3. Cấu trúc thư mục
 ```
@@ -106,11 +110,12 @@ Sau MVP: `src/Veil.Cli/` (F17), `Core/Compare/` (Phase 2), `Documents/Pptx|Pdf` 
 ## 4. Data model (trong bộ nhớ, không có database)
 | Đối tượng | Trường chính |
 |---|---|
-| `Location` | FileId, kiểu (docx: phần/đoạn/run offset; xlsx: sheet, ô, vùng: giá trị/comment/header...) , mô tả hiển thị (`Sheet3!B120`, `Trang/đoạn 15`) |
-| `TextSegment` | Location, Text, ngữ cảnh lân cận (cho detector dùng từ khóa) |
-| `Finding` | Id, Location, khoảng ký tự, Loại (SĐT/Email/CCCD/CMND/Custom:RuleId), giá trị, mức tin cậy, Approved |
-| `Rule` | Id, kiểu (BuiltIn / Keyword / Pattern / Regex / Column / RowCondition / Label), tham số, cách xử lý, bật/tắt |
-| `Profile` | Tên, danh sách Rule, Whitelist, cách xử lý mặc định theo loại, tùy chọn xuất. Lưu JSON tại `%APPDATA%\Veil\profiles\` |
+| `Location` | abstract record: `DocumentId` + dữ liệu có cấu trúc theo loại file (`TextLocation`: SegmentIndex; Docx/Xlsx thêm ở #9/#11). **Không** chứa chuỗi hiển thị - App tự tạo (`Sheet3!B120`, `Trang/đoạn 15`) (ADR-011) |
+| `TextSegment` | Location, Text, Context? (ngữ cảnh lân cận cho detector dùng từ khóa, vd. tiêu đề cột) |
+| `Finding` | record bất biến: Location, Start, Length, Kind (Phone/Email/CitizenId/LegacyId/Custom), Value, Confidence (Medium/High), RuleId?. `ToString()` che Value. Trạng thái duyệt nằm ở tầng duyệt, Id do pipeline gán (ADR-011) |
+| `TextEdit` | Location, Start, Length, Replacement - một thay thế đã duyệt gửi cho `ApplyAsync` |
+| `Rule` | abstract record đa hình (JSON `"type"`): Id, Name, Enabled, Redaction (`RedactionOptions`: Method + Label?). Con: `BuiltInRule`(Kind), `KeywordRule`(Values, CaseSensitive=false, WholeWord=true), `PatternRule`(Pattern, IsRegex), `ColumnRule`(HeaderContains), `RowConditionRule`(ColumnHeader, Value), `LabelRule`(Labels, End, WordCount) |
+| `Profile` | SchemaVersion, Name, Rules, Allowlist (`AllowlistEntry`: Value, Note?). Mặc định: `DefaultProfile.Create(name)`. Lưu JSON (`ProfileJsonContext`, source-gen) tại `%APPDATA%\Veil\profiles\`. Tùy chọn xuất thêm ở #13/#14 |
 | `PseudonymMap` | giá trị chuẩn hóa → mã giả (`[SĐT_001]`), dùng chung cho cả lô; chỉ tồn tại trong bộ nhớ (MVP) |
 | `Job` | danh sách file, Profile, trạng thái từng file, Report |
 | `Report` | đếm theo loại × file, lỗi; **không chứa giá trị gốc** |
