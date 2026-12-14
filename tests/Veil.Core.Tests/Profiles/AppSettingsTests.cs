@@ -21,6 +21,163 @@ public sealed class AppSettingsTests
         Assert.Equal(MetadataOptions.Default, settings.Metadata);
         Assert.False(settings.HideValuesInReview);
         Assert.Null(settings.LastProfileName);
+        Assert.Empty(settings.RecentFiles);
+    }
+
+    [Fact]
+    public void RecentFiles_Null_BecomesEmpty()
+    {
+        var settings = new AppSettings(RecentFiles: null);
+
+        Assert.Empty(settings.RecentFiles);
+        Assert.Equal(AppSettings.Default, settings);
+    }
+
+    [Fact]
+    public void WithRecentFiles_NewPaths_GoToTopInGivenOrder()
+    {
+        var first = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
+        var second = first.AddHours(1);
+
+        var settings = AppSettings.Default
+            .WithRecentFiles([@"C:\a.docx"], first)
+            .WithRecentFiles([@"C:\b.docx", @"C:\c.docx"], second);
+
+        Assert.Equal(
+            [new RecentFile(@"C:\b.docx", second), new RecentFile(@"C:\c.docx", second), new RecentFile(@"C:\a.docx", first)],
+            settings.RecentFiles);
+    }
+
+    [Fact]
+    public void WithRecentFiles_ExistingPathWithOtherCase_MovesToTopWithNewTime()
+    {
+        var first = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
+        var second = first.AddDays(1);
+        var settings = AppSettings.Default.WithRecentFiles([@"C:\a.docx", @"C:\b.docx"], first);
+
+        var updated = settings.WithRecentFiles([@"c:\B.DOCX"], second);
+
+        Assert.Equal([new RecentFile(@"c:\B.DOCX", second), new RecentFile(@"C:\a.docx", first)], updated.RecentFiles);
+    }
+
+    [Fact]
+    public void WithRecentFiles_SameFileNameInOtherFolder_IsKeptAsSeparateEntry()
+    {
+        var at = DateTimeOffset.UnixEpoch;
+
+        var settings = AppSettings.Default.WithRecentFiles([@"C:\one\a.docx", @"C:\two\a.docx"], at);
+
+        Assert.Equal(2, settings.RecentFiles.Count);
+    }
+
+    [Fact]
+    public void WithRecentFiles_DuplicatesInInput_AreCollapsedKeepingFirst()
+    {
+        var at = DateTimeOffset.UnixEpoch;
+
+        var settings = AppSettings.Default.WithRecentFiles([@"C:\a.docx", @"C:\b.docx", @"C:\A.docx"], at);
+
+        Assert.Equal([new RecentFile(@"C:\a.docx", at), new RecentFile(@"C:\b.docx", at)], settings.RecentFiles);
+    }
+
+    [Fact]
+    public void WithRecentFiles_BlankAndNullPaths_AreSkipped()
+    {
+        var at = DateTimeOffset.UnixEpoch;
+
+        var settings = AppSettings.Default.WithRecentFiles([null!, "", "   ", @"C:\a.docx"], at);
+
+        Assert.Equal([new RecentFile(@"C:\a.docx", at)], settings.RecentFiles);
+    }
+
+    [Fact]
+    public void WithRecentFiles_OnlyBlankPaths_KeepsExistingEntries()
+    {
+        var at = DateTimeOffset.UnixEpoch;
+        var settings = AppSettings.Default.WithRecentFiles([@"C:\a.docx"], at);
+
+        var updated = settings.WithRecentFiles(["", " "], at.AddDays(1));
+
+        Assert.Equal(settings.RecentFiles, updated.RecentFiles);
+    }
+
+    [Fact]
+    public void WithRecentFiles_MoreThanTen_KeepsNewestTen()
+    {
+        var older = DateTimeOffset.UnixEpoch;
+        var newer = older.AddDays(1);
+        var settings = AppSettings.Default.WithRecentFiles(Enumerable.Range(1, 8).Select(i => $@"C:\old{i}.docx"), older);
+
+        var updated = settings.WithRecentFiles(Enumerable.Range(1, 5).Select(i => $@"C:\new{i}.docx"), newer);
+
+        Assert.Equal(AppSettings.MaxRecentFiles, updated.RecentFiles.Count);
+        Assert.Equal(@"C:\new1.docx", updated.RecentFiles[0].Path);
+        Assert.Equal(@"C:\new5.docx", updated.RecentFiles[4].Path);
+        Assert.Equal(@"C:\old1.docx", updated.RecentFiles[5].Path);
+        Assert.Equal(@"C:\old5.docx", updated.RecentFiles[9].Path);
+    }
+
+    [Fact]
+    public void WithRecentFiles_MoreThanTenInOneCall_KeepsFirstTen()
+    {
+        var settings = AppSettings.Default.WithRecentFiles(Enumerable.Range(1, 15).Select(i => $@"C:\f{i}.docx"), DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(AppSettings.MaxRecentFiles, settings.RecentFiles.Count);
+        Assert.Equal(@"C:\f1.docx", settings.RecentFiles[0].Path);
+        Assert.Equal(@"C:\f10.docx", settings.RecentFiles[9].Path);
+    }
+
+    [Fact]
+    public void WithRecentFiles_NullPaths_Throws()
+    {
+        Assert.Throws<ArgumentNullException>(() => AppSettings.Default.WithRecentFiles(null!, DateTimeOffset.UnixEpoch));
+    }
+
+    [Fact]
+    public void WithRecentFiles_DoesNotChangeOriginalOrOtherSettings()
+    {
+        var original = AppSettings.Default with { Theme = ThemePreference.Dark };
+
+        var updated = original.WithRecentFiles([@"C:\a.docx"], DateTimeOffset.UnixEpoch);
+
+        Assert.Empty(original.RecentFiles);
+        Assert.Equal(ThemePreference.Dark, updated.Theme);
+    }
+
+    [Fact]
+    public void ClearRecentFiles_WithEntries_ReturnsSettingsWithoutThem()
+    {
+        var settings = AppSettings.Default
+            .WithRecentFiles([@"C:\a.docx", @"C:\b.docx"], DateTimeOffset.UnixEpoch)
+            .ClearRecentFiles();
+
+        Assert.Empty(settings.RecentFiles);
+        Assert.Equal(AppSettings.Default, settings);
+    }
+
+    [Fact]
+    public void Json_RecentFiles_RoundTrips()
+    {
+        var at = new DateTimeOffset(2026, 12, 14, 9, 30, 0, TimeSpan.FromHours(7));
+        var settings = AppSettings.Default.WithRecentFiles([@"D:\Hồ sơ\a.docx", @"D:\b.xlsx"], at);
+
+        var bytes = ProfileJson.Serialize(settings, ProfileJson.SettingsTypeInfo);
+        var status = ProfileJson.TryRead(bytes, ProfileJson.SettingsTypeInfo, AppSettings.CurrentSchemaVersion, out var loaded);
+
+        Assert.Equal(JsonReadStatus.Ok, status);
+        Assert.Equal(settings.RecentFiles, loaded!.RecentFiles);
+    }
+
+    [Theory]
+    [InlineData("{\"theme\": \"Dark\"}")]
+    [InlineData("{\"recentFiles\": null}")]
+    [InlineData("{\"recentFiles\": []}")]
+    public void Json_RecentFilesMissingNullOrEmpty_LoadsEmpty(string json)
+    {
+        var status = ProfileJson.TryRead(System.Text.Encoding.UTF8.GetBytes(json), ProfileJson.SettingsTypeInfo, AppSettings.CurrentSchemaVersion, out var loaded);
+
+        Assert.Equal(JsonReadStatus.Ok, status);
+        Assert.Empty(loaded!.RecentFiles);
     }
 
     [Fact]

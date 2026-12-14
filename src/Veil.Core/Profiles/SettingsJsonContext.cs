@@ -8,6 +8,7 @@ namespace Veil.Core.Profiles;
     UseStringEnumConverter = true,
     WriteIndented = true)]
 [JsonSerializable(typeof(AppSettings))]
+[JsonSerializable(typeof(RecentFile))]
 public sealed partial class SettingsJsonContext : JsonSerializerContext
 {
 }

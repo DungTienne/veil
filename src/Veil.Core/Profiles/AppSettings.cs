@@ -16,6 +16,7 @@ namespace Veil.Core.Profiles;
 /// <param name="Metadata">Which hidden information is removed from an exported file; <c>null</c> means <see cref="MetadataOptions.Default"/>.</param>
 /// <param name="HideValuesInReview">Whether detected values are hidden on the review screen.</param>
 /// <param name="LastProfileName">The name of the profile that was selected last, if any.</param>
+/// <param name="RecentFiles">The source files cleaned most recently, newest first; <c>null</c> means none.</param>
 public sealed record AppSettings(
     int SchemaVersion = AppSettings.CurrentSchemaVersion,
     ThemePreference Theme = ThemePreference.System,
@@ -26,7 +27,8 @@ public sealed record AppSettings(
     bool VerifyAfterExport = true,
     MetadataOptions? Metadata = null,
     bool HideValuesInReview = false,
-    string? LastProfileName = null)
+    string? LastProfileName = null,
+    IReadOnlyList<RecentFile>? RecentFiles = null)
 {
     /// <summary>The schema version written by this build.</summary>
     public const int CurrentSchemaVersion = 1;
@@ -37,6 +39,9 @@ public sealed record AppSettings(
     /// <summary>The name of the subfolder used by <see cref="OutputFolderMode.SubfolderBesideSource"/>.</summary>
     public const string OutputSubfolderName = "Veil_cleaned";
 
+    /// <summary>The most entries <see cref="RecentFiles"/> keeps.</summary>
+    public const int MaxRecentFiles = 10;
+
     private const int MinParallelFiles = 1;
     private const int MaxParallelFilesLimit = 16;
     private const int MaxAutoParallelFiles = 4;
@@ -46,6 +51,43 @@ public sealed record AppSettings(
 
     /// <summary>Which hidden information is removed from an exported file.</summary>
     public MetadataOptions Metadata { get; init; } = Metadata ?? MetadataOptions.Default;
+
+    /// <summary>
+    /// The source files cleaned most recently, newest first (at most <see cref="MaxRecentFiles"/>). An empty list is
+    /// always the same instance so that settings without recent files compare equal; for a non-empty list the
+    /// record equality compares the list by reference.
+    /// </summary>
+    public IReadOnlyList<RecentFile> RecentFiles { get; init; } = RecentFiles is { Count: > 0 } ? RecentFiles : [];
+
+    /// <summary>Puts files at the top of <see cref="RecentFiles"/>.</summary>
+    /// <param name="paths">Full paths of the cleaned source files; the first one ends up on top. Null or blank paths are skipped.</param>
+    /// <param name="at">When the files were cleaned.</param>
+    /// <returns>
+    /// New settings in which the given files come first, an older entry with the same path (ignoring case) is dropped,
+    /// repeated paths in <paramref name="paths"/> count once, and at most <see cref="MaxRecentFiles"/> entries are kept.
+    /// </returns>
+    public AppSettings WithRecentFiles(IEnumerable<string> paths, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var result = new List<RecentFile>();
+        foreach (var path in paths)
+        {
+            if (!string.IsNullOrWhiteSpace(path) && seen.Add(path))
+            {
+                result.Add(new RecentFile(path, at));
+            }
+        }
+
+        result.AddRange(RecentFiles.Where(existing => seen.Add(existing.Path)));
+
+        return this with { RecentFiles = result.Count == 0 ? [] : result.Take(MaxRecentFiles).ToList() };
+    }
+
+    /// <summary>Removes every entry from <see cref="RecentFiles"/>.</summary>
+    /// <returns>New settings without recent files.</returns>
+    public AppSettings ClearRecentFiles() => this with { RecentFiles = [] };
 
     /// <summary>The number of files to process at the same time.</summary>
     /// <param name="cpuCount">The number of logical processors, typically <see cref="Environment.ProcessorCount"/>.</param>
