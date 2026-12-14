@@ -12,11 +12,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     private readonly Dictionary<NavKey, ViewModelBase> _pages = [];
 
     /// <summary>Initializes the shell and opens the default page (clean files).</summary>
-    public MainWindowViewModel(IServiceProvider services, INavigationService navigation)
+    public MainWindowViewModel(IServiceProvider services, INavigationService navigation, DialogHostViewModel dialog)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(navigation);
+        ArgumentNullException.ThrowIfNull(dialog);
         _services = services;
+        Dialog = dialog;
 
         NavItems =
         [
@@ -32,6 +34,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         // The shell lives as long as the app, so the subscription is never removed.
         navigation.NavigationRequested += (_, key) => Select(key);
     }
+
+    /// <summary>Gets the state of the dialog overlay that covers the window.</summary>
+    public DialogHostViewModel Dialog { get; }
 
     /// <summary>Gets all rail entries, including hidden ones.</summary>
     public IReadOnlyList<NavItem> NavItems { get; }

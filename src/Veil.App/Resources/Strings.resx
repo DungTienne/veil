@@ -788,4 +788,332 @@
     <value>Mã trường</value>
     <comment>Report: field code.</comment>
   </data>
+  <data name="CleanFiles_Stepper_Label" xml:space="preserve">
+    <value>Các bước làm sạch</value>
+    <comment>Accessible name of the stepper.</comment>
+  </data>
+  <data name="CleanFiles_Step_Select_Text" xml:space="preserve">
+    <value>Chọn file</value>
+    <comment>Stepper: step 1.</comment>
+  </data>
+  <data name="CleanFiles_Step_Scan_Text" xml:space="preserve">
+    <value>Quét</value>
+    <comment>Stepper: step 2.</comment>
+  </data>
+  <data name="CleanFiles_Step_Review_Text" xml:space="preserve">
+    <value>Duyệt</value>
+    <comment>Stepper: step 3.</comment>
+  </data>
+  <data name="CleanFiles_Step_Export_Text" xml:space="preserve">
+    <value>Xuất</value>
+    <comment>Stepper: step 4.</comment>
+  </data>
+  <data name="CleanFiles_Dropzone_Label" xml:space="preserve">
+    <value>Vùng thả file</value>
+    <comment>Accessible name of the drop zone.</comment>
+  </data>
+  <data name="CleanFiles_Dropzone_Title_Text" xml:space="preserve">
+    <value>Kéo thả file hoặc thư mục vào đây</value>
+    <comment>Drop zone title.</comment>
+  </data>
+  <data name="CleanFiles_Dropzone_Hint_Text" xml:space="preserve">
+    <value>Hỗ trợ .docx, .xlsx, .xls · chọn nhiều file cùng lúc hoặc cả thư mục</value>
+    <comment>Drop zone hint under the title.</comment>
+  </data>
+  <data name="CleanFiles_Dropzone_DragOver_Text" xml:space="preserve">
+    <value>Thả để thêm vào danh sách</value>
+    <comment>Drop zone title while files are dragged over the page.</comment>
+  </data>
+  <data name="CleanFiles_PickFiles_Button" xml:space="preserve">
+    <value>Chọn file</value>
+    <comment>Opens the file picker.</comment>
+  </data>
+  <data name="CleanFiles_PickFolder_Button" xml:space="preserve">
+    <value>Chọn thư mục</value>
+    <comment>Opens the folder picker.</comment>
+  </data>
+  <data name="CleanFiles_AddFiles_Button" xml:space="preserve">
+    <value>Thêm file</value>
+    <comment>Adds files to a batch that is already listed.</comment>
+  </data>
+  <data name="CleanFiles_Pause_Button" xml:space="preserve">
+    <value>Tạm dừng</value>
+    <comment>Pauses the scan.</comment>
+  </data>
+  <data name="CleanFiles_Resume_Button" xml:space="preserve">
+    <value>Tiếp tục</value>
+    <comment>Resumes a paused scan.</comment>
+  </data>
+  <data name="CleanFiles_Cancel_Button" xml:space="preserve">
+    <value>Hủy</value>
+    <comment>Cancels the scan.</comment>
+  </data>
+  <data name="CleanFiles_ContinueScan_Button" xml:space="preserve">
+    <value>Quét tiếp</value>
+    <comment>Scans again the files that were cancelled.</comment>
+  </data>
+  <data name="CleanFiles_ClearList_Button" xml:space="preserve">
+    <value>Xóa danh sách</value>
+    <comment>Removes every file from the list.</comment>
+  </data>
+  <data name="CleanFiles_Remove_Button" xml:space="preserve">
+    <value>Bỏ khỏi danh sách</value>
+    <comment>Removes one file from the list (tooltip and accessible name).</comment>
+  </data>
+  <data name="CleanFiles_ReviewDone_Button" xml:space="preserve">
+    <value>Duyệt file đã xong</value>
+    <comment>Opens the review of the files scanned so far.</comment>
+  </data>
+  <data name="CleanFiles_Review_Button" xml:space="preserve">
+    <value>Duyệt kết quả</value>
+    <comment>Opens the review when the scan is finished.</comment>
+  </data>
+  <data name="CleanFiles_ReviewWhenDone_Button" xml:space="preserve">
+    <value>Duyệt kết quả (khi quét xong)</value>
+    <comment>Review button while the scan is running.</comment>
+  </data>
+  <data name="CleanFiles_Review_Unavailable_Tooltip" xml:space="preserve">
+    <value>Màn Duyệt sẽ có trong bản sau</value>
+    <comment>Tooltip of the disabled review buttons.</comment>
+  </data>
+  <data name="CleanFiles_ChangeProfile_Button" xml:space="preserve">
+    <value>Đổi</value>
+    <comment>Opens the rule profile list while scanning.</comment>
+  </data>
+  <data name="CleanFiles_ViewRules_Link" xml:space="preserve">
+    <value>Xem</value>
+    <comment>Link to the rules page.</comment>
+  </data>
+  <data name="CleanFiles_Profile_Title" xml:space="preserve">
+    <value>Bộ quy tắc</value>
+    <comment>Title of the rule profile card.</comment>
+  </data>
+  <data name="CleanFiles_Profile_Select_Label" xml:space="preserve">
+    <value>Chọn bộ quy tắc</value>
+    <comment>Accessible name of the profile drop-down.</comment>
+  </data>
+  <data name="CleanFiles_Detected_Title" xml:space="preserve">
+    <value>Đã phát hiện</value>
+    <comment>Title of the findings card.</comment>
+  </data>
+  <data name="CleanFiles_Detected_Subtitle_Text" xml:space="preserve">
+    <value>Cập nhật trong khi quét</value>
+    <comment>Subtitle of the findings card.</comment>
+  </data>
+  <data name="CleanFiles_Detected_Total_Label" xml:space="preserve">
+    <value>Tổng</value>
+    <comment>Total row of the findings card.</comment>
+  </data>
+  <data name="CleanFiles_Detected_Id_Name" xml:space="preserve">
+    <value>CCCD/CMND</value>
+    <comment>Findings card: citizen and legacy identity numbers counted together.</comment>
+  </data>
+  <data name="CleanFiles_Privacy_Text" xml:space="preserve">
+    <value>Mọi xử lý diễn ra trên máy này. Veil không gửi nội dung file đi đâu cả.</value>
+    <comment>Privacy note under the profile card.</comment>
+  </data>
+  <data name="CleanFiles_Files_Label" xml:space="preserve">
+    <value>Danh sách file</value>
+    <comment>Accessible name of the file list.</comment>
+  </data>
+  <data name="CleanFiles_File_Header" xml:space="preserve">
+    <value>File</value>
+    <comment>File list column header.</comment>
+  </data>
+  <data name="CleanFiles_Sheet_Header" xml:space="preserve">
+    <value>Sheet</value>
+    <comment>File list column header.</comment>
+  </data>
+  <data name="CleanFiles_Status_Header" xml:space="preserve">
+    <value>Trạng thái</value>
+    <comment>File list column header.</comment>
+  </data>
+  <data name="CleanFiles_Findings_Header" xml:space="preserve">
+    <value>Phát hiện</value>
+    <comment>File list column header.</comment>
+  </data>
+  <data name="CleanFiles_Status_Scanned_Text" xml:space="preserve">
+    <value>Đã quét</value>
+    <comment>File status.</comment>
+  </data>
+  <data name="CleanFiles_Status_Waiting_Text" xml:space="preserve">
+    <value>Đang chờ</value>
+    <comment>File status.</comment>
+  </data>
+  <data name="CleanFiles_Status_Scanning_Text" xml:space="preserve">
+    <value>Đang quét</value>
+    <comment>File status.</comment>
+  </data>
+  <data name="CleanFiles_Status_Cancelled_Text" xml:space="preserve">
+    <value>Đã hủy</value>
+    <comment>File status.</comment>
+  </data>
+  <data name="CleanFiles_Status_Paused_Text" xml:space="preserve">
+    <value>Đang tạm dừng</value>
+    <comment>File status and batch subtitle while paused.</comment>
+  </data>
+  <data name="CleanFiles_Error_PasswordProtected_Text" xml:space="preserve">
+    <value>File có mật khẩu - bỏ qua</value>
+    <comment>File error.</comment>
+  </data>
+  <data name="CleanFiles_Error_Locked_Text" xml:space="preserve">
+    <value>Đang mở trong chương trình khác</value>
+    <comment>File error.</comment>
+  </data>
+  <data name="CleanFiles_Error_Corrupted_Text" xml:space="preserve">
+    <value>File bị hỏng hoặc không đúng định dạng</value>
+    <comment>File error.</comment>
+  </data>
+  <data name="CleanFiles_Error_NotFound_Text" xml:space="preserve">
+    <value>Không tìm thấy file</value>
+    <comment>File error.</comment>
+  </data>
+  <data name="CleanFiles_Error_UnsupportedFormat_Text" xml:space="preserve">
+    <value>Không hỗ trợ loại file</value>
+    <comment>File error.</comment>
+  </data>
+  <data name="CleanFiles_Batch_Title_Format" xml:space="preserve">
+    <value>{0} file · {1}</value>
+    <comment>Batch title: {0} = number of files, {1} = total size.</comment>
+  </data>
+  <data name="CleanFiles_Batch_Parallel_Format" xml:space="preserve">
+    <value>Đang quét song song {0} file</value>
+    <comment>Batch subtitle while scanning: {0} = files scanned in parallel.</comment>
+  </data>
+  <data name="CleanFiles_Batch_Finished_Text" xml:space="preserve">
+    <value>Đã quét xong</value>
+    <comment>Batch subtitle when every file is done.</comment>
+  </data>
+  <data name="CleanFiles_Batch_Cancelled_Text" xml:space="preserve">
+    <value>Đã hủy quét</value>
+    <comment>Batch subtitle after the scan was cancelled.</comment>
+  </data>
+  <data name="CleanFiles_Progress_FilesSheets_Format" xml:space="preserve">
+    <value>Đã quét {0}/{1} file · {2}/{3} sheet</value>
+    <comment>Progress: {0}/{1} = files, {2}/{3} = sheets.</comment>
+  </data>
+  <data name="CleanFiles_Progress_Files_Format" xml:space="preserve">
+    <value>Đã quét {0}/{1} file</value>
+    <comment>Progress when the sheet total is not known yet: {0}/{1} = files.</comment>
+  </data>
+  <data name="CleanFiles_Remaining_Seconds_Format" xml:space="preserve">
+    <value>Còn khoảng {0} giây</value>
+    <comment>Time left: {0} = seconds.</comment>
+  </data>
+  <data name="CleanFiles_Remaining_Minutes_Format" xml:space="preserve">
+    <value>Còn khoảng {0} phút</value>
+    <comment>Time left: {0} = minutes.</comment>
+  </data>
+  <data name="CleanFiles_Progress_Label" xml:space="preserve">
+    <value>Tiến độ quét</value>
+    <comment>Accessible name of the total progress bar.</comment>
+  </data>
+  <data name="CleanFiles_File_Detail_Format" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>File row second line: {0} = folder, {1} = size.</comment>
+  </data>
+  <data name="CleanFiles_File_XlsConverted_Text" xml:space="preserve">
+    <value>sẽ xuất ra .xlsx</value>
+    <comment>File row note for .xls files.</comment>
+  </data>
+  <data name="CleanFiles_Sheets_Format" xml:space="preserve">
+    <value>{0} sheet</value>
+    <comment>Sheet column: {0} = number of sheets.</comment>
+  </data>
+  <data name="CleanFiles_SheetsProgress_Format" xml:space="preserve">
+    <value>{0}/{1} sheet</value>
+    <comment>Sheet column while scanning: {0}/{1} = sheets done / total.</comment>
+  </data>
+  <data name="CleanFiles_Sheets_None_Text" xml:space="preserve">
+    <value>-</value>
+    <comment>Sheet column for a file without sheets (Word) or not read yet.</comment>
+  </data>
+  <data name="CleanFiles_CurrentSheet_Format" xml:space="preserve">
+    <value>Sheet "{0}"</value>
+    <comment>Name of the sheet being scanned: {0} = sheet name.</comment>
+  </data>
+  <data name="CleanFiles_SheetsWithoutHeader_Format" xml:space="preserve">
+    <value>{0} sheet không tìm thấy dòng tiêu đề</value>
+    <comment>Caution under a file row: {0} = number of sheets.</comment>
+  </data>
+  <data name="CleanFiles_Notice_Skipped_Format" xml:space="preserve">
+    <value>Đã bỏ qua {0} file không hỗ trợ ({1})</value>
+    <comment>Notice: {0} = number of unsupported files, {1} = their extensions.</comment>
+  </data>
+  <data name="CleanFiles_Notice_DuplicateJoined_Format" xml:space="preserve">
+    <value>{0} file đã có trong danh sách</value>
+    <comment>Second part of the notice: {0} = number of files already listed.</comment>
+  </data>
+  <data name="CleanFiles_Notice_DuplicateOnly_Format" xml:space="preserve">
+    <value>Đã bỏ qua {0} file đã có trong danh sách</value>
+    <comment>Notice when only duplicates were skipped: {0} = number of files.</comment>
+  </data>
+  <data name="CleanFiles_Notice_Join_Text" xml:space="preserve">
+    <value> và </value>
+    <comment>Joins the two parts of the notice.</comment>
+  </data>
+  <data name="CleanFiles_Notice_NoExtension_Text" xml:space="preserve">
+    <value>không có đuôi</value>
+    <comment>Extension shown for a file without an extension.</comment>
+  </data>
+  <data name="CleanFiles_Notice_Dismiss_Label" xml:space="preserve">
+    <value>Đóng thông báo</value>
+    <comment>Accessible name of the close button of a notice.</comment>
+  </data>
+  <data name="CleanFiles_ReviewHint_Text" xml:space="preserve">
+    <value>Bạn có thể bắt đầu duyệt các file đã quét xong trong khi Veil quét tiếp phần còn lại.</value>
+    <comment>Info bar while scanning.</comment>
+  </data>
+  <data name="CleanFiles_RuleWarning_Invalid_Format" xml:space="preserve">
+    <value>Quy tắc không hợp lệ, đã bỏ qua: {0}.</value>
+    <comment>Rule warning: {0} = rule names.</comment>
+  </data>
+  <data name="CleanFiles_RuleWarning_TimedOut_Format" xml:space="preserve">
+    <value>Quy tắc chạy quá thời gian, kết quả có thể thiếu: {0}.</value>
+    <comment>Rule warning: {0} = rule names.</comment>
+  </data>
+  <data name="CleanFiles_Rescan_Title_Text" xml:space="preserve">
+    <value>Đổi bộ quy tắc?</value>
+    <comment>Confirm dialog title.</comment>
+  </data>
+  <data name="CleanFiles_Rescan_Message_Format" xml:space="preserve">
+    <value>Quét lại {0} file với bộ quy tắc "{1}"? Kết quả quét hiện tại sẽ bị bỏ.</value>
+    <comment>Confirm dialog message: {0} = number of files, {1} = profile name.</comment>
+  </data>
+  <data name="CleanFiles_Rescan_Primary_Button" xml:space="preserve">
+    <value>Quét lại</value>
+    <comment>Confirm dialog: primary button.</comment>
+  </data>
+  <data name="CleanFiles_Rescan_Close_Button" xml:space="preserve">
+    <value>Giữ bộ cũ</value>
+    <comment>Confirm dialog: close button.</comment>
+  </data>
+  <data name="FilePicker_Files_Title" xml:space="preserve">
+    <value>Chọn file cần làm sạch</value>
+    <comment>Title of the file picker.</comment>
+  </data>
+  <data name="FilePicker_Filter_Name" xml:space="preserve">
+    <value>File Word và Excel</value>
+    <comment>Name of the file type filter of the file picker.</comment>
+  </data>
+  <data name="FilePicker_Folder_Title" xml:space="preserve">
+    <value>Chọn thư mục chứa file cần làm sạch</value>
+    <comment>Title of the folder picker.</comment>
+  </data>
+  <data name="Common_Size_Bytes_Format" xml:space="preserve">
+    <value>{0} B</value>
+    <comment>File size: {0} = formatted number.</comment>
+  </data>
+  <data name="Common_Size_Kilobytes_Format" xml:space="preserve">
+    <value>{0} KB</value>
+    <comment>File size: {0} = formatted number.</comment>
+  </data>
+  <data name="Common_Size_Megabytes_Format" xml:space="preserve">
+    <value>{0} MB</value>
+    <comment>File size: {0} = formatted number.</comment>
+  </data>
+  <data name="Common_Size_Gigabytes_Format" xml:space="preserve">
+    <value>{0} GB</value>
+    <comment>File size: {0} = formatted number.</comment>
+  </data>
 </root>

@@ -82,6 +82,9 @@ internal static class Program
         builder.Services.AddSingleton<IThemeService, ThemeService>();
         builder.Services.AddSingleton<IClipboardService, ClipboardService>();
         builder.Services.AddSingleton<INavigationService, NavigationService>();
+        builder.Services.AddSingleton<IFilePickerService, FilePickerService>();
+        builder.Services.AddSingleton<DialogHostViewModel>();
+        builder.Services.AddSingleton<IDialogService, DialogService>();
 
         // Page view models are transient: MainWindowViewModel creates each once and caches it.
         builder.Services.AddTransient<CleanFilesViewModel>();

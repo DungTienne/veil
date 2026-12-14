@@ -39,4 +39,236 @@
   <StreamGeometry x:Key="Icon.arrow_counterclockwise.filled">F1 M16 10C16 6.68629 13.3137 4 10 4C8.47869 4 7.08928 4.56592 6.03111 5.5H7.25C7.66421 5.5 8 5.83579 8 6.25C8 6.66421 7.66421 7 7.25 7H4.25C3.83579 7 3.5 6.66421 3.5 6.25V3.25C3.5 2.83579 3.83579 2.5 4.25 2.5C4.66421 2.5 5 2.83579 5 3.25V4.40987C6.32643 3.22274 8.07867 2.5 10 2.5C14.1421 2.5 17.5 5.85786 17.5 10C17.5 14.1421 14.1421 17.5 10 17.5C5.85786 17.5 2.5 14.1421 2.5 10C2.5 9.90715 2.50169 9.81467 2.50505 9.72258C2.52012 9.30864 2.86791 8.9853 3.28185 9.00038C3.69579 9.01546 4.01913 9.36324 4.00405 9.77718C4.00136 9.85109 4 9.92537 4 10C4 13.3137 6.68629 16 10 16C13.3137 16 16 13.3137 16 10Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.checkmark.regular">F1 M3.37371 10.1678C3.19025 9.96143 2.87421 9.94284 2.66782 10.1263C2.46143 10.3098 2.44284 10.6258 2.6263 10.8322L6.6263 15.3322C6.81743 15.5472 7.15013 15.557 7.35356 15.3536L17.8536 4.85355C18.0488 4.65829 18.0488 4.34171 17.8536 4.14645C17.6583 3.95118 17.3417 3.95118 17.1465 4.14645L7.02141 14.2715L3.37371 10.1678Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.checkmark.filled">F1 M7.03212 13.9072L3.56056 10.0017C3.28538 9.69214 2.81132 9.66425 2.50174 9.93944C2.19215 10.2146 2.16426 10.6887 2.43945 10.9983L6.43945 15.4983C6.72614 15.8208 7.2252 15.8355 7.53034 15.5303L18.0303 5.03033C18.3232 4.73744 18.3232 4.26256 18.0303 3.96967C17.7374 3.67678 17.2626 3.67678 16.9697 3.96967L7.03212 13.9072Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.arrow_upload.regular">F1 M15 3.00195C15.2761 3.00195 15.5 2.7781 15.5 2.50195C15.5 2.25649 15.3231 2.05235 15.0899 2.01001L15 2.00195H4C3.72386 2.00195 3.5 2.22581 3.5 2.50195C3.5 2.74741 3.67688 2.95156 3.91012 2.9939L4 3.00195H15ZM9.50014 17.9997C9.7456 17.9997 9.9497 17.8227 9.99197 17.5895L10 17.4996L9.996 5.70574L13.6414 9.35408C13.8148 9.5278 14.0842 9.54734 14.2792 9.41252L14.3485 9.35473C14.5222 9.18132 14.5418 8.91192 14.407 8.71692L14.3492 8.64762L9.85745 4.14762C9.78495 4.07499 9.69568 4.02931 9.60207 4.01059L9.49608 4.00085C9.33511 4.00085 9.19192 4.07697 9.10051 4.19517L4.64386 8.64704C4.44846 8.84217 4.44823 9.15875 4.64336 9.35415C4.8168 9.52784 5.08621 9.54732 5.28117 9.41246L5.35046 9.35465L8.996 5.71374L9 17.4999C9.00008 17.776 9.224 17.9997 9.50014 17.9997Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.arrow_upload.filled">F1 M4.5 2C4.08579 2 3.75 2.33579 3.75 2.75C3.75 3.16421 4.08579 3.5 4.5 3.5H15C15.4142 3.5 15.75 3.16421 15.75 2.75C15.75 2.33579 15.4142 2 15 2H4.5ZM10.4963 17.3493C10.4466 17.7154 10.1328 17.9976 9.75311 17.9976C9.3389 17.9976 9.00311 17.6618 9.00311 17.2476L9.00249 7.05856L6.02995 10.026L5.94578 10.0986C5.65202 10.3162 5.23537 10.2917 4.96929 10.0253C4.67661 9.73215 4.67695 9.25728 4.97005 8.96459L9.25962 4.67989C9.33377 4.61512 9.42089 4.56485 9.5169 4.53385L9.59777 4.51072C9.64749 4.50019 9.69837 4.4947 9.74849 4.4947L9.80855 4.49661L9.87781 4.50451L9.99828 4.53462L10.0895 4.57254L10.1259 4.59371L10.2169 4.6523L10.2875 4.71481L14.5303 8.96546L14.6029 9.04964C14.8205 9.34345 14.7959 9.7601 14.5294 10.0261L14.4452 10.0987C14.1514 10.3162 13.7347 10.2917 13.4687 10.0251L10.5025 7.05456L10.5031 17.2476L10.4963 17.3493Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.document_multiple.regular">F1 M4 4C4 2.89543 4.89543 2 6 2H9.58579C9.98361 2 10.3651 2.15804 10.6464 2.43934L14.5607 6.35355C14.842 6.63486 15 7.01639 15 7.41421V14C15 15.1046 14.1046 16 13 16H6C4.89543 16 4 15.1046 4 14V4ZM6 3C5.44772 3 5 3.44772 5 4V14C5 14.5523 5.44772 15 6 15H13C13.5523 15 14 14.5523 14 14V8H10.5C9.67157 8 9 7.32843 9 6.5V3H6ZM10 3.20711V6.5C10 6.77614 10.2239 7 10.5 7H13.7929L10 3.20711ZM17 9C17 8.44771 16.5523 8 16 8V14C16 15.6569 14.6569 17 13 17H6C6 17.5523 6.44772 18 7 18H13.0606C15.2363 18 17 16.2363 17 14.0606V9Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.document_multiple.filled">F1 M9 6.5V2H5.5C4.67157 2 4 2.67157 4 3.5V14.5C4 15.3284 4.67157 16 5.5 16H13.5C14.3284 16 15 15.3284 15 14.5V8H10.5C9.67157 8 9 7.32843 9 6.5ZM10 6.5V2.25L14.75 7H10.5C10.2239 7 10 6.77614 10 6.5ZM17 9C17 8.44772 16.5523 8 16 8V14C16 15.6569 14.6569 17 13 17H6C6 17.5523 6.44772 18 7 18H13.0606C15.2363 18 17 16.2363 17 14.0606V9Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.folder_open.regular">F1 M3.00026 5.5V12.1041L4.50091 9.50488C5.03681 8.57668 6.02719 8.00488 7.09898 8.00488L15.0003 8.00488V7.5C15.0003 6.67157 14.3287 6 13.5003 6H9.50026C9.36765 6 9.24047 5.94732 9.1467 5.85355L7.4396 4.14645C7.34583 4.05268 7.21865 4 7.08604 4H4.50026C3.67183 4 3.00026 4.67157 3.00026 5.5ZM4.28361 15.9845C4.35498 15.9947 4.42844 16 4.50373 16H13.9012C14.6157 16 15.276 15.6188 15.6332 15L17.7955 11.2549C18.3728 10.2549 17.6511 9.00488 16.4964 9.00488L7.09898 9.00488C6.38445 9.00488 5.7242 9.38608 5.36694 10.0049L3.20469 13.75C2.78223 14.4817 3.0553 15.3473 3.68462 15.7591C3.86197 15.8742 4.06517 15.9529 4.28361 15.9845ZM2.00026 14.4607V5.5C2.00026 4.11929 3.11955 3 4.50026 3H7.08604C7.48387 3 7.8654 3.15804 8.1467 3.43934L9.70736 5H13.5003C14.881 5 16.0003 6.11929 16.0003 7.5V8.00488H16.4964C18.4209 8.00488 19.6237 10.0882 18.6615 11.7549L16.4992 15.5C15.9633 16.4282 14.973 17 13.9012 17H4.50026C4.4378 17 4.37588 16.9977 4.31457 16.9932C3.75344 16.9527 3.26124 16.7329 2.87665 16.4011C2.36561 15.9642 2.03283 15.3249 2.00252 14.6073C2.00031 14.5586 1.99955 14.5097 2.00026 14.4607Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.folder_open.filled">F1 M4.5 3C3.11929 3 2 4.11929 2 5.5V12.4714L3.56839 9.75488C4.1936 8.67198 5.34905 8.00488 6.59948 8.00488H16V7.5C16 6.11929 14.8807 5 13.5 5H9.70711L8.14645 3.43934C7.86514 3.15804 7.48361 3 7.08579 3H4.5ZM4.43441 10.2549C4.88099 9.48138 5.70631 9.00488 6.59948 9.00488H16.9953C18.5349 9.00488 19.4972 10.6715 18.7274 12.0049L16.5651 15.75C16.1186 16.5235 15.2932 17 14.4001 17H4.00422C2.46462 17 1.50237 15.3333 2.27217 14L4.43441 10.2549Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.pause.regular">F1 M5 2C3.89543 2 3 2.89543 3 4V16C3 17.1046 3.89543 18 5 18H7C8.10457 18 9 17.1046 9 16V4C9 2.89543 8.10457 2 7 2H5ZM4 4C4 3.44772 4.44772 3 5 3H7C7.55228 3 8 3.44772 8 4V16C8 16.5523 7.55228 17 7 17H5C4.44772 17 4 16.5523 4 16V4ZM13 2C11.8954 2 11 2.89543 11 4V16C11 17.1046 11.8954 18 13 18H15C16.1046 18 17 17.1046 17 16V4C17 2.89543 16.1046 2 15 2H13ZM12 4C12 3.44772 12.4477 3 13 3H15C15.5523 3 16 3.44772 16 4V16C16 16.5523 15.5523 17 15 17H13C12.4477 17 12 16.5523 12 16V4Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.pause.filled">F1 M5 2C3.89543 2 3 2.89543 3 4V16C3 17.1046 3.89543 18 5 18H7C8.10457 18 9 17.1046 9 16V4C9 2.89543 8.10457 2 7 2H5ZM13 2C11.8954 2 11 2.89543 11 4V16C11 17.1046 11.8954 18 13 18H15C16.1046 18 17 17.1046 17 16V4C17 2.89543 16.1046 2 15 2H13Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.play.regular">F1 M17.2204 8.68703C18.2558 9.25661 18.2558 10.7434 17.2204 11.313L7.2234 16.812C6.22371 17.362 5 16.6393 5 15.4991L5 4.50093C5 3.36068 6.22371 2.63805 7.2234 3.18795L17.2204 8.68703ZM16.7381 10.4377C17.0833 10.2478 17.0833 9.7522 16.7381 9.56234L6.74113 4.06327C6.4079 3.87997 6 4.12084 6 4.50093L6 15.4991C6 15.8792 6.4079 16.12 6.74114 15.9367L16.7381 10.4377Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.play.filled">F1 M17.2221 8.68458C18.2586 9.25438 18.2586 10.7437 17.2221 11.3135L7.22259 16.8105C6.22292 17.36 5 16.6367 5 15.496L5 4.50214C5 3.36137 6.22292 2.63812 7.22259 3.18766L17.2221 8.68458Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.dismiss.regular">F1 M4.08859 4.21569L4.14645 4.14645C4.32001 3.97288 4.58944 3.9536 4.78431 4.08859L4.85355 4.14645L10 9.293L15.1464 4.14645C15.32 3.97288 15.5894 3.9536 15.7843 4.08859L15.8536 4.14645C16.0271 4.32001 16.0464 4.58944 15.9114 4.78431L15.8536 4.85355L10.707 10L15.8536 15.1464C16.0271 15.32 16.0464 15.5894 15.9114 15.7843L15.8536 15.8536C15.68 16.0271 15.4106 16.0464 15.2157 15.9114L15.1464 15.8536L10 10.707L4.85355 15.8536C4.67999 16.0271 4.41056 16.0464 4.21569 15.9114L4.14645 15.8536C3.97288 15.68 3.9536 15.4106 4.08859 15.2157L4.14645 15.1464L9.293 10L4.14645 4.85355C3.97288 4.67999 3.9536 4.41056 4.08859 4.21569L4.14645 4.14645L4.08859 4.21569Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.dismiss.filled">F1 M3.89705 4.05379L3.96967 3.96967C4.23594 3.7034 4.6526 3.6792 4.94621 3.89705L5.03033 3.96967L10 8.939L14.9697 3.96967C15.2359 3.7034 15.6526 3.6792 15.9462 3.89705L16.0303 3.96967C16.2966 4.23594 16.3208 4.6526 16.1029 4.94621L16.0303 5.03033L11.061 10L16.0303 14.9697C16.2966 15.2359 16.3208 15.6526 16.1029 15.9462L16.0303 16.0303C15.7641 16.2966 15.3474 16.3208 15.0538 16.1029L14.9697 16.0303L10 11.061L5.03033 16.0303C4.76406 16.2966 4.3474 16.3208 4.05379 16.1029L3.96967 16.0303C3.7034 15.7641 3.6792 15.3474 3.89705 15.0538L3.96967 14.9697L8.939 10L3.96967 5.03033C3.7034 4.76406 3.6792 4.3474 3.89705 4.05379L3.96967 3.96967L3.89705 4.05379Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.clock.regular">F1 M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2ZM10 3C6.13401 3 3 6.13401 3 10C3 13.866 6.13401 17 10 17C13.866 17 17 13.866 17 10C17 6.13401 13.866 3 10 3ZM9.5 5C9.74546 5 9.94961 5.17688 9.99194 5.41012L10 5.5V10H12.5C12.7761 10 13 10.2239 13 10.5C13 10.7455 12.8231 10.9496 12.5899 10.9919L12.5 11H9.5C9.25454 11 9.05039 10.8231 9.00806 10.5899L9 10.5V5.5C9 5.22386 9.22386 5 9.5 5Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.clock.filled">F1 M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2ZM9.5 5C9.22386 5 9 5.22386 9 5.5V10.5L9.00806 10.5899C9.05039 10.8231 9.25454 11 9.5 11H12.5L12.5899 10.9919C12.8231 10.9496 13 10.7455 13 10.5C13 10.2239 12.7761 10 12.5 10H10V5.5L9.99194 5.41012C9.94961 5.17688 9.74546 5 9.5 5Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.checkmark_circle.regular">F1 M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2ZM10 3C6.13401 3 3 6.13401 3 10C3 13.866 6.13401 17 10 17C13.866 17 17 13.866 17 10C17 6.13401 13.866 3 10 3ZM13.3584 7.64645C13.532 7.82001 13.5513 8.08944 13.4163 8.28431L13.3584 8.35355L9.35355 12.3584C9.17999 12.532 8.91056 12.5513 8.71569 12.4163L8.64645 12.3584L6.64645 10.3584C6.45118 10.1632 6.45118 9.84658 6.64645 9.65131C6.82001 9.47775 7.08944 9.45846 7.28431 9.59346L7.35355 9.65131L9 11.298L12.6513 7.64645C12.8466 7.45118 13.1632 7.45118 13.3584 7.64645Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.checkmark_circle.filled">F1 M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2ZM13.3584 7.64645C13.1849 7.47288 12.9154 7.4536 12.7206 7.58859L12.6513 7.64645L9 11.298L7.35355 9.65131L7.28431 9.59346C7.08944 9.45846 6.82001 9.47775 6.64645 9.65131C6.47288 9.82488 6.4536 10.0943 6.58859 10.2892L6.64645 10.3584L8.64645 12.3584L8.71569 12.4163C8.8862 12.5344 9.1138 12.5344 9.28431 12.4163L9.35355 12.3584L13.3584 8.35355L13.4163 8.28431C13.5513 8.08944 13.532 7.82001 13.3584 7.64645Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.error_circle.regular">F1 M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2ZM10 3C6.13401 3 3 6.13401 3 10C3 13.866 6.13401 17 10 17C13.866 17 17 13.866 17 10C17 6.13401 13.866 3 10 3ZM10 12.5C10.4142 12.5 10.75 12.8358 10.75 13.25C10.75 13.6642 10.4142 14 10 14C9.58579 14 9.25 13.6642 9.25 13.25C9.25 12.8358 9.58579 12.5 10 12.5ZM10 6C10.2455 6 10.4496 6.17688 10.4919 6.41012L10.5 6.5V11C10.5 11.2761 10.2761 11.5 10 11.5C9.75454 11.5 9.55039 11.3231 9.50806 11.0899L9.5 11V6.5C9.5 6.22386 9.72386 6 10 6Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.error_circle.filled">F1 M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2ZM10 12.5C9.58579 12.5 9.25 12.8358 9.25 13.25C9.25 13.6642 9.58579 14 10 14C10.4142 14 10.75 13.6642 10.75 13.25C10.75 12.8358 10.4142 12.5 10 12.5ZM10 6C9.75454 6 9.55039 6.17688 9.50806 6.41012L9.5 6.5V11L9.50806 11.0899C9.55039 11.3231 9.75454 11.5 10 11.5C10.2455 11.5 10.4496 11.3231 10.4919 11.0899L10.5 11V6.5L10.4919 6.41012C10.4496 6.17688 10.2455 6 10 6Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.chevron_down.regular">F1 M15.8537 7.64582C16.0493 7.84073 16.0499 8.15731 15.855 8.35292L10.39 13.8374C10.1751 14.0531 9.82574 14.0531 9.6108 13.8374L4.14582 8.35292C3.9509 8.15731 3.95147 7.84073 4.14708 7.64582C4.34269 7.4509 4.65927 7.45147 4.85418 7.64708L10.0004 12.8117L15.1466 7.64708C15.3415 7.45147 15.6581 7.4509 15.8537 7.64582Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.chevron_down.filled">F1 M15.794 7.73271C16.0797 8.03263 16.0681 8.50737 15.7682 8.79306L10.5178 13.7944C10.2281 14.0703 9.77285 14.0703 9.48318 13.7944L4.23271 8.79306C3.93279 8.50737 3.92125 8.03263 4.20694 7.73271C4.49264 7.43279 4.96737 7.42125 5.26729 7.70694L10.0005 12.2155L14.7336 7.70694C15.0336 7.42125 15.5083 7.43279 15.794 7.73271Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.arrow_right.regular">F1 M10.8371 3.13074C10.6332 2.94456 10.3169 2.95895 10.1307 3.16289C9.94456 3.36683 9.95895 3.68309 10.1629 3.86927L16.3307 9.5H2.5C2.22386 9.5 2 9.72386 2 10C2 10.2761 2.22386 10.5 2.5 10.5H16.3279L10.1629 16.1281C9.95895 16.3143 9.94456 16.6305 10.1307 16.8345C10.3169 17.0384 10.6332 17.0528 10.8371 16.8666L17.7535 10.5526C17.8934 10.4248 17.9732 10.2573 17.993 10.0841C17.9976 10.0568 18 10.0287 18 10C18 9.97313 17.9979 9.94675 17.9938 9.92103C17.9756 9.74512 17.8955 9.57446 17.7535 9.44478L10.8371 3.13074Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.arrow_right.filled">F1 M11.2654 3.20511C10.9644 2.92049 10.4897 2.93371 10.2051 3.23464C9.92049 3.53558 9.93371 4.01027 10.2346 4.29489L15.4737 9.25H2.75C2.33579 9.25 2 9.58579 2 10C2 10.4142 2.33579 10.75 2.75 10.75H15.476L10.2346 15.7073C9.93371 15.9919 9.92049 16.4666 10.2051 16.7675C10.4897 17.0684 10.9644 17.0817 11.2654 16.797L17.6826 10.7276C17.8489 10.5703 17.9489 10.3702 17.9826 10.1614C17.994 10.1094 18 10.0554 18 10C18 9.94241 17.9935 9.88633 17.9812 9.83246C17.9462 9.62667 17.8467 9.42976 17.6826 9.27455L11.2654 3.20511Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.add.regular">F1 M10 2.5C10.2761 2.5 10.5 2.72386 10.5 3V9.5H17C17.2761 9.5 17.5 9.72386 17.5 10C17.5 10.2761 17.2761 10.5 17 10.5H10.5V17C10.5 17.2761 10.2761 17.5 10 17.5C9.72386 17.5 9.5 17.2761 9.5 17V10.5H3C2.72386 10.5 2.5 10.2761 2.5 10C2.5 9.72386 2.72386 9.5 3 9.5H9.5V3C9.5 2.72386 9.72386 2.5 10 2.5Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.add.filled">F1 M10 2.25C10.4142 2.25 10.75 2.58579 10.75 3V9.25H17C17.4142 9.25 17.75 9.58579 17.75 10C17.75 10.4142 17.4142 10.75 17 10.75H10.75V17C10.75 17.4142 10.4142 17.75 10 17.75C9.58579 17.75 9.25 17.4142 9.25 17V10.75H3C2.58579 10.75 2.25 10.4142 2.25 10C2.25 9.58579 2.58579 9.25 3 9.25H9.25V3C9.25 2.58579 9.58579 2.25 10 2.25Z</StreamGeometry>
+
+  <!--
+    File type logos (Microsoft Word, Microsoft Excel) for the file lists, drawn on their 486 x 500 viewBox.
+    Source: svgl.app - https://svgl.app/library/microsoft-word.svg and https://svgl.app/library/microsoft-excel.svg
+    (API: https://api.svgl.app?search=word / ?search=excel). Converted by hand from the SVG: shapes become GeometryDrawing,
+    <linearGradient> becomes LinearGradientBrush (gradientTransform is a vertical flip, so the end points are mapped directly),
+    <radialGradient> becomes RadialGradientBrush with gradientTransform as MatrixTransform and TransformOrigin="0,0"
+    (the default origin is the geometry's top-left corner and would shift the gradient), fill-opacity becomes Brush.Opacity,
+    <rect rx/ry> becomes a path with arcs.
+    Trademark note (docs/ui-design.md section 7): the Word and Excel logos are Microsoft trademarks. Personal use is fine;
+    review the Microsoft brand guidelines before commercial distribution.
+    Use: <Image Source="{StaticResource FileIcon.word}" Width="32" Height="32" />. The legacy .xls format uses the Excel logo.
+  -->
+  <DrawingImage x:Key="FileIcon.word">
+    <DrawingImage.Drawing>
+      <DrawingGroup ClipGeometry="M0,0 H486 V500 H0 Z">
+        <GeometryDrawing Geometry="m69.43 376.25 194.4-237.36L486 293.13v158.26c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31-37.31-83.31-83.33v-40.42Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Center="-689.34,753.93" GradientOrigin="-689.34,753.93" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="47.56,0,0,-20.15,33260.63,15691.18" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset=".18" Color="#1657F4" />
+              <GradientStop Offset=".57" Color="#0036C4" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M69.43 208.87c0-34.52 27.98-62.5 62.49-62.5h283.11L486 111.11v173.61c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31 37.31-83.31 83.33v-207.8Z">
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="69.43,263.89" EndPoint="388.45,263.89">
+              <GradientStop Offset="0" Color="#66C0FF" />
+              <GradientStop Offset=".26" Color="#0094F0" />
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M69.43 208.87c0-34.52 27.98-62.5 62.49-62.5h283.11L486 111.11v173.61c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31 37.31-83.31 83.33v-207.8Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Opacity=".6" Center="-730.97,806.4" GradientOrigin="-730.97,806.4" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="-20.22495,21.28288,52.40647,49.82267,-56559.12,-24498.36" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset=".14" Color="#D471FF" />
+              <GradientStop Offset=".83" Color="#00509DF5" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M69.43 208.87c0-34.52 27.98-62.5 62.49-62.5h283.11L486 111.11v173.61c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31 37.31-83.31 83.33v-207.8Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Opacity=".1" Center="-682.21,801.86" GradientOrigin="-682.21,801.86" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="0,18.62,101.62,0,-81063.08,13022.32" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset=".28" Color="#004F006F" />
+              <GradientStop Offset="1" Color="#4F006F" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M69.43 83.33C69.43 37.31 106.73 0 152.74 0H437.4C464.24 0 486 21.76 486 48.61v69.44c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31 37.31-83.31 83.33V83.33Z">
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="69.48,121.96" EndPoint="485.94,128.84">
+              <GradientStop Offset="0" Color="#9DEAFF" />
+              <GradientStop Offset=".2" Color="#3BD5FF" />
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M69.43 83.33C69.43 37.31 106.73 0 152.74 0H437.4C464.24 0 486 21.76 486 48.61v69.44c0 26.85-21.76 48.61-48.6 48.61H152.74c-46.01 0-83.31 37.31-83.31 83.33V83.33Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Opacity=".8" Center="-749.58,798.74" GradientOrigin="-749.58,798.74" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="-28.7167,6.70901,16.06567,68.78884,-33867.69,-49911.37" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset=".06" Color="#E4A7FE" />
+              <GradientStop Offset=".54" Color="#00E4A7FE" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M45.13,236.11 H177.04 A45.13,45.13 0 0 1 222.17,281.24 V413.2 A45.13,45.13 0 0 1 177.04,458.33 H45.13 A45.13,45.13 0 0 1 0,413.2 V281.24 A45.13,45.13 0 0 1 45.13,236.11 Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Center="-675.64,797.48" GradientOrigin="-675.64,797.48" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="15.99196,15.99755,15.99476,-15.99476,-1949,23805.98" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset=".08" Color="#367AF2" />
+              <GradientStop Offset=".87" Color="#001A8F" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M45.13,236.11 H177.04 A45.13,45.13 0 0 1 222.17,281.24 V413.2 A45.13,45.13 0 0 1 177.04,458.33 H45.13 A45.13,45.13 0 0 1 0,413.2 V281.24 A45.13,45.13 0 0 1 45.13,236.11 Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Opacity=".65" Center="-657.62,854.65" GradientOrigin="-657.62,854.65" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="0,11.2,12.76,0,-10796.09,7734.8" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset=".59" Color="#002763E5" />
+              <GradientStop Offset=".97" Color="#58AAFE" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#FFFFFF" Geometry="M187.26 283.73 159.92 410.7l-32.69.02-16.14-76.19-16.9 76.19h-33L34.91 283.75h26.95l16.21 83.79 16.11-83.79h33.04l16.87 83.79 15.82-83.79 27.34-.02Z" />
+      </DrawingGroup>
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FileIcon.excel">
+    <DrawingImage.Drawing>
+      <DrawingGroup ClipGeometry="M0,0 H486 V500 H0 Z">
+        <GeometryDrawing Geometry="M69.43 159.72c0-34.52 27.98-62.5 62.49-62.5h354.09v361.11c0 23.01-18.65 41.67-41.66 41.67H152.74c-46.01 0-83.31-37.31-83.31-83.33V159.72Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Center="-746.66,781.44" GradientOrigin="-746.66,781.44" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="-28.32596,-29.80763,-23.11916,21.97986,-2596.39,-38900.31" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset=".06" Color="#379539" />
+              <GradientStop Offset=".42" Color="#297C2D" />
+              <GradientStop Offset=".7" Color="#15561C" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M69.43 159.72c0-34.52 27.98-62.5 62.49-62.5h354.09v361.11c0 23.01-18.65 41.67-41.66 41.67H152.74c-46.01 0-83.31-37.31-83.31-83.33V159.72Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Opacity=".7" Center="-773.19,771.25" GradientOrigin="-773.19,771.25" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="-11.97612,-11.58137,-8.95853,9.26806,-2155.12,-15858.88" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset="0" Color="#073B10" />
+              <GradientStop Offset=".99" Color="#00084A13" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M69.43 229.17c0-34.52 27.98-62.5 62.49-62.5h187.46c-23.01 0-41.66 18.66-41.66 41.67v83.33c0 23.01-18.65 41.67-41.66 41.67h-83.31c-46.01 0-83.31 37.31-83.31 83.33v-187.5Z">
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="69.43,291.67" EndPoint="260.84,291.67">
+              <GradientStop Offset="0" Color="#52D17C" />
+              <GradientStop Offset=".33" Color="#4AA647" />
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M69.43 229.17c0-34.52 27.98-62.5 62.49-62.5h187.46c-23.01 0-41.66 18.66-41.66 41.67v83.33c0 23.01-18.65 41.67-41.66 41.67h-83.31c-46.01 0-83.31 37.31-83.31 83.33v-187.5Z">
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush Opacity=".3" StartPoint="194.4,166.67" EndPoint="194.4,340.32">
+              <GradientStop Offset="0" Color="#29852F" />
+              <GradientStop Offset=".5" Color="#004AA647" />
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M69.43 83.33C69.43 37.31 106.73 0 152.74 0h166.63v166.67H152.74c-46.01 0-83.31 37.31-83.31 83.33V83.33Z">
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="80.49,204.78" EndPoint="311.45,4.46">
+              <GradientStop Offset="0" Color="#66D052" />
+              <GradientStop Offset="1" Color="#85E972" />
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M69.43 83.33C69.43 37.31 106.73 0 152.74 0h166.63v166.67H152.74c-46.01 0-83.31 37.31-83.31 83.33V83.33Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Center="-824.11,810.99" GradientOrigin="-824.11,810.99" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="-9.02,0,0,19.09,-7120.4,-15378.69" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset=".29" Color="#4EB43B" />
+              <GradientStop Offset="1" Color="#0072CC61" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M69.43 83.33C69.43 37.31 106.73 0 152.74 0h166.63v166.67H152.74c-46.01 0-83.31 37.31-83.31 83.33V83.33Z">
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="182.11,125" EndPoint="69.43,125">
+              <GradientStop Offset=".18" Color="#00C0E075" />
+              <GradientStop Offset="1" Color="#D1EB95" />
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M319.37,0 H444.34 A41.66,41.66 0 0 1 486,41.66 V125.01 A41.66,41.66 0 0 1 444.34,166.67 H319.37 A41.66,41.66 0 0 1 277.71,125.01 V41.66 A41.66,41.66 0 0 1 319.37,0 Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Center="-769.14,808.9" GradientOrigin="-769.14,808.9" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="-16.9077,-13.68182,13.64112,-16.86345,-23523.37,3309.71" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset=".44" Color="#79E96D" />
+              <GradientStop Offset="1" Color="#D0EB76" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M45.13,236.11 H177.04 A45.13,45.13 0 0 1 222.17,281.24 V413.2 A45.13,45.13 0 0 1 177.04,458.33 H45.13 A45.13,45.13 0 0 1 0,413.2 V281.24 A45.13,45.13 0 0 1 45.13,236.11 Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Center="-675.64,793.28" GradientOrigin="-675.64,793.28" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="15.99196,15.99755,45.54153,-45.54797,-25315.85,47178.18" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset="0" Color="#20A85E" />
+              <GradientStop Offset=".94" Color="#09442A" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M45.13,236.11 H177.04 A45.13,45.13 0 0 1 222.17,281.24 V413.2 A45.13,45.13 0 0 1 177.04,458.33 H45.13 A45.13,45.13 0 0 1 0,413.2 V281.24 A45.13,45.13 0 0 1 45.13,236.11 Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Opacity=".3" Center="-657.62,853.99" GradientOrigin="-657.62,853.99" RadiusX="13.89" RadiusY="13.89" TransformOrigin="0,0">
+              <RadialGradientBrush.Transform>
+                <MatrixTransform Matrix="0,11.2,12.9,0,-10902.85,7734.8" />
+              </RadialGradientBrush.Transform>
+              <GradientStop Offset=".58" Color="#0033A662" />
+              <GradientStop Offset=".97" Color="#98F0B0" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#FFFFFF" Geometry="M169.48 410.71h-34.25l-21.5-40.47c-.77-1.42-1.36-2.54-1.77-3.37-.35-.88-.74-1.89-1.15-3.01h-.35c-.53 1.42-1.03 2.57-1.5 3.45-.47.89-1.03 1.98-1.68 3.28l-22.3 40.11h-32.3l38.76-63.58-36.1-63.4h33.8l19.11 36.13c.77 1.48 1.42 2.78 1.95 3.9.59 1.06 1.18 2.33 1.77 3.81h.35l1.95-4.07c.53-1 1.24-2.33 2.12-3.98l19.82-35.77h32.21l-36.63 62.43 37.7 64.55Z" />
+      </DrawingGroup>
+    </DrawingImage.Drawing>
+  </DrawingImage>
 </ResourceDictionary>

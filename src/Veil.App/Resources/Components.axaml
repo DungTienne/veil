@@ -10,6 +10,13 @@
     <Setter Property="CornerRadius" Value="{StaticResource VeilRadiusOverlay}" />
     <Setter Property="BoxShadow" Value="{DynamicResource VeilShadowCard}" />
   </Style>
+  <Style Selector="Border.card-pad">
+    <Setter Property="Padding" Value="24,20" />
+  </Style>
+  <Style Selector="Border.divider">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource VeilStrokeBrush}" />
+  </Style>
   <Style Selector="Border.card-head">
     <Setter Property="Padding" Value="16,12" />
     <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
@@ -29,6 +36,10 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="CornerRadius" Value="{StaticResource VeilRadiusControl}" />
   </Style>
+  <Style Selector="Button.btn.lg">
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Padding" Value="20,0" />
+  </Style>
   <Style Selector="Button.btn.icon-only">
     <Setter Property="Width" Value="32" />
     <Setter Property="Padding" Value="0" />
@@ -36,7 +47,18 @@
   <Style Selector="Button.btn.accent">
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
+  <!-- Explicit Veil brushes: the Fluent accent button resolves its light-theme background before the Veil accent override applies. -->
   <Style Selector="Button.btn.accent /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilAccentBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilAccentOnBrush}" />
+  </Style>
+  <Style Selector="Button.btn.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilAccentHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilAccentOnBrush}" />
+  </Style>
+  <Style Selector="Button.btn.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilAccentPressedBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource VeilAccentOnBrush}" />
   </Style>
   <Style Selector="Button.btn.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
@@ -111,7 +133,201 @@
   <Style Selector="Border.infobar.info">
     <Setter Property="Background" Value="{DynamicResource VeilInfoBgBrush}" />
   </Style>
-  <Style Selector="Border.infobar.warn">
+  <!-- "warn" is the mockup name; "caution" is the token name (caution). Both give the same bar. -->
+  <Style Selector="Border.infobar.warn, Border.infobar.caution">
     <Setter Property="Background" Value="{DynamicResource VeilCautionBgBrush}" />
+  </Style>
+  <!--
+    Stepper (.stepper/.step/.num/.step-line). Markup:
+      <StackPanel Classes="stepper"> <StackPanel Classes="step current"> <Border Classes="num"><TextBlock Text="2" /></Border>
+      <TextBlock Text="..." /> </StackPanel> <Border Classes="step-line" /> ... </StackPanel>
+    State classes: "current" and "done" on the step; "done" on the line that follows a finished step.
+  -->
+  <Style Selector="StackPanel.stepper">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="8" />
+  </Style>
+  <Style Selector="StackPanel.step">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="8" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilText2Brush}" />
+  </Style>
+  <Style Selector="StackPanel.step.current">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilText1Brush}" />
+    <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="StackPanel.step > Border.num">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeStrongBrush}" />
+    <Setter Property="TextElement.FontSize" Value="12" />
+    <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilText2Brush}" />
+  </Style>
+  <Style Selector="StackPanel.step > Border.num > TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="StackPanel.step.current > Border.num">
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilAccentTextBrush}" />
+  </Style>
+  <Style Selector="StackPanel.step.done > Border.num">
+    <Setter Property="Background" Value="{DynamicResource VeilAccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilAccentOnBrush}" />
+  </Style>
+  <Style Selector="Border.step-line">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource VeilStrokeStrongBrush}" />
+  </Style>
+  <Style Selector="Border.step-line.done">
+    <Setter Property="Background" Value="{DynamicResource VeilAccentBrush}" />
+  </Style>
+
+  <!--
+    Drop zone (.dropzone): a 1px dashed outline (Border cannot be dashed, so a Rectangle draws it). Put it on a ContentControl.
+    Code-behind toggles the "dragover" class while files are dragged over the page.
+    "dropzone-icon" is the 56px round badge (.dropzone .big) that holds the upload icon.
+  -->
+  <Style Selector="ContentControl.dropzone">
+    <Setter Property="Background" Value="{DynamicResource VeilBgCardBrush}" />
+    <Setter Property="Padding" Value="24,40" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource VeilRadiusOverlay}" />
+          <Rectangle Name="PART_Dash"
+                     RadiusX="8"
+                     RadiusY="8"
+                     StrokeThickness="1"
+                     StrokeDashArray="4,4"
+                     Stroke="{DynamicResource VeilStrokeStrongBrush}"
+                     IsHitTestVisible="False" />
+          <ContentPresenter Padding="{TemplateBinding Padding}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ContentControl.dropzone.dragover">
+    <Setter Property="Background" Value="{DynamicResource VeilAccentSubtleBrush}" />
+  </Style>
+  <Style Selector="ContentControl.dropzone.dragover /template/ Rectangle#PART_Dash">
+    <Setter Property="Stroke" Value="{DynamicResource VeilAccentBrush}" />
+  </Style>
+  <Style Selector="Border.dropzone-icon">
+    <Setter Property="Width" Value="56" />
+    <Setter Property="Height" Value="56" />
+    <Setter Property="CornerRadius" Value="28" />
+    <Setter Property="Background" Value="{DynamicResource VeilAccentSubtleBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilAccentTextBrush}" />
+  </Style>
+
+  <!--
+    Progress (.progress): a 3px bar with a 2px radius. "mini" is the 120px bar inside a file row (.mini-progress).
+    Use ProgressBar Classes="progress" with Minimum/Maximum/Value.
+  -->
+  <Style Selector="ProgressBar.progress">
+    <Setter Property="Height" Value="3" />
+    <Setter Property="MinHeight" Value="3" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource VeilStrokeStrongBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilAccentBrush}" />
+  </Style>
+  <Style Selector="ProgressBar.progress.mini">
+    <Setter Property="Width" Value="120" />
+  </Style>
+
+  <!--
+    Status text (.status): icon + caption text; the colour is inherited by the icon and the text.
+    Markup: <StackPanel Classes="status ok"> <controls:Icon .../> <TextBlock Text="..." /> </StackPanel>
+    Without ok / err / warn / info the status keeps the default text colour (waiting, scanning).
+  -->
+  <Style Selector="StackPanel.status">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="6" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextElement.FontSize" Value="12" />
+  </Style>
+  <Style Selector="StackPanel.status > TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="StackPanel.status.ok">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilSuccessBrush}" />
+  </Style>
+  <Style Selector="StackPanel.status.warn">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilCautionBrush}" />
+  </Style>
+  <Style Selector="StackPanel.status.err">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilCriticalBrush}" />
+  </Style>
+  <Style Selector="StackPanel.status.info">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilInfoBrush}" />
+  </Style>
+
+  <!-- Kind line (.kind-line): a chip on the left, a value or a note on the right, 8px above and below. -->
+  <Style Selector="Border.kind-line">
+    <Setter Property="Padding" Value="0,8" />
+  </Style>
+
+  <!-- Privacy note (.privacy): shield icon + caption text in the secondary colour. -->
+  <Style Selector="StackPanel.privacy">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="8" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilText2Brush}" />
+  </Style>
+  <Style Selector="StackPanel.privacy > TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- File type logo (.file-ico): FileIcon.word / FileIcon.excel from Icons.axaml drawn at 32px. -->
+  <Style Selector="Image.file-ico">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Stretch" Value="Uniform" />
+  </Style>
+
+  <!--
+    Table-like rows (.table): "table-head" is the 32px caption row, "table-row" a 40px row with a stroke line below it.
+    Rows are Grids (a Border holding a Grid) that repeat the same ColumnDefinitions as the header. The last row keeps its
+    line; give the list a -1 bottom margin inside a clipped card to hide it. "num" right-aligns numbers with equal-width digits.
+  -->
+  <Style Selector="Border.table-head">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Background" Value="{DynamicResource VeilBgCardBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="TextElement.FontSize" Value="12" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilText2Brush}" />
+  </Style>
+  <Style Selector="Border.table-row">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.table-row:pointerover">
+    <Setter Property="Background" Value="{DynamicResource VeilBgCardHoverBrush}" />
+  </Style>
+  <Style Selector="TextBlock.num">
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="FontFeatures" Value="+tnum" />
   </Style>
 </Styles>

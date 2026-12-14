@@ -5,6 +5,7 @@
         xmlns:conv="using:Veil.App.Views.Converters"
         xmlns:chrome="using:Avalonia.Controls.Chrome"
         xmlns:views="using:Veil.App.Views"
+        xmlns:controls="using:Veil.App.Views.Controls"
         x:Class="Veil.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{x:Static res:Strings.Shell_AppName_Text}"
@@ -70,5 +71,12 @@
             ClipToBounds="True">
       <ContentControl Content="{Binding CurrentPage}" />
     </Border>
+
+    <!-- Dialog overlay: last child, so it covers the title bar, the rail and the page; hidden unless a dialog is open. -->
+    <controls:DialogHost Grid.Row="0"
+                         Grid.RowSpan="2"
+                         Grid.Column="0"
+                         Grid.ColumnSpan="2"
+                         DataContext="{Binding Dialog}" />
   </Grid>
 </Window>

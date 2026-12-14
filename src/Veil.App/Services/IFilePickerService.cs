@@ -1,0 +1,15 @@
+namespace Veil.App.Services;
+
+/// <summary>Lets the user pick files or a folder with the system pickers.</summary>
+public interface IFilePickerService
+{
+    /// <summary>Opens the file picker, filtered to the supported Word and Excel files (.docx, .xlsx, .xls), with multi-select.</summary>
+    /// <param name="ct">Cancels the wait before the picker opens. An open picker cannot be closed from code.</param>
+    /// <returns>The full local paths of the picked files; empty when the user cancels or the picker is not available.</returns>
+    Task<IReadOnlyList<string>> PickFilesAsync(CancellationToken ct = default);
+
+    /// <summary>Opens the folder picker.</summary>
+    /// <param name="ct">Cancels the wait before the picker opens. An open picker cannot be closed from code.</param>
+    /// <returns>The full local path of the picked folder; null when the user cancels or the picker is not available.</returns>
+    Task<string?> PickFolderAsync(CancellationToken ct = default);
+}
