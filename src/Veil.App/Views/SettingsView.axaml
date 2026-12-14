@@ -125,14 +125,8 @@
                 <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
                            Text="{Binding FolderCaptionText}" />
               </StackPanel>
+              <!-- The caption already shows the custom path in full, so it is not repeated here. -->
               <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock Classes="Caption Secondary" VerticalAlignment="Center"
-                           MaxWidth="260"
-                           FontFamily="{DynamicResource VeilMonoFontFamily}"
-                           TextTrimming="PrefixCharacterEllipsis"
-                           IsVisible="{Binding IsCustomFolder}"
-                           Text="{Binding CustomOutputFolder}"
-                           ToolTip.Tip="{Binding CustomOutputFolder}" />
                 <Button Classes="btn"
                         IsVisible="{Binding IsCustomFolder}"
                         Command="{Binding ChangeCustomFolderCommand}"
