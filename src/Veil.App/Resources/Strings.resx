@@ -1548,8 +1548,8 @@
     <comment>Error bar when the profile could not be saved.</comment>
   </data>
   <data name="Review_Continue_Unavailable_Tooltip" xml:space="preserve">
-    <value>Màn Xuất sẽ có trong bản sau</value>
-    <comment>Tooltip of the disabled continue button.</comment>
+    <value>Chưa có file nào để xuất</value>
+    <comment>Tooltip of the continue button when the review has no file.</comment>
   </data>
   <data name="Review_Title_Text" xml:space="preserve">
     <value>Duyệt kết quả</value>
@@ -1725,6 +1725,262 @@
   </data>
   <data name="Review_Continue_Button" xml:space="preserve">
     <value>Tiếp tục: Xuất file</value>
-    <comment>Continue to the export (disabled until the export screen exists).</comment>
+    <comment>Continue to the export.</comment>
+  </data>
+  <data name="Export_Folder_Subfolder_Text" xml:space="preserve">
+    <value>Thư mục con Veil_cleaned cạnh file gốc</value>
+    <comment>Entry of the "save to" drop-down.</comment>
+  </data>
+  <data name="Export_Folder_Beside_Text" xml:space="preserve">
+    <value>Cạnh file gốc</value>
+    <comment>Entry of the "save to" drop-down.</comment>
+  </data>
+  <data name="Export_Folder_Custom_Text" xml:space="preserve">
+    <value>Thư mục khác…</value>
+    <comment>Entry of the "save to" drop-down that opens the folder picker.</comment>
+  </data>
+  <data name="Export_Folder_SubfolderEach_Text" xml:space="preserve">
+    <value>Thư mục con Veil_cleaned cạnh từng file gốc</value>
+    <comment>Caption under "save to" when the new files go to different folders.</comment>
+  </data>
+  <data name="Export_Folder_BesideEach_Text" xml:space="preserve">
+    <value>Cạnh từng file gốc</value>
+    <comment>Caption under "save to" when the new files go to different folders.</comment>
+  </data>
+  <data name="FilePicker_OutputFolder_Title" xml:space="preserve">
+    <value>Chọn thư mục lưu file đã làm sạch</value>
+    <comment>Title of the folder picker for the new files.</comment>
+  </data>
+  <data name="FilePicker_Report_Title" xml:space="preserve">
+    <value>Lưu báo cáo</value>
+    <comment>Title of the save dialog of the report.</comment>
+  </data>
+  <data name="FilePicker_Report_Filter_Name" xml:space="preserve">
+    <value>File Excel</value>
+    <comment>Name of the file type of the save dialog of the report.</comment>
+  </data>
+  <data name="Export_Row_Queued_Text" xml:space="preserve">
+    <value>Đang chờ</value>
+    <comment>State of a file that waits to be written.</comment>
+  </data>
+  <data name="Export_Row_Writing_Text" xml:space="preserve">
+    <value>Đang ghi</value>
+    <comment>State of a file that is being written.</comment>
+  </data>
+  <data name="Export_Row_Verifying_Text" xml:space="preserve">
+    <value>Đang kiểm chứng</value>
+    <comment>State of a new file that is being checked.</comment>
+  </data>
+  <data name="Export_Row_Done_Text" xml:space="preserve">
+    <value>Xong</value>
+    <comment>State of a file that was written.</comment>
+  </data>
+  <data name="Export_Row_Cancelled_Text" xml:space="preserve">
+    <value>Đã hủy</value>
+    <comment>State of a file whose export was cancelled.</comment>
+  </data>
+  <data name="Export_Row_Failed_Format" xml:space="preserve">
+    <value>Lỗi: {0}</value>
+    <comment>State of a file that failed: {0} = the reason.</comment>
+  </data>
+  <data name="Export_Row_UnknownError_Text" xml:space="preserve">
+    <value>không rõ nguyên nhân</value>
+    <comment>Reason of a failure without an error code.</comment>
+  </data>
+  <data name="Export_Verify_Clean_Text" xml:space="preserve">
+    <value>0 phát hiện còn sót</value>
+    <comment>Result of the check of a new file.</comment>
+  </data>
+  <data name="Export_Verify_CleanSkipped_Format" xml:space="preserve">
+    <value>0 phát hiện còn sót · {0} giá trị bạn đã bỏ qua</value>
+    <comment>Result of the check: {0} = values the user left on purpose that were found.</comment>
+  </data>
+  <data name="Export_Verify_Remaining_Format" xml:space="preserve">
+    <value>Còn {0} phát hiện</value>
+    <comment>Result of the check: {0} = values that were not replaced.</comment>
+  </data>
+  <data name="Export_Verify_RemainingSkipped_Format" xml:space="preserve">
+    <value>Còn {0} phát hiện · {1} giá trị bạn đã bỏ qua</value>
+    <comment>Result of the check: {0} = values that were not replaced, {1} = values the user left on purpose.</comment>
+  </data>
+  <data name="Export_Verify_NotRun_Text" xml:space="preserve">
+    <value>Không kiểm chứng</value>
+    <comment>Result when the check is switched off.</comment>
+  </data>
+  <data name="Export_Size_FromXls_Format" xml:space="preserve">
+    <value>{0} · chuyển từ .xls</value>
+    <comment>Size of a new file made from an .xls file: {0} = size.</comment>
+  </data>
+  <data name="Export_Remaining_Notice_Format" xml:space="preserve">
+    <value>{0} còn {1} phát hiện.</value>
+    <comment>Warning about a new file: {0} = file name, {1} = number of values that were not replaced.</comment>
+  </data>
+  <data name="Export_Remaining_Show_Format" xml:space="preserve">
+    <value>Xem {0} phát hiện</value>
+    <comment>Button that lists the values that were not replaced: {0} = number.</comment>
+  </data>
+  <data name="Export_Remaining_Title_Format" xml:space="preserve">
+    <value>{0} phát hiện còn sót trong {1}</value>
+    <comment>Title of the list of values that were not replaced: {0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Export_Remaining_More_Format" xml:space="preserve">
+    <value>…và {0} phát hiện khác</value>
+    <comment>Line under a long list of values: {0} = number that are not listed.</comment>
+  </data>
+  <data name="Export_Note_Join_Text" xml:space="preserve">
+    <value> · </value>
+    <comment>Separator between two notes of a file.</comment>
+  </data>
+  <data name="Export_Note_Xls_Text" xml:space="preserve">
+    <value>Từ .xls: sẽ xuất ra .xlsx</value>
+    <comment>Note of an .xls file.</comment>
+  </data>
+  <data name="Export_Note_NoValues_Text" xml:space="preserve">
+    <value>Không có giá trị nào được xử lý; file vẫn được xuất</value>
+    <comment>Note of a file in which nothing is replaced.</comment>
+  </data>
+  <data name="Export_Note_NameError_Format" xml:space="preserve">
+    <value>Không tạo được tên file mới ({0})</value>
+    <comment>Note of a file whose new name cannot be made: {0} = reason.</comment>
+  </data>
+  <data name="Export_Duration_Seconds_Format" xml:space="preserve">
+    <value>{0} giây</value>
+    <comment>Duration: {0} = seconds.</comment>
+  </data>
+  <data name="Export_Duration_Minutes_Format" xml:space="preserve">
+    <value>{0} phút</value>
+    <comment>Duration: {0} = whole minutes.</comment>
+  </data>
+  <data name="Export_Duration_MinutesSeconds_Format" xml:space="preserve">
+    <value>{0} phút {1} giây</value>
+    <comment>Duration: {0} = minutes, {1} = seconds.</comment>
+  </data>
+  <data name="Export_Duration_Hours_Format" xml:space="preserve">
+    <value>{0} giờ</value>
+    <comment>Duration: {0} = whole hours.</comment>
+  </data>
+  <data name="Export_Duration_HoursMinutes_Format" xml:space="preserve">
+    <value>{0} giờ {1} phút</value>
+    <comment>Duration: {0} = hours, {1} = minutes.</comment>
+  </data>
+  <data name="Export_Title_Options_Text" xml:space="preserve">
+    <value>Xuất file đã làm sạch</value>
+    <comment>Title of the export page before the export.</comment>
+  </data>
+  <data name="Export_Title_Running_Text" xml:space="preserve">
+    <value>Đang xuất file</value>
+    <comment>Title of the export page while the files are written.</comment>
+  </data>
+  <data name="Export_Title_Done_Text" xml:space="preserve">
+    <value>Đã xuất xong</value>
+    <comment>Title of the export page after the export.</comment>
+  </data>
+  <data name="Export_Subtitle_Text" xml:space="preserve">
+    <value>Veil ghi ra file mới. File gốc giữ nguyên.</value>
+    <comment>Line under the title of the export page.</comment>
+  </data>
+  <data name="Export_Files_Title_Format" xml:space="preserve">
+    <value>{0} file sẽ được xuất</value>
+    <comment>Title above the table of files: {0} = number of files.</comment>
+  </data>
+  <data name="Export_Start_Button_Format" xml:space="preserve">
+    <value>Xuất {0} file</value>
+    <comment>Text of the button that starts the export: {0} = number of files.</comment>
+  </data>
+  <data name="Export_Excluded_Notice_Format" xml:space="preserve">
+    <value>{0} file chưa được xuất vì còn đang quét hoặc chưa thêm vào màn Duyệt.</value>
+    <comment>Notice of files that are left out: {0} = number of files.</comment>
+  </data>
+  <data name="Export_Progress_Files_Format" xml:space="preserve">
+    <value>Đã xuất {0}/{1} file</value>
+    <comment>Progress of the export: {0} = finished files, {1} = all files.</comment>
+  </data>
+  <data name="Export_Progress_Cancelling_Text" xml:space="preserve">
+    <value>Đang hủy…</value>
+    <comment>Progress text after the user cancelled.</comment>
+  </data>
+  <data name="Export_Example_Format" xml:space="preserve">
+    <value>Ví dụ: {0}</value>
+    <comment>Start of the example of the new file name: {0} = name of the first file.</comment>
+  </data>
+  <data name="Export_Metadata_CommentNote_Text" xml:space="preserve">
+    <value>Comment và ghi chú ô sẽ bị gỡ khỏi file mới</value>
+    <comment>Note under the comments checkbox.</comment>
+  </data>
+  <data name="Export_Metadata_AlwaysOn_Text" xml:space="preserve">
+    <value>Luôn xóa: lịch sử sửa, ảnh xem trước, đường dẫn file, ngày giờ, tiêu đề/chủ đề/từ khóa</value>
+    <comment>Note of what is always removed while hidden information is removed.</comment>
+  </data>
+  <data name="Export_Metadata_AlwaysOff_Text" xml:space="preserve">
+    <value>Luôn xóa, kể cả khi tắt: ảnh xem trước và lịch sử sửa của Excel (chứa dữ liệu gốc)</value>
+    <comment>Note of what is removed even when hidden information is kept.</comment>
+  </data>
+  <data name="Export_Start_Failed_Text" xml:space="preserve">
+    <value>Không xuất được. Hãy kiểm tra lại file và thư mục đích rồi thử lại.</value>
+    <comment>Message when the export could not start.</comment>
+  </data>
+  <data name="Export_Result_Clean_Title_Format" xml:space="preserve">
+    <value>{0} file đã được làm sạch và kiểm chứng</value>
+    <comment>Title of the result: {0} = number of new files.</comment>
+  </data>
+  <data name="Export_Result_NotChecked_Title_Format" xml:space="preserve">
+    <value>{0} file đã được làm sạch</value>
+    <comment>Title of the result when the check is switched off: {0} = number of new files.</comment>
+  </data>
+  <data name="Export_Result_Remaining_Title_Format" xml:space="preserve">
+    <value>{0} file đã được làm sạch, {1} file còn phát hiện</value>
+    <comment>Title of the result when values were left: {0} = new files, {1} = files with values left.</comment>
+  </data>
+  <data name="Export_Result_Cancelled_Title_Format" xml:space="preserve">
+    <value>Đã hủy: {0}/{1} file đã được xuất</value>
+    <comment>Title of the result after a cancel: {0} = written files, {1} = all files.</comment>
+  </data>
+  <data name="Export_Result_None_Title_Text" xml:space="preserve">
+    <value>Không có file nào được xuất</value>
+    <comment>Title of the result when no file was written.</comment>
+  </data>
+  <data name="Export_Result_Checked_Format" xml:space="preserve">
+    <value>Đã quét lại {0} file mới: không còn dữ liệu nhạy cảm.</value>
+    <comment>Line of the result: {0} = number of new files that were checked.</comment>
+  </data>
+  <data name="Export_Result_CheckedRemaining_Format" xml:space="preserve">
+    <value>Đã quét lại {0} file mới: {1} file không còn dữ liệu nhạy cảm, {2} file còn phát hiện cần bạn xem.</value>
+    <comment>Line of the result: {0} = checked files, {1} = clean files, {2} = files with values left.</comment>
+  </data>
+  <data name="Export_Result_NotChecked_Text" xml:space="preserve">
+    <value>Bạn đã tắt kiểm chứng nên Veil chưa quét lại file mới.</value>
+    <comment>Line of the result when the check is switched off.</comment>
+  </data>
+  <data name="Export_Result_Failed_Format" xml:space="preserve">
+    <value>{0} file không xuất được.</value>
+    <comment>Line of the result: {0} = number of files that failed.</comment>
+  </data>
+  <data name="Export_Result_Cancelled_Format" xml:space="preserve">
+    <value>{0} file chưa được xuất vì bạn đã hủy.</value>
+    <comment>Line of the result: {0} = number of files that were cancelled.</comment>
+  </data>
+  <data name="Export_Report_Saved_Format" xml:space="preserve">
+    <value>Đã lưu báo cáo: {0}</value>
+    <comment>Message after the report was saved: {0} = file name.</comment>
+  </data>
+  <data name="Export_Report_Failed_Text" xml:space="preserve">
+    <value>Không lưu được báo cáo. Hãy chọn thư mục khác hoặc kiểm tra quyền ghi.</value>
+    <comment>Message when the report could not be saved.</comment>
+  </data>
+  <data name="Export_Open_Failed_Text" xml:space="preserve">
+    <value>Không mở được. Hãy mở file hoặc thư mục bằng Explorer.</value>
+    <comment>Message when a file or folder could not be opened.</comment>
+  </data>
+  <data name="CleanFiles_Recent_Today_Format" xml:space="preserve">
+    <value>Làm sạch hôm nay, {0:HH:mm}</value>
+    <comment>Time of a recent file: {0} = time of the day.</comment>
+  </data>
+  <data name="CleanFiles_Recent_Yesterday_Format" xml:space="preserve">
+    <value>Làm sạch hôm qua, {0:HH:mm}</value>
+    <comment>Time of a recent file: {0} = time of the day.</comment>
+  </data>
+  <data name="CleanFiles_Recent_Date_Format" xml:space="preserve">
+    <value>Làm sạch ngày {0:dd/MM/yyyy}</value>
+    <comment>Time of a recent file: {0} = date.</comment>
   </data>
 </root>

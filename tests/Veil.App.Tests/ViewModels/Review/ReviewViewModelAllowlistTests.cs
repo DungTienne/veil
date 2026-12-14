@@ -65,7 +65,7 @@ public sealed class ReviewViewModelAllowlistTests : IDisposable
         Assert.Equal(ValueGroupState.Allowlisted, phone.State);
         Assert.False(phone.Occurrences[0].IsEnabled);
         Assert.False(phone.HasOverride);
-        ExportRequest request = review.BuildExportRequest(ExportOptions.FromSettings(Veil.Core.Profiles.AppSettings.Default, 1));
+        ExportRequest request = review.BuildExportRequest(ExportOptions.FromSettings(Veil.Core.Profiles.AppSettings.Default, 1), [], []);
         Assert.DoesNotContain(request.Items.SelectMany(item => item.Approved), finding => finding.Value.Contains("0912", StringComparison.Ordinal));
         Assert.Single(request.Job.Profile.Allowlist);
     }

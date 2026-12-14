@@ -1,4 +1,5 @@
 using Veil.App.Resources;
+using Veil.Core.Detection;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
 
@@ -15,17 +16,21 @@ public sealed partial class ReviewViewModel
     private int _previewVersion;
 
     /// <summary>
-    /// Builds what the export (#17) needs: the scan (with the profile as it is now, allowlist included), every file with the
-    /// places that will be replaced, in export order, and the method chosen for single values. A place is replaced when its value
-    /// is not on the allowlist and the user left it selected.
+    /// Builds what the export (#17) needs: the scan (with the profile as it is now, allowlist included, and the warnings about
+    /// rules that were skipped or ran out of time), every file with the places that will be replaced, in export order, and the
+    /// method chosen for single values. A place is replaced when its value is not on the allowlist and the user left it selected.
     /// </summary>
     /// <param name="options">How the new files are named, written, cleaned and checked.</param>
+    /// <param name="invalidRules">The enabled rules that were skipped in the scan; the report lists them as warnings.</param>
+    /// <param name="timedOutRuleIds">The ids of the rules that ran out of time in the scan; the report lists them as warnings.</param>
     /// <returns>The request for <c>ApplyService.ExportAsync</c>.</returns>
-    public ExportRequest BuildExportRequest(ExportOptions options)
+    public ExportRequest BuildExportRequest(ExportOptions options, IReadOnlyList<InvalidRule> invalidRules, IReadOnlyList<string> timedOutRuleIds)
     {
         ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(invalidRules);
+        ArgumentNullException.ThrowIfNull(timedOutRuleIds);
 
-        var job = new ScanJob(_profile, _session.Files, [], [], TimeSpan.Zero);
+        var job = new ScanJob(_profile, _session.Files, [.. invalidRules], [.. timedOutRuleIds], TimeSpan.Zero);
         Dictionary<ValueGroupKey, RedactionOptions> overrides = SnapshotOverrides();
         return new ExportRequest(job, BuildApprovedItems(), options, overrides.Count > 0 ? overrides : null);
     }

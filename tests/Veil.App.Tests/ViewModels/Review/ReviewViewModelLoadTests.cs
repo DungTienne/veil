@@ -179,13 +179,29 @@ public sealed class ReviewViewModelLoadTests : IDisposable
     }
 
     [Fact]
-    public async Task ExportUnavailable_ContinueIsDisabledWithATooltipAsync()
+    public async Task Continue_ReviewWithFiles_IsAvailableAndRaisesExportRequestedAsync()
     {
         ReviewViewModel review = await LoadAsync();
+        int raised = 0;
+        review.ExportRequested += (_, _) => raised++;
+
+        Assert.True(review.IsExportAvailable);
+        Assert.True(review.ContinueCommand.CanExecute(null));
+        Assert.Equal(string.Empty, review.ContinueToolTip);
+
+        review.ContinueCommand.Execute(null);
+
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
+    public async Task Continue_ReviewWithoutFiles_IsDisabledWithATooltipAsync()
+    {
+        ReviewViewModel review = await LoadAsync([]);
 
         Assert.False(review.IsExportAvailable);
         Assert.False(review.ContinueCommand.CanExecute(null));
-        Assert.Equal("Màn Xuất sẽ có trong bản sau", review.ContinueToolTip);
+        Assert.Equal("Chưa có file nào để xuất", review.ContinueToolTip);
     }
 
     [Fact]

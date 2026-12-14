@@ -139,7 +139,7 @@ public sealed partial class ReviewFileItemViewModel : ObservableObject
     }
 
     // Only what is lost is listed.
-    private static string BuildXlsLostText(XlsLostContent lost)
+    internal static string BuildXlsLostText(XlsLostContent lost)
     {
         var parts = new List<string>(8);
         AddIfAny(parts, _formulasFormat, lost.Formulas);

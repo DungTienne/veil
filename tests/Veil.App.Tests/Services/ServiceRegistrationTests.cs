@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Veil.App.Services;
+using Veil.App.Tests.ViewModels.CleanFiles;
+using Veil.App.ViewModels.Export;
 using Veil.App.ViewModels.Review;
 using Veil.Core.Documents;
 using Veil.Core.Documents.Docx;
@@ -51,6 +53,7 @@ public sealed class ServiceRegistrationTests : IDisposable
         Assert.NotNull(provider.GetRequiredService<ReportWriter>());
         Assert.NotNull(provider.GetRequiredService<MetadataCleaner>());
         Assert.NotNull(provider.GetRequiredService<ReviewViewModelFactory>());
+        Assert.IsType<ShellService>(provider.GetRequiredService<IShellService>());
         Assert.IsType<ReportText>(provider.GetRequiredService<IReportText>());
         Assert.Same(TimeProvider.System, provider.GetRequiredService<TimeProvider>());
     }
@@ -79,6 +82,19 @@ public sealed class ServiceRegistrationTests : IDisposable
         Assert.Same(provider.GetRequiredService<SettingsStore>(), provider.GetRequiredService<SettingsStore>());
         Assert.Same(provider.GetRequiredService<ReviewViewModelFactory>(), provider.GetRequiredService<ReviewViewModelFactory>());
         Assert.Same(provider.GetRequiredService<IReportText>(), provider.GetRequiredService<IReportText>());
+    }
+
+    [Fact]
+    public void AddVeilCore_ExportFactory_IsResolvedWhenTheHostRegistersThePicker()
+    {
+        var services = new ServiceCollection();
+        services.AddVeilCore(_folder, "Mặc định");
+        services.AddSingleton<IFilePickerService, FakeFilePickerService>();
+        using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+
+        Assert.NotNull(provider.GetRequiredService<ExportViewModelFactory>());
+        Assert.Same(provider.GetRequiredService<ExportViewModelFactory>(), provider.GetRequiredService<ExportViewModelFactory>());
+        Assert.Same(provider.GetRequiredService<IShellService>(), provider.GetRequiredService<IShellService>());
     }
 
     [Fact]

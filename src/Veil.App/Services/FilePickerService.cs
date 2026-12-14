@@ -12,6 +12,9 @@ public sealed class FilePickerService : IFilePickerService
     // The same extensions the document handlers read; plain text is not offered.
     private static readonly string[] _supportedPatterns = ["*.docx", "*.xlsx", "*.xls"];
 
+    private const string ReportExtension = "xlsx";
+    private const string ReportPattern = "*.xlsx";
+
     /// <inheritdoc />
     public async Task<IReadOnlyList<string>> PickFilesAsync(CancellationToken ct = default)
     {
@@ -33,8 +36,12 @@ public sealed class FilePickerService : IFilePickerService
     }
 
     /// <inheritdoc />
-    public async Task<string?> PickFolderAsync(CancellationToken ct = default)
+    public Task<string?> PickFolderAsync(CancellationToken ct = default) => PickFolderAsync(Strings.FilePicker_Folder_Title, ct);
+
+    /// <inheritdoc />
+    public async Task<string?> PickFolderAsync(string title, CancellationToken ct = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ct.ThrowIfCancellationRequested();
         if (GetStorageProvider() is not { CanPickFolder: true } storage)
         {
@@ -43,12 +50,47 @@ public sealed class FilePickerService : IFilePickerService
 
         var options = new FolderPickerOpenOptions
         {
-            Title = Strings.FilePicker_Folder_Title,
+            Title = title,
             AllowMultiple = false,
         };
 
         IReadOnlyList<IStorageFolder> folders = await storage.OpenFolderPickerAsync(options);
         return ToLocalPaths(folders) is [var path] ? path : null;
+    }
+
+    /// <inheritdoc />
+    public async Task<string?> PickSaveFileAsync(string suggestedName, string? initialFolder, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(suggestedName);
+        ct.ThrowIfCancellationRequested();
+        if (GetStorageProvider() is not { CanSave: true } storage)
+        {
+            return null;
+        }
+
+        var options = new FilePickerSaveOptions
+        {
+            Title = Strings.FilePicker_Report_Title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = ReportExtension,
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType(Strings.FilePicker_Report_Filter_Name) { Patterns = [ReportPattern] }],
+        };
+
+        if (!string.IsNullOrWhiteSpace(initialFolder) && Directory.Exists(initialFolder))
+        {
+            using IStorageFolder? start = await storage.TryGetFolderFromPathAsync(initialFolder);
+            options.SuggestedStartLocation = start;
+        }
+
+        using IStorageFile? file = await storage.SaveFilePickerAsync(options);
+        if (file?.TryGetLocalPath() is not { Length: > 0 } path)
+        {
+            return null;
+        }
+
+        // The system adds the default extension when the user typed none; this keeps the promise for pickers that do not.
+        return Path.HasExtension(path) ? path : path + "." + ReportExtension;
     }
 
     // Items without a local path (for example a cloud placeholder) cannot be read by Core, so they are dropped.

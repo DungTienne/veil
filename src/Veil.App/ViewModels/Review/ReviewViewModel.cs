@@ -129,6 +129,9 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     /// <summary>Occurs when the user leaves the review (the decisions are kept in this object).</summary>
     public event EventHandler? BackRequested;
 
+    /// <summary>Occurs when the user continues to the export; the page takes <see cref="BuildExportRequest"/> and shows the export.</summary>
+    public event EventHandler? ExportRequested;
+
     /// <summary>Occurs after the allowlist of the profile was changed and saved (by "always skip" or by undoing it), with the new profile.</summary>
     public event EventHandler<Profile>? ProfileChanged;
 
@@ -140,6 +143,7 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
 
     /// <summary>Gets a value indicating whether the table is being built (the first time, or again after files were added or removed).</summary>
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ContinueCommand))]
     public partial bool IsLoading { get; private set; }
 
     /// <summary>Gets a value indicating whether the scanned files have no finding at all.</summary>
@@ -221,13 +225,13 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial bool AreValuesHidden { get; private set; }
 
-    /// <summary>Gets a value indicating whether the export can start; false until the export screen exists.</summary>
+    /// <summary>Gets a value indicating whether the export can start: the review holds at least one file.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ContinueCommand))]
     [NotifyPropertyChangedFor(nameof(ContinueToolTip))]
     public partial bool IsExportAvailable { get; private set; }
 
-    /// <summary>Gets the tooltip of the disabled "continue" button.</summary>
+    /// <summary>Gets the tooltip of the "continue" button: empty while it can be used, the reason when there is no file.</summary>
     public string ContinueToolTip => IsExportAvailable ? string.Empty : Strings.Review_Continue_Unavailable_Tooltip;
 
     /// <summary>Gets the text of the notice bar (allowlist added, or an error); null when there is none.</summary>
@@ -370,11 +374,11 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void Back() => BackRequested?.Invoke(this, EventArgs.Empty);
 
-    // The export screen (#17) takes over this button; until then it is shown and disabled.
-    [RelayCommand(CanExecute = nameof(IsExportAvailable))]
-    private static void Continue()
-    {
-    }
+    // Not while the table is built again: a decision made then could be lost and the request would be incomplete.
+    [RelayCommand(CanExecute = nameof(CanContinue))]
+    private void Continue() => ExportRequested?.Invoke(this, EventArgs.Empty);
+
+    private bool CanContinue() => IsExportAvailable && !IsLoading;
 
     [RelayCommand]
     private void ToggleHideValues()
@@ -580,6 +584,7 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
         }
 
         HasGroups = _allGroups.Length > 0;
+        IsExportAvailable = _session.Files.Count > 0;
         SubtitleText = string.Format(
             CultureInfo.CurrentCulture,
             _subtitleFormat,

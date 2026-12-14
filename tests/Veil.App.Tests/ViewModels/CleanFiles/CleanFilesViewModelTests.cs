@@ -276,6 +276,7 @@ public sealed class CleanFilesViewModelTests : IDisposable
             _harness.Dialogs,
             _harness.Navigation,
             _harness.ReviewFactory,
+            _harness.ExportFactory,
             _harness.Clock,
             NullLogger<CleanFilesViewModel>.Instance,
             context);

@@ -1,4 +1,5 @@
 using Veil.App.ViewModels.Review;
+using Veil.Core.Detection;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
 using Veil.Core.Profiles;
@@ -182,7 +183,7 @@ public sealed class ReviewViewModelFilesTests : IDisposable
     {
         ReviewViewModel review = await LoadAsync();
 
-        ExportRequest request = review.BuildExportRequest(Options());
+        ExportRequest request = review.BuildExportRequest(Options(), [], []);
 
         Assert.Equal(["a.xlsx", "b.docx"], request.Items.Select(item => Path.GetFileName(item.File.Path)));
         Assert.Equal([8, 3], request.Items.Select(item => item.Approved.Count));
@@ -193,6 +194,18 @@ public sealed class ReviewViewModelFilesTests : IDisposable
     }
 
     [Fact]
+    public async Task BuildExportRequest_KeepsTheWarningsAboutRulesOfTheScanAsync()
+    {
+        ReviewViewModel review = await LoadAsync();
+        InvalidRule[] invalid = [new InvalidRule("custom.7", CustomRuleError.InvalidRegex)];
+
+        ExportRequest request = review.BuildExportRequest(Options(), invalid, ["custom.9"]);
+
+        Assert.Equal(invalid, request.Job.InvalidRules);
+        Assert.Equal(["custom.9"], request.Job.TimedOutRuleIds);
+    }
+
+    [Fact]
     public async Task BuildExportRequest_LeavesSkippedValuesAndLeftPlacesOutAsync()
     {
         ReviewViewModel review = await LoadAsync();
@@ -200,7 +213,7 @@ public sealed class ReviewViewModelFilesTests : IDisposable
         review.SelectedGroup = review.FilteredGroups[0];
         review.SelectedGroup.Occurrences[3].IsChecked = false;
 
-        ExportRequest request = review.BuildExportRequest(Options());
+        ExportRequest request = review.BuildExportRequest(Options(), [], []);
 
         Assert.Equal([7, 2], request.Items.Select(item => item.Approved.Count));
         Assert.DoesNotContain(request.Items.SelectMany(item => item.Approved), finding => finding.Value == "001095012345");
@@ -214,7 +227,7 @@ public sealed class ReviewViewModelFilesTests : IDisposable
         ReviewViewModel review = await LoadAsync();
         review.FilteredGroups[0].OverrideChoice = OverrideChoice.For(RedactionMethod.Label);
 
-        ExportRequest request = review.BuildExportRequest(Options());
+        ExportRequest request = review.BuildExportRequest(Options(), [], []);
         IReadOnlyDictionary<ValueGroupKey, string> preview = ReviewPreview.Compute(request.Job.Profile, request.Items, request.Overrides);
 
         Assert.Equal(6, preview.Count);

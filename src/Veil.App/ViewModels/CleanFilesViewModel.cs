@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Veil.App.Resources;
 using Veil.App.Services;
+using Veil.App.ViewModels.Export;
 using Veil.App.ViewModels.Review;
 using Veil.Core.Detection;
 using Veil.Core.Model;
@@ -53,6 +54,8 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private readonly IDialogService _dialogs;
     private readonly INavigationService _navigation;
     private readonly ReviewViewModelFactory _reviewFactory;
+    private readonly ExportViewModelFactory _exportFactory;
+    private readonly TimeProvider _timeProvider;
     private readonly ILogger<CleanFilesViewModel> _logger;
     private readonly SynchronizationContext? _uiContext;
     private readonly ScanEstimate _estimate;
@@ -67,7 +70,8 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private readonly SemaphoreSlim _addGate = new(1, 1);
     private readonly SemaphoreSlim _profileGate = new(1, 1);
 
-    private readonly HashSet<string> _invalidRuleIds = new(StringComparer.Ordinal);
+    // The full rules, not only the ids: the report of the export lists them as warnings.
+    private readonly Dictionary<string, InvalidRule> _invalidRules = new(StringComparer.Ordinal);
     private readonly HashSet<string> _timedOutRuleIds = new(StringComparer.Ordinal);
 
     private Profile _profile;
@@ -78,6 +82,10 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private Task _profileChange = Task.CompletedTask;
     private bool _suppressProfileChange;
     private bool _reviewHintDismissed;
+    private Task _exportOpening = Task.CompletedTask;
+    private Task _exportFinishing = Task.CompletedTask;
+    private Task _recentLoad = Task.CompletedTask;
+    private int _recentVersion;
 
     // The scan loop. All of this belongs to the UI thread; _stopRequested is also read by the loop after an await.
     private bool _loopRunning;
@@ -94,6 +102,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     /// <param name="dialogs">Asks the user to confirm a rescan.</param>
     /// <param name="navigation">Opens other pages.</param>
     /// <param name="reviewFactory">Creates the review of the scanned files.</param>
+    /// <param name="exportFactory">Creates the export screen of the reviewed files.</param>
     /// <param name="timeProvider">The clock of the time estimate.</param>
     /// <param name="logger">Receives counts and codes only.</param>
     public CleanFilesViewModel(
@@ -104,9 +113,10 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         IDialogService dialogs,
         INavigationService navigation,
         ReviewViewModelFactory reviewFactory,
+        ExportViewModelFactory exportFactory,
         TimeProvider timeProvider,
         ILogger<CleanFilesViewModel> logger)
-        : this(runner, profileStore, settingsStore, filePicker, dialogs, navigation, reviewFactory, timeProvider, logger, SynchronizationContext.Current)
+        : this(runner, profileStore, settingsStore, filePicker, dialogs, navigation, reviewFactory, exportFactory, timeProvider, logger, SynchronizationContext.Current)
     {
     }
 
@@ -118,6 +128,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     /// <param name="dialogs">Asks the user to confirm a rescan.</param>
     /// <param name="navigation">Opens other pages.</param>
     /// <param name="reviewFactory">Creates the review of the scanned files.</param>
+    /// <param name="exportFactory">Creates the export screen of the reviewed files.</param>
     /// <param name="timeProvider">The clock of the time estimate.</param>
     /// <param name="logger">Receives counts and codes only.</param>
     /// <param name="uiContext">Where progress reports are posted; null applies them on the reporting thread.</param>
@@ -129,6 +140,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         IDialogService dialogs,
         INavigationService navigation,
         ReviewViewModelFactory reviewFactory,
+        ExportViewModelFactory exportFactory,
         TimeProvider timeProvider,
         ILogger<CleanFilesViewModel> logger,
         SynchronizationContext? uiContext)
@@ -140,6 +152,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(reviewFactory);
+        ArgumentNullException.ThrowIfNull(exportFactory);
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(logger);
 
@@ -150,6 +163,8 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         _dialogs = dialogs;
         _navigation = navigation;
         _reviewFactory = reviewFactory;
+        _exportFactory = exportFactory;
+        _timeProvider = timeProvider;
         _logger = logger;
         _uiContext = uiContext;
         _estimate = new ScanEstimate(timeProvider);
@@ -336,8 +351,36 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial bool IsReviewing { get; private set; }
 
+    /// <summary>
+    /// Gets the export screen of the reviewed files; null until the user continues from the review, and again after the user
+    /// went back to the review or finished. The page shows it before the review and the list of files.
+    /// </summary>
+    [ObservableProperty]
+    public partial ExportViewModel? ActiveExport { get; private set; }
+
+    /// <summary>Gets a value indicating whether the page shows the export screen.</summary>
+    [ObservableProperty]
+    public partial bool IsExporting { get; private set; }
+
+    /// <summary>Gets the files cleaned recently that still exist, newest first; shown on the empty page.</summary>
+    public ObservableCollection<RecentFileViewModel> RecentFiles { get; } = [];
+
+    /// <summary>Gets a value indicating whether <see cref="RecentFiles"/> has entries.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ClearRecentCommand))]
+    public partial bool HasRecentFiles { get; private set; }
+
     /// <summary>Gets a task that completes when the scan loop is idle (everything queued has been scanned).</summary>
     internal Task WhenScanFinishedAsync() => _loopTask;
+
+    /// <summary>Gets a task that completes when the latest reading of the recent files is done.</summary>
+    internal Task WhenRecentLoadedAsync() => _recentLoad;
+
+    /// <summary>Gets a task that completes when the export screen was opened (the settings are read first).</summary>
+    internal Task WhenExportOpenedAsync() => _exportOpening;
+
+    /// <summary>Gets a task that completes when the page is cleared after the export.</summary>
+    internal Task WhenExportFinishedAsync() => _exportFinishing;
 
     /// <summary>Gets a task that completes when the latest change of profile (prompt, reload, rescan start) is done.</summary>
     internal Task WhenProfileChangedAsync() => _profileChange;
@@ -540,7 +583,9 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private static bool CanRemoveItem(FileItemViewModel? item) => item is { CanRemove: true };
 
     [RelayCommand(CanExecute = nameof(CanClearList))]
-    private void ClearList()
+    private void ClearList() => ClearListCore();
+
+    private void ClearListCore()
     {
         foreach (FileItemViewModel file in Files)
         {
@@ -551,6 +596,85 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         ResetPageNotes();
         DiscardReview();
         RefreshSummary();
+    }
+
+    // Adds a file of the "recent" list again and scans it at once, the same way as a file the user picked.
+    [RelayCommand]
+    private async Task ReAddRecentAsync(RecentFileViewModel? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        // The file can be gone since the list was made: then it just leaves the list.
+        if (!await Task.Run(() => File.Exists(item.Path)))
+        {
+            RecentFiles.Remove(item);
+            HasRecentFiles = RecentFiles.Count > 0;
+            return;
+        }
+
+        await AddPathsAsync([item.Path]);
+    }
+
+    [RelayCommand(CanExecute = nameof(HasRecentFiles))]
+    private async Task ClearRecentAsync()
+    {
+        try
+        {
+            await _settingsStore.UpdateAsync(settings => settings.ClearRecentFiles(), _pageCancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception exception)
+        {
+            LogRecentFailed(exception);
+        }
+
+        // A reading that is still running must not bring the old list back.
+        _recentVersion++;
+        RecentFiles.Clear();
+        HasRecentFiles = false;
+    }
+
+    // Reads the recent files again and shows the ones that still exist (a missing file is hidden, not forgotten: a drive may be back later).
+    private void StartRecentReload(AppSettings? loaded = null) => _recentLoad = ReloadRecentAsync(loaded);
+
+    private async Task ReloadRecentAsync(AppSettings? loaded)
+    {
+        int version = ++_recentVersion;
+        try
+        {
+            AppSettings settings = loaded ?? await _settingsStore.LoadAsync(_pageCancellation.Token);
+            RecentFile[] entries = [.. settings.RecentFiles];
+
+            // File.Exists can wait for a slow drive: the check stays off the UI thread.
+            RecentFile[] existing = await Task.Run(() => entries.Where(entry => File.Exists(entry.Path)).ToArray(), _pageCancellation.Token);
+            if (version != _recentVersion)
+            {
+                return;
+            }
+
+            DateTimeOffset now = _timeProvider.GetLocalNow();
+            RecentFiles.Clear();
+            foreach (RecentFile entry in existing)
+            {
+                RecentFiles.Add(new RecentFileViewModel(entry.Path, entry.CleanedAt, now, _timeProvider.LocalTimeZone, ReAddRecentCommand));
+            }
+
+            HasRecentFiles = RecentFiles.Count > 0;
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was disposed.
+        }
+        catch (Exception exception)
+        {
+            LogRecentFailed(exception);
+        }
     }
 
     [RelayCommand]
@@ -579,6 +703,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         {
             ReviewViewModel review = _reviewFactory.Create(_profile, scanned);
             review.BackRequested += OnReviewBackRequested;
+            review.ExportRequested += OnReviewExportRequested;
             review.ProfileChanged += OnReviewProfileChanged;
             ActiveReview = review;
 
@@ -595,6 +720,8 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
     private void OnReviewBackRequested(object? sender, EventArgs e) => IsReviewing = false;
 
+    private void OnReviewExportRequested(object? sender, EventArgs e) => _exportOpening = OpenExportAsync();
+
     // The allowlist was saved by the review; the page keeps using the same profile without asking to scan again.
     private void OnReviewProfileChanged(object? sender, Profile profile)
     {
@@ -602,12 +729,88 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(ScanProfile));
     }
 
+    // The settings are read again so that what the user changed on the settings page since the page started is used.
+    private async Task OpenExportAsync()
+    {
+        if (ActiveReview is not { } review || ActiveExport is not null)
+        {
+            return;
+        }
+
+        try
+        {
+            AppSettings settings = await _settingsStore.LoadAsync(_pageCancellation.Token);
+            if (!ReferenceEquals(ActiveReview, review) || ActiveExport is not null)
+            {
+                return;
+            }
+
+            _settings = settings;
+            ExportOptions options = ExportOptions.FromSettings(settings, Environment.ProcessorCount);
+            ExportRequest request = review.BuildExportRequest(options, [.. _invalidRules.Values], [.. _timedOutRuleIds]);
+
+            // Files that are still scanning or waiting, and files that were scanned after the review was opened, are not exported.
+            int excluded = Files.Count(file => file.State is FileScanState.Queued or FileScanState.Scanning) + review.PendingFileCount;
+            ExportViewModel export = _exportFactory.Create(request, settings, excluded);
+            export.BackRequested += OnExportBackRequested;
+            export.Finished += OnExportFinished;
+            ActiveExport = export;
+            IsExporting = true;
+            LogExportOpened(request.Items.Count, excluded);
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was disposed.
+        }
+        catch (Exception exception)
+        {
+            LogExportOpenFailed(exception);
+        }
+    }
+
+    // Back to the review, which still holds every decision of the user.
+    private void OnExportBackRequested(object? sender, EventArgs e) => DiscardExport();
+
+    private void OnExportFinished(object? sender, EventArgs e) => _exportFinishing = FinishExportAsync();
+
+    // "Clean other files": the page goes back to the empty state, without asking.
+    private async Task FinishExportAsync()
+    {
+        try
+        {
+            // A scan that is still running is of no use any more: the list is cleared.
+            await StopLoopAsync();
+            DiscardExport();
+            ClearListCore();
+            await _recentLoad;
+        }
+        catch (Exception exception)
+        {
+            LogExportFinishFailed(exception);
+        }
+    }
+
+    private void DiscardExport()
+    {
+        if (ActiveExport is { } export)
+        {
+            export.BackRequested -= OnExportBackRequested;
+            export.Finished -= OnExportFinished;
+            export.Dispose();
+            ActiveExport = null;
+        }
+
+        IsExporting = false;
+    }
+
     // The results of the review belong to one scan with one profile: when the files are scanned again it is dropped.
     private void DiscardReview()
     {
+        DiscardExport();
         if (ActiveReview is { } review)
         {
             review.BackRequested -= OnReviewBackRequested;
+            review.ExportRequested -= OnReviewExportRequested;
             review.ProfileChanged -= OnReviewProfileChanged;
             review.Dispose();
             ActiveReview = null;
@@ -645,6 +848,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         }
 
         _parallelFiles = _settings.EffectiveParallelFiles(Environment.ProcessorCount);
+        StartRecentReload(_settings);
         profile ??= DefaultProfile.Create(Strings.Profile_Default_Name);
         ApplyProfile(profile);
 
@@ -767,7 +971,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     {
         _profile = profile;
         _ruleNames = profile.Rules.ToDictionary(rule => rule.Id, rule => rule.Name);
-        _invalidRuleIds.Clear();
+        _invalidRules.Clear();
         _timedOutRuleIds.Clear();
         RuleWarning = null;
 
@@ -946,7 +1150,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     {
         foreach (InvalidRule rule in job.InvalidRules)
         {
-            _invalidRuleIds.Add(rule.RuleId);
+            _invalidRules.TryAdd(rule.RuleId, rule);
         }
 
         foreach (string id in job.TimedOutRuleIds)
@@ -960,9 +1164,9 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private string? BuildRuleWarning()
     {
         List<string> parts = [];
-        if (_invalidRuleIds.Count > 0)
+        if (_invalidRules.Count > 0)
         {
-            parts.Add(string.Format(CultureInfo.CurrentCulture, _invalidRulesFormat, JoinRuleNames(_invalidRuleIds)));
+            parts.Add(string.Format(CultureInfo.CurrentCulture, _invalidRulesFormat, JoinRuleNames(_invalidRules.Keys)));
         }
 
         if (_timedOutRuleIds.Count > 0)
@@ -981,7 +1185,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private void ResetPageNotes()
     {
         Notice = null;
-        _invalidRuleIds.Clear();
+        _invalidRules.Clear();
         _timedOutRuleIds.Clear();
         RuleWarning = null;
         _reviewHintDismissed = false;
@@ -1076,6 +1280,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         bool finished = !empty && !IsScanning && done == total;
         double fraction = ScanEstimate.Fraction(done, total, inProgress);
 
+        bool becameEmpty = empty && !IsEmpty;
         IsEmpty = empty;
         IsFinished = finished;
         CanContinueScan = !IsScanning && cancelled > 0;
@@ -1095,6 +1300,12 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         HasReviewHint = IsScanning && scanned > 0 && !_reviewHintDismissed;
         CanReview = scanned > 0;
         ActiveReview?.UpdateScannedFiles(ScannedResults);
+
+        // The empty page shows the recent files; after a clear or a finished export they may have changed.
+        if (becameEmpty)
+        {
+            StartRecentReload();
+        }
     }
 
     private string BuildStatusText(bool empty, bool finished, int scanning, int cancelled)
@@ -1174,6 +1385,18 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     [LoggerMessage(Level = LogLevel.Error, Message = "Changing the profile failed")]
     private partial void LogProfileChangeFailed(Exception exception);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Export screen opened: {Files} files, {Excluded} files left out")]
+    private partial void LogExportOpened(int files, int excluded);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Opening the export screen failed")]
+    private partial void LogExportOpenFailed(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Clearing the page after the export failed")]
+    private partial void LogExportFinishFailed(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Reading or clearing the recent files failed")]
+    private partial void LogRecentFailed(Exception exception);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "A scan round failed")]
     private partial void LogRoundFailed(Exception exception);
 
@@ -1186,6 +1409,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         _stopRequested = true;
         _pageCancellation.Cancel();
         _pause.Resume();
+        ActiveExport?.Dispose();
         ActiveReview?.Dispose();
     }
 }

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Veil.App.ViewModels.Export;
 using Veil.App.ViewModels.Review;
 using Veil.Core.Documents;
 using Veil.Core.Documents.Docx;
@@ -19,7 +20,7 @@ internal static class ServiceCollectionExtensions
     private const string SettingsFileName = "settings.json";
     private const string ProfilesFolderName = "profiles";
 
-    /// <summary>Registers the document handlers, the pipeline, the stores and the report writer as singletons.</summary>
+    /// <summary>Registers the document handlers, the pipeline, the stores, the report writer and the factories of the review and export screens as singletons.</summary>
     /// <param name="services">The collection to add to.</param>
     /// <param name="dataFolder">The folder of the user data (<c>%APPDATA%\Veil</c>): <c>settings.json</c> and the <c>profiles</c> folder go inside.</param>
     /// <param name="defaultProfileName">The name of the default profile (a UI string).</param>
@@ -67,6 +68,20 @@ internal static class ServiceCollectionExtensions
 
         services.AddSingleton(_ => new ReportWriter());
         services.AddSingleton<IReportText, ReportText>();
+
+        // Opens files and folders. The pickers and the dialogs are registered by the host because they need the main window.
+        services.AddSingleton<IShellService>(provider => new ShellService(provider.GetService<ILogger<ShellService>>()));
+
+        // Makes the export screen of a batch. A factory, so the host decides which picker the screen gets.
+        services.AddSingleton(provider => new ExportViewModelFactory(
+            provider.GetRequiredService<ApplyService>(),
+            provider.GetRequiredService<SettingsStore>(),
+            provider.GetRequiredService<IFilePickerService>(),
+            provider.GetRequiredService<IShellService>(),
+            provider.GetRequiredService<ReportWriter>(),
+            provider.GetRequiredService<IReportText>(),
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetService<ILogger<ExportViewModel>>()));
         return services;
     }
 }

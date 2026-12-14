@@ -12,4 +12,17 @@ public interface IFilePickerService
     /// <param name="ct">Cancels the wait before the picker opens. An open picker cannot be closed from code.</param>
     /// <returns>The full local path of the picked folder; null when the user cancels or the picker is not available.</returns>
     Task<string?> PickFolderAsync(CancellationToken ct = default);
+
+    /// <summary>Opens the folder picker with a title of the caller.</summary>
+    /// <param name="title">The title of the picker.</param>
+    /// <param name="ct">Cancels the wait before the picker opens. An open picker cannot be closed from code.</param>
+    /// <returns>The full local path of the picked folder; null when the user cancels or the picker is not available.</returns>
+    Task<string?> PickFolderAsync(string title, CancellationToken ct = default);
+
+    /// <summary>Opens the "save as" picker for the report (an .xlsx file).</summary>
+    /// <param name="suggestedName">The file name offered to the user.</param>
+    /// <param name="initialFolder">The folder the picker starts in; null or a folder that does not exist leaves it to the system.</param>
+    /// <param name="ct">Cancels the wait before the picker opens. An open picker cannot be closed from code.</param>
+    /// <returns>The full local path the user chose (with the .xlsx extension); null when the user cancels or the picker is not available.</returns>
+    Task<string?> PickSaveFileAsync(string suggestedName, string? initialFolder, CancellationToken ct = default);
 }

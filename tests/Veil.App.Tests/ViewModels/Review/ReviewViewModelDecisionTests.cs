@@ -321,7 +321,7 @@ public sealed class ReviewViewModelDecisionTests : IDisposable
         Assert.Equal(RedactionMethod.MaskAll, email.EffectiveMethod);
         Assert.Equal("**@*******.***", email.PreviewText);
 
-        Veil.Core.Pipeline.ExportRequest request = review.BuildExportRequest(Options());
+        Veil.Core.Pipeline.ExportRequest request = review.BuildExportRequest(Options(), [], []);
         KeyValuePair<Veil.Core.Pipeline.ValueGroupKey, RedactionOptions> entry = Assert.Single(request.Overrides!);
         Assert.Equal(FindingKind.Email, entry.Key.Kind);
         Assert.Equal(RedactionMethod.MaskAll, entry.Value.Method);
@@ -331,7 +331,7 @@ public sealed class ReviewViewModelDecisionTests : IDisposable
 
         Assert.False(email.HasOverride);
         Assert.Equal("[EMAIL_001]", email.PreviewText);
-        Assert.Null(review.BuildExportRequest(Options()).Overrides);
+        Assert.Null(review.BuildExportRequest(Options(), [], []).Overrides);
     }
 
     [Fact]
