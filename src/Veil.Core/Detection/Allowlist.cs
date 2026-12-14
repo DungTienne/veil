@@ -49,6 +49,29 @@ public sealed class Allowlist
         };
     }
 
+    /// <summary>
+    /// Checks whether a raw value is already on the allowlist without knowing what it is: a number-like value matches
+    /// by its digits (<c>+84 912 345 678</c> equals <c>0912345678</c>), any value matches as case-insensitive text.
+    /// </summary>
+    /// <param name="value">The value as typed by the user.</param>
+    /// <returns><see langword="true"/> when the value, in any normalization, is already allowed. Blank values give false.</returns>
+    public bool ContainsValue(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        string trimmed = value.Trim();
+        if (trimmed.Length == 0)
+        {
+            return false;
+        }
+
+        if (_texts.Contains(trimmed))
+        {
+            return true;
+        }
+
+        return _numbers.Count > 0 && LooksLikeNumber(trimmed) && _numbers.Contains(ValueKey.NormalizeNumber(trimmed));
+    }
+
     private static bool LooksLikeNumber(string value)
     {
         bool hasDigit = false;

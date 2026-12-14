@@ -144,4 +144,48 @@ public sealed class AllowlistTests
     {
         Assert.Throws<ArgumentNullException>(() => new Allowlist(null!));
     }
+
+    [Theory]
+    [InlineData("1900 6868")]
+    [InlineData("19006868")]
+    [InlineData("1900.6868")]
+    [InlineData(" 1900-6868 ")]
+    public void ContainsValue_HotlineInAnyFormat_ReturnsTrue(string value)
+    {
+        Assert.True(Create("1900 6868").ContainsValue(value));
+    }
+
+    [Theory]
+    [InlineData("0912345678")]
+    [InlineData("+84 912 345 678")]
+    [InlineData("84912345678")]
+    [InlineData("912345678")]
+    public void ContainsValue_MobileWithCountryCode_MatchesLocalFormat(string value)
+    {
+        Assert.True(Create("+84912345678").ContainsValue(value));
+    }
+
+    [Theory]
+    [InlineData("HELLO@Example.com")]
+    [InlineData("  hello@example.com ")]
+    public void ContainsValue_TextIgnoresCase_ReturnsTrue(string value)
+    {
+        Assert.True(Create("hello@example.com").ContainsValue(value));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("0987654321")]
+    [InlineData("other@example.com")]
+    public void ContainsValue_ValueNotListedOrBlank_ReturnsFalse(string value)
+    {
+        Assert.False(Create("0912345678", "hello@example.com").ContainsValue(value));
+    }
+
+    [Fact]
+    public void ContainsValue_EmptyAllowlist_ReturnsFalse()
+    {
+        Assert.False(Create().ContainsValue("0912345678"));
+    }
 }
