@@ -275,6 +275,10 @@
   <Style Selector="StackPanel.status.err">
     <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilCriticalBrush}" />
   </Style>
+  <!-- "neutral": a state that is neither good nor bad (waiting, cancelled); secondary text colour. -->
+  <Style Selector="StackPanel.status.neutral">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilText2Brush}" />
+  </Style>
   <Style Selector="StackPanel.status.info">
     <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilInfoBrush}" />
   </Style>

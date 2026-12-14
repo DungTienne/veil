@@ -904,6 +904,9 @@
     <value>Tổng</value>
     <comment>Total row of the findings card.</comment>
   </data>
+  <data name="CleanFiles_Detected_Email_Name" xml:space="preserve">
+    <value>Email</value>
+  </data>
   <data name="CleanFiles_Detected_Id_Name" xml:space="preserve">
     <value>CCCD/CMND</value>
     <comment>Findings card: citizen and legacy identity numbers counted together.</comment>

@@ -67,7 +67,7 @@ public sealed class ProfileSummaryFormatterTests
     {
         ProfileCardInfo card = ProfileSummaryFormatter.Describe(DefaultProfile.Create("Mặc định"));
 
-        Assert.Equal(["SĐT", "email", "CCCD/CMND"], card.Kinds.Select(line => line.Kind.Text));
+        Assert.Equal(["SĐT", "Email", "CCCD/CMND"], card.Kinds.Select(line => line.Kind.Text));
         Assert.Equal(["Mã giả", "Mã giả", "Che toàn bộ"], card.Kinds.Select(line => line.MethodText));
         Assert.Equal([FindingKind.Phone, FindingKind.Email, FindingKind.CitizenId], card.Kinds.Select(line => line.Kind.Kind));
         Assert.Equal(0, card.CustomRuleCount);
@@ -95,7 +95,7 @@ public sealed class ProfileSummaryFormatterTests
 
         ProfileCardInfo card = ProfileSummaryFormatter.Describe(new Profile("x", [.. rules], []));
 
-        Assert.Equal(["SĐT", "email", "CCCD"], card.Kinds.Select(line => line.Kind.Text));
+        Assert.Equal(["SĐT", "Email", "CCCD"], card.Kinds.Select(line => line.Kind.Text));
     }
 
     [Fact]

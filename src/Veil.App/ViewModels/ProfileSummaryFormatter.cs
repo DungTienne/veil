@@ -78,7 +78,7 @@ internal static class ProfileSummaryFormatter
                 continue;
             }
 
-            string name = mergeIds && rule.Kind == FindingKind.CitizenId ? Strings.CleanFiles_Detected_Id_Name : KindName(rule.Kind);
+            string name = mergeIds && rule.Kind == FindingKind.CitizenId ? Strings.CleanFiles_Detected_Id_Name : Capitalize(KindName(rule.Kind));
             lines.Add(new ProfileKindLine(new KindChip(rule.Kind, name), Capitalize(MethodName(rule.Redaction.Method))));
         }
 

@@ -571,8 +571,18 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         _parallelFiles = _settings.EffectiveParallelFiles(Environment.ProcessorCount);
         profile ??= DefaultProfile.Create(Strings.Profile_Default_Name);
         ApplyProfile(profile);
-        Profiles = names.Contains(profile.Name, StringComparer.OrdinalIgnoreCase) ? names : [profile.Name, .. names];
-        SelectWithoutChange(profile.Name);
+
+        // Replacing the list makes the drop-downs clear and restore their selection; none of that is a choice by the user.
+        _suppressProfileChange = true;
+        try
+        {
+            Profiles = names.Contains(profile.Name, StringComparer.OrdinalIgnoreCase) ? names : [profile.Name, .. names];
+            SelectedProfileName = profile.Name;
+        }
+        finally
+        {
+            _suppressProfileChange = false;
+        }
     }
 
     private async Task ChangeProfileAsync(string? previous, string name)

@@ -2,15 +2,574 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Veil.App.ViewModels"
              xmlns:res="using:Veil.App.Resources"
+             xmlns:conv="using:Veil.App.Views.Converters"
+             xmlns:controls="using:Veil.App.Views.Controls"
              x:Class="Veil.App.Views.CleanFilesView"
-             x:DataType="vm:CleanFilesViewModel">
-  <!-- Page padding 32 top / 40 sides, as .page in the mockup. -->
-  <StackPanel Margin="40,32,40,48" Spacing="4" HorizontalAlignment="Left">
-    <TextBlock Classes="Title"
-               Text="{x:Static res:Strings.CleanFiles_Title_Text}"
-               AutomationProperties.HeadingLevel="1" />
-    <TextBlock Classes="Body Secondary"
-               Text="{x:Static res:Strings.CleanFiles_Description_Text}"
-               TextWrapping="Wrap" />
-  </StackPanel>
+             x:DataType="vm:CleanFilesViewModel"
+             DragDrop.AllowDrop="True">
+
+  <UserControl.Styles>
+    <!-- While files are dragged over the page the empty-state title is replaced by the "drop to add" text. -->
+    <Style Selector="ContentControl.dropzone TextBlock.drag-text">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ContentControl.dropzone.dragover TextBlock.drag-text">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ContentControl.dropzone.dragover TextBlock.idle-text">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- One text block, so that the accessible name of the review button follows the state too. -->
+    <Style Selector="TextBlock.review-text">
+      <Setter Property="Text" Value="{x:Static res:Strings.CleanFiles_ReviewWhenDone_Button}" />
+    </Style>
+    <Style Selector="TextBlock.review-text.finished">
+      <Setter Property="Text" Value="{x:Static res:Strings.CleanFiles_Review_Button}" />
+    </Style>
+    <!-- Dropping onto the batch card (files already listed) is shown with an accent outline. -->
+    <Style Selector="Border.card.dragover">
+      <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <!-- Page padding 32 top / 40 sides / 48 bottom and max width 1480, as .page in the mockup. -->
+    <StackPanel Margin="40,32,40,48" MaxWidth="1480" HorizontalAlignment="Stretch">
+
+      <StackPanel Spacing="4" Margin="0,0,0,24">
+        <TextBlock Classes="Title"
+                   Text="{x:Static res:Strings.CleanFiles_Title_Text}"
+                   AutomationProperties.HeadingLevel="1" />
+        <TextBlock Classes="Body Secondary"
+                   Text="{x:Static res:Strings.CleanFiles_Description_Text}"
+                   TextWrapping="Wrap" />
+      </StackPanel>
+
+      <!-- Stepper: Chọn file > Quét > Duyệt > Xuất. A finished step shows a check mark instead of its number. -->
+      <StackPanel Classes="stepper"
+                  Margin="0,0,0,24"
+                  AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Stepper_Label}">
+        <StackPanel Classes="step" Classes.current="{Binding Step1Current}" Classes.done="{Binding Step1Done}">
+          <Border Classes="num">
+            <Panel>
+              <TextBlock Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Step1Done}" />
+              <controls:Icon Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.checkmark.regular}" IsVisible="{Binding Step1Done}" />
+            </Panel>
+          </Border>
+          <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Select_Text}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Classes="step-line" Classes.done="{Binding Step1Done}" />
+        <StackPanel Classes="step" Classes.current="{Binding Step2Current}" Classes.done="{Binding Step2Done}">
+          <Border Classes="num">
+            <Panel>
+              <TextBlock Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Step2Done}" />
+              <controls:Icon Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.checkmark.regular}" IsVisible="{Binding Step2Done}" />
+            </Panel>
+          </Border>
+          <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Scan_Text}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Classes="step-line" Classes.done="{Binding Step2Done}" />
+        <StackPanel Classes="step" Classes.current="{Binding Step3Current}">
+          <Border Classes="num"><TextBlock Text="3" /></Border>
+          <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Review_Text}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Classes="step-line" />
+        <StackPanel Classes="step">
+          <Border Classes="num"><TextBlock Text="4" /></Border>
+          <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Export_Text}" VerticalAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+
+      <!-- Two columns: content | aside 320px, gap 24. -->
+      <Grid ColumnDefinitions="*,24,320">
+
+        <!-- ================= Main column ================= -->
+        <Panel Grid.Column="0">
+
+          <!-- Empty state: the drop zone. -->
+          <ContentControl x:Name="DropZone"
+                          Classes="dropzone"
+                          IsVisible="{Binding IsEmpty}"
+                          AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Dropzone_Label}">
+            <StackPanel Spacing="12" HorizontalAlignment="Center">
+              <Border Classes="dropzone-icon" HorizontalAlignment="Center">
+                <controls:Icon Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Data="{DynamicResource Icon.arrow_upload.regular}" />
+              </Border>
+              <Panel>
+                <TextBlock Classes="Subtitle idle-text"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           Text="{x:Static res:Strings.CleanFiles_Dropzone_Title_Text}"
+                           AutomationProperties.HeadingLevel="2" />
+                <TextBlock Classes="Subtitle drag-text"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           Text="{x:Static res:Strings.CleanFiles_Dropzone_DragOver_Text}" />
+              </Panel>
+              <TextBlock Classes="Body Secondary"
+                         HorizontalAlignment="Center"
+                         TextAlignment="Center"
+                         TextWrapping="Wrap"
+                         Text="{x:Static res:Strings.CleanFiles_Dropzone_Hint_Text}" />
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,8,0,0">
+                <Button Classes="btn accent"
+                        Command="{Binding PickFilesCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.CleanFiles_PickFiles_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.document_multiple.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.CleanFiles_PickFiles_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="btn"
+                        Command="{Binding PickFolderCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.CleanFiles_PickFolder_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.folder_open.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.CleanFiles_PickFolder_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+          </ContentControl>
+
+          <!-- Scanning / finished state: the batch card, then the infobars. -->
+          <StackPanel Spacing="16" IsVisible="{Binding !IsEmpty}">
+            <Border x:Name="BatchCard" Classes="card" ClipToBounds="True">
+              <StackPanel>
+                <!-- Batch head: title and status on the left, actions on the right. -->
+                <Border Padding="20,16" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,0,0,1">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                      <TextBlock Classes="BodyStrong"
+                                 Text="{Binding BatchTitle}"
+                                 AutomationProperties.HeadingLevel="2" />
+                      <TextBlock Classes="Caption Secondary"
+                                 Text="{Binding BatchStatusText}"
+                                 AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Button Classes="btn"
+                              Command="{Binding PickFilesCommand}"
+                              AutomationProperties.Name="{x:Static res:Strings.CleanFiles_AddFiles_Button}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <controls:Icon Data="{DynamicResource Icon.add.regular}" />
+                          <TextBlock Text="{x:Static res:Strings.CleanFiles_AddFiles_Button}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="btn subtle"
+                              IsVisible="{Binding IsScanning}"
+                              Command="{Binding PauseResumeCommand}"
+                              AutomationProperties.Name="{Binding PauseResumeText}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <controls:Icon Data="{DynamicResource Icon.pause.regular}" IsVisible="{Binding !IsPaused}" />
+                          <controls:Icon Data="{DynamicResource Icon.play.regular}" IsVisible="{Binding IsPaused}" />
+                          <TextBlock Text="{Binding PauseResumeText}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="btn subtle"
+                              IsVisible="{Binding IsScanning}"
+                              Command="{Binding CancelCommand}"
+                              AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Cancel_Button}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <controls:Icon Data="{DynamicResource Icon.dismiss.regular}" />
+                          <TextBlock Text="{x:Static res:Strings.CleanFiles_Cancel_Button}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="btn"
+                              IsVisible="{Binding CanContinueScan}"
+                              Command="{Binding ContinueScanCommand}"
+                              AutomationProperties.Name="{x:Static res:Strings.CleanFiles_ContinueScan_Button}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <controls:Icon Data="{DynamicResource Icon.play.regular}" />
+                          <TextBlock Text="{x:Static res:Strings.CleanFiles_ContinueScan_Button}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="btn subtle"
+                              IsVisible="{Binding CanClearList}"
+                              Command="{Binding ClearListCommand}"
+                              AutomationProperties.Name="{x:Static res:Strings.CleanFiles_ClearList_Button}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <controls:Icon Data="{DynamicResource Icon.delete.regular}" />
+                          <TextBlock Text="{x:Static res:Strings.CleanFiles_ClearList_Button}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <!-- Progress of the whole batch. -->
+                <Border Padding="20,12,20,16" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,0,0,1">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Grid.Column="0" Classes="Caption Secondary" Text="{Binding ProgressText}" />
+                      <TextBlock Grid.Column="1"
+                                 Classes="Caption Secondary"
+                                 Text="{Binding RemainingText}"
+                                 IsVisible="{Binding HasRemainingText}" />
+                    </Grid>
+                    <ProgressBar Classes="progress"
+                                 Minimum="0"
+                                 Maximum="100"
+                                 Value="{Binding ProgressValue}"
+                                 AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Progress_Label}" />
+                  </StackPanel>
+                </Border>
+
+                <!-- File table: header + one row per file. All rows share the column widths of the header. -->
+                <Border Classes="table-head">
+                  <Grid ColumnDefinitions="*,110,260,90,40">
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{x:Static res:Strings.CleanFiles_File_Header}" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Static res:Strings.CleanFiles_Sheet_Header}" />
+                    <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{x:Static res:Strings.CleanFiles_Status_Header}" />
+                    <TextBlock Grid.Column="3" Classes="num" VerticalAlignment="Center" Text="{x:Static res:Strings.CleanFiles_Findings_Header}" />
+                  </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Files}"
+                              Margin="0,0,0,-1"
+                              AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Files_Label}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FileItemViewModel">
+                      <Border Classes="table-row">
+                        <Grid ColumnDefinitions="*,110,260,90,40">
+
+                          <!-- File: logo, name, folder and size, optional caution line. -->
+                          <Grid Grid.Column="0" ColumnDefinitions="Auto,*" Margin="0,4,12,4">
+                            <Panel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                              <Image Classes="file-ico" Source="{StaticResource FileIcon.word}" IsVisible="{Binding IsWord}" />
+                              <Image Classes="file-ico" Source="{StaticResource FileIcon.excel}" IsVisible="{Binding IsExcel}" />
+                            </Panel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                              <TextBlock Classes="Body"
+                                         Text="{Binding FileName}"
+                                         TextTrimming="CharacterEllipsis"
+                                         ToolTip.Tip="{Binding FileName}" />
+                              <TextBlock Classes="Caption Secondary"
+                                         Text="{Binding DetailText}"
+                                         TextTrimming="CharacterEllipsis"
+                                         ToolTip.Tip="{Binding DetailText}" />
+                              <TextBlock Classes="Caption"
+                                         Foreground="{DynamicResource VeilCautionBrush}"
+                                         Text="{Binding SheetsWithoutHeaderText}"
+                                         TextTrimming="CharacterEllipsis"
+                                         IsVisible="{Binding SheetsWithoutHeaderText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </StackPanel>
+                          </Grid>
+
+                          <!-- Sheet -->
+                          <TextBlock Grid.Column="1"
+                                     Classes="Body Secondary num"
+                                     TextAlignment="Left"
+                                     VerticalAlignment="Center"
+                                     Text="{Binding SheetText}" />
+
+                          <!-- Status: a mini progress bar while the file is scanned, otherwise an icon with the text. -->
+                          <Panel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsScanningState}">
+                              <ProgressBar Classes="progress mini"
+                                           Minimum="0"
+                                           Maximum="100"
+                                           Value="{Binding MiniProgress}"
+                                           IsIndeterminate="{Binding IsMiniProgressIndeterminate}"
+                                           VerticalAlignment="Center" />
+                              <TextBlock Classes="Caption Secondary"
+                                         VerticalAlignment="Center"
+                                         TextTrimming="CharacterEllipsis"
+                                         Text="{Binding CurrentSheetText}"
+                                         IsVisible="{Binding CurrentSheetText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                              <TextBlock Classes="Caption Secondary"
+                                         VerticalAlignment="Center"
+                                         Text="{Binding StatusText}"
+                                         IsVisible="{Binding CurrentSheetText, Converter={x:Static ObjectConverters.IsNull}}" />
+                            </StackPanel>
+                            <StackPanel Classes="status ok" IsVisible="{Binding IsOk}">
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                              <TextBlock Text="{Binding StatusText}" />
+                            </StackPanel>
+                            <StackPanel Classes="status err" IsVisible="{Binding IsError}">
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.error_circle.filled}" />
+                              <TextBlock Text="{Binding StatusText}"
+                                         TextTrimming="CharacterEllipsis"
+                                         ToolTip.Tip="{Binding StatusText}" />
+                            </StackPanel>
+                            <StackPanel Classes="status neutral" IsVisible="{Binding IsWaiting}">
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.clock.regular}" />
+                              <TextBlock Text="{Binding StatusText}" />
+                            </StackPanel>
+                            <StackPanel Classes="status neutral" IsVisible="{Binding IsCancelled}">
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+                              <TextBlock Text="{Binding StatusText}" />
+                            </StackPanel>
+                          </Panel>
+
+                          <!-- Findings -->
+                          <TextBlock Grid.Column="3"
+                                     Classes="Body num"
+                                     Classes.Secondary="{Binding !IsOk}"
+                                     VerticalAlignment="Center"
+                                     Text="{Binding FindingsText}" />
+
+                          <!-- Remove (any file but the one being scanned) -->
+                          <Button Grid.Column="4"
+                                  Classes="btn subtle icon-only"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Center"
+                                  IsVisible="{Binding CanRemove}"
+                                  Command="{Binding $parent[UserControl].((vm:CleanFilesViewModel)DataContext).RemoveCommand}"
+                                  CommandParameter="{Binding}"
+                                  ToolTip.Tip="{x:Static res:Strings.CleanFiles_Remove_Button}">
+                            <!-- "Bỏ khỏi danh sách: <file>" so that screen readers (and UI tests) tell the rows apart. -->
+                            <AutomationProperties.Name>
+                              <MultiBinding StringFormat="{}{0}: {1}">
+                                <Binding Source="{x:Static res:Strings.CleanFiles_Remove_Button}" />
+                                <Binding Path="FileName" />
+                              </MultiBinding>
+                            </AutomationProperties.Name>
+                            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+
+            <!-- Files that were left out (unsupported, already listed). -->
+            <Border Classes="infobar info" IsVisible="{Binding HasNotice}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" />
+                <TextBlock Grid.Column="1"
+                           Classes="Body"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"
+                           Text="{Binding Notice}"
+                           AutomationProperties.LiveSetting="Polite" />
+                <Button Grid.Column="2"
+                        Classes="btn subtle icon-only"
+                        Margin="12,0,0,0"
+                        Command="{Binding DismissNoticeCommand}"
+                        ToolTip.Tip="{x:Static res:Strings.CleanFiles_Notice_Dismiss_Label}"
+                        AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Notice_Dismiss_Label}">
+                  <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+                </Button>
+              </Grid>
+            </Border>
+
+            <!-- Rules that were skipped or ran out of time (caution). -->
+            <Border Classes="infobar warn" IsVisible="{Binding HasRuleWarning}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <controls:Icon Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.filled}" />
+                <TextBlock Classes="Body"
+                           Text="{Binding RuleWarning}"
+                           TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+            </Border>
+
+            <!-- Finished files can be reviewed while the rest is scanned (the review screen is not built yet). -->
+            <Border Classes="infobar info" IsVisible="{Binding HasReviewHint}">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" />
+                <TextBlock Grid.Column="1"
+                           Classes="Body"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"
+                           Text="{x:Static res:Strings.CleanFiles_ReviewHint_Text}" />
+                <Button Grid.Column="2"
+                        Classes="btn"
+                        Margin="12,0,0,0"
+                        Command="{Binding ReviewCommand}"
+                        ToolTip.Tip="{x:Static res:Strings.CleanFiles_Review_Unavailable_Tooltip}"
+                        ToolTip.ShowOnDisabled="True"
+                        AutomationProperties.Name="{x:Static res:Strings.CleanFiles_ReviewDone_Button}">
+                  <TextBlock Text="{x:Static res:Strings.CleanFiles_ReviewDone_Button}" VerticalAlignment="Center" />
+                </Button>
+                <Button Grid.Column="3"
+                        Classes="btn subtle icon-only"
+                        Margin="4,0,0,0"
+                        Command="{Binding DismissReviewHintCommand}"
+                        ToolTip.Tip="{x:Static res:Strings.CleanFiles_Notice_Dismiss_Label}"
+                        AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Notice_Dismiss_Label}">
+                  <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+                </Button>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </Panel>
+
+        <!-- ================= Aside (320px) ================= -->
+        <Panel Grid.Column="2" VerticalAlignment="Top">
+
+          <!-- Empty state: profile with what it does per kind, then the privacy note. -->
+          <StackPanel Spacing="12" IsVisible="{Binding IsEmpty}">
+            <Border Classes="card card-pad">
+              <StackPanel Spacing="12">
+                <TextBlock Classes="BodyStrong"
+                           Text="{x:Static res:Strings.CleanFiles_Profile_Title}"
+                           AutomationProperties.HeadingLevel="2" />
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Profiles}"
+                          SelectedItem="{Binding SelectedProfileName}"
+                          AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Profile_Select_Label}" />
+                <ItemsControl ItemsSource="{Binding ProfileLines}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProfileKindLine">
+                      <Border Classes="kind-line">
+                        <Grid ColumnDefinitions="Auto,*">
+                          <Border Grid.Column="0"
+                                  Classes="kind"
+                                  Classes.phone="{Binding Kind.IsPhone}"
+                                  Classes.email="{Binding Kind.IsEmail}"
+                                  Classes.id="{Binding Kind.IsId}"
+                                  Classes.custom="{Binding Kind.IsCustom}">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                              <controls:Icon Width="16" Height="16"
+                                             Data="{Binding Kind.IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                              <TextBlock Classes="Caption Strong" Text="{Binding Kind.Text}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Border>
+                          <TextBlock Grid.Column="1"
+                                     Classes="Caption Secondary"
+                                     HorizontalAlignment="Right"
+                                     VerticalAlignment="Center"
+                                     Text="{Binding MethodText}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Classes="kind-line" Padding="0" IsVisible="{Binding HasCustomRules}">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Border Grid.Column="0" Classes="kind custom">
+                      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.tag.regular}" />
+                        <TextBlock Classes="Caption Strong" Text="{Binding CustomRuleCountText}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+                    <Button Grid.Column="1"
+                            Classes="link"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Command="{Binding OpenRulesCommand}"
+                            AutomationProperties.Name="{x:Static res:Strings.CleanFiles_ViewRules_Link}">
+                      <TextBlock Classes="Body"
+                                 Text="{x:Static res:Strings.CleanFiles_ViewRules_Link}"
+                                 TextDecorations="Underline" />
+                    </Button>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </Border>
+            <Border Classes="card card-pad">
+              <StackPanel Classes="privacy">
+                <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Data="{DynamicResource Icon.shield_checkmark.regular}" />
+                <TextBlock Text="{x:Static res:Strings.CleanFiles_Privacy_Text}" MaxWidth="240" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- Scanning / finished state: counts per kind, profile in use, review button. -->
+          <StackPanel Spacing="12" IsVisible="{Binding !IsEmpty}">
+            <Border Classes="card card-pad">
+              <StackPanel>
+                <TextBlock Classes="BodyStrong"
+                           Text="{x:Static res:Strings.CleanFiles_Detected_Title}"
+                           AutomationProperties.HeadingLevel="2" />
+                <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.CleanFiles_Detected_Subtitle_Text}" />
+                <StackPanel Margin="0,12,0,0">
+                  <Border Classes="kind-line">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Grid.Column="0" Classes="kind phone">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.phone.regular}" />
+                          <TextBlock Classes="Caption Strong" Text="{x:Static res:Strings.Kind_Phone_Name}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Grid.Column="1" Classes="BodyStrong num" VerticalAlignment="Center" Text="{Binding PhoneCountText}" />
+                    </Grid>
+                  </Border>
+                  <Border Classes="kind-line">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Grid.Column="0" Classes="kind email">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.mail.regular}" />
+                          <TextBlock Classes="Caption Strong" Text="{x:Static res:Strings.CleanFiles_Detected_Email_Name}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Grid.Column="1" Classes="BodyStrong num" VerticalAlignment="Center" Text="{Binding EmailCountText}" />
+                    </Grid>
+                  </Border>
+                  <Border Classes="kind-line">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Grid.Column="0" Classes="kind id">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.contact_card.regular}" />
+                          <TextBlock Classes="Caption Strong" Text="{x:Static res:Strings.CleanFiles_Detected_Id_Name}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Grid.Column="1" Classes="BodyStrong num" VerticalAlignment="Center" Text="{Binding IdCountText}" />
+                    </Grid>
+                  </Border>
+                  <Border Classes="kind-line">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Grid.Column="0" Classes="kind custom">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.tag.regular}" />
+                          <TextBlock Classes="Caption Strong" Text="{x:Static res:Strings.Kind_Custom_Name}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Grid.Column="1" Classes="BodyStrong num" VerticalAlignment="Center" Text="{Binding CustomCountText}" />
+                    </Grid>
+                  </Border>
+                </StackPanel>
+                <Border Classes="divider" Margin="0,12,0,0" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                  <TextBlock Grid.Column="0" Classes="Body Secondary" Text="{x:Static res:Strings.CleanFiles_Detected_Total_Label}" />
+                  <TextBlock Grid.Column="1" Classes="BodyStrong num" Text="{Binding TotalFindingsText}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <!-- The profile in use; the drop-down is the "Đổi" (change) action and asks before it scans again. -->
+            <Border Classes="card card-pad">
+              <Grid ColumnDefinitions="Auto,*">
+                <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                               Data="{DynamicResource Icon.options.regular}" />
+                <ComboBox Grid.Column="1"
+                          HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Profiles}"
+                          SelectedItem="{Binding SelectedProfileName}"
+                          AutomationProperties.Name="{x:Static res:Strings.CleanFiles_ChangeProfile_Button}" />
+              </Grid>
+            </Border>
+
+            <Button Classes="btn accent lg"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Margin="0,4,0,0"
+                    Command="{Binding ReviewCommand}"
+                    ToolTip.Tip="{x:Static res:Strings.CleanFiles_Review_Unavailable_Tooltip}"
+                    ToolTip.ShowOnDisabled="True">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:Icon Data="{DynamicResource Icon.arrow_right.regular}" />
+                <TextBlock Classes="review-text"
+                           Classes.finished="{Binding IsFinished}"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Panel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>
