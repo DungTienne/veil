@@ -2,7 +2,7 @@ using Avalonia.Controls;
 
 namespace Veil.App.Views;
 
-/// <summary>Placeholder page: title and description from the mockup (content arrives with the feature work).</summary>
+/// <summary>The settings page: appearance, processing, safety and about. All logic is in the view model.</summary>
 public sealed partial class SettingsView : UserControl
 {
     /// <summary>Initializes the page.</summary>

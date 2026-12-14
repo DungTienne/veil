@@ -15,6 +15,9 @@
     <DataTemplate DataType="rvm:RuleEditorViewModel">
       <dialogs:RuleEditorView />
     </DataTemplate>
+    <DataTemplate DataType="dialogvm:LicensesDialogViewModel">
+      <dialogs:LicensesDialogView />
+    </DataTemplate>
   </UserControl.DataTemplates>
 
   <!-- Fluent ContentDialog look: a dimmed backdrop over the whole window and a centered 8px card. The backdrop absorbs clicks. -->

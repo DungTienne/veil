@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Veil.App.ViewModels.Dialogs"
+             xmlns:res="using:Veil.App.Resources"
+             x:Class="Veil.App.Views.Dialogs.LicensesDialogView"
+             x:DataType="vm:LicensesDialogViewModel">
+  <!-- Title and intro, the list of libraries on the left, the full text of the selected one on the right, and the close button. -->
+  <StackPanel Spacing="16">
+    <StackPanel Spacing="4">
+      <TextBlock Classes="Subtitle"
+                 Text="{Binding Title}"
+                 TextWrapping="Wrap"
+                 AutomationProperties.HeadingLevel="2" />
+      <TextBlock Classes="Body Secondary"
+                 Text="{x:Static res:Strings.Licenses_Intro_Text}"
+                 TextWrapping="Wrap" />
+    </StackPanel>
+
+    <Grid ColumnDefinitions="240,16,*" Height="380">
+      <ListBox Grid.Column="0" Classes="review-files"
+               Name="PART_List"
+               ItemsSource="{Binding Entries}"
+               SelectedItem="{Binding SelectedEntry}"
+               AutomationProperties.Name="{x:Static res:Strings.Licenses_List_Label}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LicenseEntry">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="Body file-name" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+              <TextBlock Classes="Caption Secondary" TextTrimming="CharacterEllipsis" Text="{Binding Subtitle}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <Border Grid.Column="2"
+              Background="{DynamicResource VeilBgLayerBrush}"
+              BorderBrush="{DynamicResource VeilStrokeBrush}"
+              BorderThickness="1"
+              CornerRadius="{StaticResource VeilRadiusControl}"
+              Padding="16,12">
+        <Grid RowDefinitions="Auto,12,*" DataContext="{Binding SelectedEntry}" x:DataType="vm:LicenseEntry">
+          <StackPanel Grid.Row="0" Spacing="2">
+            <TextBlock Classes="Body Strong" TextWrapping="Wrap" Text="{Binding Name}" />
+            <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding Copyright}" />
+            <SelectableTextBlock Classes="Caption" TextWrapping="Wrap"
+                                 Foreground="{DynamicResource VeilAccentTextBrush}"
+                                 Text="{Binding Url}"
+                                 IsVisible="{Binding Url, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                        AutomationProperties.Name="{x:Static res:Strings.Licenses_Text_Label}">
+            <SelectableTextBlock Classes="Caption" TextWrapping="Wrap"
+                                 FontFamily="{DynamicResource VeilMonoFontFamily}"
+                                 Text="{Binding FullText}" />
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Classes="btn accent"
+              Name="PART_CloseButton"
+              Content="{x:Static res:Strings.Licenses_Close_Button}"
+              Command="{Binding CloseCommand}"
+              AutomationProperties.Name="{x:Static res:Strings.Licenses_Close_Button}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

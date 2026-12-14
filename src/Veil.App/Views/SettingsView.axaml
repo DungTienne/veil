@@ -2,12 +2,291 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Veil.App.ViewModels.Settings"
              xmlns:res="using:Veil.App.Resources"
+             xmlns:evm="using:Veil.App.ViewModels.Export"
+             xmlns:controls="using:Veil.App.Views.Controls"
+             xmlns:views="using:Veil.App.Views"
              x:Class="Veil.App.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
-  <!-- Page padding 32 top / 40 sides, as .page in the mockup. -->
-  <StackPanel Margin="40,32,40,48" Spacing="4" HorizontalAlignment="Left">
-    <TextBlock Classes="Title"
-               Text="{x:Static res:Strings.Settings_Title_Text}"
-               AutomationProperties.HeadingLevel="1" />
-  </StackPanel>
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <!-- Page padding 32 top / 40 sides / 48 bottom, as .page in the mockup (this page is 1000 wide at most). -->
+    <StackPanel Margin="40,32,40,48" MaxWidth="1000" HorizontalAlignment="Stretch">
+
+      <TextBlock Classes="Title"
+                 Margin="0,0,0,24"
+                 Text="{x:Static res:Strings.Settings_Title_Text}"
+                 AutomationProperties.HeadingLevel="1" />
+
+      <!-- A setting that could not be saved, or the log folder that could not be opened. -->
+      <Border Classes="infobar err" Margin="0,0,0,16" IsVisible="{Binding HasError}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                         Foreground="{DynamicResource VeilCriticalBrush}"
+                         Data="{DynamicResource Icon.error_circle.filled}" />
+          <TextBlock Grid.Column="1" Classes="Body" VerticalAlignment="Center" TextWrapping="Wrap"
+                     Text="{Binding ErrorText}"
+                     AutomationProperties.LiveSetting="Assertive" />
+          <Button Grid.Column="2" Classes="btn subtle icon-only" Margin="12,0,0,0"
+                  Command="{Binding DismissErrorCommand}"
+                  ToolTip.Tip="{x:Static res:Strings.Settings_Error_Dismiss_Button}"
+                  AutomationProperties.Name="{x:Static res:Strings.Settings_Error_Dismiss_Button}">
+            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- ================= Appearance ================= -->
+      <TextBlock Classes="BodyLarge Strong" Margin="0,0,0,12"
+                 Text="{x:Static res:Strings.Settings_Section_Appearance_Title}"
+                 AutomationProperties.HeadingLevel="2" />
+      <Border Classes="card" ClipToBounds="True">
+        <StackPanel>
+          <Border Classes="setting-row">
+            <Grid ColumnDefinitions="32,16,*,16,Auto">
+              <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.eye.regular}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_Theme_Title}" />
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                           Text="{x:Static res:Strings.Settings_Theme_Caption_Text}" />
+              </StackPanel>
+              <ComboBox Grid.Column="4" MinWidth="180" VerticalAlignment="Center"
+                        ItemsSource="{Binding ThemeChoices}"
+                        SelectedItem="{Binding SelectedTheme}"
+                        AutomationProperties.Name="{x:Static res:Strings.Settings_Theme_Select_Label}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ThemeChoice">
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- ================= Processing ================= -->
+      <TextBlock Classes="BodyLarge Strong" Margin="0,32,0,12"
+                 Text="{x:Static res:Strings.Settings_Section_Processing_Title}"
+                 AutomationProperties.HeadingLevel="2" />
+      <Border Classes="card" ClipToBounds="True">
+        <StackPanel>
+          <!-- Files processed at once: a number stepper, and a link back to "automatic" while a fixed number is set. -->
+          <Border Classes="setting-row">
+            <Grid ColumnDefinitions="32,16,*,16,Auto">
+              <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.document_multiple.regular}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_Parallel_Title}" />
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                           Text="{Binding ParallelCaptionText}" />
+              </StackPanel>
+              <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <Button Classes="link"
+                        VerticalAlignment="Center"
+                        IsVisible="{Binding IsParallelFixed}"
+                        Command="{Binding UseAutoParallelCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Settings_Parallel_UseAuto_Button}">
+                  <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_Parallel_UseAuto_Button}" />
+                </Button>
+                <Border Background="{DynamicResource VeilBgControlBrush}"
+                        BorderBrush="{DynamicResource VeilStrokeControlBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{StaticResource VeilRadiusControl}"
+                        ClipToBounds="True">
+                  <StackPanel Orientation="Horizontal">
+                    <Button Classes="btn subtle icon-only"
+                            Command="{Binding DecreaseParallelCommand}"
+                            ToolTip.Tip="{x:Static res:Strings.Settings_Parallel_Decrease_Label}"
+                            AutomationProperties.Name="{x:Static res:Strings.Settings_Parallel_Decrease_Label}">
+                      <TextBlock FontSize="18" Text="&#x2212;" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                    <TextBlock Classes="Body num" MinWidth="40" TextAlignment="Center" VerticalAlignment="Center"
+                               Text="{Binding ParallelFiles}"
+                               AutomationProperties.Name="{x:Static res:Strings.Settings_Parallel_Value_Label}" />
+                    <Button Classes="btn subtle icon-only"
+                            Command="{Binding IncreaseParallelCommand}"
+                            ToolTip.Tip="{x:Static res:Strings.Settings_Parallel_Increase_Label}"
+                            AutomationProperties.Name="{x:Static res:Strings.Settings_Parallel_Increase_Label}">
+                      <TextBlock FontSize="18" Text="+" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- Default output folder: a drop-down; the custom folder shows its path and a change button. -->
+          <Border Classes="setting-row sep">
+            <Grid ColumnDefinitions="32,16,*,16,Auto">
+              <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.folder_open.regular}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_Folder_Title}" />
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                           Text="{Binding FolderCaptionText}" />
+              </StackPanel>
+              <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Classes="Caption Secondary" VerticalAlignment="Center"
+                           MaxWidth="260"
+                           FontFamily="{DynamicResource VeilMonoFontFamily}"
+                           TextTrimming="PrefixCharacterEllipsis"
+                           IsVisible="{Binding IsCustomFolder}"
+                           Text="{Binding CustomOutputFolder}"
+                           ToolTip.Tip="{Binding CustomOutputFolder}" />
+                <Button Classes="btn"
+                        IsVisible="{Binding IsCustomFolder}"
+                        Command="{Binding ChangeCustomFolderCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Settings_Folder_Change_Label}">
+                  <TextBlock Text="{x:Static res:Strings.Settings_Folder_Change_Button}" VerticalAlignment="Center" />
+                </Button>
+                <ComboBox MinWidth="220"
+                          VerticalAlignment="Center"
+                          ItemsSource="{Binding FolderChoices}"
+                          SelectedItem="{Binding SelectedFolderChoice}"
+                          AutomationProperties.Name="{x:Static res:Strings.Settings_Folder_Select_Label}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="evm:OutputFolderChoice">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- Suffix of the new file name: the example shows the suffix in bold; an invalid suffix is explained under the box. -->
+          <Border Classes="setting-row sep">
+            <Grid ColumnDefinitions="32,16,*,16,Auto">
+              <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.text_t.regular}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_Suffix_Title}" />
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap">
+                  <Run Text="{Binding ExampleBeforeText}" /><Run Text="{Binding ExampleSuffixText}" FontWeight="SemiBold" /><Run Text="{Binding ExampleAfterText}" />
+                </TextBlock>
+              </StackPanel>
+              <StackPanel Grid.Column="4" Width="160" VerticalAlignment="Center" Spacing="4">
+                <TextBox Text="{Binding FileNameSuffix}"
+                         AutomationProperties.Name="{x:Static res:Strings.Settings_Suffix_Label}" />
+                <TextBlock Classes="Caption" TextWrapping="Wrap"
+                           Foreground="{DynamicResource VeilCriticalBrush}"
+                           Text="{Binding SuffixError}"
+                           IsVisible="{Binding HasSuffixError}"
+                           AutomationProperties.LiveSetting="Assertive" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- ================= Safety ================= -->
+      <TextBlock Classes="BodyLarge Strong" Margin="0,32,0,12"
+                 Text="{x:Static res:Strings.Settings_Section_Safety_Title}"
+                 AutomationProperties.HeadingLevel="2" />
+      <Border Classes="card" ClipToBounds="True">
+        <StackPanel>
+          <Border Classes="setting-row">
+            <Grid ColumnDefinitions="32,16,*,16,Auto">
+              <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.shield_checkmark.regular}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_Verify_Title}" />
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                           Text="{x:Static res:Strings.Settings_Verify_Caption_Text}" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="4" VerticalAlignment="Center"
+                            OnContent="" OffContent=""
+                            IsChecked="{Binding VerifyAfterExport}"
+                            AutomationProperties.Name="{x:Static res:Strings.Settings_Verify_Title}" />
+            </Grid>
+          </Border>
+          <Border Classes="setting-row sep">
+            <Grid ColumnDefinitions="32,16,*,16,Auto">
+              <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.document_search.regular}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_Metadata_Title}" />
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                           Text="{x:Static res:Strings.Settings_Metadata_Caption_Text}" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="4" VerticalAlignment="Center"
+                            OnContent="" OffContent=""
+                            IsChecked="{Binding RemoveMetadataByDefault}"
+                            AutomationProperties.Name="{x:Static res:Strings.Settings_Metadata_Title}" />
+            </Grid>
+          </Border>
+          <Border Classes="setting-row sep">
+            <Grid ColumnDefinitions="32,16,*,16,Auto">
+              <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.eye_off.regular}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_HideValues_Title}" />
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                           Text="{x:Static res:Strings.Settings_HideValues_Caption_Text}" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="4" VerticalAlignment="Center"
+                            OnContent="" OffContent=""
+                            IsChecked="{Binding HideValuesInReview}"
+                            AutomationProperties.Name="{x:Static res:Strings.Settings_HideValues_Title}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- ================= About ================= -->
+      <TextBlock Classes="BodyLarge Strong" Margin="0,32,0,12"
+                 Text="{x:Static res:Strings.Settings_Section_About_Title}"
+                 AutomationProperties.HeadingLevel="2" />
+      <Border Classes="card" ClipToBounds="True">
+        <StackPanel>
+          <Border Padding="20">
+            <Grid ColumnDefinitions="Auto,16,*,16,Auto">
+              <views:LogoMark Grid.Column="0" Width="48" Height="48" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="Subtitle" Text="{x:Static res:Strings.Settings_About_AppName_Text}" />
+                <TextBlock Classes="Caption Secondary" Text="{Binding VersionText}" />
+              </StackPanel>
+              <Button Grid.Column="4" Classes="btn subtle" VerticalAlignment="Center"
+                      Command="{Binding ShowLicensesCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Settings_About_Licenses_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.document_text.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Settings_About_Licenses_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </Border>
+          <Border Classes="setting-row sep">
+            <Grid ColumnDefinitions="32,16,*,16,Auto">
+              <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.shield_checkmark.regular}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_About_Offline_Title}" />
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                           Text="{x:Static res:Strings.Settings_About_Offline_Caption_Text}" />
+              </StackPanel>
+              <Button Grid.Column="4" Classes="btn subtle" VerticalAlignment="Center"
+                      Command="{Binding OpenLogFolderCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Settings_About_OpenLogFolder_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.folder_open.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Settings_About_OpenLogFolder_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Back to the factory settings (asks first; the rules are kept). -->
+      <Button Classes="btn subtle" Margin="0,24,0,0" HorizontalAlignment="Left"
+              Command="{Binding RestoreDefaultsCommand}"
+              AutomationProperties.Name="{x:Static res:Strings.Settings_Restore_Button}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <controls:Icon Data="{DynamicResource Icon.arrow_counterclockwise.regular}" />
+          <TextBlock Text="{x:Static res:Strings.Settings_Restore_Button}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>
