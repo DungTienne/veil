@@ -1,4 +1,5 @@
 using Veil.Core.Detection;
+using Veil.Core.Model;
 using Xunit;
 
 namespace Veil.Core.Tests.Detection;
@@ -69,6 +70,21 @@ public sealed class ContextKeywordsTests
     public void IsNear_CitizenIdKeywords_AreFound(string context)
     {
         Assert.True(ContextKeywords.CitizenId.IsNear(DetectionTestData.Segment("079095123456", context), 0));
+    }
+
+    [Theory]
+    [InlineData("SĐT: 0912345678", null, FindingEvidence.ContextKeyword)]
+    [InlineData("0912345678", "Số điện thoại", FindingEvidence.ColumnHeader)]
+    [InlineData("SĐT 0912345678", "Số điện thoại", FindingEvidence.ContextKeyword)]
+    [InlineData("0912345678", "Mã đơn", FindingEvidence.None)]
+    [InlineData("0912345678", null, FindingEvidence.None)]
+    public void Match_KeywordInTextOrContext_TellsWhereItWasFound(string text, string? context, FindingEvidence expected)
+    {
+        var segment = DetectionTestData.Segment(text, context);
+        var matchStart = text.IndexOf("0912345678", StringComparison.Ordinal);
+
+        Assert.Equal(expected, ContextKeywords.Phone.Match(segment, matchStart));
+        Assert.Equal(expected != FindingEvidence.None, ContextKeywords.Phone.IsNear(segment, matchStart));
     }
 
     [Fact]

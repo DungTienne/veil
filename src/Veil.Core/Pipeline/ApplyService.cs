@@ -86,7 +86,7 @@ public sealed partial class ApplyService
     }
 
     /// <summary>Writes the clean copies of the files.</summary>
-    /// <param name="request">The scanned files with their approved findings, and the options.</param>
+    /// <param name="request">The scanned files with their approved findings, the redaction overrides of single values, and the options.</param>
     /// <param name="progress">Receives a report when a file is queued, starts writing, starts the check, and finishes.</param>
     /// <param name="ct">Cancels the export; this still returns a result (see the remarks of the class).</param>
     /// <returns>One result per item of the request, in the order of the items.</returns>
@@ -172,7 +172,7 @@ public sealed partial class ApplyService
     // Step one: on the calling thread, in file order, builds every edit with the one map and chooses every output path.
     private static FilePlan[] BuildPlans(ExportRequest request, PseudonymMap map, OutputPathResolver resolver)
     {
-        var editBuilder = new EditBuilder(request.Job.Profile);
+        var planner = new ReplacementPlanner(request.Job.Profile, map, request.Overrides);
         bool verify = request.Options.Verify;
         var plans = new FilePlan[request.Items.Count];
         for (int index = 0; index < plans.Length; index++)
@@ -184,28 +184,24 @@ public sealed partial class ApplyService
             FileScanResult file = item.File;
 
             // A file whose scan did not finish has nothing to export.
-            if (file.Status != FileScanState.Scanned || file.Source is null)
+            if (!ReplacementPlanner.IsExportable(file))
             {
                 plans[index] = new FilePlan(index, item, exportable: false);
                 continue;
             }
 
             // A finding is identified by where it is (the same as it is for the review screen), so a copy of it matches.
-            var approved = new HashSet<FindingKey>(item.Approved.Count);
-            foreach (Finding finding in item.Approved)
-            {
-                approved.Add(new FindingKey(finding.Location, finding.Start, finding.Length));
-            }
+            HashSet<FindingKey> approved = FindingKey.SetOf(item.Approved);
 
             var plan = new FilePlan(index, item, exportable: true);
             int matched = 0;
             foreach (Finding finding in file.Findings)
             {
                 var key = (finding.Kind, ValueKey.For(finding.Kind, finding.Value));
-                if (approved.Contains(new FindingKey(finding.Location, finding.Start, finding.Length)))
+                if (approved.Contains(FindingKey.Of(finding)))
                 {
                     matched++;
-                    plan.Edits.Add(editBuilder.Build(finding, map));
+                    plan.Edits.Add(planner.Build(finding));
                     plan.Counts[finding.Kind] = plan.Counts.GetValueOrDefault(finding.Kind) + 1;
                     plan.Keys.Add(key);
                 }
@@ -604,9 +600,6 @@ public sealed partial class ApplyService
         ExportOptions Options, OutputPathResolver Resolver, Scanner? Scanner, PseudonymMap Map, IProgress<ExportProgress>? Progress);
 
     private readonly record struct ApplyDetail(DocxApplyReport? Docx, XlsxApplyReport? Xlsx, XlsApplyReport? Xls);
-
-    // The identity of a finding inside its file: where it is.
-    private readonly record struct FindingKey(Location Location, int Start, int Length);
 
     // What step one decided for a file. Written on one thread before the files run, read afterwards.
     private sealed class FilePlan(int index, FileExportItem item, bool exportable)

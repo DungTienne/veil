@@ -47,7 +47,10 @@ public sealed class Scanner
     /// Tells whether a value was produced by Veil itself (a pseudonym or fake value); such values are not reported
     /// again. Null means nothing is skipped.
     /// </param>
-    /// <returns>The findings to redact and the findings that are allowed, both without overlaps and sorted by start.</returns>
+    /// <returns>
+    /// The findings to redact and the findings that are allowed, both without overlaps and sorted by start. Every finding
+    /// carries its <see cref="Finding.Context"/>, which exists in memory only.
+    /// </returns>
     public SegmentScan Scan(TextSegment segment, Func<string, bool>? isGenerated = null)
     {
         ArgumentNullException.ThrowIfNull(segment);
@@ -80,8 +83,10 @@ public sealed class Scanner
         List<Finding> resolved = OverlapResolver.Resolve(segment.Text, all, _ruleOrder);
         List<Finding>? allowed = null;
         List<Finding>? findings = null;
-        foreach (Finding finding in resolved)
+        foreach (Finding resolvedFinding in resolved)
         {
+            // The context is cut once, after overlaps are gone, so only the findings that stay pay for it.
+            Finding finding = resolvedFinding with { Context = FindingContextBuilder.Create(segment.Text, resolvedFinding.Start, resolvedFinding.Length) };
             if (_allowlist.IsAllowed(finding))
             {
                 (allowed ??= []).Add(finding);

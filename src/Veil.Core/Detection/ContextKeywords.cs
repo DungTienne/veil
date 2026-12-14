@@ -43,16 +43,28 @@ internal sealed class ContextKeywords
     /// <param name="segment">The segment that contains the match.</param>
     /// <param name="matchStart">Start offset of the match in <see cref="Model.TextSegment.Text"/>.</param>
     /// <returns><see langword="true"/> when a keyword is found.</returns>
-    public bool IsNear(Model.TextSegment segment, int matchStart)
+    public bool IsNear(Model.TextSegment segment, int matchStart) => Match(segment, matchStart) != Model.FindingEvidence.None;
+
+    /// <summary>Checks the text just before a match and the segment context for a keyword and tells where it was found.</summary>
+    /// <param name="segment">The segment that contains the match.</param>
+    /// <param name="matchStart">Start offset of the match in <see cref="Model.TextSegment.Text"/>.</param>
+    /// <returns>
+    /// <see cref="Model.FindingEvidence.ContextKeyword"/> when the keyword stands in the text before the match (this is
+    /// checked first), <see cref="Model.FindingEvidence.ColumnHeader"/> when it stands in the segment context, otherwise
+    /// <see cref="Model.FindingEvidence.None"/>.
+    /// </returns>
+    public Model.FindingEvidence Match(Model.TextSegment segment, int matchStart)
     {
         int end = Math.Clamp(matchStart, 0, segment.Text.Length);
         int start = Math.Max(0, end - WindowLength);
         if (end > start && ContainsKeyword(TextNormalizer.Fold(segment.Text.AsSpan(start, end - start))))
         {
-            return true;
+            return Model.FindingEvidence.ContextKeyword;
         }
 
-        return !string.IsNullOrEmpty(segment.Context) && ContainsKeyword(TextNormalizer.Fold(segment.Context));
+        return !string.IsNullOrEmpty(segment.Context) && ContainsKeyword(TextNormalizer.Fold(segment.Context))
+            ? Model.FindingEvidence.ColumnHeader
+            : Model.FindingEvidence.None;
     }
 
     private bool ContainsKeyword(string foldedText)

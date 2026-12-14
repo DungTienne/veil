@@ -43,21 +43,28 @@ public sealed partial class LegacyIdDetector : IDetector
         List<Finding>? findings = null;
         foreach (ValueMatch match in LegacyIdPattern().EnumerateMatches(text))
         {
-            bool legacyKeyword = ContextKeywords.LegacyId.IsNear(segment, match.Index);
-            if (isBareMobile && match.Index == bareStart && match.Length == bareLength && !legacyKeyword)
+            FindingEvidence keyword = ContextKeywords.LegacyId.Match(segment, match.Index);
+            if (isBareMobile && match.Index == bareStart && match.Length == bareLength && keyword == FindingEvidence.None)
             {
                 continue;
             }
 
-            bool strong = legacyKeyword || ContextKeywords.CitizenId.IsNear(segment, match.Index);
+            if (keyword == FindingEvidence.None)
+            {
+                keyword = ContextKeywords.CitizenId.Match(segment, match.Index);
+            }
+
             (findings ??= []).Add(new Finding(
                 segment.Location,
                 match.Index,
                 match.Length,
                 FindingKind.LegacyId,
                 text.Substring(match.Index, match.Length),
-                strong ? Confidence.High : Confidence.Medium,
-                _rule.Id));
+                keyword != FindingEvidence.None ? Confidence.High : Confidence.Medium,
+                _rule.Id)
+            {
+                Evidence = FindingEvidence.Format | keyword,
+            });
         }
 
         return findings ?? [];

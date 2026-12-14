@@ -62,7 +62,10 @@ public sealed partial class CitizenIdDetector : IDetector
                 FindingKind.CitizenId,
                 text.Substring(match.Index, match.Length),
                 Confidence.High,
-                _rule.Id));
+                _rule.Id)
+            {
+                Evidence = FindingEvidence.Format | ContextKeywords.CitizenId.Match(segment, match.Index),
+            });
         }
 
         return findings ?? [];

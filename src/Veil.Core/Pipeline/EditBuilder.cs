@@ -6,7 +6,10 @@ namespace Veil.Core.Pipeline;
 /// <summary>Turns findings into edits using the redaction method of the rule that produced each finding.</summary>
 public sealed class EditBuilder
 {
-    private readonly Dictionary<string, IRedactionStrategy> _strategies = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (IRedactionStrategy Strategy, string? Label)> _strategies = new(StringComparer.Ordinal);
+
+    // Strategies of the values that the user redacts in their own way, one per method and label.
+    private readonly Dictionary<(RedactionMethod Method, string? Label), IRedactionStrategy> _overrideStrategies = [];
 
     /// <summary>Creates a builder for a profile.</summary>
     /// <param name="profile">The profile whose rules choose the redaction methods.</param>
@@ -16,7 +19,7 @@ public sealed class EditBuilder
         foreach (Rule rule in profile.Rules)
         {
             // First rule wins when ids repeat, the same as the rule order used to break ties.
-            _strategies.TryAdd(rule.Id, RedactionStrategies.Create(rule.Redaction));
+            _strategies.TryAdd(rule.Id, (RedactionStrategies.Create(rule.Redaction), rule.Redaction.Label));
         }
     }
 
@@ -27,19 +30,43 @@ public sealed class EditBuilder
     /// </remarks>
     /// <param name="finding">The finding to replace.</param>
     /// <param name="map">Pseudonym state shared by the whole job or session.</param>
+    /// <param name="redactionOverride">
+    /// Redaction options chosen for this one value; they replace the options of the rule. When they leave out the label,
+    /// the label of the rule is used, then the default label of the kind of the finding. Null means the rule decides.
+    /// </param>
     /// <returns>An edit at the location of the finding.</returns>
     /// <exception cref="InvalidOperationException">The finding has no rule, or its rule is not in the profile.</exception>
-    public TextEdit Build(Finding finding, PseudonymMap map)
+    public TextEdit Build(Finding finding, PseudonymMap map, RedactionOptions? redactionOverride = null)
     {
         ArgumentNullException.ThrowIfNull(finding);
         ArgumentNullException.ThrowIfNull(map);
 
-        if (finding.RuleId is null || !_strategies.TryGetValue(finding.RuleId, out IRedactionStrategy? strategy))
+        if (finding.RuleId is null || !_strategies.TryGetValue(finding.RuleId, out (IRedactionStrategy Strategy, string? Label) rule))
         {
             // Only the rule id is named; the finding itself holds the sensitive value.
             throw new InvalidOperationException($"The rule '{finding.RuleId}' of the finding is not in the profile.");
         }
 
+        IRedactionStrategy strategy = redactionOverride is null ? rule.Strategy : GetOverrideStrategy(redactionOverride, rule.Label);
         return new TextEdit(finding.Location, finding.Start, finding.Length, strategy.Replace(finding, map));
+    }
+
+    private IRedactionStrategy GetOverrideStrategy(RedactionOptions options, string? ruleLabel)
+    {
+        string? label = string.IsNullOrWhiteSpace(options.Label) ? ruleLabel : options.Label;
+        if (string.IsNullOrWhiteSpace(label))
+        {
+            // The strategies fall back to the default label of the kind themselves.
+            label = null;
+        }
+
+        var key = (options.Method, label);
+        if (!_overrideStrategies.TryGetValue(key, out IRedactionStrategy? strategy))
+        {
+            strategy = RedactionStrategies.Create(new RedactionOptions(options.Method, label));
+            _overrideStrategies[key] = strategy;
+        }
+
+        return strategy;
     }
 }

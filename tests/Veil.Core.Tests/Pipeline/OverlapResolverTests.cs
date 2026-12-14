@@ -168,6 +168,46 @@ public sealed class OverlapResolverTests
     }
 
     [Fact]
+    public void Resolve_PartialOverlap_KeepsTheEvidenceOfTheLongerSpan()
+    {
+        var shorter = PipelineTestData.Finding(0, 6, "r1", FindingKind.Phone) with { Evidence = FindingEvidence.Format };
+        var longer = PipelineTestData.Finding(4, 10, "r2") with { Evidence = FindingEvidence.CustomRule };
+
+        var merged = Assert.Single(Resolve(shorter, longer));
+
+        Assert.Equal(FindingEvidence.CustomRule, merged.Evidence);
+    }
+
+    [Fact]
+    public void Resolve_PartialOverlapWhereTheEarlierIsLonger_KeepsTheEarlierEvidence()
+    {
+        var earlier = PipelineTestData.Finding(0, 8, "r1", FindingKind.Phone) with { Evidence = FindingEvidence.Format | FindingEvidence.ContextKeyword };
+        var later = PipelineTestData.Finding(6, 4, "r2") with { Evidence = FindingEvidence.CustomRule };
+
+        var merged = Assert.Single(Resolve(earlier, later));
+
+        Assert.Equal(FindingEvidence.Format | FindingEvidence.ContextKeyword, merged.Evidence);
+    }
+
+    [Fact]
+    public void Resolve_SpanInsideAnother_KeepsTheEvidenceOfTheOuterOne()
+    {
+        var outer = PipelineTestData.Finding(2, 10, "r1") with { Evidence = FindingEvidence.CustomRule | FindingEvidence.ColumnHeader };
+        var inner = PipelineTestData.Finding(4, 3, "r2") with { Evidence = FindingEvidence.Format };
+
+        Assert.Equal(FindingEvidence.CustomRule | FindingEvidence.ColumnHeader, Assert.Single(Resolve(inner, outer)).Evidence);
+    }
+
+    [Fact]
+    public void Resolve_ExactTie_KeepsTheEvidenceOfTheKeptFinding()
+    {
+        var medium = PipelineTestData.Finding(2, 5, "r1", confidence: Confidence.Medium) with { Evidence = FindingEvidence.Format };
+        var high = PipelineTestData.Finding(2, 5, "r2", confidence: Confidence.High) with { Evidence = FindingEvidence.Format | FindingEvidence.ColumnHeader };
+
+        Assert.Equal(FindingEvidence.Format | FindingEvidence.ColumnHeader, Assert.Single(Resolve(medium, high)).Evidence);
+    }
+
+    [Fact]
     public void Resolve_NullArguments_Throw()
     {
         var order = PipelineTestData.Order();

@@ -49,7 +49,10 @@ public sealed partial class EmailDetector : IDetector
                 FindingKind.Email,
                 text.Substring(match.Index, match.Length),
                 Confidence.High,
-                _rule.Id));
+                _rule.Id)
+            {
+                Evidence = FindingEvidence.Format,
+            });
         }
 
         return findings ?? [];

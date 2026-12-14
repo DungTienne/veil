@@ -66,17 +66,18 @@ public sealed partial class PhoneDetector : IDetector
         List<Finding>? findings = null;
         foreach (ValueMatch match in MobilePattern().EnumerateMatches(text))
         {
-            (findings ??= []).Add(CreateFinding(segment, match, Confidence.High));
+            // A valid mobile prefix is enough for High confidence; the keyword is only recorded as evidence.
+            (findings ??= []).Add(CreateFinding(segment, match.Index, match.Length, Confidence.High, ContextKeywords.Phone.Match(segment, match.Index)));
         }
 
         foreach (ValueMatch match in LandlinePattern().EnumerateMatches(text))
         {
-            (findings ??= []).Add(CreateFinding(segment, match, KeywordConfidence(segment, match.Index)));
+            (findings ??= []).Add(CreateKeywordFinding(segment, match.Index, match.Length));
         }
 
         foreach (ValueMatch match in HotlinePattern().EnumerateMatches(text))
         {
-            (findings ??= []).Add(CreateFinding(segment, match, KeywordConfidence(segment, match.Index)));
+            (findings ??= []).Add(CreateKeywordFinding(segment, match.Index, match.Length));
         }
 
         if (findings is null)
@@ -92,8 +93,12 @@ public sealed partial class PhoneDetector : IDetector
         return findings;
     }
 
-    private static Confidence KeywordConfidence(TextSegment segment, int start) =>
-        ContextKeywords.Phone.IsNear(segment, start) ? Confidence.High : Confidence.Medium;
+    // Landline, hotline and bare numbers are Medium unless a phone keyword is nearby.
+    private Finding CreateKeywordFinding(TextSegment segment, int start, int length)
+    {
+        FindingEvidence keyword = ContextKeywords.Phone.Match(segment, start);
+        return CreateFinding(segment, start, length, keyword == FindingEvidence.None ? Confidence.Medium : Confidence.High, keyword);
+    }
 
     private IEnumerable<Finding> DetectBare(TextSegment segment, int start, int length)
     {
@@ -103,12 +108,14 @@ public sealed partial class PhoneDetector : IDetector
             return [];
         }
 
-        var confidence = KeywordConfidence(segment, start);
-        return [new Finding(segment.Location, start, length, FindingKind.Phone, segment.Text.Substring(start, length), confidence, _rule.Id)];
+        return [CreateKeywordFinding(segment, start, length)];
     }
 
-    private Finding CreateFinding(TextSegment segment, ValueMatch match, Confidence confidence) =>
-        new(segment.Location, match.Index, match.Length, FindingKind.Phone, segment.Text.Substring(match.Index, match.Length), confidence, _rule.Id);
+    private Finding CreateFinding(TextSegment segment, int start, int length, Confidence confidence, FindingEvidence keyword) =>
+        new(segment.Location, start, length, FindingKind.Phone, segment.Text.Substring(start, length), confidence, _rule.Id)
+        {
+            Evidence = FindingEvidence.Format | keyword,
+        };
 
     // The three patterns are scanned separately, so sort by position and drop a number that overlaps an earlier one.
     private static void RemoveOverlaps(List<Finding> findings)

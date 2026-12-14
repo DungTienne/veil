@@ -6,7 +6,19 @@ namespace Veil.Core.Detection;
 internal static class CustomFinding
 {
     /// <summary>Creates a finding from a span of the composed text; offsets and value refer to the original text.</summary>
-    public static Finding Create(TextSegment segment, in ComposedText composed, int start, int length, string ruleId)
+    /// <param name="segment">The segment the span belongs to.</param>
+    /// <param name="composed">The composed text the span offsets refer to.</param>
+    /// <param name="start">Start of the span in the composed text.</param>
+    /// <param name="length">Length of the span in the composed text.</param>
+    /// <param name="ruleId">Id of the rule that selected the span.</param>
+    /// <param name="evidence">Why the rule selected the span; defaults to the rule alone (keyword, pattern and label rules).</param>
+    public static Finding Create(
+        TextSegment segment,
+        in ComposedText composed,
+        int start,
+        int length,
+        string ruleId,
+        FindingEvidence evidence = FindingEvidence.CustomRule)
     {
         (int originalStart, int originalLength) = composed.MapSpan(start, length);
         return new Finding(
@@ -16,7 +28,10 @@ internal static class CustomFinding
             FindingKind.Custom,
             segment.Text.Substring(originalStart, originalLength),
             Confidence.High,
-            ruleId);
+            ruleId)
+        {
+            Evidence = evidence,
+        };
     }
 
     /// <summary>
@@ -27,7 +42,10 @@ internal static class CustomFinding
         segment.Location is XlsxLocation { Part: XlsxPart.Cell or XlsxPart.Formula }
             or DocxLocation { Content: DocxContent.Paragraph, Cell: not null };
 
-    /// <summary>Creates a finding that covers the whole segment text without its leading and trailing whitespace.</summary>
+    /// <summary>
+    /// Creates a finding that covers the whole segment text without its leading and trailing whitespace. It is for the
+    /// column and row rules, which select a value by the header of its column.
+    /// </summary>
     /// <returns>The finding, or null when the text is blank.</returns>
     public static Finding? CreateWholeText(TextSegment segment, string ruleId)
     {
@@ -40,6 +58,6 @@ internal static class CustomFinding
         }
 
         int start = text.Length - text.TrimStart().Length;
-        return Create(segment, composed, start, trimmed.Length, ruleId);
+        return Create(segment, composed, start, trimmed.Length, ruleId, FindingEvidence.CustomRule | FindingEvidence.ColumnHeader);
     }
 }
