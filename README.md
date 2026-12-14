@@ -103,6 +103,6 @@ Mở rộng qua `IDocumentHandler` (định dạng file), `IDetector` (loại d�
 
 Thêm loại dữ liệu (số tài khoản, thẻ, MST, hộ chiếu, BHXH…), nhận diện họ tên/địa chỉ, thêm định dạng (csv, pptx, pdf), chế độ dòng lệnh, so sánh 2 file, macOS.
 
-## Tác giả
+## Giấy phép
 
-Lê Dũng Tiến.
+[MIT](LICENSE) © 2026 Lê Dũng Tiến. Thư viện, font và icon bên thứ ba giữ giấy phép riêng của chúng (MIT, Apache-2.0, SIL OFL 1.1), xem trong app: **Cài đặt → Giấy phép mã nguồn mở**.
