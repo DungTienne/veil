@@ -2195,4 +2195,84 @@
     <value>Các file làm sạch gần đây</value>
     <comment>Accessible name of the list of recent files.</comment>
   </data>
+  <data name="Profile_Duplicate_Name_Format" xml:space="preserve">
+    <value>{0} (bản sao)</value>
+    <comment>Name of a copy of a rule profile: {0} = name of the profile that was copied.</comment>
+  </data>
+  <data name="Profile_Duplicate_NameNumbered_Format" xml:space="preserve">
+    <value>{0} (bản sao {1})</value>
+    <comment>Name of a copy of a rule profile when the first copy name is taken: {0} = name of the profile that was copied, {1} = number (2, 3...).</comment>
+  </data>
+  <data name="ProfileError_Corrupted_Text" xml:space="preserve">
+    <value>File không phải bộ quy tắc hợp lệ hoặc đã bị hỏng.</value>
+    <comment>Error: the profile file cannot be read.</comment>
+  </data>
+  <data name="ProfileError_NewerVersion_Text" xml:space="preserve">
+    <value>File được tạo bởi phiên bản Veil mới hơn. Hãy cập nhật ứng dụng để dùng bộ quy tắc này.</value>
+    <comment>Error: the profile file was written by a newer version of the app.</comment>
+  </data>
+  <data name="ProfileError_NotFound_Text" xml:space="preserve">
+    <value>Không tìm thấy bộ quy tắc hoặc file.</value>
+    <comment>Error: the profile or file does not exist.</comment>
+  </data>
+  <data name="ProfileError_NameTaken_Text" xml:space="preserve">
+    <value>Đã có bộ quy tắc khác dùng tên này.</value>
+    <comment>Error: another profile has this name.</comment>
+  </data>
+  <data name="ProfileError_InvalidName_Text" xml:space="preserve">
+    <value>Tên bộ quy tắc không được để trống.</value>
+    <comment>Error: the profile name is empty.</comment>
+  </data>
+  <data name="ProfileError_WriteFailed_Text" xml:space="preserve">
+    <value>Không ghi được bộ quy tắc. Kiểm tra dung lượng ổ đĩa và quyền truy cập thư mục rồi thử lại.</value>
+    <comment>Error: the profile could not be written (disk full, no permission, file in use).</comment>
+  </data>
+  <data name="RuleError_NoValues_Text" xml:space="preserve">
+    <value>Nhập ít nhất một từ khóa.</value>
+    <comment>Rule error: a keyword rule has no keyword.</comment>
+  </data>
+  <data name="RuleError_EmptyPattern_Text" xml:space="preserve">
+    <value>Nhập mẫu cần tìm.</value>
+    <comment>Rule error: a pattern rule has a blank pattern.</comment>
+  </data>
+  <data name="RuleError_InvalidRegex_Text" xml:space="preserve">
+    <value>Biểu thức chính quy không hợp lệ.</value>
+    <comment>Rule error: the regular expression does not parse.</comment>
+  </data>
+  <data name="RuleError_InvalidWordCount_Text" xml:space="preserve">
+    <value>Số từ phải từ 1 trở lên.</value>
+    <comment>Rule error: a label rule ends after a number of words below 1.</comment>
+  </data>
+  <data name="RuleError_NoLabels_Text" xml:space="preserve">
+    <value>Nhập ít nhất một nhãn.</value>
+    <comment>Rule error: a label rule has no label.</comment>
+  </data>
+  <data name="RuleError_NoColumnHeader_Text" xml:space="preserve">
+    <value>Nhập tiêu đề cột.</value>
+    <comment>Rule error: a column or row condition rule has a blank column header.</comment>
+  </data>
+  <data name="RuleError_NoConditionValue_Text" xml:space="preserve">
+    <value>Nhập giá trị của điều kiện.</value>
+    <comment>Rule error: a row condition rule has a blank value to compare with.</comment>
+  </data>
+  <data name="CleanFiles_ProfileStale_Message_Text" xml:space="preserve">
+    <value>Bộ quy tắc đã thay đổi, kết quả bên dưới là của bộ cũ.</value>
+    <comment>Info bar: the profile in use was changed (or another one chosen) after the files were scanned.</comment>
+  </data>
+  <data name="CleanFiles_ProfileStale_Rescan_Button" xml:space="preserve">
+    <value>Quét lại</value>
+    <comment>Info bar button: scan all files again with the profile in use.</comment>
+  </data>
+  <data name="FilePicker_Profile_Open_Title" xml:space="preserve">
+    <value>Chọn file bộ quy tắc</value>
+    <comment>Title of the open dialog of a profile file.</comment>
+  </data>
+  <data name="FilePicker_Profile_Save_Title" xml:space="preserve">
+    <value>Xuất bộ quy tắc</value>
+    <comment>Title of the save dialog of a profile file.</comment>
+  </data>
+  <data name="FilePicker_Profile_Filter_Name" xml:space="preserve">
+    <value>File bộ quy tắc (JSON)</value>
+    <comment>Name of the file type of the dialogs of a profile file.</comment>
+  </data>
 </root>

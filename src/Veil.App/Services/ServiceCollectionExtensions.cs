@@ -20,7 +20,7 @@ internal static class ServiceCollectionExtensions
     private const string SettingsFileName = "settings.json";
     private const string ProfilesFolderName = "profiles";
 
-    /// <summary>Registers the document handlers, the pipeline, the stores, the report writer and the factories of the review and export screens as singletons.</summary>
+    /// <summary>Registers the document handlers, the pipeline, the stores, the active profile service, the report writer and the factories of the review and export screens as singletons.</summary>
     /// <param name="services">The collection to add to.</param>
     /// <param name="dataFolder">The folder of the user data (<c>%APPDATA%\Veil</c>): <c>settings.json</c> and the <c>profiles</c> folder go inside.</param>
     /// <param name="defaultProfileName">The name of the default profile (a UI string).</param>
@@ -60,9 +60,15 @@ internal static class ServiceCollectionExtensions
             defaultProfileName,
             provider.GetService<ILogger<ProfileStore>>()));
 
-        // Makes the review of a batch; it needs the store (to save the allowlist) and the clock (for its delays).
-        services.AddSingleton(provider => new ReviewViewModelFactory(
+        // The profile in use by the whole app; the screens read it and change it only through this service.
+        services.AddSingleton<IActiveProfileService>(provider => new ActiveProfileService(
             provider.GetRequiredService<ProfileStore>(),
+            provider.GetRequiredService<SettingsStore>(),
+            provider.GetService<ILogger<ActiveProfileService>>()));
+
+        // Makes the review of a batch; it needs the active profile (to save the allowlist) and the clock (for its delays).
+        services.AddSingleton(provider => new ReviewViewModelFactory(
+            provider.GetRequiredService<IActiveProfileService>(),
             provider.GetRequiredService<TimeProvider>(),
             provider.GetService<ILogger<ReviewViewModel>>()));
 

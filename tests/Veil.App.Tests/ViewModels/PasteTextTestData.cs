@@ -32,14 +32,15 @@ internal static class PasteTextTestData
         FakeNavigationService? navigation = null,
         Profile? profile = null,
         TimeSpan? debounce = null,
-        TimeSpan? copiedNoticeDuration = null) =>
+        TimeSpan? copiedNoticeDuration = null,
+        FakeActiveProfileService? profiles = null) =>
         new(
             clipboard ?? new FakeClipboardService(),
             navigation ?? new FakeNavigationService(),
+            profiles ?? new FakeActiveProfileService(profile ?? DefaultProfile.Create("Test")),
             NullLogger<PasteTextViewModel>.Instance,
             debounce ?? TimeSpan.Zero,
-            copiedNoticeDuration ?? TimeSpan.FromMilliseconds(20),
-            profile ?? DefaultProfile.Create("Test"));
+            copiedNoticeDuration ?? TimeSpan.FromMilliseconds(20));
 
     /// <summary>Types a text into the view model and waits until it has been cleaned.</summary>
     public static async Task TypeAsync(this PasteTextViewModel viewModel, string text)

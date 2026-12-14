@@ -270,7 +270,7 @@ public sealed class CleanFilesViewModelTests : IDisposable
         var context = new RecordingContext();
         using var viewModel = new CleanFilesViewModel(
             _harness.Runner,
-            _harness.Profiles,
+            _harness.ActiveProfile,
             _harness.Settings,
             _harness.Picker,
             _harness.Dialogs,

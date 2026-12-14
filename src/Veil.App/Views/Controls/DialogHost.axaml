@@ -1,15 +1,24 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Veil.App.ViewModels"
+             xmlns:dialogvm="using:Veil.App.ViewModels.Dialogs"
+             xmlns:dialogs="using:Veil.App.Views.Dialogs"
              x:Class="Veil.App.Views.Controls.DialogHost"
              x:DataType="vm:DialogHostViewModel"
              IsVisible="{Binding IsOpen}">
+  <UserControl.DataTemplates>
+    <!-- One template per dialog content; a new content type gets its line here. -->
+    <DataTemplate DataType="dialogvm:PromptDialogViewModel">
+      <dialogs:PromptDialogView />
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
   <!-- Fluent ContentDialog look: a dimmed backdrop over the whole window and a centered 8px card. The backdrop absorbs clicks. -->
   <Panel>
     <Border Background="#4D000000" />
     <Border Name="PART_Card"
             MinWidth="360"
-            MaxWidth="480"
+            MaxWidth="{Binding MaxCardWidth}"
             Padding="24"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
@@ -20,28 +29,36 @@
             BoxShadow="{DynamicResource VeilShadowFlyout}"
             KeyboardNavigation.TabNavigation="Cycle"
             AutomationProperties.Name="{Binding Title}">
-      <StackPanel Spacing="16">
-        <TextBlock Classes="Subtitle"
-                   Text="{Binding Title}"
-                   TextWrapping="Wrap"
-                   AutomationProperties.HeadingLevel="2" />
-        <TextBlock Classes="Body"
-                   Text="{Binding Message}"
-                   TextWrapping="Wrap"
-                   IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        <!-- Fluent order: the primary button first. -->
-        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
-          <Button Name="PART_PrimaryButton"
-                  Classes="btn accent"
-                  Content="{Binding PrimaryText}"
-                  Command="{Binding ConfirmCommand}"
-                  AutomationProperties.Name="{Binding PrimaryText}" />
-          <Button Classes="btn"
-                  Content="{Binding CloseText}"
-                  Command="{Binding CloseCommand}"
-                  AutomationProperties.Name="{Binding CloseText}" />
+      <Panel>
+        <!-- A dialog with its own content: the content draws its title, field and buttons. -->
+        <ContentControl Name="PART_Content"
+                        Content="{Binding Content}"
+                        IsVisible="{Binding HasContent}" />
+
+        <!-- A confirmation: title, message and two buttons. -->
+        <StackPanel Spacing="16" IsVisible="{Binding IsConfirmation}">
+          <TextBlock Classes="Subtitle"
+                     Text="{Binding Title}"
+                     TextWrapping="Wrap"
+                     AutomationProperties.HeadingLevel="2" />
+          <TextBlock Classes="Body"
+                     Text="{Binding Message}"
+                     TextWrapping="Wrap"
+                     IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <!-- Fluent order: the primary button first. -->
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Name="PART_PrimaryButton"
+                    Classes="btn accent"
+                    Content="{Binding PrimaryText}"
+                    Command="{Binding ConfirmCommand}"
+                    AutomationProperties.Name="{Binding PrimaryText}" />
+            <Button Classes="btn"
+                    Content="{Binding CloseText}"
+                    Command="{Binding CloseCommand}"
+                    AutomationProperties.Name="{Binding CloseText}" />
+          </StackPanel>
         </StackPanel>
-      </StackPanel>
+      </Panel>
     </Border>
   </Panel>
 </UserControl>

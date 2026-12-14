@@ -1,4 +1,5 @@
 using Veil.App.ViewModels;
+using Veil.App.ViewModels.Dialogs;
 
 namespace Veil.App.Services;
 
@@ -18,4 +19,8 @@ public sealed class DialogService : IDialogService
     /// <inheritdoc />
     public Task<bool> ConfirmAsync(string title, string message, string primaryText, string closeText, CancellationToken ct = default) =>
         _host.ConfirmAsync(title, message, primaryText, closeText, ct);
+
+    /// <inheritdoc />
+    public Task<TResult?> ShowAsync<TResult>(DialogContentViewModel<TResult> content, CancellationToken ct = default) =>
+        _host.ShowAsync(content, ct);
 }

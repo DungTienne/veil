@@ -48,7 +48,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private static readonly CompositeFormat _rescanMessageFormat = CompositeFormat.Parse(Strings.CleanFiles_Rescan_Message_Format);
 
     private readonly BatchRunner _runner;
-    private readonly ProfileStore _profileStore;
+    private readonly IActiveProfileService _activeProfile;
     private readonly SettingsStore _settingsStore;
     private readonly IFilePickerService _filePicker;
     private readonly IDialogService _dialogs;
@@ -81,6 +81,8 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private Task? _initialization;
     private Task _profileChange = Task.CompletedTask;
     private bool _suppressProfileChange;
+    private bool _initialized;
+    private bool _selectingProfile;
     private bool _reviewHintDismissed;
     private Task _exportOpening = Task.CompletedTask;
     private Task _exportFinishing = Task.CompletedTask;
@@ -96,8 +98,8 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
     /// <summary>Initializes the page; call <see cref="InitializeAsync"/> when the page is shown.</summary>
     /// <param name="runner">Scans the files.</param>
-    /// <param name="profileStore">Lists and loads the profiles.</param>
-    /// <param name="settingsStore">Remembers the last profile and gives the number of parallel files.</param>
+    /// <param name="activeProfile">The profile in use by the whole app: lists, selects and announces the profiles.</param>
+    /// <param name="settingsStore">Gives the number of parallel files and the recent files.</param>
     /// <param name="filePicker">Lets the user pick files and folders.</param>
     /// <param name="dialogs">Asks the user to confirm a rescan.</param>
     /// <param name="navigation">Opens other pages.</param>
@@ -107,7 +109,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     /// <param name="logger">Receives counts and codes only.</param>
     public CleanFilesViewModel(
         BatchRunner runner,
-        ProfileStore profileStore,
+        IActiveProfileService activeProfile,
         SettingsStore settingsStore,
         IFilePickerService filePicker,
         IDialogService dialogs,
@@ -116,14 +118,14 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         ExportViewModelFactory exportFactory,
         TimeProvider timeProvider,
         ILogger<CleanFilesViewModel> logger)
-        : this(runner, profileStore, settingsStore, filePicker, dialogs, navigation, reviewFactory, exportFactory, timeProvider, logger, SynchronizationContext.Current)
+        : this(runner, activeProfile, settingsStore, filePicker, dialogs, navigation, reviewFactory, exportFactory, timeProvider, logger, SynchronizationContext.Current)
     {
     }
 
     /// <summary>Initializes the page with an explicit UI context (tests pass null to apply progress at once).</summary>
     /// <param name="runner">Scans the files.</param>
-    /// <param name="profileStore">Lists and loads the profiles.</param>
-    /// <param name="settingsStore">Remembers the last profile and gives the number of parallel files.</param>
+    /// <param name="activeProfile">The profile in use by the whole app: lists, selects and announces the profiles.</param>
+    /// <param name="settingsStore">Gives the number of parallel files and the recent files.</param>
     /// <param name="filePicker">Lets the user pick files and folders.</param>
     /// <param name="dialogs">Asks the user to confirm a rescan.</param>
     /// <param name="navigation">Opens other pages.</param>
@@ -134,7 +136,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     /// <param name="uiContext">Where progress reports are posted; null applies them on the reporting thread.</param>
     internal CleanFilesViewModel(
         BatchRunner runner,
-        ProfileStore profileStore,
+        IActiveProfileService activeProfile,
         SettingsStore settingsStore,
         IFilePickerService filePicker,
         IDialogService dialogs,
@@ -146,7 +148,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         SynchronizationContext? uiContext)
     {
         ArgumentNullException.ThrowIfNull(runner);
-        ArgumentNullException.ThrowIfNull(profileStore);
+        ArgumentNullException.ThrowIfNull(activeProfile);
         ArgumentNullException.ThrowIfNull(settingsStore);
         ArgumentNullException.ThrowIfNull(filePicker);
         ArgumentNullException.ThrowIfNull(dialogs);
@@ -157,7 +159,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         ArgumentNullException.ThrowIfNull(logger);
 
         _runner = runner;
-        _profileStore = profileStore;
+        _activeProfile = activeProfile;
         _settingsStore = settingsStore;
         _filePicker = filePicker;
         _dialogs = dialogs;
@@ -169,12 +171,15 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         _uiContext = uiContext;
         _estimate = new ScanEstimate(timeProvider);
 
-        // Until the stores are read the built-in default profile is shown.
-        _profile = DefaultProfile.Create(Strings.Profile_Default_Name);
+        // Until the profiles are read the service holds the built-in default profile.
+        _profile = activeProfile.Current;
         ApplyProfile(_profile);
         SelectWithoutChange(_profile.Name);
-        Profiles = [_profile.Name];
+        Profiles = activeProfile.Names;
         RefreshSummary();
+
+        activeProfile.CurrentChanged += OnActiveProfileChanged;
+        activeProfile.NamesChanged += OnActiveProfileNamesChanged;
     }
 
     /// <summary>Gets the files of the list, in the order they were added.</summary>
@@ -194,6 +199,15 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
     /// <summary>Gets the name of the profile in use.</summary>
     public string ProfileName => _profile.Name;
+
+    /// <summary>
+    /// Gets a value indicating whether the profile in use was changed (edited, or another one chosen elsewhere) after files were
+    /// scanned, so the results are of the old rules. Files added later use the new rules; "scan again" (<see cref="RescanCommand"/>)
+    /// scans everything with them.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RescanCommand))]
+    public partial bool IsProfileStale { get; private set; }
 
     /// <summary>Gets one line per enabled built-in kind of the profile in use, with what happens to it.</summary>
     [ObservableProperty]
@@ -690,6 +704,37 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void OpenRules() => _navigation.NavigateTo(NavKey.Rules);
 
+    // The "rules changed" bar: scans every file again with the profile in use, like a confirmed change of profile.
+    [RelayCommand(CanExecute = nameof(IsProfileStale))]
+    private async Task RescanAsync()
+    {
+        try
+        {
+            await _profileGate.WaitAsync(_pageCancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        try
+        {
+            await RescanAllAsync(_activeProfile.Current);
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was disposed.
+        }
+        catch (Exception exception)
+        {
+            LogProfileChangeFailed(exception);
+        }
+        finally
+        {
+            _profileGate.Release();
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(CanReview))]
     private void Review()
     {
@@ -822,21 +867,9 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private async Task InitializeCoreAsync()
     {
         CancellationToken ct = _pageCancellation.Token;
-        Profile? profile = null;
-        IReadOnlyList<string> names = [];
         try
         {
             _settings = await _settingsStore.LoadAsync(ct);
-            await _profileStore.EnsureDefaultAsync(ct);
-            names = (await _profileStore.ListAsync(ct)).Names;
-
-            string? wanted = names.FirstOrDefault(name => string.Equals(name, _settings.LastProfileName, StringComparison.OrdinalIgnoreCase))
-                ?? names.FirstOrDefault(name => string.Equals(name, Strings.Profile_Default_Name, StringComparison.OrdinalIgnoreCase))
-                ?? (names.Count > 0 ? names[0] : null);
-            if (wanted is not null)
-            {
-                profile = (await _profileStore.LoadAsync(wanted, ct)).Profile;
-            }
         }
         catch (OperationCanceledException)
         {
@@ -847,17 +880,25 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
             LogInitializationFailed(exception);
         }
 
+        // The service falls back to the built-in default profile when the profiles cannot be read.
+        await _activeProfile.InitializeAsync(ct);
+
         _parallelFiles = _settings.EffectiveParallelFiles(Environment.ProcessorCount);
         StartRecentReload(_settings);
-        profile ??= DefaultProfile.Create(Strings.Profile_Default_Name);
+        Profile profile = _activeProfile.Current;
         ApplyProfile(profile);
+        ShowProfileNames();
+        _initialized = true;
+    }
 
-        // Replacing the list makes the drop-downs clear and restore their selection; none of that is a choice by the user.
+    // Replacing the list makes the drop-downs clear and restore their selection; none of that is a choice by the user.
+    private void ShowProfileNames()
+    {
         _suppressProfileChange = true;
         try
         {
-            Profiles = names.Contains(profile.Name, StringComparer.OrdinalIgnoreCase) ? names : [profile.Name, .. names];
-            SelectedProfileName = profile.Name;
+            Profiles = _activeProfile.Names;
+            SelectedProfileName = _profile.Name;
         }
         finally
         {
@@ -865,6 +906,48 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         }
     }
 
+    private void OnActiveProfileNamesChanged(object? sender, EventArgs e)
+    {
+        if (_initialized)
+        {
+            ShowProfileNames();
+        }
+    }
+
+    // Called on the UI thread when the profile in use changed anywhere in the app.
+    private void OnActiveProfileChanged(object? sender, ProfileChangedEventArgs e)
+    {
+        // Before the page has started it takes the profile in use when it does; a change made by this page is handled by the page;
+        // "always skip" in the review only grows the allowlist, which the review reports itself (OnReviewProfileChanged).
+        if (!_initialized || e.Origin == ProfileChangeOrigin.Review)
+        {
+            return;
+        }
+
+        if (e.Reason == ProfileChangeReason.Edited)
+        {
+            ApplyEditedProfile(e.Profile);
+        }
+        else if (!_selectingProfile)
+        {
+            _profileChange = ChangeToSelectedAsync(e.Profile);
+        }
+    }
+
+    private bool HasResults() => Files.Any(file => file.Result is not null || file.State == FileScanState.Scanning);
+
+    // The profile in use was edited (or renamed): later rounds use it; what was scanned already stays and is marked as old.
+    private void ApplyEditedProfile(Profile profile)
+    {
+        ApplyProfile(profile, keepWarnings: true);
+        SelectWithoutChange(profile.Name);
+        if (HasResults())
+        {
+            IsProfileStale = true;
+        }
+    }
+
+    // The user chose a profile in this page's list: ask first when there are results, then make it the one in use everywhere.
     private async Task ChangeProfileAsync(string? previous, string name)
     {
         try
@@ -878,46 +961,32 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
         try
         {
-            if (Files.Any(file => file.Result is not null || file.State == FileScanState.Scanning))
+            if (HasResults() && !await ConfirmRescanAsync(name))
             {
-                bool confirmed = await _dialogs.ConfirmAsync(
-                    Strings.CleanFiles_Rescan_Title_Text,
-                    string.Format(CultureInfo.CurrentCulture, _rescanMessageFormat, Files.Count, name),
-                    Strings.CleanFiles_Rescan_Primary_Button,
-                    Strings.CleanFiles_Rescan_Close_Button,
-                    _pageCancellation.Token);
-                if (!confirmed)
-                {
-                    SelectWithoutChange(previous);
-                    return;
-                }
-            }
-
-            ProfileLoadResult loaded = await _profileStore.LoadAsync(name, _pageCancellation.Token);
-            if (loaded.Profile is null)
-            {
-                LogProfileLoadFailed(loaded.Error);
                 SelectWithoutChange(previous);
                 return;
             }
 
-            // A round that is still running uses the old profile: end it before the new one is used.
-            await StopLoopAsync();
-            ApplyProfile(loaded.Profile);
-            DiscardReview();
-            await SaveLastProfileAsync(loaded.Profile.Name);
-
-            if (Files.Count > 0)
+            // The service announces the choice to every page; this page already knows.
+            ProfileOperationResult selected;
+            _selectingProfile = true;
+            try
             {
-                foreach (FileItemViewModel file in Files)
-                {
-                    file.ResetToWaiting();
-                }
-
-                LogRescan(Files.Count);
-                RefreshSummary();
-                EnsureLoopRunning();
+                selected = await _activeProfile.SelectAsync(name, _pageCancellation.Token);
             }
+            finally
+            {
+                _selectingProfile = false;
+            }
+
+            if (!selected.IsSuccess)
+            {
+                LogProfileLoadFailed(selected.Error);
+                SelectWithoutChange(previous);
+                return;
+            }
+
+            await RescanAllAsync(_activeProfile.Current);
         }
         catch (OperationCanceledException)
         {
@@ -934,25 +1003,79 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private async Task SaveLastProfileAsync(string name)
+    // Another page chose a profile. The choice is global, so it cannot be undone from here: with results the user is asked whether
+    // to scan again; "no" keeps the old results, marked as old, and later files use the new profile.
+    private async Task ChangeToSelectedAsync(Profile profile)
     {
         try
         {
-            // Read again so that settings changed on the settings page meanwhile are not overwritten.
-            AppSettings current = await _settingsStore.LoadAsync(_pageCancellation.Token);
-            _settings = current with { LastProfileName = name };
-            await _settingsStore.SaveAsync(_settings, _pageCancellation.Token);
+            await _profileGate.WaitAsync(_pageCancellation.Token);
         }
         catch (OperationCanceledException)
         {
-            throw;
+            return;
+        }
+
+        try
+        {
+            SelectWithoutChange(profile.Name);
+            if (!HasResults())
+            {
+                ApplyProfile(profile);
+                IsProfileStale = false;
+            }
+            else if (await ConfirmRescanAsync(profile.Name))
+            {
+                await RescanAllAsync(profile);
+            }
+            else
+            {
+                ApplyProfile(profile, keepWarnings: true);
+                IsProfileStale = true;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was disposed.
         }
         catch (Exception exception)
         {
-            LogSettingsSaveFailed(exception);
+            LogProfileChangeFailed(exception);
+        }
+        finally
+        {
+            _profileGate.Release();
         }
     }
 
+    private Task<bool> ConfirmRescanAsync(string profileName) =>
+        _dialogs.ConfirmAsync(
+            Strings.CleanFiles_Rescan_Title_Text,
+            string.Format(CultureInfo.CurrentCulture, _rescanMessageFormat, Files.Count, profileName),
+            Strings.CleanFiles_Rescan_Primary_Button,
+            Strings.CleanFiles_Rescan_Close_Button,
+            _pageCancellation.Token);
+
+    // Scans every file again with the profile: the running round is ended, the review of the old results is dropped.
+    private async Task RescanAllAsync(Profile profile)
+    {
+        await StopLoopAsync();
+        ApplyProfile(profile);
+        DiscardReview();
+        IsProfileStale = false;
+
+        if (Files.Count > 0)
+        {
+            foreach (FileItemViewModel file in Files)
+            {
+                file.ResetToWaiting();
+            }
+
+            LogRescan(Files.Count);
+            RefreshSummary();
+            EnsureLoopRunning();
+        }
+    }
     // Puts a selection back (or sets the first one) without starting another change of profile.
     private void SelectWithoutChange(string? name)
     {
@@ -967,13 +1090,24 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private void ApplyProfile(Profile profile)
+    // keepWarnings: the files scanned before keep their rule warnings, so the names of the old rules stay known.
+    private void ApplyProfile(Profile profile, bool keepWarnings = false)
     {
         _profile = profile;
-        _ruleNames = profile.Rules.ToDictionary(rule => rule.Id, rule => rule.Name);
-        _invalidRules.Clear();
-        _timedOutRuleIds.Clear();
-        RuleWarning = null;
+        if (keepWarnings)
+        {
+            foreach (Rule rule in profile.Rules)
+            {
+                _ruleNames[rule.Id] = rule.Name;
+            }
+        }
+        else
+        {
+            _ruleNames = profile.Rules.ToDictionary(rule => rule.Id, rule => rule.Name);
+            _invalidRules.Clear();
+            _timedOutRuleIds.Clear();
+            RuleWarning = null;
+        }
 
         ProfileCardInfo card = ProfileSummaryFormatter.Describe(profile);
         ProfileLines = card.Kinds;
@@ -1185,6 +1319,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private void ResetPageNotes()
     {
         Notice = null;
+        IsProfileStale = false;
         _invalidRules.Clear();
         _timedOutRuleIds.Clear();
         RuleWarning = null;
@@ -1373,10 +1508,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     [LoggerMessage(Level = LogLevel.Warning, Message = "Loading the selected profile failed ({Error})")]
     private partial void LogProfileLoadFailed(ProfileErrorCode? error);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Saving the last profile name failed")]
-    private partial void LogSettingsSaveFailed(Exception exception);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Reading the settings or profiles failed; using the default profile")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Reading the settings failed; using the defaults")]
     private partial void LogInitializationFailed(Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The file picker failed")]
@@ -1406,6 +1538,8 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        _activeProfile.CurrentChanged -= OnActiveProfileChanged;
+        _activeProfile.NamesChanged -= OnActiveProfileNamesChanged;
         _stopRequested = true;
         _pageCancellation.Cancel();
         _pause.Resume();

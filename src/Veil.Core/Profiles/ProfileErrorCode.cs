@@ -17,4 +17,8 @@ public enum ProfileErrorCode
 
     /// <summary>The name is empty or blank.</summary>
     InvalidName,
+
+    /// <summary>The profile could not be written or read because of a file system problem (full disk, no permission, file in use).</summary>
+    /// <remarks>Never returned by <see cref="ProfileStore"/> itself, which lets such exceptions through; the app reports it.</remarks>
+    WriteFailed,
 }

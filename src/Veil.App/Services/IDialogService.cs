@@ -1,3 +1,5 @@
+using Veil.App.ViewModels.Dialogs;
+
 namespace Veil.App.Services;
 
 /// <summary>Shows modal dialogs on top of the main window.</summary>
@@ -14,4 +16,14 @@ public interface IDialogService
     /// <param name="ct">Closes the dialog (or leaves the queue) and throws <see cref="OperationCanceledException"/>.</param>
     /// <returns>True when the user chose the primary button; false for the close button or Esc.</returns>
     Task<bool> ConfirmAsync(string title, string message, string primaryText, string closeText, CancellationToken ct = default);
+
+    /// <summary>
+    /// Shows a dialog with its own content in the same overlay and waits until the content closes. It takes its turn in the
+    /// same queue as <see cref="ConfirmAsync"/>. Esc cancels the content and Enter runs its primary action.
+    /// </summary>
+    /// <typeparam name="TResult">The result of the content.</typeparam>
+    /// <param name="content">The content; one object serves one dialog.</param>
+    /// <param name="ct">Closes the dialog (or leaves the queue) and throws <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The result of the content; <c>default</c> when the user cancelled.</returns>
+    Task<TResult?> ShowAsync<TResult>(DialogContentViewModel<TResult> content, CancellationToken ct = default);
 }

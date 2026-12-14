@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
 using Veil.App.Resources;
+using Veil.App.Services;
 using Veil.Core.Detection;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
@@ -100,7 +101,10 @@ public sealed partial class ReviewViewModel
             {
                 var added = new HashSet<AllowlistEntry>(undo.Entries, ReferenceEqualityComparer.Instance);
                 reverted = _profile with { Allowlist = [.. _profile.Allowlist.Where(entry => !added.Contains(entry))] };
-                if (!await SaveProfileAsync(reverted))
+
+                // The stored profile may have been edited on the rules screen since, so the change is made on what is stored (by value).
+                var addedValues = new HashSet<AllowlistEntry>(undo.Entries);
+                if (!await SaveAllowlistChangeAsync(stored => stored with { Allowlist = [.. stored.Allowlist.Where(entry => !addedValues.Contains(entry))] }))
                 {
                     ShowNotice(ReviewNoticeKind.Error, Strings.Review_Notice_SaveFailed_Text);
                     return;
@@ -177,7 +181,7 @@ public sealed partial class ReviewViewModel
             }
 
             Profile updated = entries.Count == 0 ? _profile : _profile with { Allowlist = [.. _profile.Allowlist, .. entries] };
-            if (entries.Count > 0 && !await SaveProfileAsync(updated))
+            if (entries.Count > 0 && !await SaveAllowlistChangeAsync(stored => AddEntries(stored, entries)))
             {
                 _undo = null;
                 ShowNotice(ReviewNoticeKind.Error, Strings.Review_Notice_SaveFailed_Text);
@@ -212,12 +216,21 @@ public sealed partial class ReviewViewModel
         }
     }
 
-    private async Task<bool> SaveProfileAsync(Profile profile)
+    // Adds what is not on the stored allowlist yet, so a value the user added on the rules screen is not listed twice.
+    private static Profile AddEntries(Profile stored, IReadOnlyList<AllowlistEntry> entries)
+    {
+        var existing = new Allowlist(stored.Allowlist);
+        AllowlistEntry[] missing = [.. entries.Where(entry => !existing.ContainsValue(entry.Value))];
+        return missing.Length == 0 ? stored : stored with { Allowlist = [.. stored.Allowlist, .. missing] };
+    }
+
+    // The review keeps the profile it was opened with; only this write goes through the active profile service, so the rules
+    // screen and the paste text page see the change. The origin tells the clean files page that the scan is still valid.
+    private async Task<bool> SaveAllowlistChangeAsync(Func<Profile, Profile> change)
     {
         try
         {
-            // The profile keeps its name, so the file is updated in place.
-            ProfileOperationResult result = await _profileStore.SaveAsync(profile, _profile.Name, _lifetime.Token);
+            ProfileOperationResult result = await _activeProfile.UpdateAsync(change, ProfileChangeOrigin.Review, _profile.Name, _lifetime.Token);
             if (!result.IsSuccess)
             {
                 LogAllowlistSaveFailed(result.Error);
@@ -235,7 +248,6 @@ public sealed partial class ReviewViewModel
             return false;
         }
     }
-
     private void ShowNotice(ReviewNoticeKind kind, string? text)
     {
         NoticeKind = kind;

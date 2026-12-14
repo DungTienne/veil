@@ -1,28 +1,28 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Veil.App.Services;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
-using Veil.Core.Profiles;
 
 namespace Veil.App.ViewModels.Review;
 
-/// <summary>Creates the review of a batch; the review needs the profile store (to save the allowlist) and a clock (for its delays).</summary>
+/// <summary>Creates the review of a batch; the review needs the active profile (to save the allowlist) and a clock (for its delays).</summary>
 public sealed class ReviewViewModelFactory
 {
-    private readonly ProfileStore _profileStore;
+    private readonly IActiveProfileService _activeProfile;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<ReviewViewModel> _logger;
 
     /// <summary>Initializes the factory.</summary>
-    /// <param name="profileStore">Saves the profile when values are added to the allowlist.</param>
+    /// <param name="activeProfile">Saves the profile when values are added to the allowlist.</param>
     /// <param name="timeProvider">The clock of the delays of the search and of the preview.</param>
     /// <param name="logger">Receives counts only, never values.</param>
-    public ReviewViewModelFactory(ProfileStore profileStore, TimeProvider timeProvider, ILogger<ReviewViewModel>? logger = null)
+    public ReviewViewModelFactory(IActiveProfileService activeProfile, TimeProvider timeProvider, ILogger<ReviewViewModel>? logger = null)
     {
-        ArgumentNullException.ThrowIfNull(profileStore);
+        ArgumentNullException.ThrowIfNull(activeProfile);
         ArgumentNullException.ThrowIfNull(timeProvider);
 
-        _profileStore = profileStore;
+        _activeProfile = activeProfile;
         _timeProvider = timeProvider;
         _logger = logger ?? NullLogger<ReviewViewModel>.Instance;
     }
@@ -32,5 +32,5 @@ public sealed class ReviewViewModelFactory
     /// <param name="results">The files that were scanned completely, in list order.</param>
     /// <returns>The review.</returns>
     public ReviewViewModel Create(Profile profile, IReadOnlyList<FileScanResult> results) =>
-        new(profile, results, _profileStore, _timeProvider, _logger);
+        new(profile, results, _activeProfile, _timeProvider, _logger);
 }

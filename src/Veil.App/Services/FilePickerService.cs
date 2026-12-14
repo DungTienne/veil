@@ -14,6 +14,8 @@ public sealed class FilePickerService : IFilePickerService
 
     private const string ReportExtension = "xlsx";
     private const string ReportPattern = "*.xlsx";
+    private const string ProfileExtension = "json";
+    private const string ProfilePattern = "*.json";
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<string>> PickFilesAsync(CancellationToken ct = default)
@@ -59,7 +61,41 @@ public sealed class FilePickerService : IFilePickerService
     }
 
     /// <inheritdoc />
-    public async Task<string?> PickSaveFileAsync(string suggestedName, string? initialFolder, CancellationToken ct = default)
+    public Task<string?> PickSaveFileAsync(string suggestedName, string? initialFolder, CancellationToken ct = default) =>
+        SaveAsync(Strings.FilePicker_Report_Title, Strings.FilePicker_Report_Filter_Name, ReportExtension, ReportPattern, suggestedName, initialFolder, ct);
+
+    /// <inheritdoc />
+    public async Task<string?> PickOpenProfileFileAsync(CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (GetStorageProvider() is not { CanOpen: true } storage)
+        {
+            return null;
+        }
+
+        var options = new FilePickerOpenOptions
+        {
+            Title = Strings.FilePicker_Profile_Open_Title,
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType(Strings.FilePicker_Profile_Filter_Name) { Patterns = [ProfilePattern] }],
+        };
+
+        IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(options);
+        return ToLocalPaths(files) is [var path] ? path : null;
+    }
+
+    /// <inheritdoc />
+    public Task<string?> PickSaveProfileFileAsync(string suggestedName, CancellationToken ct = default) =>
+        SaveAsync(Strings.FilePicker_Profile_Save_Title, Strings.FilePicker_Profile_Filter_Name, ProfileExtension, ProfilePattern, suggestedName, initialFolder: null, ct);
+
+    private static async Task<string?> SaveAsync(
+        string title,
+        string filterName,
+        string extension,
+        string pattern,
+        string suggestedName,
+        string? initialFolder,
+        CancellationToken ct)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(suggestedName);
         ct.ThrowIfCancellationRequested();
@@ -70,11 +106,11 @@ public sealed class FilePickerService : IFilePickerService
 
         var options = new FilePickerSaveOptions
         {
-            Title = Strings.FilePicker_Report_Title,
+            Title = title,
             SuggestedFileName = suggestedName,
-            DefaultExtension = ReportExtension,
+            DefaultExtension = extension,
             ShowOverwritePrompt = true,
-            FileTypeChoices = [new FilePickerFileType(Strings.FilePicker_Report_Filter_Name) { Patterns = [ReportPattern] }],
+            FileTypeChoices = [new FilePickerFileType(filterName) { Patterns = [pattern] }],
         };
 
         if (!string.IsNullOrWhiteSpace(initialFolder) && Directory.Exists(initialFolder))
@@ -90,9 +126,8 @@ public sealed class FilePickerService : IFilePickerService
         }
 
         // The system adds the default extension when the user typed none; this keeps the promise for pickers that do not.
-        return Path.HasExtension(path) ? path : path + "." + ReportExtension;
+        return Path.HasExtension(path) ? path : path + "." + extension;
     }
-
     // Items without a local path (for example a cloud placeholder) cannot be read by Core, so they are dropped.
     private static string[] ToLocalPaths(IReadOnlyList<IStorageItem> items)
     {

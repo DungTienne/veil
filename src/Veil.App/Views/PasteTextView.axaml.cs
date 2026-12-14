@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -15,6 +16,18 @@ public sealed partial class PasteTextView : UserControl
 
         // The multi-line TextBox would otherwise consume Ctrl+Enter as a line break before the KeyBinding sees it.
         InputBox.AddHandler(KeyDownEvent, OnInputKeyDown, RoutingStrategies.Tunnel);
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        // The profile in use is read once for the whole app; this only makes sure it is done when the page is first shown.
+        if (DataContext is PasteTextViewModel viewModel)
+        {
+            _ = viewModel.InitializeAsync();
+        }
     }
 
     private void OnInputKeyDown(object? sender, KeyEventArgs e)

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Veil.App.Services;
 using Veil.App.ViewModels.Review;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
@@ -10,6 +11,7 @@ namespace Veil.App.Tests.ViewModels.Review;
 /// <summary>A review view model over hand-built results, with a real profile store in a temp folder, and the helpers to drive it.</summary>
 internal sealed class ReviewHarness : IDisposable
 {
+    private readonly bool _brokenStore;
     private readonly string _root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "veil-review-" + Guid.NewGuid().ToString("N"))).FullName;
 
     /// <summary>Creates the review; call <see cref="LoadAsync"/> to build its table.</summary>
@@ -38,11 +40,14 @@ internal sealed class ReviewHarness : IDisposable
             storeFolder = Path.Combine(blocker, "profiles");
         }
 
+        _brokenStore = brokenStore;
         Store = new ProfileStore(storeFolder, "Test");
+        Settings = new SettingsStore(Path.Combine(_root, "settings.json"));
+        Service = new ActiveProfileService(Store, Settings, NullLogger<ActiveProfileService>.Instance, uiContext: null);
         ViewModel = new ReviewViewModel(
             Profile,
             files,
-            Store,
+            Service,
             time ?? TimeProvider.System,
             NullLogger<ReviewViewModel>.Instance,
             debounce ?? TimeSpan.Zero,
@@ -52,6 +57,10 @@ internal sealed class ReviewHarness : IDisposable
     public Profile Profile { get; }
 
     public ProfileStore Store { get; }
+
+    public SettingsStore Settings { get; }
+
+    public ActiveProfileService Service { get; }
 
     public ReviewViewModel ViewModel { get; }
 
@@ -72,6 +81,13 @@ internal sealed class ReviewHarness : IDisposable
     /// <summary>Builds the table and waits until the first preview is shown.</summary>
     public async Task LoadAsync()
     {
+        // The profile of the scan is the stored profile in use (unless the store is broken), as it is in the app.
+        if (!_brokenStore)
+        {
+            await Store.SaveAsync(Profile, previousName: null, TestContext.Current.CancellationToken);
+        }
+
+        await Service.InitializeAsync(TestContext.Current.CancellationToken);
         await ViewModel.LoadAsync().WaitAsync(TimeSpan.FromSeconds(30));
         await IdleAsync();
     }
@@ -85,7 +101,9 @@ internal sealed class ReviewHarness : IDisposable
     public void Dispose()
     {
         ViewModel.Dispose();
+        Service.Dispose();
         Store.Dispose();
+        Settings.Dispose();
         Directory.Delete(_root, recursive: true);
     }
 }

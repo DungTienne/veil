@@ -1,4 +1,5 @@
 using Veil.App.Services;
+using Veil.App.ViewModels.Dialogs;
 
 namespace Veil.App.Tests.ViewModels.CleanFiles;
 
@@ -16,5 +17,19 @@ internal sealed class FakeDialogService : IDialogService
     {
         Questions.Add((title, message, primaryText, closeText));
         return Task.FromResult(Answer);
+    }
+
+    /// <summary>Gets the contents that were shown, in order.</summary>
+    public List<DialogContentViewModel> Shown { get; } = [];
+
+    /// <summary>Gets or sets what the fake does with a content that is shown (for example accept or cancel it); null leaves it open.</summary>
+    public Action<DialogContentViewModel>? OnShow { get; set; }
+
+    /// <inheritdoc />
+    public Task<TResult?> ShowAsync<TResult>(DialogContentViewModel<TResult> content, CancellationToken ct = default)
+    {
+        Shown.Add(content);
+        OnShow?.Invoke(content);
+        return content.Completion;
     }
 }

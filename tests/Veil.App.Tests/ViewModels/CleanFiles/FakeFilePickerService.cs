@@ -14,6 +14,12 @@ internal sealed class FakeFilePickerService : IFilePickerService
     /// <summary>Gets or sets the path the next save picker returns; null is a cancel.</summary>
     public string? SavePath { get; set; }
 
+    /// <summary>Gets or sets the path the next profile open picker returns; null is a cancel.</summary>
+    public string? ProfileOpenPath { get; set; }
+
+    /// <summary>Gets or sets the path the next profile save picker returns; null is a cancel.</summary>
+    public string? ProfileSavePath { get; set; }
+
     /// <summary>Gets or sets an error the pickers throw instead of returning, or null.</summary>
     public Exception? Failure { get; set; }
 
@@ -43,5 +49,16 @@ internal sealed class FakeFilePickerService : IFilePickerService
     {
         SavePrompts.Add((suggestedName, initialFolder));
         return Failure is null ? Task.FromResult(SavePath) : Task.FromException<string?>(Failure);
+    }
+
+    /// <inheritdoc />
+    public Task<string?> PickOpenProfileFileAsync(CancellationToken ct = default) =>
+        Failure is null ? Task.FromResult(ProfileOpenPath) : Task.FromException<string?>(Failure);
+
+    /// <inheritdoc />
+    public Task<string?> PickSaveProfileFileAsync(string suggestedName, CancellationToken ct = default)
+    {
+        SavePrompts.Add((suggestedName, null));
+        return Failure is null ? Task.FromResult(ProfileSavePath) : Task.FromException<string?>(Failure);
     }
 }

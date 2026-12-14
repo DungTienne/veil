@@ -1,3 +1,4 @@
+using Veil.App.Services;
 using Veil.App.ViewModels.Review;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
@@ -114,6 +115,58 @@ public sealed class ReviewViewModelAllowlistTests : IDisposable
     }
 
     [Fact]
+    public async Task AlwaysSkip_GoesThroughTheActiveProfileAsAReviewEditAsync()
+    {
+        ReviewViewModel review = await LoadAsync();
+        var changes = new List<ProfileChangedEventArgs>();
+        _harness!.Service.CurrentChanged += (_, e) => changes.Add(e);
+        review.SelectedGroup = review.FilteredGroups[0];
+
+        await review.AlwaysSkipCommand.ExecuteAsync(null);
+
+        ProfileChangedEventArgs change = Assert.Single(changes);
+        Assert.Equal((ProfileChangeReason.Edited, ProfileChangeOrigin.Review), (change.Reason, change.Origin));
+        Assert.Equal("0912 345 678", Assert.Single(change.Profile.Allowlist).Value);
+        Assert.Same(change.Profile, _harness.Service.Current);
+
+        await review.UndoNoticeCommand.ExecuteAsync(null);
+
+        Assert.Equal(ProfileChangeOrigin.Review, changes[1].Origin);
+        Assert.Empty(changes[1].Profile.Allowlist);
+    }
+
+    [Fact]
+    public async Task AlwaysSkip_KeepsWhatTheRulesScreenChangedMeanwhileAsync()
+    {
+        ReviewViewModel review = await LoadAsync();
+        await _harness!.Service.UpdateAsync(profile => profile with { Allowlist = [new AllowlistEntry("1900 6868")] }, TestContext.Current.CancellationToken);
+        review.SelectedGroup = review.FilteredGroups[0];
+
+        await review.AlwaysSkipCommand.ExecuteAsync(null);
+
+        Assert.Equal(["1900 6868", "0912 345 678"], (await SavedProfileAsync()).Allowlist.Select(entry => entry.Value));
+
+        await review.UndoNoticeCommand.ExecuteAsync(null);
+
+        Assert.Equal(["1900 6868"], (await SavedProfileAsync()).Allowlist.Select(entry => entry.Value));
+    }
+
+    [Fact]
+    public async Task AlwaysSkip_WhenAnotherProfileIsInUse_ChangesTheProfileOfTheReviewOnlyAsync()
+    {
+        ReviewViewModel review = await LoadAsync();
+        await _harness!.Service.CreateAsync("Khác", TestContext.Current.CancellationToken);
+        var changes = new List<ProfileChangedEventArgs>();
+        _harness.Service.CurrentChanged += (_, e) => changes.Add(e);
+        review.SelectedGroup = review.FilteredGroups[0];
+
+        await review.AlwaysSkipCommand.ExecuteAsync(null);
+
+        Assert.Empty(changes);
+        Assert.Empty(_harness.Service.Current.Allowlist);
+        Assert.Single((await SavedProfileAsync()).Allowlist);
+    }
+    [Fact]
     public async Task AlwaysSkip_BulkAndInfoBarDismissAsync()
     {
         ReviewViewModel review = await LoadAsync();
@@ -145,7 +198,9 @@ public sealed class ReviewViewModelAllowlistTests : IDisposable
         Assert.Equal(ValueGroupState.Allowlisted, review.FilteredGroups[0].State);
         Assert.Single(review.Profile.Allowlist);
         Assert.Empty(changed);
-        Assert.Null((await _harness!.Store.LoadAsync("Test", TestContext.Current.CancellationToken)).Profile);
+
+        // Nothing was written: the stored profile is the one the harness saved, with its one entry.
+        Assert.Equal("0912345678", Assert.Single((await SavedProfileAsync()).Allowlist).Value);
     }
 
     [Fact]

@@ -201,6 +201,7 @@ public sealed class CleanFilesViewModelReviewTests : IDisposable
 
         Assert.Single(ViewModel.ScanProfile.Allowlist);
         Assert.Contains(nameof(CleanFilesViewModel.ScanProfile), changed);
+        Assert.False(ViewModel.IsProfileStale);
         Assert.Empty(_harness.Dialogs.Questions);
         Assert.Single(_harness.Handler.Opened);
         Assert.True(_harness.Item("a.docx").IsOk);

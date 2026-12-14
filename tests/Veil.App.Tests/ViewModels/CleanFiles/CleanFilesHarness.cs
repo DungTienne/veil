@@ -32,14 +32,15 @@ internal sealed class CleanFilesHarness : IDisposable
         Profiles = new ProfileStore(Path.Combine(data, "profiles"), Strings.Profile_Default_Name);
         Settings = new SettingsStore(Path.Combine(data, "settings.json"));
         Runner = new BatchRunner([Handler, new XlsxHandler()]);
-        ReviewFactory = new ReviewViewModelFactory(Profiles, Clock);
+        ActiveProfile = new ActiveProfileService(Profiles, Settings, NullLogger<ActiveProfileService>.Instance, uiContext: null);
+        ReviewFactory = new ReviewViewModelFactory(ActiveProfile, Clock);
         Apply = new ApplyService([Handler, new XlsxHandler()], new MetadataCleaner());
         ExportFactory = new ExportViewModelFactory(Apply, Settings, Picker, Shell, new ReportWriter(), new ReportText(), Clock);
 
         // A null UI context applies progress at once on the reporting thread, which keeps the tests deterministic.
         _viewModel = new CleanFilesViewModel(
             Runner,
-            Profiles,
+            ActiveProfile,
             Settings,
             Picker,
             Dialogs,
@@ -68,6 +69,8 @@ internal sealed class CleanFilesHarness : IDisposable
     public ProfileStore Profiles { get; }
 
     public SettingsStore Settings { get; }
+
+    public ActiveProfileService ActiveProfile { get; }
 
     public BatchRunner Runner { get; }
 
@@ -139,6 +142,7 @@ internal sealed class CleanFilesHarness : IDisposable
     public void Dispose()
     {
         _viewModel.Dispose();
+        ActiveProfile.Dispose();
         Profiles.Dispose();
         Directory.Delete(Root, recursive: true);
     }

@@ -53,6 +53,7 @@ public sealed class ServiceRegistrationTests : IDisposable
         Assert.NotNull(provider.GetRequiredService<ReportWriter>());
         Assert.NotNull(provider.GetRequiredService<MetadataCleaner>());
         Assert.NotNull(provider.GetRequiredService<ReviewViewModelFactory>());
+        Assert.IsType<ActiveProfileService>(provider.GetRequiredService<IActiveProfileService>());
         Assert.IsType<ShellService>(provider.GetRequiredService<IShellService>());
         Assert.IsType<ReportText>(provider.GetRequiredService<IReportText>());
         Assert.Same(TimeProvider.System, provider.GetRequiredService<TimeProvider>());
@@ -81,6 +82,7 @@ public sealed class ServiceRegistrationTests : IDisposable
         Assert.Same(provider.GetRequiredService<ProfileStore>(), provider.GetRequiredService<ProfileStore>());
         Assert.Same(provider.GetRequiredService<SettingsStore>(), provider.GetRequiredService<SettingsStore>());
         Assert.Same(provider.GetRequiredService<ReviewViewModelFactory>(), provider.GetRequiredService<ReviewViewModelFactory>());
+        Assert.Same(provider.GetRequiredService<IActiveProfileService>(), provider.GetRequiredService<IActiveProfileService>());
         Assert.Same(provider.GetRequiredService<IReportText>(), provider.GetRequiredService<IReportText>());
     }
 

@@ -52,10 +52,17 @@ public sealed partial class DialogHost : UserControl
         if (_viewModel.IsOpen)
         {
             _previousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+            DialogHostViewModel viewModel = _viewModel;
 
-            // Posted: the overlay becomes visible in the layout pass that follows this change.
+            // Posted: the overlay becomes visible in the layout pass that follows this change. A content dialog focuses its own field.
             Dispatcher.UIThread.Post(
-                () => this.FindControl<Button>("PART_PrimaryButton")?.Focus(),
+                () =>
+                {
+                    if (!viewModel.HasContent)
+                    {
+                        this.FindControl<Button>("PART_PrimaryButton")?.Focus();
+                    }
+                },
                 DispatcherPriority.Input);
         }
         else
@@ -83,6 +90,12 @@ public sealed partial class DialogHost : UserControl
                 e.Handled = true;
                 break;
             case Key.Enter:
+                // A multi-line field needs Enter for new lines.
+                if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox { AcceptsReturn: true })
+                {
+                    break;
+                }
+
                 _viewModel.ConfirmCommand.Execute(null);
                 e.Handled = true;
                 break;

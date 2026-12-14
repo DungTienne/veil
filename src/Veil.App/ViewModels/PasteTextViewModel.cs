@@ -14,7 +14,8 @@ namespace Veil.App.ViewModels;
 /// <summary>
 /// The paste text page (F18): cleans the typed or pasted text automatically and shows the result with the
 /// replacements highlighted. One <see cref="TextCleaner"/> serves the whole session, so pseudonyms stay the same
-/// until "start over". Neither the text nor any value from it is ever logged.
+/// until "start over", also when the profile in use is changed or edited (the text is then cleaned again at once). Neither
+/// the text nor any value from it is ever logged.
 /// </summary>
 public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
 {
@@ -33,10 +34,11 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
 
     private readonly IClipboardService _clipboard;
     private readonly INavigationService _navigation;
+    private readonly IActiveProfileService _profiles;
     private readonly ILogger<PasteTextViewModel> _logger;
     private readonly TimeSpan _debounce;
     private readonly TimeSpan _copiedNoticeDuration;
-    private readonly Dictionary<string, string> _ruleNames;
+    private Dictionary<string, string> _ruleNames;
     private readonly TextCleaner _cleaner;
 
     // TextCleaner is not thread-safe: only one scan or reset runs at a time.
@@ -53,59 +55,85 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     // 1 when "start over" was requested and the next scan must begin with an empty pseudonym map.
     private int _resetPending;
 
-    /// <summary>Initializes the page with the default profile and the default timings.</summary>
+    // A new profile for the cleaner; applied under the gate by the next scan, because the cleaner is not thread-safe.
+    private Profile? _pendingProfile;
+
+    // Replacing the list of names makes the drop-down clear and restore its selection; none of that is a choice by the user.
+    private bool _suppressProfileChange;
+    private Task _profileChange = Task.CompletedTask;
+    /// <summary>Initializes the page with the profile in use and the default timings.</summary>
     /// <param name="clipboard">Reads and writes the clipboard.</param>
     /// <param name="navigation">Opens other pages.</param>
+    /// <param name="profiles">The profile in use by the whole app.</param>
     /// <param name="logger">Receives counts only, never text.</param>
-    public PasteTextViewModel(IClipboardService clipboard, INavigationService navigation, ILogger<PasteTextViewModel> logger)
-        : this(
-            clipboard,
-            navigation,
-            logger,
-            _defaultDebounce,
-            _defaultCopiedNoticeDuration,
-            DefaultProfile.Create(Strings.Profile_Default_Name))
+    public PasteTextViewModel(
+        IClipboardService clipboard,
+        INavigationService navigation,
+        IActiveProfileService profiles,
+        ILogger<PasteTextViewModel> logger)
+        : this(clipboard, navigation, profiles, logger, _defaultDebounce, _defaultCopiedNoticeDuration)
     {
     }
 
-    /// <summary>Initializes the page with explicit timings and profile (tests pass a zero debounce).</summary>
+    /// <summary>Initializes the page with explicit timings (tests pass a zero debounce).</summary>
     /// <param name="clipboard">Reads and writes the clipboard.</param>
     /// <param name="navigation">Opens other pages.</param>
+    /// <param name="profiles">The profile in use by the whole app.</param>
     /// <param name="logger">Receives counts only, never text.</param>
     /// <param name="debounce">How long the input must stay unchanged before it is cleaned.</param>
     /// <param name="copiedNoticeDuration">How long the "copied" notice stays visible.</param>
-    /// <param name="profile">The rules to apply.</param>
     internal PasteTextViewModel(
         IClipboardService clipboard,
         INavigationService navigation,
+        IActiveProfileService profiles,
         ILogger<PasteTextViewModel> logger,
         TimeSpan debounce,
-        TimeSpan copiedNoticeDuration,
-        Profile profile)
+        TimeSpan copiedNoticeDuration)
     {
         ArgumentNullException.ThrowIfNull(clipboard);
         ArgumentNullException.ThrowIfNull(navigation);
+        ArgumentNullException.ThrowIfNull(profiles);
         ArgumentNullException.ThrowIfNull(logger);
-        ArgumentNullException.ThrowIfNull(profile);
 
         _clipboard = clipboard;
         _navigation = navigation;
+        _profiles = profiles;
         _logger = logger;
         _debounce = debounce;
         _copiedNoticeDuration = copiedNoticeDuration;
+
+        Profile profile = profiles.Current;
         _ruleNames = profile.Rules.ToDictionary(rule => rule.Id, rule => rule.Name);
         _cleaner = new TextCleaner(profile);
 
         ProfileName = profile.Name;
         ProfileSummary = ProfileSummaryFormatter.Format(profile);
+        Profiles = profiles.Names;
+        SelectedProfileName = profile.Name;
+
+        // The page lives as long as the app (the shell caches it), but the subscriptions are removed on Dispose all the same.
+        profiles.CurrentChanged += OnProfileChanged;
+        profiles.NamesChanged += OnProfileNamesChanged;
     }
 
-    /// <summary>Gets the name of the profile in use (shown as a read-only label).</summary>
-    public string ProfileName { get; }
+    /// <summary>Gets the name of the profile in use.</summary>
+    [ObservableProperty]
+    public partial string ProfileName { get; private set; }
 
     /// <summary>Gets the one-line description of what the profile does.</summary>
-    public string ProfileSummary { get; }
+    [ObservableProperty]
+    public partial string ProfileSummary { get; private set; }
 
+    /// <summary>Gets the names of the profiles the user can choose from.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> Profiles { get; private set; }
+
+    /// <summary>
+    /// Gets or sets the name of the selected profile. Choosing another one makes it the profile in use of the whole app and
+    /// cleans the text again.
+    /// </summary>
+    [ObservableProperty]
+    public partial string? SelectedProfileName { get; set; }
     /// <summary>Gets or sets the text the user typed or pasted; changing it schedules a cleaning.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CharacterCountText))]
@@ -154,7 +182,79 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     /// <summary>Gets a task that completes when the latest "copied" notice has been hidden.</summary>
     internal Task WhenNoticeHiddenAsync() => _latestNotice;
 
+    /// <summary>Gets a task that completes when the latest choice of a profile in the list is done.</summary>
+    internal Task WhenProfileChangedAsync() => _profileChange;
+
+    /// <summary>Waits until the profile in use is read, so the list and the cleaner start with the real profile. Safe to call more than once.</summary>
+    /// <returns>A task that completes when the profile in use is known.</returns>
+    public Task InitializeAsync() => _profiles.InitializeAsync();
+
     partial void OnInputTextChanged(string value) => _ = ScheduleClean(_debounce);
+
+    partial void OnSelectedProfileNameChanged(string? oldValue, string? newValue)
+    {
+        if (_suppressProfileChange || newValue is null || string.Equals(newValue, _profiles.Current.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _profileChange = SelectProfileAsync(oldValue, newValue);
+    }
+
+    private async Task SelectProfileAsync(string? previous, string name)
+    {
+        try
+        {
+            ProfileOperationResult result = await _profiles.SelectAsync(name);
+            if (!result.IsSuccess)
+            {
+                LogProfileSelectFailed(result.Error);
+                ShowSelection(previous);
+            }
+
+            // On success the service has announced the new profile and OnProfileChanged applied it.
+        }
+        catch (Exception exception)
+        {
+            LogProfileSelectCrashed(exception);
+            ShowSelection(previous);
+        }
+    }
+
+    // Called on the UI thread when the profile in use changed anywhere in the app (also by the page itself).
+    private void OnProfileChanged(object? sender, ProfileChangedEventArgs e)
+    {
+        Profile profile = e.Profile;
+        _ruleNames = profile.Rules.ToDictionary(rule => rule.Id, rule => rule.Name);
+        ProfileName = profile.Name;
+        ProfileSummary = ProfileSummaryFormatter.Format(profile);
+        Profiles = _profiles.Names;
+        ShowSelection(profile.Name);
+        LogProfileChanged(e.Reason);
+
+        // The pseudonyms of the session stay; the text is cleaned again with the new rules at once.
+        Interlocked.Exchange(ref _pendingProfile, profile);
+        _ = ScheduleClean(TimeSpan.Zero);
+    }
+
+    private void OnProfileNamesChanged(object? sender, EventArgs e)
+    {
+        Profiles = _profiles.Names;
+        ShowSelection(ProfileName);
+    }
+
+    private void ShowSelection(string? name)
+    {
+        _suppressProfileChange = true;
+        try
+        {
+            SelectedProfileName = name;
+        }
+        finally
+        {
+            _suppressProfileChange = false;
+        }
+    }
 
     [RelayCommand]
     private async Task PasteAsync()
@@ -248,6 +348,11 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
                 if (Interlocked.Exchange(ref _resetPending, 0) == 1)
                 {
                     _cleaner.Reset();
+                }
+
+                if (Interlocked.Exchange(ref _pendingProfile, null) is { } pendingProfile)
+                {
+                    _cleaner.UpdateProfile(pendingProfile);
                 }
 
                 // The scan runs off the UI thread; a cancelled scan leaves the pseudonym map untouched.
@@ -431,6 +536,15 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     [LoggerMessage(Level = LogLevel.Error, Message = "Cleaning the pasted text failed")]
     private partial void LogCleaningFailed(Exception exception);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Choosing the profile failed ({Error})")]
+    private partial void LogProfileSelectFailed(ProfileErrorCode? error);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Choosing the profile failed")]
+    private partial void LogProfileSelectCrashed(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Profile in use changed ({Reason}); the text is cleaned again")]
+    private partial void LogProfileChanged(ProfileChangeReason reason);
+
     [LoggerMessage(Level = LogLevel.Debug, Message = "Pasted {Length} characters")]
     private partial void LogPasted(int length);
 
@@ -440,6 +554,8 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        _profiles.CurrentChanged -= OnProfileChanged;
+        _profiles.NamesChanged -= OnProfileNamesChanged;
         _cleanCancellation?.Cancel();
         _noticeCancellation?.Cancel();
         _cleanerGate.Dispose();

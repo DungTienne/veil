@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Veil.App.Resources;
+using Veil.App.Services;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
 using Veil.Core.Profiles;
@@ -38,7 +39,7 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     private static readonly CompositeFormat _allowedLineFormat = CompositeFormat.Parse(Strings.Review_Allowed_Line_Format);
     private static readonly CompositeFormat _noticeAllowlistedFormat = CompositeFormat.Parse(Strings.Review_Notice_Allowlisted_Format);
 
-    private readonly ProfileStore _profileStore;
+    private readonly IActiveProfileService _activeProfile;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<ReviewViewModel> _logger;
     private readonly TimeSpan _debounce;
@@ -66,23 +67,23 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     /// <summary>Initializes the review with the default delay of 0.3 s; call <see cref="LoadAsync"/> to build it.</summary>
     /// <param name="profile">The profile the files were scanned with.</param>
     /// <param name="results">The files that were scanned completely, in list order.</param>
-    /// <param name="profileStore">Saves the profile when values are added to the allowlist.</param>
+    /// <param name="activeProfile">Saves the profile when values are added to the allowlist.</param>
     /// <param name="timeProvider">The clock of the delays of the search and of the preview.</param>
     /// <param name="logger">Receives counts only, never values.</param>
     public ReviewViewModel(
         Profile profile,
         IReadOnlyList<FileScanResult> results,
-        ProfileStore profileStore,
+        IActiveProfileService activeProfile,
         TimeProvider timeProvider,
         ILogger<ReviewViewModel> logger)
-        : this(profile, results, profileStore, timeProvider, logger, _defaultDebounce, computePreview: null)
+        : this(profile, results, activeProfile, timeProvider, logger, _defaultDebounce, computePreview: null)
     {
     }
 
     /// <summary>Initializes the review with explicit delay and preview function (tests pass their own).</summary>
     /// <param name="profile">The profile the files were scanned with.</param>
     /// <param name="results">The files that were scanned completely, in list order.</param>
-    /// <param name="profileStore">Saves the profile when values are added to the allowlist.</param>
+    /// <param name="activeProfile">Saves the profile when values are added to the allowlist.</param>
     /// <param name="timeProvider">The clock of the delays of the search and of the preview.</param>
     /// <param name="logger">Receives counts only, never values.</param>
     /// <param name="debounce">How long a search or a decision must stay unchanged before the table or the preview is updated; zero updates at once.</param>
@@ -90,7 +91,7 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     internal ReviewViewModel(
         Profile profile,
         IReadOnlyList<FileScanResult> results,
-        ProfileStore profileStore,
+        IActiveProfileService activeProfile,
         TimeProvider timeProvider,
         ILogger<ReviewViewModel> logger,
         TimeSpan debounce,
@@ -98,13 +99,13 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(results);
-        ArgumentNullException.ThrowIfNull(profileStore);
+        ArgumentNullException.ThrowIfNull(activeProfile);
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(logger);
 
         _profile = profile;
         _initialResults = [.. results.Where(IsScanned)];
-        _profileStore = profileStore;
+        _activeProfile = activeProfile;
         _timeProvider = timeProvider;
         _logger = logger;
         _debounce = debounce;
