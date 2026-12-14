@@ -150,3 +150,11 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 - **Quyết định:** Nếu `VEIL_DATA_DIR` có giá trị là đường dẫn tuyệt đối thì `settings.json`, `profiles\` nằm trong thư mục đó và log ghi vào `<dir>\logs`. Không có hoặc là đường dẫn tương đối thì dùng như cũ (`%APPDATA%\Veil`, log `%LOCALAPPDATA%\Veil\logs`). Tính trong `Services/AppPaths`. Log chỉ ghi biến có được dùng hay không, không ghi đường dẫn.
 - **Lý do:** Người dùng chọn 2026-12-14; cho smoke test chạy trên thư mục tạm, không đụng dữ liệu thật.
 - **Hệ quả:** Cập nhật architecture §7. Không có giao diện để đổi thư mục dữ liệu; người dùng thường không cần biết biến này.
+
+## ADR-015: ReadyToRun + nén cho bản single-file, thuộc tính exe
+- **Ngày:** 2026-12-14
+- **Trạng thái:** Đã chấp nhận (bổ sung ADR-005)
+- **Bối cảnh:** Phần việc #20 (plan `docs/plans/20-hieu-nang-dong-goi.md`). ADR-005 chốt self-contained single-file win-x64, không trimming/NativeAOT, nhưng chưa nói về ReadyToRun, nén và thuộc tính file.
+- **Quyết định:** Profile `src/Veil.App/Properties/PublishProfiles/win-x64.pubxml` (chỉ dùng khi publish, `dotnet build` không đổi): self-contained, `PublishSingleFile`, `IncludeNativeLibrariesForSelfExtract`, `PublishReadyToRun`, `EnableCompressionInSingleFile`, `DebugType` none, bỏ mọi `.pdb` khỏi thư mục publish; vẫn không trimming/NativeAOT. Script `publish.ps1` ở gốc repo ra `publish\Veil.exe`. Thuộc tính exe: Company/Copyright "Lê Dũng Tiến" (© 2026), Product/Description "Veil", phiên bản 0.1.0 (không kèm hash commit). Icon `Assets/veil.ico` vẽ từ logo B, dải màu accent hổ phách.
+- **Lý do:** Người dùng chọn 2026-12-14: khởi động nhanh hơn (biên dịch sẵn), nén bù dung lượng.
+- **Hệ quả:** Một file `Veil.exe` 73,9 MB; publish ~45 giây; khởi động ấm ~0,9 giây tới khi có cửa sổ. Chưa ký số (SmartScreen có thể cảnh báo lần đầu).

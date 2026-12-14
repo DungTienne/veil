@@ -103,6 +103,7 @@ Không có API mạng. Hợp đồng giữa App và Core là các interface tron
   - Mỗi redaction strategy; mã giả nhất quán và lặp lại được.
   - Log/báo cáo không chứa giá trị gốc.
 - **Dữ liệu test:** `tests/TestFiles/`, chỉ dữ liệu **giả** (không bao giờ commit dữ liệu thật). File lớn cho test hiệu năng được sinh bằng code, không commit.
+- **Test hiệu năng** (plan 20): namespace `Veil.Core.Tests.Performance` và `Veil.App.Tests.Performance`, attribute `[PerfFact]` - tự bỏ qua trừ khi `VEIL_PERF=1`. Chạy ở Release, chỉ khi sửa đường quét/xuất/màn Duyệt hoặc trước khi phát hành: `$env:VEIL_PERF='1'; dotnet test --project tests/Veil.Core.Tests -c Release --filter-namespace "Veil.Core.Tests.Performance"`. Số đo ghi vào `%TEMP%\veil-perf.log` (đổi bằng `VEIL_PERF_LOG`), chỉ có số lượng/kích thước. Ngưỡng ≈ 1,5× số đo, không vượt NFR.
 - **Độ bao phủ** (đã chốt): code Core mới/thay đổi ≥ 80% dòng, đo bằng coverlet.MTP **trên phạm vi liên quan**, vd. `dotnet test --project tests/Veil.Core.Tests --filter-namespace "Veil.Core.Tests.Detection" --coverlet --coverlet-output-format cobertura --coverlet-include "[Veil.Core]Veil.Core.Detection.*" --coverlet-threshold 80` (báo cáo ở `TestResults/`); ViewModel test logic quan trọng; App (View) không unit test.
 - **Kiểm tra giao diện:** sau mỗi phần việc có UI, chạy app và smoke test **chỉ màn hình/luồng vừa làm hoặc bị ảnh hưởng** bằng `agent-desktop` (headless). Control tương tác phải có `AutomationProperties.Name` (lấy từ resource):
   ``xml

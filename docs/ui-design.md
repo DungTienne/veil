@@ -148,7 +148,7 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 | Cài đặt | Không có nút "Lưu" (lưu ngay); stepper số file có link "Dùng tự động" khi đang đặt số cố định; thư mục khác hiện đường dẫn ở caption + nút "Đổi…" | Người dùng chọn (plan 19) | 2026-12-14 |
 | Cài đặt | Caption "Mặc định xóa thông tin ẩn" ghi 5 mục chọn được (tác giả, công ty, comment, thuộc tính tùy chỉnh, sheet ẩn) + "Chọn chi tiết ở màn Xuất"; công tắc này là công tắc tổng | Lịch sử sửa, ảnh xem trước luôn bị xóa (plan 13) | 2026-12-14 |
 | Cài đặt | Dòng phiên bản "Phiên bản 0.1.0 · Windows x64" (bỏ "(MVP)"); thêm nút "Khôi phục cài đặt mặc định" cuối trang và InfoBar lỗi lưu | Người dùng chọn (plan 19) | 2026-12-14 |
-| Cài đặt | "Giấy phép mã nguồn mở" mở hộp modal 2 khung: danh sách thư viện (trái) + bản quyền và toàn văn giấy phép (phải), nút "Đóng" | Người dùng chọn (plan 19) | 2026-12-14 |
+| Cài đặt | "Giấy phép mã nguồn mở" mở hộp modal 2 khung (rộng tối đa 1040 px): danh sách thư viện (trái) + bản quyền và toàn văn giấy phép giữ nguyên xuống dòng gốc, font mono, cuộn được (phải), nút "Đóng" | Người dùng chọn (plan 19); rộng hơn ở plan 20 cho vừa dòng 80 ký tự | 2026-12-14 |
 
 ## 7. Ghi chú người dùng khi chốt (2026-12-11) - áp dụng khi code
 - **Icon loại file (Word/Excel):** tải SVG từ **svgl.app** (thư viện logo thương hiệu) thay cho ô icon tô màu tự vẽ trong mockup. svgl.app không có icon giao diện → icon giao diện vẫn dùng Fluent UI System Icons. Lưu ý: logo Word/Excel là nhãn hiệu Microsoft - dùng cá nhân được; khi thương mại hóa cần xem lại hướng dẫn thương hiệu.

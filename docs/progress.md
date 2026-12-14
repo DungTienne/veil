@@ -7,7 +7,7 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#19, #12a xong (**mốc dùng thử sớm** đạt; luồng Làm sạch → Duyệt → Xuất chạy trọn; đủ các màn hình); tiếp theo #20 |
+| 5. Code | Đang làm | **Backlog MVP #1-#20 (+ #12a) xong** (2026-12-14): đủ các màn hình, đạt NFR hiệu năng, có bản portable `Veil.exe`; repo GitHub `DungTienne/veil` (MIT). Còn: người dùng thử tay, quyết định phát hành |
 
 ## Bước tiếp theo
 1. Người dùng thử tay trên app thật (smoke test headless không làm được):
@@ -17,7 +17,9 @@
    - **màn Quy tắc**: Enter trong ô ngoại lệ, menu "…" của bộ và từng quy tắc (Nhập/Xuất .json, Đổi tên, Nhân bản, Xóa, Khôi phục), bấm đúp để sửa, bật/tắt loại có sẵn, InfoBar "Quét lại" ở màn Làm sạch sau khi sửa bộ;
    - **màn Cài đặt**: đổi Chế độ màu ngay khi đang chạy (Sáng/Tối), "Thư mục khác…" + "Đổi…" (hộp chọn thư mục, Hủy), Hủy hộp Khôi phục mặc định, "Mở thư mục nhật ký";
    - **màn Dán văn bản**: Sao chép nhiều lần (bản sửa thử lại khi clipboard bận, nợ #8 - chưa tái hiện được lỗi thật).
-2. Phần việc #20 (Hiệu năng + đóng gói portable) theo quy trình Plan mode; kèm soát dòng bản quyền trong hộp Giấy phép với file LICENSE gốc (Avalonia, OpenXml…).
+   - **bản portable** `publish\Veil.exe` chép sang máy/thư mục khác (cả máy không quyền admin, Windows 10): khởi động lần đầu, SmartScreen, kéo thả, mở file/thư mục kết quả.
+2. Quyết định đề xuất cải tiến từ #20 (mục Đề xuất cải tiến): "Gần đây" thêm lại nhiều file liên tiếp; tăng tốc xuất xlsx.
+3. Quyết định bước sau MVP: phát hành (GitHub Release kèm `Veil.exe`, ký số?), hay làm tiếp chức năng "Sau" (F11, F17, F15…) / Phase 2.
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
 | # | Phần việc | Chức năng | Trạng thái | Plan | Ghi chú |
@@ -42,7 +44,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 17 | Màn Xuất & báo cáo | F06, F10, F20 | Đã xong | `docs/plans/17-man-xuat-bao-cao.md` | Kèm "Gần đây" ở màn Làm sạch |
 | 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Đã xong | `docs/plans/18-man-quy-tac.md` | `IActiveProfileService` dùng chung; 12 quyết định |
 | 19 | Màn Cài đặt | F10, F20, NFR | Đã xong | `docs/plans/19-man-cai-dat.md` | `ISettingsService` dùng chung; `VEIL_DATA_DIR` (ADR-014) |
-| 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test bằng agent-desktop **chỉ phần bị ảnh hưởng bởi đóng gói** (khởi động, font/icon nhúng, đọc/ghi file từ bản portable) | NFR | Chưa làm | | ADR-005 |
+| 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test bằng agent-desktop **chỉ phần bị ảnh hưởng bởi đóng gói** (khởi động, font/icon nhúng, đọc/ghi file từ bản portable) | NFR | Đã xong | `docs/plans/20-hieu-nang-dong-goi.md` | ADR-005, ADR-015; đạt NFR không cần tối ưu; exe 73,9 MB |
 
 ## Đã xong
 ### 2026-12-11 - #1 Khởi tạo solution
@@ -192,7 +194,25 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
   - Toàn văn Apache xuống dòng làm lệch các dòng căn giữa ở đầu; cây accessibility không đọc được ô toàn văn dài.
   - Bản sửa clipboard chỉ kiểm bằng unit test.
 
+### 2026-12-14 - #20 Hiệu năng + đóng gói portable
+- Đã làm:
+  - **Đo hiệu năng** (`9ed96b5`): `tests/Veil.Core.Tests/Performance/` (6 test: quét + xuất/kiểm chứng xlsx 1M ô, docx 150k đoạn, xls 65.536 dòng; bộ sinh file giả, bộ ghi BIFF8 tối thiểu) và `tests/Veil.App.Tests/Performance/` (màn Duyệt 100k phát hiện); `[PerfFact]` chỉ chạy khi `VEIL_PERF=1`.
+  - **Tối ưu: không làm** - mọi kịch bản đạt NFR xa (số đo ở requirements §6).
+  - **Đóng gói** (`1b96405`, `369bfba`, `25adfdb`, `81add4c`): profile `win-x64.pubxml` (R2R + nén, bỏ .pdb), `publish.ps1`, thuộc tính exe, `veil.ico` (dải hổ phách) cho exe + cửa sổ; hộp Giấy phép giữ xuống dòng gốc, rộng 1040 px; sửa dòng bản quyền OpenXml (.NET Foundation), ExcelDataReader theo file LICENSE gốc.
+  - Kèm (người dùng yêu cầu): ToggleSwitch theme Sáng dùng màu hổ phách, mở app ở cửa sổ phóng to (`17cc711`); README, LICENSE MIT, repo GitHub `veil` + push.
+- Quyết định: test hiệu năng bật bằng biến; đo Core + màn Duyệt; R2R + nén (ADR-015); thuộc tính exe "Lê Dũng Tiến".
+- Kiểm tra: build 0 warning, format sạch; perf Core 6/6, App 1/1 (Release), không biến thì skip; Licenses 13 test. Smoke test bản portable (agent-desktop headless, `VEIL_DATA_DIR` tạm): exe 73,9 MB, khởi động ấm ~0,9 giây; cửa sổ phóng to; icon exe/cửa sổ/taskbar đúng; font + icon nhúng hiển thị; hộp Giấy phép đọc được asset; xlsx + xls + docx giả → quét 19 phát hiện → Duyệt → Xuất → "0 phát hiện còn sót"; hash file gốc không đổi; log không chứa giá trị giả; `%APPDATA%\Veil` không đổi.
+- Tài liệu đã cập nhật: ADR-015, architecture §1 §3, conventions §6, CLAUDE.md (lệnh), requirements §6 (số đo), ui-design §6, README, plan 20.
+- Còn dở / nợ:
+  - Chưa đo khởi động lạnh sạch (lần đầu ~9,5 giây tính cả độ trễ công cụ đo); chưa thử trên Windows 10 / máy khóa admin.
+  - File .xls do test sinh chỉ có ô chữ (không công thức/định dạng) - file .xls thật có thể chậm hơn.
+  - Chưa ký số exe.
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
+
+### 2026-12-14 - Từ smoke test #20
+- **"Gần đây" thêm lại nhiều file:** khung Gần đây chỉ ở trạng thái trống; bấm "Thêm lại" một file là màn chuyển sang danh sách, không thêm tiếp được file gần đây khác. Đề xuất: nút "Thêm lại tất cả" hoặc giữ một menu "Gần đây" khi đã có danh sách.
+- **Tăng tốc xuất xlsx** (9,5-15,5 giây cho 1M ô, chưa có NFR riêng): `XlsxWriter` ghi các sheet tuần tự; kiểm chứng F20 quét lại tuần tự (không song song theo sheet như `BatchRunner`); `ApplyService.BuildPlans` một luồng.
 
 ### 2026-12-14 - ToggleSwitch màu xanh ở theme Sáng (phát hiện ở #19) - **Đã sửa**
 - Người dùng đồng ý 2026-12-14; commit `17cc711`: accent đặt cả trên `FluentTheme.Palettes` Light/Dark (cùng giá trị token). Cùng commit: mở app ở trạng thái cửa sổ phóng to (người dùng yêu cầu).
@@ -266,3 +286,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-14 | #17 Màn Xuất & báo cáo xong (Plan mode, 8 quyết định; 3 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay màn Xuất (còn sót, Lưu báo cáo, nhiều thư mục) | #18 Màn Quy tắc |
 | 2026-12-14 | #18 Màn Quy tắc xong (Plan mode, 12 quyết định; 4 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay màn Quy tắc (menu "…", Enter, bấm đúp, .json) | #19 Màn Cài đặt |
 | 2026-12-14 | #19 Màn Cài đặt xong (Plan mode, 4 quyết định + ADR-014 `VEIL_DATA_DIR`; 3 đợt sub-agent Sonnet, commit từng đợt; smoke test headless trên thư mục dữ liệu tạm; kèm nợ #8, #16/#17) | Người dùng thử tay theme khi đang chạy, hộp chọn thư mục; quyết định ToggleSwitch theme Sáng | #20 Hiệu năng + đóng gói |
+| 2026-12-14 | Sửa ToggleSwitch theme Sáng + mở app phóng to; #20 xong (Plan mode, 4 quyết định + ADR-015; đo hiệu năng đạt NFR, bỏ đợt tối ưu; đóng gói R2R + nén; smoke test bản portable); repo GitHub `veil`, README, LICENSE MIT, push | Backlog MVP xong; người dùng thử tay + bản portable | Quyết định phát hành / phần việc sau MVP |

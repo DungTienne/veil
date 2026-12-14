@@ -46,6 +46,9 @@ Chạy ở thư mục gốc repo (PowerShell). Trước mỗi commit phải pass
 - Format: `dotnet format Veil.slnx --verify-no-changes` (sửa tự động: bỏ `--verify-no-changes`)
 - Test (Microsoft Testing Platform) - **không bao giờ chạy toàn bộ**, chỉ phần mới/thay đổi/liên quan: `dotnet test --project tests/Veil.Core.Tests --filter-namespace "<ns>"` (hoặc `--filter-class`, `--filter-method`); ViewModel: `dotnet test --project tests/Veil.App.Tests --filter-namespace "<ns>"`
 - Độ phủ (phạm vi liên quan): thêm `--coverlet --coverlet-output-format cobertura --coverlet-include "[Veil.Core]<ns>.*" --coverlet-threshold 80`
+- Test hiệu năng (chỉ khi sửa đường quét/xuất/màn Duyệt): `$env:VEIL_PERF='1'; dotnet test --project tests/Veil.Core.Tests -c Release --filter-namespace "Veil.Core.Tests.Performance"` (tương tự `Veil.App.Tests.Performance`)
+- Đóng gói portable: `.\publish.ps1` → `publish\Veil.exe` (self-contained single-file, ReadyToRun, nén; ADR-005, ADR-015)
+- Smoke test không đụng dữ liệu thật: đặt `$env:VEIL_DATA_DIR` = thư mục tạm (ADR-014)
 - Chạy app: `dotnet run --project src/Veil.App` · kiểm tra UI: `agent-desktop snapshot --app Veil -i` (headless)
 
 ## Bản đồ tài liệu

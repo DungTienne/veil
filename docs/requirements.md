@@ -249,6 +249,7 @@ Luồng chính (đề xuất - đã xác nhận 2026-12-11):
 - **Offline:** (đề xuất - đã xác nhận 2026-12-11) **Không gửi dữ liệu ra ngoài máy**, không telemetry chứa nội dung file. Đây là điểm bán hàng chính và phù hợp quy định bảo vệ dữ liệu cá nhân.
 - **Không lưu nội dung nhạy cảm**: log/cache/lịch sử không chứa giá trị gốc. (đề xuất - đã xác nhận 2026-12-11)
 - **Quy mô:** tới 20-30 sheet × vài chục nghìn dòng mỗi file; nhiều file mỗi lần.
+- **Đo được (plan 20, 2026-12-14, Release, máy 16 nhân):** xlsx 30 sheet × 30.000 dòng (~1 triệu ô, 129k phát hiện) quét 2,4-3,9 giây, RAM đỉnh 330-800 MB; xuất + kiểm chứng 9,5-15,5 giây; docx 150k đoạn quét < 0,6 giây; xls 65.536 dòng quét < 2,2 giây; màn Duyệt nạp 100k phát hiện 0,6 giây, mỗi thao tác < 100 ms. Đạt tiêu chí < 1 phút, < 2 GB.
 - **Ngôn ngữ giao diện:** Tiếng Việt (đề xuất thêm tiếng Anh sau - đã xác nhận 2026-12-11)
 - **Thời hạn:** MVP càng sớm càng tốt → ưu tiên công nghệ quen thuộc, ít rủi ro.
 - **Thương mại sau này:** chưa làm license/auto-update trong MVP, nhưng không chọn thứ cản trở (vd. thư viện có license cấm dùng thương mại).
