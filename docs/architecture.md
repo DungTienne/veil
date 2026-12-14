@@ -87,7 +87,7 @@ IRedactionStrategy
 
 ## 3. Cấu trúc thư mục
 ```
-clean-private-data/
+veil/                              # repo GitHub DungTienne/veil (thư mục local: clean-private-data)
 ├── Veil.slnx
 ├── Directory.Build.props          # cấu hình chung: net10.0, Nullable, TreatWarningsAsErrors...
 ├── Directory.Packages.props       # phiên bản package tập trung
