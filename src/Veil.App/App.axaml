@@ -40,7 +40,14 @@
   </Application.DataTemplates>
 
   <Application.Styles>
-    <FluentTheme />
+    <!-- The accent is set on the Fluent palettes too (same values as SystemAccentColor in Tokens.axaml):
+         otherwise some Fluent controls, such as ToggleSwitch in the light theme, take the Windows accent. -->
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#B5560F" />
+        <ColorPaletteResources x:Key="Dark" Accent="#E08A3C" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
     <StyleInclude Source="avares://Veil/Resources/Typography.axaml" />
     <StyleInclude Source="avares://Veil/Resources/NavRail.axaml" />
     <StyleInclude Source="avares://Veil/Resources/Components.axaml" />
