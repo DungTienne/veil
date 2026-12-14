@@ -415,6 +415,30 @@
               </StackPanel>
             </Border>
 
+            <!-- The profile in use was edited after the files were scanned: the results are of the old rules until scanned again. -->
+            <Border Classes="infobar warn" IsVisible="{Binding IsProfileStale}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.filled}" />
+                <TextBlock Grid.Column="1"
+                           Classes="Body"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"
+                           Text="{x:Static res:Strings.CleanFiles_ProfileStale_Message_Text}"
+                           AutomationProperties.LiveSetting="Polite" />
+                <Button Grid.Column="2"
+                        Classes="btn"
+                        Margin="12,0,0,0"
+                        Command="{Binding RescanCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.CleanFiles_ProfileStale_Rescan_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.arrow_counterclockwise.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.CleanFiles_ProfileStale_Rescan_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+
             <!-- Files that were left out (unsupported, already listed). -->
             <Border Classes="infobar info" IsVisible="{Binding HasNotice}">
               <Grid ColumnDefinitions="Auto,*,Auto">

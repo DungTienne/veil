@@ -1,0 +1,367 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:rvm="using:Veil.App.ViewModels.Rules"
+             xmlns:res="using:Veil.App.Resources"
+             xmlns:conv="using:Veil.App.Views.Converters"
+             xmlns:controls="using:Veil.App.Views.Controls"
+             xmlns:behaviors="using:Veil.App.Views.Behaviors"
+             x:Class="Veil.App.Views.Dialogs.RuleEditorView"
+             x:DataType="rvm:RuleEditorViewModel">
+  <UserControl.Styles>
+    <!-- A selectable type card (.type in the mockup): the chosen one has a light accent fill and a full accent outline, never a one-sided bar. -->
+    <Style Selector="Button.type-card">
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource VeilRadiusOverlay}" />
+    </Style>
+    <Style Selector="Button.type-card /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VeilBgCardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource VeilText1Brush}" />
+    </Style>
+    <Style Selector="Button.type-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VeilBgCardHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeStrongBrush}" />
+    </Style>
+    <Style Selector="Button.type-card.on /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VeilAccentSubtleBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+    </Style>
+    <Style Selector="Button.type-card.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VeilAccentSubtleBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+    </Style>
+
+    <!-- The three choices of "take the value up to" (.segmented in the mockup): radio buttons drawn as one control. -->
+    <Style Selector="RadioButton.seg">
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="PART_Seg"
+                  Padding="{TemplateBinding Padding}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Background="Transparent"
+                  BorderBrush="Transparent"
+                  BorderThickness="1">
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center"
+                              TextElement.Foreground="{DynamicResource VeilText2Brush}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.seg:pointerover /template/ Border#PART_Seg">
+      <Setter Property="Background" Value="{DynamicResource VeilBgSubtleHoverBrush}" />
+    </Style>
+    <Style Selector="RadioButton.seg:checked /template/ Border#PART_Seg">
+      <Setter Property="Background" Value="{DynamicResource VeilBgCardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeControlBrush}" />
+    </Style>
+    <Style Selector="RadioButton.seg:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilText1Brush}" />
+      <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="RadioButton.seg:focus-visible /template/ Border#PART_Seg">
+      <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+    </Style>
+
+    <!-- Field labels sit on the left, level with the first line of the field. -->
+    <Style Selector="TextBlock.field-label">
+      <Setter Property="Foreground" Value="{DynamicResource VeilText2Brush}" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource VeilCriticalBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="LineHeight" Value="16" />
+    </Style>
+    <Style Selector="TextBox.mono">
+      <Setter Property="FontFamily" Value="{DynamicResource VeilMonoFontFamily}" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" MinWidth="560">
+    <TextBlock Grid.Row="0" Classes="Subtitle"
+               Text="{Binding Title}"
+               TextWrapping="Wrap"
+               AutomationProperties.HeadingLevel="2" />
+
+    <!-- Five kinds of rule; the form below follows the chosen one. -->
+    <ItemsControl Grid.Row="1" Name="PART_Types" Margin="0,16,0,0"
+                  ItemsSource="{Binding TypeCards}"
+                  AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_Type_Label}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <UniformGrid Rows="1" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="rvm:RuleTypeCardViewModel">
+          <Button Classes="type-card"
+                  Classes.on="{Binding IsSelected}"
+                  Margin="0,0,8,0"
+                  Command="{Binding $parent[ItemsControl].((rvm:RuleEditorViewModel)DataContext).SelectTypeCommand}"
+                  CommandParameter="{Binding Type}"
+                  AutomationProperties.Name="{Binding Title}"
+                  AutomationProperties.HelpText="{Binding Caption}">
+            <StackPanel Spacing="6">
+              <Panel HorizontalAlignment="Left">
+                <controls:Icon Data="{Binding IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}"
+                               IsVisible="{Binding !IsSelected}" />
+                <controls:Icon Foreground="{DynamicResource VeilAccentTextBrush}"
+                               Data="{Binding IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=filled}"
+                               IsVisible="{Binding IsSelected}" />
+              </Panel>
+              <TextBlock Classes="BodyStrong" Text="{Binding Title}" />
+              <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding Caption}" />
+            </StackPanel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- The form scrolls inside the dialog; the code-behind keeps its height within the window. -->
+    <ScrollViewer Grid.Row="2" Name="PART_Scroll" Margin="0,16,0,0" MaxHeight="440"
+                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                  AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_FormScroll_Label}">
+      <StackPanel Spacing="16" Margin="0,0,16,0">
+
+        <!-- Name -->
+        <Grid ColumnDefinitions="160,*">
+          <TextBlock Grid.Column="0" Classes="field-label" Text="{x:Static res:Strings.Rules_Editor_Name_Label}" />
+          <StackPanel Grid.Column="1" Spacing="4">
+            <TextBox Name="PART_Name"
+                     Text="{Binding Name}"
+                     AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_Name_Label}" />
+            <TextBlock Classes="error" Text="{Binding NameError}" IsVisible="{Binding HasNameError}"
+                       AutomationProperties.LiveSetting="Assertive" />
+          </StackPanel>
+        </Grid>
+
+        <!-- Keywords: one per line, so a whole list can be pasted. -->
+        <Grid ColumnDefinitions="160,*" IsVisible="{Binding IsKeyword}">
+          <TextBlock Grid.Column="0" Classes="field-label" Text="{x:Static res:Strings.Rules_Editor_Keywords_Label}" />
+          <StackPanel Grid.Column="1" Spacing="8">
+            <TextBox Text="{Binding KeywordsText}"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinHeight="88"
+                     MaxHeight="160"
+                     PlaceholderText="{x:Static res:Strings.Rules_Editor_Keywords_Placeholder}"
+                     AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_Keywords_Label}" />
+            <StackPanel Orientation="Horizontal" Spacing="24">
+              <CheckBox IsChecked="{Binding CaseSensitive}"
+                        Content="{x:Static res:Strings.Rules_Editor_CaseSensitive_Text}"
+                        AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_CaseSensitive_Text}" />
+              <CheckBox IsChecked="{Binding WholeWord}"
+                        Content="{x:Static res:Strings.Rules_Editor_WholeWord_Text}"
+                        AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_WholeWord_Text}" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+
+        <!-- Pattern -->
+        <Grid ColumnDefinitions="160,*" IsVisible="{Binding IsPattern}">
+          <TextBlock Grid.Column="0" Classes="field-label" Text="{x:Static res:Strings.Rules_Editor_Pattern_Label}" />
+          <StackPanel Grid.Column="1" Spacing="8">
+            <TextBox Classes="mono"
+                     Text="{Binding PatternText}"
+                     PlaceholderText="{x:Static res:Strings.Rules_Editor_Pattern_Placeholder}"
+                     AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_Pattern_Label}" />
+            <CheckBox IsChecked="{Binding IsRegex}"
+                      Content="{x:Static res:Strings.Rules_Editor_Regex_Text}"
+                      AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_Regex_Text}" />
+          </StackPanel>
+        </Grid>
+
+        <!-- Column -->
+        <Grid ColumnDefinitions="160,*" IsVisible="{Binding IsColumn}">
+          <TextBlock Grid.Column="0" Classes="field-label" Text="{x:Static res:Strings.Rules_Editor_Column_Label}" />
+          <TextBox Grid.Column="1"
+                   Text="{Binding HeaderContains}"
+                   PlaceholderText="{x:Static res:Strings.Rules_Editor_Column_Placeholder}"
+                   AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_Column_Label}" />
+        </Grid>
+
+        <!-- Row condition -->
+        <StackPanel Spacing="16" IsVisible="{Binding IsRowCondition}">
+          <Grid ColumnDefinitions="160,*">
+            <TextBlock Grid.Column="0" Classes="field-label" Text="{x:Static res:Strings.Rules_Editor_RowColumn_Label}" />
+            <TextBox Grid.Column="1"
+                     Text="{Binding ColumnHeader}"
+                     AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_RowColumn_Label}" />
+          </Grid>
+          <Grid ColumnDefinitions="160,*">
+            <TextBlock Grid.Column="0" Classes="field-label" Text="{x:Static res:Strings.Rules_Editor_RowValue_Label}" />
+            <TextBox Grid.Column="1"
+                     Text="{Binding ConditionValue}"
+                     AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_RowValue_Label}" />
+          </Grid>
+        </StackPanel>
+
+        <!-- After a label -->
+        <StackPanel Spacing="16" IsVisible="{Binding IsLabel}">
+          <Grid ColumnDefinitions="160,*">
+            <TextBlock Grid.Column="0" Classes="field-label" Text="{x:Static res:Strings.Rules_Editor_Labels_Label}" />
+            <StackPanel Grid.Column="1" Spacing="8">
+              <ItemsControl Name="PART_Labels" ItemsSource="{Binding Labels}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="rvm:LabelItemViewModel">
+                    <Grid ColumnDefinitions="*,8,Auto" Margin="0,0,0,8">
+                      <TextBox Grid.Column="0"
+                               Text="{Binding Text}"
+                               PlaceholderText="{x:Static res:Strings.Rules_Editor_LabelItem_Placeholder}"
+                               AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_LabelItem_Label}" />
+                      <Button Grid.Column="2" Classes="btn subtle icon-only"
+                              Command="{Binding $parent[ItemsControl].((rvm:RuleEditorViewModel)DataContext).RemoveLabelCommand}"
+                              CommandParameter="{Binding}"
+                              ToolTip.Tip="{x:Static res:Strings.Rules_Editor_RemoveLabel_Label}"
+                              AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_RemoveLabel_Label}">
+                        <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Classes="btn subtle" HorizontalAlignment="Left" Margin="0,-8,0,0"
+                      Command="{Binding AddLabelCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_AddLabel_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.add.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Rules_Editor_AddLabel_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="160,*">
+            <TextBlock Grid.Column="0" Classes="field-label" Text="{x:Static res:Strings.Rules_Editor_LabelEnd_Label}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+              <Border Background="{DynamicResource VeilBgSubtleBrush}"
+                      BorderBrush="{DynamicResource VeilStrokeControlBrush}"
+                      BorderThickness="1"
+                      CornerRadius="{StaticResource VeilRadiusControl}"
+                      Padding="2">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <RadioButton Classes="seg" GroupName="LabelEnd"
+                               IsChecked="{Binding IsLabelEndOfLine}"
+                               Content="{x:Static res:Strings.Rules_Editor_LabelEnd_EndOfLine_Text}"
+                               AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_LabelEnd_EndOfLine_Text}" />
+                  <RadioButton Classes="seg" GroupName="LabelEnd"
+                               IsChecked="{Binding IsLabelEndPunctuation}"
+                               Content="{x:Static res:Strings.Rules_Editor_LabelEnd_Punctuation_Text}"
+                               AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_LabelEnd_Punctuation_Text}" />
+                  <RadioButton Classes="seg" GroupName="LabelEnd"
+                               IsChecked="{Binding IsLabelEndWordCount}"
+                               Content="{x:Static res:Strings.Rules_Editor_LabelEnd_WordCount_Text}"
+                               AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_LabelEnd_WordCount_Text}" />
+                </StackPanel>
+              </Border>
+              <NumericUpDown Width="120" Minimum="1" Maximum="20" Increment="1" FormatString="0"
+                             VerticalAlignment="Center"
+                             Value="{Binding WordCount}"
+                             IsVisible="{Binding IsLabelEndWordCount}"
+                             AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_WordCount_Label}" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+
+        <!-- Error of the fields of the chosen kind -->
+        <Grid ColumnDefinitions="160,*" IsVisible="{Binding HasFieldError}" Margin="0,-8,0,0">
+          <TextBlock Grid.Column="1" Classes="error" Text="{Binding FieldError}"
+                     AutomationProperties.LiveSetting="Assertive" />
+        </Grid>
+
+        <!-- Method, and the label or pseudonym prefix -->
+        <Grid ColumnDefinitions="160,*">
+          <TextBlock Grid.Column="0" Classes="field-label" Text="{x:Static res:Strings.Rules_Editor_Method_Label}" />
+          <ComboBox Grid.Column="1" HorizontalAlignment="Left" MinWidth="320"
+                    ItemsSource="{Binding Methods}"
+                    SelectedItem="{Binding SelectedMethod}"
+                    AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_Method_Label}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="rvm:RedactionMethodOption">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Width="16" Height="16" VerticalAlignment="Center"
+                                 Data="{Binding IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                  <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </Grid>
+        <Grid ColumnDefinitions="160,*" IsVisible="{Binding IsLabelTextVisible}">
+          <TextBlock Grid.Column="0" Classes="field-label" Text="{x:Static res:Strings.Rules_Editor_ReplaceLabel_Label}" />
+          <TextBox Grid.Column="1" Classes="mono" HorizontalAlignment="Left" MinWidth="320"
+                   Text="{Binding LabelText}"
+                   AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_ReplaceLabel_Label}" />
+        </Grid>
+
+        <!-- Try it: the text can be edited, below it the parts the rule finds are marked. -->
+        <Grid ColumnDefinitions="160,*" IsVisible="{Binding IsPreviewAvailable}">
+          <TextBlock Grid.Column="0" Classes="field-label" Text="{x:Static res:Strings.Rules_Editor_PreviewInput_Label}" />
+          <StackPanel Grid.Column="1" Spacing="8">
+            <TextBox Classes="mono"
+                     Text="{Binding PreviewText}"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinHeight="64"
+                     MaxHeight="120"
+                     AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_PreviewInput_Label}" />
+            <Border Padding="12,8"
+                    Background="{DynamicResource VeilBgCardBrush}"
+                    BorderBrush="{DynamicResource VeilStrokeBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource VeilRadiusControl}">
+              <SelectableTextBlock FontFamily="{DynamicResource VeilMonoFontFamily}"
+                                   FontSize="13"
+                                   LineHeight="22"
+                                   TextWrapping="Wrap"
+                                   MinHeight="22"
+                                   behaviors:HighlightedText.HitPieces="{Binding PreviewPieces}"
+                                   AutomationProperties.Name="{x:Static res:Strings.Rules_Editor_PreviewResult_Label}" />
+            </Border>
+            <StackPanel Classes="status warn" IsVisible="{Binding PreviewTimedOut}">
+              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.warning.filled}" />
+              <TextBlock Text="{x:Static res:Strings.Rules_Editor_PreviewTimedOut_Text}"
+                         TextWrapping="Wrap"
+                         AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+
+        <!-- Rules for tables have nothing to try on a text: a note says where they apply. -->
+        <Border Classes="infobar info" IsVisible="{Binding !IsPreviewAvailable}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <controls:Icon VerticalAlignment="Top" Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" />
+            <TextBlock Classes="Body" TextWrapping="Wrap" MaxWidth="600" Text="{Binding TableRuleNote}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Fluent order, as in the other dialogs: the primary button first. -->
+    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,24,0,0">
+      <Button Name="PART_AcceptButton"
+              Classes="btn accent"
+              Content="{Binding PrimaryText}"
+              Command="{Binding AcceptCommand}"
+              AutomationProperties.Name="{Binding PrimaryText}" />
+      <Button Classes="btn"
+              Content="{Binding CloseText}"
+              Command="{Binding CancelCommand}"
+              AutomationProperties.Name="{Binding CloseText}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

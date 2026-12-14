@@ -50,22 +50,15 @@
                    TextWrapping="Wrap" />
       </StackPanel>
 
-      <!-- Profile (read-only until profiles can be chosen), its summary and the privacy note. -->
+      <!-- The profile in use (shared by the whole app), its summary and the privacy note. -->
       <Grid Grid.Row="1" Margin="0,0,0,16" ColumnDefinitions="Auto,*,Auto">
-        <Border Grid.Column="0"
-                Height="32"
-                MinWidth="240"
-                Padding="12,0"
-                Background="{DynamicResource VeilBgControlBrush}"
-                BorderBrush="{DynamicResource VeilStrokeControlBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource VeilRadiusControl}"
-                AutomationProperties.Name="{x:Static res:Strings.PasteText_Profile_Label}">
-          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.options.regular}" />
-            <TextBlock Classes="Body" Text="{Binding ProfileName}" VerticalAlignment="Center" />
-          </StackPanel>
-        </Border>
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+          <controls:Icon Width="16" Height="16" VerticalAlignment="Center" Data="{DynamicResource Icon.options.regular}" />
+          <ComboBox MinWidth="240"
+                    ItemsSource="{Binding Profiles}"
+                    SelectedItem="{Binding SelectedProfileName}"
+                    AutomationProperties.Name="{x:Static res:Strings.PasteText_Profile_Label}" />
+        </StackPanel>
         <TextBlock Grid.Column="1"
                    Classes="Caption Secondary"
                    Margin="12,0"

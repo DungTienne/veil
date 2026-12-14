@@ -1,16 +1,339 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:Veil.App.ViewModels.Rules"
+             xmlns:rvm="using:Veil.App.ViewModels.Rules"
              xmlns:res="using:Veil.App.Resources"
+             xmlns:conv="using:Veil.App.Views.Converters"
+             xmlns:controls="using:Veil.App.Views.Controls"
              x:Class="Veil.App.Views.RulesView"
-             x:DataType="vm:RulesViewModel">
-  <!-- Page padding 32 top / 40 sides, as .page in the mockup. -->
-  <StackPanel Margin="40,32,40,48" Spacing="4" HorizontalAlignment="Left">
-    <TextBlock Classes="Title"
-               Text="{x:Static res:Strings.Rules_Title_Text}"
-               AutomationProperties.HeadingLevel="1" />
-    <TextBlock Classes="Body Secondary"
-               Text="{x:Static res:Strings.Rules_Description_Text}"
-               TextWrapping="Wrap" />
-  </StackPanel>
+             x:DataType="rvm:RulesViewModel">
+  <UserControl.Styles>
+    <!-- Conditions of patterns and allowlist values are code-like text (.mono in the mockup). -->
+    <Style Selector="TextBlock.mono">
+      <Setter Property="FontFamily" Value="{DynamicResource VeilMonoFontFamily}" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <!-- The little round "x" of an allowlist chip (.chip .x). -->
+    <Style Selector="Button.chip-x">
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <!-- Page padding 32 top / 40 sides / 48 bottom, as .page in the mockup (this page is 1120 wide at most). -->
+    <StackPanel Margin="40,32,40,48" MaxWidth="1120" HorizontalAlignment="Stretch">
+
+      <StackPanel Spacing="4" Margin="0,0,0,24">
+        <TextBlock Classes="Title"
+                   Text="{x:Static res:Strings.Rules_Title_Text}"
+                   AutomationProperties.HeadingLevel="1" />
+        <TextBlock Classes="Body Secondary"
+                   Text="{x:Static res:Strings.Rules_Description_Text}"
+                   TextWrapping="Wrap" />
+      </StackPanel>
+
+      <!-- The profile in use: every change below is saved at once, so there is no save button. -->
+      <Border Classes="card" Padding="20,16">
+        <Grid ColumnDefinitions="Auto,12,*,12,Auto,8,Auto,4,Auto">
+          <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                         Data="{DynamicResource Icon.options.regular}" />
+          <TextBlock Grid.Column="2" Classes="Caption Secondary" VerticalAlignment="Center"
+                     Text="{x:Static res:Strings.Rules_Profile_Caption_Text}" />
+          <ComboBox Grid.Column="4" MinWidth="260" VerticalAlignment="Center"
+                    ItemsSource="{Binding Profiles}"
+                    SelectedItem="{Binding SelectedProfileName}"
+                    AutomationProperties.Name="{x:Static res:Strings.Rules_Profile_Select_Label}" />
+          <Button Grid.Column="6" Classes="btn"
+                  Command="{Binding CreateProfileCommand}"
+                  AutomationProperties.Name="{x:Static res:Strings.Rules_CreateProfile_Button}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <controls:Icon Data="{DynamicResource Icon.add.regular}" />
+              <TextBlock Text="{x:Static res:Strings.Rules_CreateProfile_Button}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="8" Classes="btn subtle icon-only"
+                  ToolTip.Tip="{x:Static res:Strings.Rules_ProfileMenu_Label}"
+                  AutomationProperties.Name="{x:Static res:Strings.Rules_ProfileMenu_Label}">
+            <controls:Icon Data="{DynamicResource Icon.more_horizontal.regular}" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="{x:Static res:Strings.Rules_ImportProfile_Button}" Command="{Binding ImportProfileCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Rules_ExportProfile_Button}" Command="{Binding ExportProfileCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Rules_RenameProfile_Button}" Command="{Binding RenameProfileCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Rules_DuplicateProfile_Button}" Command="{Binding DuplicateProfileCommand}" />
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.Rules_RestoreDefault_Button}"
+                          Command="{Binding RestoreDefaultCommand}"
+                          IsVisible="{Binding IsDefaultProfile}" />
+                <MenuItem Header="{x:Static res:Strings.Rules_DeleteProfile_Button}" Command="{Binding DeleteProfileCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Result of a save or an undo; an error is red, everything else is information. -->
+      <Border Classes="infobar"
+              Classes.info="{Binding !IsErrorNotice}"
+              Classes.err="{Binding IsErrorNotice}"
+              Margin="0,16,0,0"
+              IsVisible="{Binding HasNotice}">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+          <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                         Foreground="{DynamicResource VeilInfoBrush}"
+                         Data="{DynamicResource Icon.info.filled}"
+                         IsVisible="{Binding !IsErrorNotice}" />
+          <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                         Foreground="{DynamicResource VeilCriticalBrush}"
+                         Data="{DynamicResource Icon.error_circle.filled}"
+                         IsVisible="{Binding IsErrorNotice}" />
+          <TextBlock Grid.Column="1" Classes="Body" VerticalAlignment="Center" TextWrapping="Wrap"
+                     Text="{Binding NoticeText}"
+                     AutomationProperties.LiveSetting="Polite" />
+          <Button Grid.Column="2" Classes="btn" Margin="12,0,0,0"
+                  IsVisible="{Binding CanUndoNotice}"
+                  Command="{Binding UndoNoticeCommand}"
+                  AutomationProperties.Name="{x:Static res:Strings.Rules_Notice_Undo_Button}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <controls:Icon Data="{DynamicResource Icon.arrow_counterclockwise.regular}" />
+              <TextBlock Text="{x:Static res:Strings.Rules_Notice_Undo_Button}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="3" Classes="btn subtle icon-only" Margin="4,0,0,0"
+                  Command="{Binding DismissNoticeCommand}"
+                  ToolTip.Tip="{x:Static res:Strings.Rules_Notice_Dismiss_Button}"
+                  AutomationProperties.Name="{x:Static res:Strings.Rules_Notice_Dismiss_Button}">
+            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- ================= Built-in kinds ================= -->
+      <TextBlock Classes="BodyLarge Strong" Margin="0,32,0,12"
+                 Text="{x:Static res:Strings.Rules_BuiltIn_Title_Text}"
+                 AutomationProperties.HeadingLevel="2" />
+      <Border Classes="card" ClipToBounds="True">
+        <ItemsControl ItemsSource="{Binding BuiltInRules}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="rvm:BuiltInRuleRowViewModel">
+              <Border Classes="setting-row" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="Auto,16,*,16,Auto,16,Auto">
+                  <Border Grid.Column="0" Classes="kind"
+                          Classes.phone="{Binding Chip.IsPhone}"
+                          Classes.email="{Binding Chip.IsEmail}"
+                          Classes.id="{Binding Chip.IsId}"
+                          Padding="6,0"
+                          VerticalAlignment="Center"
+                          AutomationProperties.Name="{Binding Chip.Text}">
+                    <controls:Icon Width="16" Height="16"
+                                   Data="{Binding Chip.IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                  </Border>
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Classes="Body" Text="{Binding Title}" />
+                    <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding Caption}" />
+                  </StackPanel>
+                  <ComboBox Grid.Column="4" MinWidth="260" VerticalAlignment="Center"
+                            ItemsSource="{Binding Methods}"
+                            SelectedItem="{Binding SelectedMethod}"
+                            AutomationProperties.Name="{Binding Title, StringFormat={x:Static res:Strings.Rules_Method_Format}}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="rvm:RedactionMethodOption">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <controls:Icon Width="16" Height="16" VerticalAlignment="Center"
+                                         Data="{Binding IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                          <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <ToggleSwitch Grid.Column="6" VerticalAlignment="Center"
+                                OnContent="" OffContent=""
+                                IsChecked="{Binding IsEnabled}"
+                                AutomationProperties.Name="{Binding Title, StringFormat={x:Static res:Strings.Rules_Toggle_Format}}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <!-- ================= Custom rules ================= -->
+      <Grid Margin="0,32,0,12" ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Classes="BodyLarge Strong" VerticalAlignment="Center"
+                   Text="{x:Static res:Strings.Rules_Custom_Title_Text}"
+                   AutomationProperties.HeadingLevel="2" />
+        <Button Grid.Column="1" Classes="btn accent"
+                Command="{Binding AddCustomRuleCommand}"
+                AutomationProperties.Name="{x:Static res:Strings.Rules_Custom_Add_Button}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <controls:Icon Data="{DynamicResource Icon.add.regular}" />
+            <TextBlock Text="{x:Static res:Strings.Rules_Custom_Add_Button}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <Border Classes="card" ClipToBounds="True">
+        <StackPanel>
+          <StackPanel IsVisible="{Binding HasCustomRules}">
+            <Border Classes="table-head">
+              <Grid ColumnDefinitions="200,170,*,260,56,40">
+                <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{x:Static res:Strings.Rules_Table_Name_Header}" />
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Static res:Strings.Rules_Table_Type_Header}" />
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{x:Static res:Strings.Rules_Table_Condition_Header}" />
+                <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{x:Static res:Strings.Rules_Table_Method_Header}" />
+                <TextBlock Grid.Column="4" VerticalAlignment="Center" HorizontalAlignment="Center" Text="{x:Static res:Strings.Rules_Table_Enabled_Header}" />
+              </Grid>
+            </Border>
+            <!-- The last row keeps its line; the negative margin hides it under the card edge. -->
+            <ItemsControl ItemsSource="{Binding CustomRules}" Margin="0,0,0,-1">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="rvm:CustomRuleRowViewModel">
+                  <Border Classes="table-row" Background="Transparent" DoubleTapped="OnRuleRowDoubleTapped">
+                    <Grid ColumnDefinitions="200,170,*,260,56,40" VerticalAlignment="Center">
+                      <Border Grid.Column="0" Classes="kind custom" HorizontalAlignment="Left" Margin="0,8,8,8">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.tag.regular}" />
+                          <TextBlock Classes="Caption Strong" VerticalAlignment="Center"
+                                     MaxWidth="150" TextTrimming="CharacterEllipsis"
+                                     Text="{Binding Name}"
+                                     ToolTip.Tip="{Binding Name}" />
+                        </StackPanel>
+                      </Border>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <controls:Icon Width="16" Height="16"
+                                       Data="{Binding TypeIconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                        <TextBlock Classes="Body" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding TypeText}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Classes="Body Secondary"
+                                   Classes.mono="{Binding IsConditionMono}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding Condition}"
+                                   ToolTip.Tip="{Binding Condition}" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasInvalidReason}">
+                          <controls:Icon Width="16" Height="16" VerticalAlignment="Center"
+                                         Foreground="{DynamicResource VeilCautionBrush}"
+                                         Data="{DynamicResource Icon.warning.filled}" />
+                          <TextBlock Classes="Caption" VerticalAlignment="Center" TextWrapping="Wrap"
+                                     Foreground="{DynamicResource VeilCautionBrush}"
+                                     Text="{Binding InvalidReason}" />
+                        </StackPanel>
+                      </StackPanel>
+                      <TextBlock Grid.Column="3" Classes="Body" VerticalAlignment="Center" Margin="0,0,8,0"
+                                 TextTrimming="CharacterEllipsis"
+                                 Text="{Binding MethodText}"
+                                 ToolTip.Tip="{Binding MethodText}" />
+                      <ToggleSwitch Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    OnContent="" OffContent=""
+                                    IsChecked="{Binding IsEnabled}"
+                                    AutomationProperties.Name="{Binding Name, StringFormat={x:Static res:Strings.Rules_Toggle_Format}}" />
+                      <Button Grid.Column="5" Classes="btn subtle icon-only"
+                              ToolTip.Tip="{Binding Name, StringFormat={x:Static res:Strings.Rules_Row_Menu_Format}}"
+                              AutomationProperties.Name="{Binding Name, StringFormat={x:Static res:Strings.Rules_Row_Menu_Format}}">
+                        <controls:Icon Data="{DynamicResource Icon.more_horizontal.regular}" />
+                        <Button.Flyout>
+                          <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuItem Header="{x:Static res:Strings.Rules_Row_Edit_Button}" Command="{Binding EditCommand}" />
+                            <MenuItem Header="{x:Static res:Strings.Rules_Row_Duplicate_Button}" Command="{Binding DuplicateCommand}" />
+                            <MenuItem Header="{x:Static res:Strings.Rules_Row_Delete_Button}" Command="{Binding DeleteCommand}" />
+                          </MenuFlyout>
+                        </Button.Flyout>
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Empty state. -->
+          <TextBlock Classes="Body Secondary" TextWrapping="Wrap" Margin="20,24"
+                     Text="{x:Static res:Strings.Rules_Custom_Empty_Text}"
+                     IsVisible="{Binding HasNoCustomRules}" />
+        </StackPanel>
+      </Border>
+
+      <!-- ================= Allowlist ================= -->
+      <Grid Margin="0,32,0,12" ColumnDefinitions="Auto,12,*">
+        <TextBlock Grid.Column="0" Classes="BodyLarge Strong" VerticalAlignment="Center"
+                   Text="{x:Static res:Strings.Rules_Allowlist_Title_Text}"
+                   AutomationProperties.HeadingLevel="2" />
+        <TextBlock Grid.Column="2" Classes="Caption Secondary" VerticalAlignment="Center"
+                   Text="{x:Static res:Strings.Rules_Allowlist_Caption_Text}" />
+      </Grid>
+      <Border Classes="card" ClipToBounds="True">
+        <StackPanel>
+          <ItemsControl Margin="20,16" ItemsSource="{Binding AllowlistEntries}" IsVisible="{Binding HasAllowlistEntries}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel ItemSpacing="8" LineSpacing="8" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="rvm:AllowlistEntryViewModel">
+                <Border Height="28" Padding="10,0,4,0" CornerRadius="14"
+                        Background="{DynamicResource VeilBgCardBrush}"
+                        BorderBrush="{DynamicResource VeilStrokeBrush}"
+                        BorderThickness="1">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="mono" VerticalAlignment="Center" Text="{Binding Value}" />
+                    <TextBlock Classes="Caption Secondary" VerticalAlignment="Center"
+                               IsVisible="{Binding HasNote}"
+                               Text="{Binding Note}" />
+                    <Button Classes="subtle chip-x"
+                            Command="{Binding RemoveCommand}"
+                            ToolTip.Tip="{Binding Value, StringFormat={x:Static res:Strings.Rules_Allowlist_Remove_Format}}"
+                            AutomationProperties.Name="{Binding Value, StringFormat={x:Static res:Strings.Rules_Allowlist_Remove_Format}}">
+                      <controls:Icon Width="14" Height="14" Data="{DynamicResource Icon.dismiss.regular}" />
+                    </Button>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="Body Secondary" TextWrapping="Wrap" Margin="20,16"
+                     Text="{x:Static res:Strings.Rules_Allowlist_Empty_Text}"
+                     IsVisible="{Binding !HasAllowlistEntries}" />
+          <Border Classes="divider" />
+          <StackPanel Margin="20,12,20,16" Spacing="8">
+            <Grid ColumnDefinitions="260,8,*,8,Auto">
+              <TextBox Grid.Column="0"
+                       Text="{Binding NewAllowlistValue}"
+                       PlaceholderText="{x:Static res:Strings.Rules_Allowlist_Value_Placeholder}"
+                       AutomationProperties.Name="{x:Static res:Strings.Rules_Allowlist_Value_Label}">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding AddAllowlistCommand}" />
+                </TextBox.KeyBindings>
+              </TextBox>
+              <TextBox Grid.Column="2"
+                       Text="{Binding NewAllowlistNote}"
+                       PlaceholderText="{x:Static res:Strings.Rules_Allowlist_Note_Placeholder}"
+                       AutomationProperties.Name="{x:Static res:Strings.Rules_Allowlist_Note_Label}">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding AddAllowlistCommand}" />
+                </TextBox.KeyBindings>
+              </TextBox>
+              <Button Grid.Column="4" Classes="btn"
+                      Command="{Binding AddAllowlistCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Rules_Allowlist_Add_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.add.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Rules_Allowlist_Add_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <TextBlock Classes="Caption" TextWrapping="Wrap"
+                       Foreground="{DynamicResource VeilCriticalBrush}"
+                       Text="{Binding AllowlistError}"
+                       IsVisible="{Binding HasAllowlistError}"
+                       AutomationProperties.LiveSetting="Assertive" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

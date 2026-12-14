@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Veil.App.ViewModels"
              xmlns:dialogvm="using:Veil.App.ViewModels.Dialogs"
+             xmlns:rvm="using:Veil.App.ViewModels.Rules"
              xmlns:dialogs="using:Veil.App.Views.Dialogs"
              x:Class="Veil.App.Views.Controls.DialogHost"
              x:DataType="vm:DialogHostViewModel"
@@ -10,6 +11,9 @@
     <!-- One template per dialog content; a new content type gets its line here. -->
     <DataTemplate DataType="dialogvm:PromptDialogViewModel">
       <dialogs:PromptDialogView />
+    </DataTemplate>
+    <DataTemplate DataType="rvm:RuleEditorViewModel">
+      <dialogs:RuleEditorView />
     </DataTemplate>
   </UserControl.DataTemplates>
 

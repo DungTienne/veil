@@ -2575,4 +2575,232 @@
     <value>Dòng có cột &quot;{0}&quot; bằng &quot;{1}&quot; sẽ được xử lý.</value>
     <comment>Note of a row condition rule: {0} = column header, {1} = value.</comment>
   </data>
+  <data name="Rules_Profile_Caption_Text" xml:space="preserve">
+    <value>Bộ quy tắc đang dùng</value>
+    <comment>Caption above the profile drop-down of the rules page.</comment>
+  </data>
+  <data name="Rules_Profile_Select_Label" xml:space="preserve">
+    <value>Chọn bộ quy tắc</value>
+    <comment>Accessible name of the profile drop-down of the rules page.</comment>
+  </data>
+  <data name="Rules_ProfileMenu_Label" xml:space="preserve">
+    <value>Thêm tùy chọn cho bộ quy tắc</value>
+    <comment>Accessible name and tooltip of the &quot;...&quot; button next to the profile drop-down.</comment>
+  </data>
+  <data name="Rules_BuiltIn_Title_Text" xml:space="preserve">
+    <value>Tự nhận diện</value>
+    <comment>Section title: the kinds of data found by the built-in detectors.</comment>
+  </data>
+  <data name="Rules_Toggle_Format" xml:space="preserve">
+    <value>Bật {0}</value>
+    <comment>Accessible name of a rule switch: {0} = name of the rule.</comment>
+  </data>
+  <data name="Rules_Method_Format" xml:space="preserve">
+    <value>Cách xử lý {0}</value>
+    <comment>Accessible name of the method drop-down of a rule: {0} = name of the rule.</comment>
+  </data>
+  <data name="Rules_Custom_Title_Text" xml:space="preserve">
+    <value>Quy tắc riêng</value>
+    <comment>Section title: the custom rules of the profile.</comment>
+  </data>
+  <data name="Rules_Custom_Add_Button" xml:space="preserve">
+    <value>Thêm quy tắc</value>
+    <comment>Button: open the form of a new custom rule.</comment>
+  </data>
+  <data name="Rules_Table_Name_Header" xml:space="preserve">
+    <value>Tên</value>
+    <comment>Header of the name column of the custom rules table.</comment>
+  </data>
+  <data name="Rules_Table_Type_Header" xml:space="preserve">
+    <value>Kiểu</value>
+    <comment>Header of the type column of the custom rules table.</comment>
+  </data>
+  <data name="Rules_Table_Condition_Header" xml:space="preserve">
+    <value>Điều kiện</value>
+    <comment>Header of the condition column of the custom rules table.</comment>
+  </data>
+  <data name="Rules_Table_Method_Header" xml:space="preserve">
+    <value>Cách xử lý</value>
+    <comment>Header of the method column of the custom rules table.</comment>
+  </data>
+  <data name="Rules_Table_Enabled_Header" xml:space="preserve">
+    <value>Bật</value>
+    <comment>Header of the switch column of the custom rules table.</comment>
+  </data>
+  <data name="Rules_Custom_Empty_Text" xml:space="preserve">
+    <value>Chưa có quy tắc riêng. Thêm từ khóa, mẫu, cột hoặc nhãn để tìm thêm dữ liệu của bạn.</value>
+    <comment>Shown instead of the custom rules table when the profile has none.</comment>
+  </data>
+  <data name="Rules_Row_Menu_Format" xml:space="preserve">
+    <value>Tùy chọn của quy tắc {0}</value>
+    <comment>Accessible name and tooltip of the &quot;...&quot; button of a custom rule: {0} = name of the rule.</comment>
+  </data>
+  <data name="Rules_Row_Edit_Button" xml:space="preserve">
+    <value>Sửa</value>
+    <comment>Menu item: change the custom rule.</comment>
+  </data>
+  <data name="Rules_Row_Duplicate_Button" xml:space="preserve">
+    <value>Nhân bản</value>
+    <comment>Menu item: copy the custom rule.</comment>
+  </data>
+  <data name="Rules_Row_Delete_Button" xml:space="preserve">
+    <value>Xóa</value>
+    <comment>Menu item: delete the custom rule.</comment>
+  </data>
+  <data name="Rules_Allowlist_Title_Text" xml:space="preserve">
+    <value>Danh sách ngoại lệ</value>
+    <comment>Section title: values that are never changed.</comment>
+  </data>
+  <data name="Rules_Allowlist_Caption_Text" xml:space="preserve">
+    <value>Giá trị không bao giờ bị xử lý</value>
+    <comment>Caption next to the title of the allowlist section.</comment>
+  </data>
+  <data name="Rules_Allowlist_Empty_Text" xml:space="preserve">
+    <value>Chưa có giá trị nào. Thêm số điện thoại, email... của công ty để giữ nguyên.</value>
+    <comment>Shown in the allowlist card when it has no entries.</comment>
+  </data>
+  <data name="Rules_Allowlist_Value_Placeholder" xml:space="preserve">
+    <value>Giá trị, ví dụ 1900 6868</value>
+    <comment>Placeholder of the box for a new allowlist value.</comment>
+  </data>
+  <data name="Rules_Allowlist_Value_Label" xml:space="preserve">
+    <value>Giá trị ngoại lệ mới</value>
+    <comment>Accessible name of the box for a new allowlist value.</comment>
+  </data>
+  <data name="Rules_Allowlist_Note_Placeholder" xml:space="preserve">
+    <value>Ghi chú (tùy chọn)</value>
+    <comment>Placeholder of the box for the note of a new allowlist value.</comment>
+  </data>
+  <data name="Rules_Allowlist_Note_Label" xml:space="preserve">
+    <value>Ghi chú của ngoại lệ mới</value>
+    <comment>Accessible name of the box for the note of a new allowlist value.</comment>
+  </data>
+  <data name="Rules_Allowlist_Add_Button" xml:space="preserve">
+    <value>Thêm</value>
+    <comment>Button: add the typed value to the allowlist.</comment>
+  </data>
+  <data name="Rules_Allowlist_Remove_Format" xml:space="preserve">
+    <value>Xóa {0} khỏi danh sách ngoại lệ</value>
+    <comment>Accessible name and tooltip of the &quot;x&quot; of an allowlist chip: {0} = the value.</comment>
+  </data>
+  <data name="Rules_Notice_Group_Label" xml:space="preserve">
+    <value>Thông báo</value>
+    <comment>Accessible name of the notice bar of the rules page.</comment>
+  </data>
+  <data name="Rules_Editor_Type_Label" xml:space="preserve">
+    <value>Kiểu quy tắc</value>
+    <comment>Accessible name of the group of rule type cards.</comment>
+  </data>
+  <data name="Rules_Editor_Name_Label" xml:space="preserve">
+    <value>Tên quy tắc</value>
+    <comment>Label of the name box in the rule form.</comment>
+  </data>
+  <data name="Rules_Editor_Keywords_Label" xml:space="preserve">
+    <value>Từ khóa</value>
+    <comment>Label of the keywords box in the rule form.</comment>
+  </data>
+  <data name="Rules_Editor_Keywords_Placeholder" xml:space="preserve">
+    <value>Mỗi dòng một từ khóa, có thể dán cả danh sách</value>
+    <comment>Placeholder of the keywords box.</comment>
+  </data>
+  <data name="Rules_Editor_CaseSensitive_Text" xml:space="preserve">
+    <value>Phân biệt hoa/thường</value>
+    <comment>Check box of the keyword rule.</comment>
+  </data>
+  <data name="Rules_Editor_WholeWord_Text" xml:space="preserve">
+    <value>Khớp nguyên từ</value>
+    <comment>Check box of the keyword rule.</comment>
+  </data>
+  <data name="Rules_Editor_Pattern_Label" xml:space="preserve">
+    <value>Mẫu</value>
+    <comment>Label of the pattern box in the rule form.</comment>
+  </data>
+  <data name="Rules_Editor_Pattern_Placeholder" xml:space="preserve">
+    <value># là số, A là chữ, ví dụ KH-####</value>
+    <comment>Placeholder of the pattern box.</comment>
+  </data>
+  <data name="Rules_Editor_Regex_Text" xml:space="preserve">
+    <value>Dùng regex (nâng cao)</value>
+    <comment>Switch of the pattern rule: the pattern is a regular expression.</comment>
+  </data>
+  <data name="Rules_Editor_Column_Label" xml:space="preserve">
+    <value>Tiêu đề cột chứa</value>
+    <comment>Label of the header box of a column rule.</comment>
+  </data>
+  <data name="Rules_Editor_Column_Placeholder" xml:space="preserve">
+    <value>Ví dụ: Địa chỉ</value>
+    <comment>Placeholder of the header box of a column rule.</comment>
+  </data>
+  <data name="Rules_Editor_RowColumn_Label" xml:space="preserve">
+    <value>Cột có tiêu đề</value>
+    <comment>Label of the column box of a row condition rule.</comment>
+  </data>
+  <data name="Rules_Editor_RowValue_Label" xml:space="preserve">
+    <value>Có giá trị bằng</value>
+    <comment>Label of the value box of a row condition rule.</comment>
+  </data>
+  <data name="Rules_Editor_Labels_Label" xml:space="preserve">
+    <value>Nhãn</value>
+    <comment>Label of the list of labels of a &quot;after a label&quot; rule.</comment>
+  </data>
+  <data name="Rules_Editor_LabelItem_Label" xml:space="preserve">
+    <value>Nhãn đứng trước giá trị</value>
+    <comment>Accessible name of one box of the list of labels.</comment>
+  </data>
+  <data name="Rules_Editor_LabelItem_Placeholder" xml:space="preserve">
+    <value>Ví dụ: Người liên hệ:</value>
+    <comment>Placeholder of one box of the list of labels.</comment>
+  </data>
+  <data name="Rules_Editor_AddLabel_Button" xml:space="preserve">
+    <value>Thêm nhãn</value>
+    <comment>Button: add one more box for a label.</comment>
+  </data>
+  <data name="Rules_Editor_RemoveLabel_Label" xml:space="preserve">
+    <value>Xóa nhãn này</value>
+    <comment>Accessible name and tooltip of the &quot;x&quot; of a label box.</comment>
+  </data>
+  <data name="Rules_Editor_LabelEnd_Label" xml:space="preserve">
+    <value>Lấy giá trị đến</value>
+    <comment>Label of the choice where the value after a label ends.</comment>
+  </data>
+  <data name="Rules_Editor_LabelEnd_EndOfLine_Text" xml:space="preserve">
+    <value>Hết dòng</value>
+    <comment>Choice: the value runs to the end of the line.</comment>
+  </data>
+  <data name="Rules_Editor_LabelEnd_Punctuation_Text" xml:space="preserve">
+    <value>Dấu phẩy / chấm</value>
+    <comment>Choice: the value runs to the next comma or full stop.</comment>
+  </data>
+  <data name="Rules_Editor_LabelEnd_WordCount_Text" xml:space="preserve">
+    <value>N từ</value>
+    <comment>Choice: the value is a number of words.</comment>
+  </data>
+  <data name="Rules_Editor_WordCount_Label" xml:space="preserve">
+    <value>Số từ của giá trị</value>
+    <comment>Accessible name of the box for the number of words.</comment>
+  </data>
+  <data name="Rules_Editor_Method_Label" xml:space="preserve">
+    <value>Cách xử lý</value>
+    <comment>Label of the method drop-down in the rule form.</comment>
+  </data>
+  <data name="Rules_Editor_ReplaceLabel_Label" xml:space="preserve">
+    <value>Nhãn thay thế</value>
+    <comment>Label of the box for the text that replaces the value (label or pseudonym).</comment>
+  </data>
+  <data name="Rules_Editor_PreviewInput_Label" xml:space="preserve">
+    <value>Thử với văn bản</value>
+    <comment>Label of the sample text box in the rule form.</comment>
+  </data>
+  <data name="Rules_Editor_PreviewResult_Label" xml:space="preserve">
+    <value>Đoạn khớp với quy tắc</value>
+    <comment>Accessible name of the box that shows the matches in the sample text.</comment>
+  </data>
+  <data name="Rules_Editor_PreviewTimedOut_Text" xml:space="preserve">
+    <value>Mẫu này chạy quá lâu nên kết quả thử có thể còn thiếu.</value>
+    <comment>Caution under the sample text: the regular expression ran out of time.</comment>
+  </data>
+  <data name="Rules_Editor_FormScroll_Label" xml:space="preserve">
+    <value>Nội dung form quy tắc</value>
+    <comment>Accessible name of the scrolling area of the rule form.</comment>
+  </data>
 </root>
