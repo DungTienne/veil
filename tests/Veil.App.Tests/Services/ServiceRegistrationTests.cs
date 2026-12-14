@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Veil.App.Services;
+using Veil.App.ViewModels.Review;
 using Veil.Core.Documents;
 using Veil.Core.Documents.Docx;
 using Veil.Core.Documents.PlainText;
@@ -49,6 +50,7 @@ public sealed class ServiceRegistrationTests : IDisposable
         Assert.NotNull(provider.GetRequiredService<SettingsStore>());
         Assert.NotNull(provider.GetRequiredService<ReportWriter>());
         Assert.NotNull(provider.GetRequiredService<MetadataCleaner>());
+        Assert.NotNull(provider.GetRequiredService<ReviewViewModelFactory>());
         Assert.IsType<ReportText>(provider.GetRequiredService<IReportText>());
         Assert.Same(TimeProvider.System, provider.GetRequiredService<TimeProvider>());
     }
@@ -75,6 +77,7 @@ public sealed class ServiceRegistrationTests : IDisposable
         Assert.Same(provider.GetRequiredService<ApplyService>(), provider.GetRequiredService<ApplyService>());
         Assert.Same(provider.GetRequiredService<ProfileStore>(), provider.GetRequiredService<ProfileStore>());
         Assert.Same(provider.GetRequiredService<SettingsStore>(), provider.GetRequiredService<SettingsStore>());
+        Assert.Same(provider.GetRequiredService<ReviewViewModelFactory>(), provider.GetRequiredService<ReviewViewModelFactory>());
         Assert.Same(provider.GetRequiredService<IReportText>(), provider.GetRequiredService<IReportText>());
     }
 

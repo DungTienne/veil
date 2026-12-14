@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Veil.App.Resources;
 using Veil.App.ViewModels;
+using Veil.App.ViewModels.Review;
 using Veil.Core.Documents.Xlsx;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
@@ -27,6 +28,7 @@ internal sealed class CleanFilesHarness : IDisposable
         Profiles = new ProfileStore(Path.Combine(data, "profiles"), Strings.Profile_Default_Name);
         Settings = new SettingsStore(Path.Combine(data, "settings.json"));
         Runner = new BatchRunner([Handler, new XlsxHandler()]);
+        ReviewFactory = new ReviewViewModelFactory(Profiles, Clock);
 
         // A null UI context applies progress at once on the reporting thread, which keeps the tests deterministic.
         _viewModel = new CleanFilesViewModel(
@@ -36,6 +38,7 @@ internal sealed class CleanFilesHarness : IDisposable
             Picker,
             Dialogs,
             Navigation,
+            ReviewFactory,
             Clock,
             NullLogger<CleanFilesViewModel>.Instance,
             uiContext: null);
@@ -60,6 +63,8 @@ internal sealed class CleanFilesHarness : IDisposable
     public SettingsStore Settings { get; }
 
     public BatchRunner Runner { get; }
+
+    public ReviewViewModelFactory ReviewFactory { get; }
 
     public CleanFilesViewModel ViewModel => _viewModel;
 

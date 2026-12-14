@@ -1119,4 +1119,440 @@
     <value>{0} GB</value>
     <comment>File size: {0} = formatted number.</comment>
   </data>
+  <data name="Review_Loc_Cell_Format" xml:space="preserve">
+    <value>{0}!{1}</value>
+    <comment>Excel place: {0} = sheet name, {1} = cell reference.</comment>
+  </data>
+  <data name="Review_Loc_HeaderFooter_Format" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+    <comment>Excel header or footer: {0} = sheet name, {1} = which header or footer, {2} = left, center or right part.</comment>
+  </data>
+  <data name="Review_Loc_Slot_OddHeader" xml:space="preserve">
+    <value>Header trang lẻ</value>
+    <comment>Excel page setup slot.</comment>
+  </data>
+  <data name="Review_Loc_Slot_OddFooter" xml:space="preserve">
+    <value>Footer trang lẻ</value>
+    <comment>Excel page setup slot.</comment>
+  </data>
+  <data name="Review_Loc_Slot_EvenHeader" xml:space="preserve">
+    <value>Header trang chẵn</value>
+    <comment>Excel page setup slot.</comment>
+  </data>
+  <data name="Review_Loc_Slot_EvenFooter" xml:space="preserve">
+    <value>Footer trang chẵn</value>
+    <comment>Excel page setup slot.</comment>
+  </data>
+  <data name="Review_Loc_Slot_FirstHeader" xml:space="preserve">
+    <value>Header trang đầu</value>
+    <comment>Excel page setup slot.</comment>
+  </data>
+  <data name="Review_Loc_Slot_FirstFooter" xml:space="preserve">
+    <value>Footer trang đầu</value>
+    <comment>Excel page setup slot.</comment>
+  </data>
+  <data name="Review_Loc_Section_Left" xml:space="preserve">
+    <value>trái</value>
+    <comment>Left part of a header or footer.</comment>
+  </data>
+  <data name="Review_Loc_Section_Center" xml:space="preserve">
+    <value>giữa</value>
+    <comment>Center part of a header or footer.</comment>
+  </data>
+  <data name="Review_Loc_Section_Right" xml:space="preserve">
+    <value>phải</value>
+    <comment>Right part of a header or footer.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_Formula" xml:space="preserve">
+    <value> · công thức</value>
+    <comment>Appended to a place: the text is inside a formula.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_Note" xml:space="preserve">
+    <value> · ghi chú</value>
+    <comment>Appended to a place: the text is in a note.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_ThreadedComment" xml:space="preserve">
+    <value> · comment</value>
+    <comment>Appended to a place: the text is in a threaded comment.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_Drawing" xml:space="preserve">
+    <value> · hình vẽ</value>
+    <comment>Appended to a place: the text is in a shape or text box.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_Chart" xml:space="preserve">
+    <value> · biểu đồ</value>
+    <comment>Appended to a place: the text is in a chart.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_DataValidation" xml:space="preserve">
+    <value> · danh sách chọn</value>
+    <comment>Appended to a place: the text is in a data validation list.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_HyperlinkTarget" xml:space="preserve">
+    <value> · địa chỉ liên kết</value>
+    <comment>Appended to a place: the text is the target of a hyperlink.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_HyperlinkTooltip" xml:space="preserve">
+    <value> · chú thích liên kết</value>
+    <comment>Appended to a place: the text is the tooltip of a hyperlink.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_HyperlinkText" xml:space="preserve">
+    <value> · chữ hiển thị của liên kết</value>
+    <comment>Appended to a place: the text is the display text of a hyperlink.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_AltDescription" xml:space="preserve">
+    <value> · mô tả hình</value>
+    <comment>Appended to a place: the text is the alternative text description of an object.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_AltTitle" xml:space="preserve">
+    <value> · tiêu đề hình</value>
+    <comment>Appended to a place: the text is the alternative text title of an object.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_SmartArt" xml:space="preserve">
+    <value> · SmartArt</value>
+    <comment>Appended to a place: the text is in a SmartArt graphic.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_TextBox" xml:space="preserve">
+    <value> · hộp văn bản</value>
+    <comment>Appended to a place: the text is in a text box.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_Deleted" xml:space="preserve">
+    <value> · chữ bị xóa</value>
+    <comment>Appended to a place: the text was deleted with tracked changes.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_FieldCode" xml:space="preserve">
+    <value> · mã trường</value>
+    <comment>Appended to a place: the text is in the code of a field.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_FirstPage" xml:space="preserve">
+    <value> (trang đầu)</value>
+    <comment>Appended to the name of a header or footer.</comment>
+  </data>
+  <data name="Review_Loc_Suffix_EvenPage" xml:space="preserve">
+    <value> (trang chẵn)</value>
+    <comment>Appended to the name of a header or footer.</comment>
+  </data>
+  <data name="Review_Loc_Body_Text" xml:space="preserve">
+    <value>Thân văn bản</value>
+    <comment>Word main document.</comment>
+  </data>
+  <data name="Review_Loc_Header_Format" xml:space="preserve">
+    <value>Header mục {0}</value>
+    <comment>Word header: {0} = section number.</comment>
+  </data>
+  <data name="Review_Loc_Footer_Format" xml:space="preserve">
+    <value>Footer mục {0}</value>
+    <comment>Word footer: {0} = section number.</comment>
+  </data>
+  <data name="Review_Loc_Footnote_Format" xml:space="preserve">
+    <value>Chú thích cuối trang {0}</value>
+    <comment>Word footnote: {0} = note number.</comment>
+  </data>
+  <data name="Review_Loc_Endnote_Format" xml:space="preserve">
+    <value>Chú thích cuối tài liệu {0}</value>
+    <comment>Word endnote: {0} = note number.</comment>
+  </data>
+  <data name="Review_Loc_Comment_Format" xml:space="preserve">
+    <value>Comment {0}</value>
+    <comment>Word comment: {0} = comment number.</comment>
+  </data>
+  <data name="Review_Loc_Glossary_Text" xml:space="preserve">
+    <value>Khối dựng sẵn (glossary)</value>
+    <comment>Word glossary document (building blocks).</comment>
+  </data>
+  <data name="Review_Loc_Chart_Format" xml:space="preserve">
+    <value>Biểu đồ {0}</value>
+    <comment>Word chart: {0} = chart number.</comment>
+  </data>
+  <data name="Review_Loc_SmartArt_Format" xml:space="preserve">
+    <value>SmartArt {0}</value>
+    <comment>Word SmartArt: {0} = graphic number.</comment>
+  </data>
+  <data name="Review_Loc_CustomXml_Format" xml:space="preserve">
+    <value>Custom XML {0}</value>
+    <comment>Word custom XML part: {0} = part number.</comment>
+  </data>
+  <data name="Review_Loc_Paragraph_Format" xml:space="preserve">
+    <value>{0} · đoạn {1}</value>
+    <comment>Word paragraph: {0} = story, {1} = paragraph number.</comment>
+  </data>
+  <data name="Review_Loc_Table_Format" xml:space="preserve">
+    <value>Bảng {0} · dòng {1}, cột {2}</value>
+    <comment>Word table cell: table, row and column numbers.</comment>
+  </data>
+  <data name="Review_Loc_Join_Format" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>Two parts of a place joined.</comment>
+  </data>
+  <data name="Review_Loc_Line_Format" xml:space="preserve">
+    <value>Dòng {0}</value>
+    <comment>Plain text place: {0} = line number.</comment>
+  </data>
+  <data name="Review_Place_Text" xml:space="preserve">
+    <value>Văn bản</value>
+    <comment>Short place name of plain text.</comment>
+  </data>
+  <data name="Review_Place_Footnote_Text" xml:space="preserve">
+    <value>Chú thích cuối trang</value>
+    <comment>Short place name of footnotes.</comment>
+  </data>
+  <data name="Review_Place_Endnote_Text" xml:space="preserve">
+    <value>Chú thích cuối tài liệu</value>
+    <comment>Short place name of endnotes.</comment>
+  </data>
+  <data name="Review_Place_Comment_Text" xml:space="preserve">
+    <value>Comment</value>
+    <comment>Short place name of comments.</comment>
+  </data>
+  <data name="Review_Place_Chart_Text" xml:space="preserve">
+    <value>Biểu đồ</value>
+    <comment>Short place name of charts.</comment>
+  </data>
+  <data name="Review_Place_SmartArt_Text" xml:space="preserve">
+    <value>SmartArt</value>
+    <comment>Short place name of SmartArt graphics.</comment>
+  </data>
+  <data name="Review_Place_CustomXml_Text" xml:space="preserve">
+    <value>Custom XML</value>
+    <comment>Short place name of custom XML parts.</comment>
+  </data>
+  <data name="Review_Reason_ContextKeyword_Text" xml:space="preserve">
+    <value>Có từ khóa ngữ cảnh gần giá trị</value>
+    <comment>Why a value was found.</comment>
+  </data>
+  <data name="Review_Reason_ColumnHeader_Text" xml:space="preserve">
+    <value>Nằm trong cột có tiêu đề khớp</value>
+    <comment>Why a value was found.</comment>
+  </data>
+  <data name="Review_Reason_CustomRule_Format" xml:space="preserve">
+    <value>Theo quy tắc &quot;{0}&quot;</value>
+    <comment>Why a value was found: {0} = rule name.</comment>
+  </data>
+  <data name="Review_Reason_Format_Phone_Text" xml:space="preserve">
+    <value>Đúng định dạng SĐT Việt Nam</value>
+    <comment>Why a value was found.</comment>
+  </data>
+  <data name="Review_Reason_Format_PhoneMobile_Text" xml:space="preserve">
+    <value>Đúng định dạng SĐT di động Việt Nam</value>
+    <comment>Why a value was found.</comment>
+  </data>
+  <data name="Review_Reason_Format_PhoneLandline_Text" xml:space="preserve">
+    <value>Đúng định dạng SĐT cố định Việt Nam</value>
+    <comment>Why a value was found.</comment>
+  </data>
+  <data name="Review_Reason_Format_Email_Text" xml:space="preserve">
+    <value>Đúng định dạng email</value>
+    <comment>Why a value was found.</comment>
+  </data>
+  <data name="Review_Reason_Format_CitizenId_Text" xml:space="preserve">
+    <value>Đúng định dạng CCCD (12 số)</value>
+    <comment>Why a value was found.</comment>
+  </data>
+  <data name="Review_Reason_Format_LegacyId_Text" xml:space="preserve">
+    <value>Đúng định dạng CMND (9 số)</value>
+    <comment>Why a value was found.</comment>
+  </data>
+  <data name="Review_Reason_Format_Other_Text" xml:space="preserve">
+    <value>Đúng định dạng</value>
+    <comment>Why a value was found.</comment>
+  </data>
+  <data name="Review_Group_Summary_Format" xml:space="preserve">
+    <value>Xuất hiện {0} lần · {1} · {2}</value>
+    <comment>Detail pane: {0} = times, {1} = sheets or parts, {2} = files.</comment>
+  </data>
+  <data name="Review_Group_Places_Sheets_Format" xml:space="preserve">
+    <value>{0} sheet</value>
+    <comment>Number of sheets a value is in.</comment>
+  </data>
+  <data name="Review_Group_Places_Parts_Format" xml:space="preserve">
+    <value>{0} phần</value>
+    <comment>Number of parts of documents a value is in.</comment>
+  </data>
+  <data name="Review_Group_Places_Mixed_Format" xml:space="preserve">
+    <value>{0} nơi</value>
+    <comment>Number of sheets and parts a value is in.</comment>
+  </data>
+  <data name="Review_Group_Files_Format" xml:space="preserve">
+    <value>{0} file</value>
+    <comment>Number of files a value is in.</comment>
+  </data>
+  <data name="Review_Group_WhereMore_Format" xml:space="preserve">
+    <value>{0} +{1}</value>
+    <comment>Table column &quot;where&quot;: {0} = first places, {1} = number of other places.</comment>
+  </data>
+  <data name="Review_Group_OtherSpellings_Format" xml:space="preserve">
+    <value>gom cả dạng {0}</value>
+    <comment>Detail pane: {0} = other spellings of the value.</comment>
+  </data>
+  <data name="Review_Group_Partial_Format" xml:space="preserve">
+    <value>Một phần · {0}/{1} vị trí</value>
+    <comment>Row state: {0} places are replaced of {1}.</comment>
+  </data>
+  <data name="Review_Group_OccurrenceRange_Format" xml:space="preserve">
+    <value>{0}-{1} / {2}</value>
+    <comment>Detail pane: places shown, for example 1-50 / 512.</comment>
+  </data>
+  <data name="Review_Occurrence_Deleted_Text" xml:space="preserve">
+    <value>Chữ bị xóa (theo dõi thay đổi), sẽ bị gỡ khỏi file mới</value>
+    <comment>Note of a place whose text was deleted with tracked changes.</comment>
+  </data>
+  <data name="Review_Method_Default_Text" xml:space="preserve">
+    <value>Theo bộ quy tắc</value>
+    <comment>Method list: the rule decides.</comment>
+  </data>
+  <data name="Review_Method_Remove_Text" xml:space="preserve">
+    <value>Xóa</value>
+    <comment>Method list.</comment>
+  </data>
+  <data name="Review_Method_MaskAll_Text" xml:space="preserve">
+    <value>Che toàn bộ</value>
+    <comment>Method list.</comment>
+  </data>
+  <data name="Review_Method_MaskPartial_Text" xml:space="preserve">
+    <value>Che một phần</value>
+    <comment>Method list.</comment>
+  </data>
+  <data name="Review_Method_Label_Text" xml:space="preserve">
+    <value>Thay bằng nhãn</value>
+    <comment>Method list.</comment>
+  </data>
+  <data name="Review_Method_Pseudonym_Text" xml:space="preserve">
+    <value>Mã giả nhất quán</value>
+    <comment>Method list.</comment>
+  </data>
+  <data name="Review_Method_Fake_Text" xml:space="preserve">
+    <value>Dữ liệu giả</value>
+    <comment>Method list.</comment>
+  </data>
+  <data name="Review_Preview_Keep_Text" xml:space="preserve">
+    <value>Giữ nguyên</value>
+    <comment>Result column of a value that is left alone.</comment>
+  </data>
+  <data name="Review_Preview_Allowlisted_Text" xml:space="preserve">
+    <value>Ngoại lệ</value>
+    <comment>Result column of a value on the allowlist.</comment>
+  </data>
+  <data name="Review_Preview_Removed_Text" xml:space="preserve">
+    <value>(xóa)</value>
+    <comment>Result column of a value that is removed.</comment>
+  </data>
+  <data name="Review_Preview_Example_Tooltip" xml:space="preserve">
+    <value>Dữ liệu giả chỉ là ví dụ, được tạo mới mỗi lần xuất</value>
+    <comment>Tooltip of an example result.</comment>
+  </data>
+  <data name="Review_Confidence_Any_Text" xml:space="preserve">
+    <value>Mọi độ tin cậy</value>
+    <comment>Confidence filter.</comment>
+  </data>
+  <data name="Review_Confidence_High_Text" xml:space="preserve">
+    <value>Cao</value>
+    <comment>Confidence level.</comment>
+  </data>
+  <data name="Review_Confidence_Medium_Text" xml:space="preserve">
+    <value>Trung bình</value>
+    <comment>Confidence level.</comment>
+  </data>
+  <data name="Review_Tile_All_Text" xml:space="preserve">
+    <value>Tất cả giá trị</value>
+    <comment>Summary tile caption.</comment>
+  </data>
+  <data name="Review_Tile_Phone_Text" xml:space="preserve">
+    <value>SĐT</value>
+    <comment>Summary tile caption.</comment>
+  </data>
+  <data name="Review_Tile_Email_Text" xml:space="preserve">
+    <value>Email</value>
+    <comment>Summary tile caption.</comment>
+  </data>
+  <data name="Review_Tile_Id_Text" xml:space="preserve">
+    <value>CCCD/CMND</value>
+    <comment>Summary tile caption.</comment>
+  </data>
+  <data name="Review_Tile_Custom_Text" xml:space="preserve">
+    <value>Quy tắc riêng</value>
+    <comment>Summary tile caption.</comment>
+  </data>
+  <data name="Review_Tile_Medium_Text" xml:space="preserve">
+    <value>Tin cậy trung bình</value>
+    <comment>Summary tile caption.</comment>
+  </data>
+  <data name="Review_Files_All_Text" xml:space="preserve">
+    <value>Tất cả file</value>
+    <comment>First entry of the file list.</comment>
+  </data>
+  <data name="Review_File_Summary_Format" xml:space="preserve">
+    <value>{0} giá trị · {1} sẽ xử lý</value>
+    <comment>File list: {0} = values, {1} = values to process.</comment>
+  </data>
+  <data name="Review_File_SummarySheets_Format" xml:space="preserve">
+    <value>{0} giá trị · {1} sẽ xử lý · {2} sheet</value>
+    <comment>File list: {0} = values, {1} = values to process, {2} = sheets.</comment>
+  </data>
+  <data name="Review_Xls_Lost_Format" xml:space="preserve">
+    <value>Sẽ xuất ra .xlsx và mất: {0}.</value>
+    <comment>Caution for an .xls file: {0} = what is lost.</comment>
+  </data>
+  <data name="Review_Xls_Formulas_Format" xml:space="preserve">
+    <value>{0} công thức</value>
+    <comment>Lost by an .xls copy.</comment>
+  </data>
+  <data name="Review_Xls_Comments_Format" xml:space="preserve">
+    <value>{0} ghi chú</value>
+    <comment>Lost by an .xls copy.</comment>
+  </data>
+  <data name="Review_Xls_Drawings_Format" xml:space="preserve">
+    <value>{0} hình/đối tượng</value>
+    <comment>Lost by an .xls copy.</comment>
+  </data>
+  <data name="Review_Xls_Hyperlinks_Format" xml:space="preserve">
+    <value>{0} liên kết</value>
+    <comment>Lost by an .xls copy.</comment>
+  </data>
+  <data name="Review_Xls_Validations_Format" xml:space="preserve">
+    <value>{0} quy tắc nhập liệu</value>
+    <comment>Lost by an .xls copy.</comment>
+  </data>
+  <data name="Review_Xls_Names_Format" xml:space="preserve">
+    <value>{0} tên vùng</value>
+    <comment>Lost by an .xls copy.</comment>
+  </data>
+  <data name="Review_Xls_ChartSheets_Format" xml:space="preserve">
+    <value>{0} sheet biểu đồ</value>
+    <comment>Lost by an .xls copy.</comment>
+  </data>
+  <data name="Review_Xls_Macros_Text" xml:space="preserve">
+    <value>macro</value>
+    <comment>Lost by an .xls copy.</comment>
+  </data>
+  <data name="Review_Sheets_All_Text" xml:space="preserve">
+    <value>Mọi sheet</value>
+    <comment>Sheet filter: no narrowing.</comment>
+  </data>
+  <data name="Review_Subtitle_Format" xml:space="preserve">
+    <value>{0} file · {1} phát hiện, gom thành {2} giá trị khác nhau</value>
+    <comment>Review header: files, findings, different values.</comment>
+  </data>
+  <data name="Review_Bulk_Count_Format" xml:space="preserve">
+    <value>{0} giá trị đang chọn</value>
+    <comment>Bulk bar.</comment>
+  </data>
+  <data name="Review_Pending_Notice_Format" xml:space="preserve">
+    <value>Có thêm {0} file đã quét xong</value>
+    <comment>Info bar: files finished scanning after the review was opened.</comment>
+  </data>
+  <data name="Review_Allowed_Line_Format" xml:space="preserve">
+    <value>{0} lần xuất hiện nằm trong danh sách ngoại lệ, được giữ nguyên</value>
+    <comment>Footer: findings that were on the allowlist before the scan.</comment>
+  </data>
+  <data name="Review_Notice_Allowlisted_Format" xml:space="preserve">
+    <value>Đã thêm {0} giá trị vào danh sách ngoại lệ của bộ quy tắc &quot;{1}&quot;.</value>
+    <comment>Info bar after &quot;always skip&quot;: {0} = values, {1} = profile name.</comment>
+  </data>
+  <data name="Review_Notice_SaveFailed_Text" xml:space="preserve">
+    <value>Không lưu được danh sách ngoại lệ. Các giá trị vẫn giữ trạng thái cũ.</value>
+    <comment>Error bar when the profile could not be saved.</comment>
+  </data>
+  <data name="Review_Continue_Unavailable_Tooltip" xml:space="preserve">
+    <value>Màn Xuất sẽ có trong bản sau</value>
+    <comment>Tooltip of the disabled continue button.</comment>
+  </data>
 </root>

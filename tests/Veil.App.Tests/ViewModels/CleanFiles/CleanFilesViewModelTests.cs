@@ -275,6 +275,7 @@ public sealed class CleanFilesViewModelTests : IDisposable
             _harness.Picker,
             _harness.Dialogs,
             _harness.Navigation,
+            _harness.ReviewFactory,
             _harness.Clock,
             NullLogger<CleanFilesViewModel>.Instance,
             context);
@@ -624,15 +625,6 @@ public sealed class CleanFilesViewModelTests : IDisposable
         ViewModel.OpenRulesCommand.Execute(null);
 
         Assert.Equal([NavKey.Rules], _harness.Navigation.Requests);
-    }
-
-    [Fact]
-    public async Task Review_IsDisabledForNowAsync()
-    {
-        await _harness.StartAsync();
-        await _harness.AddAndScanAsync("a.docx");
-
-        Assert.False(ViewModel.ReviewCommand.CanExecute(null));
     }
 
     [Fact]

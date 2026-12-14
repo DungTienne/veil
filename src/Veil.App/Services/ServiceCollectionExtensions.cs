@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Veil.App.ViewModels.Review;
 using Veil.Core.Documents;
 using Veil.Core.Documents.Docx;
 using Veil.Core.Documents.PlainText;
@@ -57,6 +58,12 @@ internal static class ServiceCollectionExtensions
             Path.Combine(dataFolder, ProfilesFolderName),
             defaultProfileName,
             provider.GetService<ILogger<ProfileStore>>()));
+
+        // Makes the review of a batch; it needs the store (to save the allowlist) and the clock (for its delays).
+        services.AddSingleton(provider => new ReviewViewModelFactory(
+            provider.GetRequiredService<ProfileStore>(),
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetService<ILogger<ReviewViewModel>>()));
 
         services.AddSingleton(_ => new ReportWriter());
         services.AddSingleton<IReportText, ReportText>();

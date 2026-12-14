@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Veil.App.Resources;
 using Veil.App.Services;
+using Veil.App.ViewModels.Review;
 using Veil.Core.Detection;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
@@ -51,6 +52,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private readonly IFilePickerService _filePicker;
     private readonly IDialogService _dialogs;
     private readonly INavigationService _navigation;
+    private readonly ReviewViewModelFactory _reviewFactory;
     private readonly ILogger<CleanFilesViewModel> _logger;
     private readonly SynchronizationContext? _uiContext;
     private readonly ScanEstimate _estimate;
@@ -91,6 +93,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     /// <param name="filePicker">Lets the user pick files and folders.</param>
     /// <param name="dialogs">Asks the user to confirm a rescan.</param>
     /// <param name="navigation">Opens other pages.</param>
+    /// <param name="reviewFactory">Creates the review of the scanned files.</param>
     /// <param name="timeProvider">The clock of the time estimate.</param>
     /// <param name="logger">Receives counts and codes only.</param>
     public CleanFilesViewModel(
@@ -100,9 +103,10 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         IFilePickerService filePicker,
         IDialogService dialogs,
         INavigationService navigation,
+        ReviewViewModelFactory reviewFactory,
         TimeProvider timeProvider,
         ILogger<CleanFilesViewModel> logger)
-        : this(runner, profileStore, settingsStore, filePicker, dialogs, navigation, timeProvider, logger, SynchronizationContext.Current)
+        : this(runner, profileStore, settingsStore, filePicker, dialogs, navigation, reviewFactory, timeProvider, logger, SynchronizationContext.Current)
     {
     }
 
@@ -113,6 +117,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     /// <param name="filePicker">Lets the user pick files and folders.</param>
     /// <param name="dialogs">Asks the user to confirm a rescan.</param>
     /// <param name="navigation">Opens other pages.</param>
+    /// <param name="reviewFactory">Creates the review of the scanned files.</param>
     /// <param name="timeProvider">The clock of the time estimate.</param>
     /// <param name="logger">Receives counts and codes only.</param>
     /// <param name="uiContext">Where progress reports are posted; null applies them on the reporting thread.</param>
@@ -123,6 +128,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         IFilePickerService filePicker,
         IDialogService dialogs,
         INavigationService navigation,
+        ReviewViewModelFactory reviewFactory,
         TimeProvider timeProvider,
         ILogger<CleanFilesViewModel> logger,
         SynchronizationContext? uiContext)
@@ -133,6 +139,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         ArgumentNullException.ThrowIfNull(filePicker);
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(navigation);
+        ArgumentNullException.ThrowIfNull(reviewFactory);
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(logger);
 
@@ -142,6 +149,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         _filePicker = filePicker;
         _dialogs = dialogs;
         _navigation = navigation;
+        _reviewFactory = reviewFactory;
         _logger = logger;
         _uiContext = uiContext;
         _estimate = new ScanEstimate(timeProvider);
@@ -312,8 +320,21 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     /// <summary>Gets a value indicating whether <see cref="RuleWarning"/> has text.</summary>
     public bool HasRuleWarning => RuleWarning is not null;
 
-    // The review screen arrives with #16: the command exists for the button, and stays disabled.
-    private static bool CanReview => false;
+    /// <summary>Gets a value indicating whether at least one file is scanned completely, so it can be reviewed (also while the others are scanned).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ReviewCommand))]
+    public partial bool CanReview { get; private set; }
+
+    /// <summary>
+    /// Gets the review of the scanned files; null until the user opens it for the first time, and again after the files were
+    /// scanned with another profile. It keeps the decisions of the user while the page shows something else.
+    /// </summary>
+    [ObservableProperty]
+    public partial ReviewViewModel? ActiveReview { get; private set; }
+
+    /// <summary>Gets a value indicating whether the page shows the review instead of the list of files.</summary>
+    [ObservableProperty]
+    public partial bool IsReviewing { get; private set; }
 
     /// <summary>Gets a task that completes when the scan loop is idle (everything queued has been scanned).</summary>
     internal Task WhenScanFinishedAsync() => _loopTask;
@@ -503,6 +524,16 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
             ResetPageNotes();
         }
 
+        // The review drops the values of the file and keeps the other decisions; with nothing left to review it goes.
+        if (ScannedResults.Count == 0)
+        {
+            DiscardReview();
+        }
+        else if (ActiveReview is not null)
+        {
+            _ = ActiveReview.RemoveFileAsync(item.Result?.Path ?? item.Path);
+        }
+
         RefreshSummary();
     }
 
@@ -518,6 +549,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
         Files.Clear();
         ResetPageNotes();
+        DiscardReview();
         RefreshSummary();
     }
 
@@ -535,9 +567,53 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private void OpenRules() => _navigation.NavigateTo(NavKey.Rules);
 
     [RelayCommand(CanExecute = nameof(CanReview))]
-    private static void Review()
+    private void Review()
     {
-        // The review screen arrives with its own feature; until then CanReview keeps this command disabled.
+        IReadOnlyList<FileScanResult> scanned = ScannedResults;
+        if (scanned.Count == 0)
+        {
+            return;
+        }
+
+        if (ActiveReview is null)
+        {
+            ReviewViewModel review = _reviewFactory.Create(_profile, scanned);
+            review.BackRequested += OnReviewBackRequested;
+            review.ProfileChanged += OnReviewProfileChanged;
+            ActiveReview = review;
+
+            // The table is built off the UI thread; the review reports its own failures in the log.
+            _ = review.LoadAsync();
+        }
+        else
+        {
+            ActiveReview.UpdateScannedFiles(scanned);
+        }
+
+        IsReviewing = true;
+    }
+
+    private void OnReviewBackRequested(object? sender, EventArgs e) => IsReviewing = false;
+
+    // The allowlist was saved by the review; the page keeps using the same profile without asking to scan again.
+    private void OnReviewProfileChanged(object? sender, Profile profile)
+    {
+        _profile = profile;
+        OnPropertyChanged(nameof(ScanProfile));
+    }
+
+    // The results of the review belong to one scan with one profile: when the files are scanned again it is dropped.
+    private void DiscardReview()
+    {
+        if (ActiveReview is { } review)
+        {
+            review.BackRequested -= OnReviewBackRequested;
+            review.ProfileChanged -= OnReviewProfileChanged;
+            review.Dispose();
+            ActiveReview = null;
+        }
+
+        IsReviewing = false;
     }
 
     private async Task InitializeCoreAsync()
@@ -624,6 +700,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
             // A round that is still running uses the old profile: end it before the new one is used.
             await StopLoopAsync();
             ApplyProfile(loaded.Profile);
+            DiscardReview();
             await SaveLastProfileAsync(loaded.Profile.Name);
 
             if (Files.Count > 0)
@@ -1016,6 +1093,8 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         CustomCountText = FileSizeFormatter.FormatCount(custom);
         TotalFindingsText = FileSizeFormatter.FormatCount(phone + email + id + custom + inProgressFindings);
         HasReviewHint = IsScanning && scanned > 0 && !_reviewHintDismissed;
+        CanReview = scanned > 0;
+        ActiveReview?.UpdateScannedFiles(ScannedResults);
     }
 
     private string BuildStatusText(bool empty, bool finished, int scanning, int cancelled)
@@ -1107,5 +1186,6 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         _stopRequested = true;
         _pageCancellation.Cancel();
         _pause.Resume();
+        ActiveReview?.Dispose();
     }
 }
