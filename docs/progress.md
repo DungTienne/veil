@@ -19,7 +19,8 @@
    - **màn Dán văn bản**: Sao chép nhiều lần (bản sửa thử lại khi clipboard bận, nợ #8 - chưa tái hiện được lỗi thật).
    - **bản portable** `publish\Veil.exe` chép sang máy/thư mục khác (cả máy không quyền admin, Windows 10): khởi động lần đầu, SmartScreen, kéo thả, mở file/thư mục kết quả.
 2. Quyết định đề xuất cải tiến từ #20 (mục Đề xuất cải tiến): "Gần đây" thêm lại nhiều file liên tiếp; tăng tốc xuất xlsx.
-3. Quyết định bước sau MVP: phát hành (GitHub Release kèm `Veil.exe`, ký số?), hay làm tiếp chức năng "Sau" (F11, F17, F15…) / Phase 2.
+3. Ra bản **v0.1.0**: push commit + tag `v0.1.0` (cần người dùng đồng ý) → theo dõi workflow Release lần đầu (có thể lộ test phụ thuộc máy, vd. culture en-US trên runner) → người dùng tải thử exe ở Release nháp rồi bấm Publish.
+4. Quyết định bước sau MVP: làm tiếp chức năng "Sau" (F11, F17, F15…) / Phase 2, ký số exe.
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
 | # | Phần việc | Chức năng | Trạng thái | Plan | Ghi chú |
@@ -45,6 +46,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Đã xong | `docs/plans/18-man-quy-tac.md` | `IActiveProfileService` dùng chung; 12 quyết định |
 | 19 | Màn Cài đặt | F10, F20, NFR | Đã xong | `docs/plans/19-man-cai-dat.md` | `ISettingsService` dùng chung; `VEIL_DATA_DIR` (ADR-014) |
 | 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test bằng agent-desktop **chỉ phần bị ảnh hưởng bởi đóng gói** (khởi động, font/icon nhúng, đọc/ghi file từ bản portable) | NFR | Đã xong | `docs/plans/20-hieu-nang-dong-goi.md` | ADR-005, ADR-015; đạt NFR không cần tối ưu; exe 73,9 MB |
+| 21 | Quy trình phát hành tự động: GitHub Actions (tag `v*` → test toàn bộ → Release nháp), CHANGELOG | - | Đã xong (chờ chạy thật) | `docs/plans/21-quy-trinh-phat-hanh.md` | ADR-016 |
 
 ## Đã xong
 ### 2026-12-11 - #1 Khởi tạo solution
@@ -208,6 +210,12 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
   - File .xls do test sinh chỉ có ô chữ (không công thức/định dạng) - file .xls thật có thể chậm hơn.
   - Chưa ký số exe.
 
+### 2026-12-14 - #21 Quy trình phát hành tự động
+- Đã làm: ADR-016; `.github/workflows/release.yml` (tag `v*` → kiểm tag khớp `<Version>` + mục CHANGELOG → build Release, format, **toàn bộ test**, `publish.ps1` → Release nháp kèm `Veil-<version>-win-x64.exe` + `.sha256`, nội dung từ CHANGELOG + SHA-256 + ghi chú SmartScreen); `CHANGELOG.md` (mục 0.1.0 = MVP); quy trình "Ra bản mới" trong CLAUDE.md; conventions §6 (ngoại lệ CI) + §7; README mục Tải về.
+- Quyết định: tự động, chưa ký số, có CHANGELOG; CI chạy toàn bộ test chỉ khi phát hành; Release nháp; Claude chuẩn bị phiên bản + CHANGELOG, người dùng duyệt.
+- Kiểm tra: chạy thử cục bộ các bước PowerShell của workflow (kiểm tag đúng/sai, trích mục CHANGELOG 0.1.0, đổi tên + SHA-256 exe). Workflow chưa chạy thật trên GitHub (chưa push tag); máy này không có `gh`/`actionlint`.
+- Còn dở: chạy thật lần đầu khi push tag `v0.1.0`.
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 
 ### 2026-12-14 - Từ smoke test #20
@@ -287,3 +295,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-14 | #18 Màn Quy tắc xong (Plan mode, 12 quyết định; 4 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay màn Quy tắc (menu "…", Enter, bấm đúp, .json) | #19 Màn Cài đặt |
 | 2026-12-14 | #19 Màn Cài đặt xong (Plan mode, 4 quyết định + ADR-014 `VEIL_DATA_DIR`; 3 đợt sub-agent Sonnet, commit từng đợt; smoke test headless trên thư mục dữ liệu tạm; kèm nợ #8, #16/#17) | Người dùng thử tay theme khi đang chạy, hộp chọn thư mục; quyết định ToggleSwitch theme Sáng | #20 Hiệu năng + đóng gói |
 | 2026-12-14 | Sửa ToggleSwitch theme Sáng + mở app phóng to; #20 xong (Plan mode, 4 quyết định + ADR-015; đo hiệu năng đạt NFR, bỏ đợt tối ưu; đóng gói R2R + nén; smoke test bản portable); repo GitHub `veil`, README, LICENSE MIT, push | Backlog MVP xong; người dùng thử tay + bản portable | Quyết định phát hành / phần việc sau MVP |
+| 2026-12-14 | #21 Quy trình phát hành tự động (Plan mode, 3 quyết định + ADR-016; workflow GitHub Actions + CHANGELOG; thử cục bộ các bước) | Workflow chưa chạy thật | Push + tag `v0.1.0` khi người dùng đồng ý |

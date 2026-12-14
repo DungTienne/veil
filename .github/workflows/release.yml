@@ -1,0 +1,98 @@
+# Builds, tests and packages Veil when a version tag is pushed, then creates a draft GitHub Release (ADR-016).
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      DOTNET_NOLOGO: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Check that the tag matches the app version
+        id: version
+        run: |
+          $tag = '${{ github.ref_name }}'
+          [xml]$project = Get-Content src/Veil.App/Veil.App.csproj
+          $version = ($project.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
+          if (-not $version) { throw 'No <Version> in src/Veil.App/Veil.App.csproj.' }
+          if ($tag -ne "v$version") { throw "Tag $tag does not match <Version>$version</Version>." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Extract the release notes from CHANGELOG.md
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $lines = Get-Content CHANGELOG.md -Encoding utf8
+          $start = [Array]::FindIndex($lines, [Predicate[string]] { param($l) $l -match "^## \[$([regex]::Escape($version))\]" })
+          if ($start -lt 0) { throw "CHANGELOG.md has no section for $version." }
+          $end = [Array]::FindIndex($lines, $start + 1, [Predicate[string]] { param($l) $l -match '^## \[' })
+          if ($end -lt 0) { $end = $lines.Length }
+          $body = ($lines[($start + 1)..($end - 1)] -join "`n").Trim()
+          if (-not $body) { throw "The CHANGELOG.md section for $version is empty." }
+          Set-Content release-notes.md $body -Encoding utf8
+
+      - name: Build
+        run: dotnet build Veil.slnx -c Release
+
+      - name: Check formatting
+        run: dotnet format Veil.slnx --verify-no-changes
+
+      - name: Test (all tests; performance tests skip without VEIL_PERF)
+        run: dotnet test --solution Veil.slnx -c Release --no-build
+
+      - name: Publish the portable exe
+        run: ./publish.ps1
+
+      - name: Name the exe, hash it and finish the notes
+        id: asset
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $name = "Veil-$version-win-x64.exe"
+          Move-Item publish/Veil.exe "publish/$name"
+          $hash = (Get-FileHash "publish/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content "publish/$name.sha256" "$hash  $name" -Encoding ascii -NoNewline
+          $notes = @(
+            (Get-Content release-notes.md -Raw -Encoding utf8).TrimEnd(),
+            '',
+            '---',
+            '',
+            "**Tải về:** ``$name`` (Windows 10/11 64-bit, chạy luôn, không cần cài đặt hay quyền admin).",
+            '',
+            "SHA-256: ``$hash``",
+            '',
+            'File chưa được ký số nên Windows SmartScreen có thể cảnh báo ở lần chạy đầu: chọn **More info** → **Run anyway**.'
+          ) -join "`n"
+          Set-Content release-notes.md $notes -Encoding utf8
+          "name=$name" >> $env:GITHUB_OUTPUT
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ github.ref_name }}'
+          $name = '${{ steps.asset.outputs.name }}'
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "A release for $tag already exists; delete it first if you want to build it again." }
+          $global:LASTEXITCODE = 0
+          gh release create $tag --draft --verify-tag --title "Veil ${{ steps.version.outputs.version }}" --notes-file release-notes.md "publish/$name" "publish/$name.sha256"
+          if ($LASTEXITCODE -ne 0) { throw 'gh release create failed.' }

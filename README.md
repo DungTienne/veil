@@ -37,6 +37,10 @@ Dùng trước khi gửi file cho đối tác hoặc đưa vào công cụ AI. L
 
 File `.xls` được xuất ra `.xlsx` (giữ giá trị và bố cục, mất một phần định dạng trình bày).
 
+## Tải về
+
+Vào trang [Releases](https://github.com/DungTienne/veil/releases), tải `Veil-<phiên bản>-win-x64.exe` rồi chạy. Mỗi bản có file `.sha256` để kiểm tra file tải về (`Get-FileHash <file> -Algorithm SHA256` trong PowerShell). File chưa được ký số nên Windows SmartScreen có thể cảnh báo ở lần chạy đầu: chọn **More info** → **Run anyway**. Thay đổi từng bản: [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Yêu cầu
 
 - Windows 10 hoặc 11, 64-bit.
@@ -61,6 +65,8 @@ dotnet build Veil.slnx                          # build, 0 warning (warning đư
 dotnet run --project src/Veil.App               # chạy app
 .\publish.ps1                                   # tạo publish\Veil.exe (self-contained, single-file, ReadyToRun)
 ```
+
+Phát hành: đặt `<Version>` trong `src/Veil.App/Veil.App.csproj`, thêm mục phiên bản vào `CHANGELOG.md`, rồi push tag `vX.Y.Z`. Workflow `.github/workflows/release.yml` sẽ build, chạy toàn bộ test, đóng gói và tạo Release nháp kèm file exe.
 
 Test chạy trên Microsoft Testing Platform, lọc theo phần cần kiểm, ví dụ:
 
