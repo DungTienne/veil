@@ -9,6 +9,7 @@ using Serilog;
 using Veil.App.Resources;
 using Veil.App.Services;
 using Veil.App.ViewModels;
+using Veil.App.ViewModels.Rules;
 using Veil.App.Views;
 
 namespace Veil.App;

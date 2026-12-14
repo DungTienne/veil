@@ -2275,4 +2275,304 @@
     <value>File bộ quy tắc (JSON)</value>
     <comment>Name of the file type of the dialogs of a profile file.</comment>
   </data>
+  <data name="Rules_CreateProfile_Button" xml:space="preserve">
+    <value>Tạo bộ mới</value>
+    <comment>Rules page: creates a new rule profile.</comment>
+  </data>
+  <data name="Rules_ImportProfile_Button" xml:space="preserve">
+    <value>Nhập từ file...</value>
+    <comment>Rules page menu: imports a profile file.</comment>
+  </data>
+  <data name="Rules_ExportProfile_Button" xml:space="preserve">
+    <value>Xuất ra file...</value>
+    <comment>Rules page menu: exports the profile in use to a file.</comment>
+  </data>
+  <data name="Rules_RenameProfile_Button" xml:space="preserve">
+    <value>Đổi tên...</value>
+    <comment>Rules page menu: renames the profile in use.</comment>
+  </data>
+  <data name="Rules_DuplicateProfile_Button" xml:space="preserve">
+    <value>Nhân bản</value>
+    <comment>Rules page menu: copies the profile in use.</comment>
+  </data>
+  <data name="Rules_DeleteProfile_Button" xml:space="preserve">
+    <value>Xóa bộ này</value>
+    <comment>Rules page menu: deletes the profile in use.</comment>
+  </data>
+  <data name="Rules_RestoreDefault_Button" xml:space="preserve">
+    <value>Khôi phục Mặc định</value>
+    <comment>Rules page menu: restores the default profile.</comment>
+  </data>
+  <data name="Rules_Dialog_Cancel_Button" xml:space="preserve">
+    <value>Hủy</value>
+    <comment>Close button of the dialogs of the rules page.</comment>
+  </data>
+  <data name="Rules_CreateProfile_Title" xml:space="preserve">
+    <value>Tạo bộ quy tắc mới</value>
+    <comment>Dialog title: new profile.</comment>
+  </data>
+  <data name="Rules_CreateProfile_Primary_Button" xml:space="preserve">
+    <value>Tạo bộ</value>
+    <comment>Primary button of the new profile dialog.</comment>
+  </data>
+  <data name="Rules_RenameProfile_Title" xml:space="preserve">
+    <value>Đổi tên bộ quy tắc</value>
+    <comment>Dialog title: rename profile.</comment>
+  </data>
+  <data name="Rules_RenameProfile_Primary_Button" xml:space="preserve">
+    <value>Đổi tên</value>
+    <comment>Primary button of the rename profile dialog.</comment>
+  </data>
+  <data name="Rules_ProfileName_Label" xml:space="preserve">
+    <value>Tên bộ quy tắc</value>
+    <comment>Label of the profile name field.</comment>
+  </data>
+  <data name="Rules_DeleteProfile_Title" xml:space="preserve">
+    <value>Xóa bộ quy tắc?</value>
+    <comment>Confirmation title: delete profile.</comment>
+  </data>
+  <data name="Rules_DeleteProfile_Message_Format" xml:space="preserve">
+    <value>Bộ quy tắc &quot;{0}&quot; sẽ bị xóa khỏi máy này và không thể hoàn tác.</value>
+    <comment>Confirmation text: {0} = profile name.</comment>
+  </data>
+  <data name="Rules_DeleteProfile_Primary_Button" xml:space="preserve">
+    <value>Xóa bộ</value>
+    <comment>Primary button of the delete profile confirmation.</comment>
+  </data>
+  <data name="Rules_RestoreDefault_Title" xml:space="preserve">
+    <value>Khôi phục bộ Mặc định?</value>
+    <comment>Confirmation title: restore default profile.</comment>
+  </data>
+  <data name="Rules_RestoreDefault_Message_Text" xml:space="preserve">
+    <value>Mọi thay đổi trong bộ Mặc định (cách xử lý, quy tắc riêng, danh sách ngoại lệ) sẽ mất và trở về như lúc mới cài.</value>
+    <comment>Confirmation text: restore default profile.</comment>
+  </data>
+  <data name="Rules_RestoreDefault_Primary_Button" xml:space="preserve">
+    <value>Khôi phục</value>
+    <comment>Primary button of the restore default confirmation.</comment>
+  </data>
+  <data name="Rules_Notice_Imported_Format" xml:space="preserve">
+    <value>Đã nhập bộ quy tắc &quot;{0}&quot;.</value>
+    <comment>Info bar after an import: {0} = name the profile was saved under.</comment>
+  </data>
+  <data name="Rules_Notice_Exported_Format" xml:space="preserve">
+    <value>Đã xuất bộ quy tắc ra file {0}.</value>
+    <comment>Info bar after an export: {0} = file name.</comment>
+  </data>
+  <data name="Rules_Notice_PickerFailed_Text" xml:space="preserve">
+    <value>Không mở được hộp chọn file. Hãy thử lại.</value>
+    <comment>Error bar when the file picker failed.</comment>
+  </data>
+  <data name="Rules_Notice_RuleDeleted_Format" xml:space="preserve">
+    <value>Đã xóa quy tắc &quot;{0}&quot;.</value>
+    <comment>Info bar after deleting a custom rule: {0} = rule name.</comment>
+  </data>
+  <data name="Rules_Notice_AllowlistRemoved_Format" xml:space="preserve">
+    <value>Đã xóa &quot;{0}&quot; khỏi danh sách ngoại lệ.</value>
+    <comment>Info bar after removing an allowlist value: {0} = value.</comment>
+  </data>
+  <data name="Rules_Notice_Undo_Button" xml:space="preserve">
+    <value>Hoàn tác</value>
+    <comment>Info bar: undoes the last deletion.</comment>
+  </data>
+  <data name="Rules_Notice_Dismiss_Button" xml:space="preserve">
+    <value>Đóng</value>
+    <comment>Info bar: hides the message.</comment>
+  </data>
+  <data name="Rules_BuiltIn_Phone_Title_Text" xml:space="preserve">
+    <value>Số điện thoại</value>
+    <comment>Title of the phone row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_Phone_Caption_Text" xml:space="preserve">
+    <value>Di động 03/05/07/08/09, máy bàn 02x, dạng +84, có dấu cách/chấm/gạch, cả ô Excel kiểu số</value>
+    <comment>Caption of the phone row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_Email_Title_Text" xml:space="preserve">
+    <value>Email</value>
+    <comment>Title of the email row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_Email_Caption_Text" xml:space="preserve">
+    <value>Cả trong liên kết mailto:</value>
+    <comment>Caption of the email row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_CitizenId_Title_Text" xml:space="preserve">
+    <value>Căn cước công dân (12 số)</value>
+    <comment>Title of the citizen id row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_CitizenId_Caption_Text" xml:space="preserve">
+    <value>Kiểm tra mã tỉnh, mã giới tính/thế kỷ, năm sinh để giảm nhầm</value>
+    <comment>Caption of the citizen id row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_LegacyId_Title_Text" xml:space="preserve">
+    <value>Chứng minh nhân dân (9 số)</value>
+    <comment>Title of the legacy id row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_LegacyId_Caption_Text" xml:space="preserve">
+    <value>Dễ nhầm với mã đơn, số tiền. Chỉ tính là tin cậy cao khi có từ khóa &quot;CMND&quot;, &quot;số CM&quot; gần đó</value>
+    <comment>Caption of the legacy id row.</comment>
+  </data>
+  <data name="Rules_Method_Remove_Name" xml:space="preserve">
+    <value>Xóa nội dung</value>
+    <comment>Redaction method in the method list.</comment>
+  </data>
+  <data name="Rules_Method_RemoveRow_Name" xml:space="preserve">
+    <value>Xóa cả dòng</value>
+    <comment>Redaction method Remove for a row condition rule.</comment>
+  </data>
+  <data name="Rules_Method_MaskAll_Name" xml:space="preserve">
+    <value>Che toàn bộ</value>
+    <comment>Redaction method in the method list.</comment>
+  </data>
+  <data name="Rules_Method_MaskPartial_Name" xml:space="preserve">
+    <value>Che một phần</value>
+    <comment>Redaction method in the method list.</comment>
+  </data>
+  <data name="Rules_Method_Label_Name" xml:space="preserve">
+    <value>Thay bằng nhãn</value>
+    <comment>Redaction method in the method list.</comment>
+  </data>
+  <data name="Rules_Method_Pseudonym_Name" xml:space="preserve">
+    <value>Mã giả nhất quán</value>
+    <comment>Redaction method in the method list.</comment>
+  </data>
+  <data name="Rules_Method_Fake_Name" xml:space="preserve">
+    <value>Dữ liệu giả</value>
+    <comment>Redaction method in the method list.</comment>
+  </data>
+  <data name="Rules_Method_Example_Format" xml:space="preserve">
+    <value>{0} {1}</value>
+    <comment>Method with an example of its result: {0} = method name, {1} = example.</comment>
+  </data>
+  <data name="Rules_Type_Keyword_Text" xml:space="preserve">
+    <value>Từ khóa / danh sách</value>
+    <comment>Kind of a custom rule in the table.</comment>
+  </data>
+  <data name="Rules_Type_Pattern_Text" xml:space="preserve">
+    <value>Mẫu</value>
+    <comment>Kind of a custom rule in the table.</comment>
+  </data>
+  <data name="Rules_Type_Column_Text" xml:space="preserve">
+    <value>Theo cột Excel</value>
+    <comment>Kind of a custom rule in the table.</comment>
+  </data>
+  <data name="Rules_Type_RowCondition_Text" xml:space="preserve">
+    <value>Điều kiện dòng</value>
+    <comment>Kind of a custom rule in the table.</comment>
+  </data>
+  <data name="Rules_Type_Label_Text" xml:space="preserve">
+    <value>Sau nhãn</value>
+    <comment>Kind of a custom rule in the table.</comment>
+  </data>
+  <data name="Rules_TypeCard_Keyword_Title" xml:space="preserve">
+    <value>Từ khóa</value>
+    <comment>Title of the keyword card in the rule form.</comment>
+  </data>
+  <data name="Rules_TypeCard_Keyword_Caption" xml:space="preserve">
+    <value>Một hoặc nhiều từ/cụm từ cụ thể</value>
+    <comment>Caption of the keyword card.</comment>
+  </data>
+  <data name="Rules_TypeCard_Pattern_Title" xml:space="preserve">
+    <value>Mẫu</value>
+    <comment>Title of the pattern card in the rule form.</comment>
+  </data>
+  <data name="Rules_TypeCard_Pattern_Caption" xml:space="preserve">
+    <value># là số, A là chữ. Có chế độ regex nâng cao</value>
+    <comment>Caption of the pattern card.</comment>
+  </data>
+  <data name="Rules_TypeCard_Column_Title" xml:space="preserve">
+    <value>Theo cột</value>
+    <comment>Title of the column card in the rule form.</comment>
+  </data>
+  <data name="Rules_TypeCard_Column_Caption" xml:space="preserve">
+    <value>Mọi ô trong cột có tiêu đề khớp</value>
+    <comment>Caption of the column card.</comment>
+  </data>
+  <data name="Rules_TypeCard_RowCondition_Title" xml:space="preserve">
+    <value>Điều kiện dòng</value>
+    <comment>Title of the row condition card in the rule form.</comment>
+  </data>
+  <data name="Rules_TypeCard_RowCondition_Caption" xml:space="preserve">
+    <value>Xử lý cả dòng khi một cột thỏa điều kiện</value>
+    <comment>Caption of the row condition card.</comment>
+  </data>
+  <data name="Rules_TypeCard_Label_Title" xml:space="preserve">
+    <value>Sau nhãn</value>
+    <comment>Title of the label card in the rule form.</comment>
+  </data>
+  <data name="Rules_TypeCard_Label_Caption" xml:space="preserve">
+    <value>Giá trị đứng ngay sau một nhãn</value>
+    <comment>Caption of the label card.</comment>
+  </data>
+  <data name="Rules_Condition_Column_Format" xml:space="preserve">
+    <value>Tiêu đề cột chứa &quot;{0}&quot;</value>
+    <comment>Condition of a column rule: {0} = text of the header.</comment>
+  </data>
+  <data name="Rules_Condition_Row_Format" xml:space="preserve">
+    <value>Cột &quot;{0}&quot; = &quot;{1}&quot;</value>
+    <comment>Condition of a row condition rule: {0} = column header, {1} = value.</comment>
+  </data>
+  <data name="Rules_Condition_More_Format" xml:space="preserve">
+    <value>+{0}</value>
+    <comment>Keyword list that is cut short: {0} = number of keywords not shown.</comment>
+  </data>
+  <data name="Rules_Duplicate_Name_Format" xml:space="preserve">
+    <value>{0} (bản sao)</value>
+    <comment>Name of a copy of a custom rule: {0} = name of the rule.</comment>
+  </data>
+  <data name="Rules_Duplicate_NameNumbered_Format" xml:space="preserve">
+    <value>{0} (bản sao {1})</value>
+    <comment>Name of a copy of a custom rule when the first copy name is taken: {0} = name, {1} = number (2, 3...).</comment>
+  </data>
+  <data name="Rules_Allowlist_Duplicate_Format" xml:space="preserve">
+    <value>&quot;{0}&quot; đã có trong danh sách</value>
+    <comment>Message under the allowlist field: {0} = the value typed.</comment>
+  </data>
+  <data name="Rules_Editor_Add_Title" xml:space="preserve">
+    <value>Thêm quy tắc mới</value>
+    <comment>Title of the rule form when adding.</comment>
+  </data>
+  <data name="Rules_Editor_Edit_Title" xml:space="preserve">
+    <value>Sửa quy tắc</value>
+    <comment>Title of the rule form when editing.</comment>
+  </data>
+  <data name="Rules_Editor_Add_Button" xml:space="preserve">
+    <value>Thêm quy tắc</value>
+    <comment>Primary button of the rule form when adding.</comment>
+  </data>
+  <data name="Rules_Editor_Save_Button" xml:space="preserve">
+    <value>Lưu</value>
+    <comment>Primary button of the rule form when editing.</comment>
+  </data>
+  <data name="Rules_Editor_NameRequired_Text" xml:space="preserve">
+    <value>Hãy đặt tên cho quy tắc</value>
+    <comment>Error under the name field of the rule form.</comment>
+  </data>
+  <data name="Rules_Editor_NameTaken_Text" xml:space="preserve">
+    <value>Đã có quy tắc khác trùng tên này trong bộ quy tắc</value>
+    <comment>Error under the name field of the rule form.</comment>
+  </data>
+  <data name="Rules_Editor_Preview_Keyword_Text" xml:space="preserve">
+    <value>Hợp đồng ký giữa Công ty TNHH Minh Phát và Tập đoàn Hưng Thịnh.&#10;Khách hàng mới: Công ty Cổ phần An Khang.</value>
+    <comment>Sample text of the preview for a keyword rule.</comment>
+  </data>
+  <data name="Rules_Editor_Preview_Pattern_Text" xml:space="preserve">
+    <value>Mã khách hàng KH-1024 và KH-2048 chưa thanh toán.&#10;Đơn hàng DH-7781 đã giao.</value>
+    <comment>Sample text of the preview for a pattern rule.</comment>
+  </data>
+  <data name="Rules_Editor_Preview_Label_Text" xml:space="preserve">
+    <value>Người liên hệ: Lê Văn Tùng, SĐT 0912 345 678&#10;Đầu mối: Phạm Thị Lan (phòng mua hàng)</value>
+    <comment>Sample text of the preview for a label rule.</comment>
+  </data>
+  <data name="Rules_Editor_TableNote_Text" xml:space="preserve">
+    <value>Áp cho bảng Excel/Word có dòng tiêu đề.</value>
+    <comment>Note instead of the preview for rules that work on tables.</comment>
+  </data>
+  <data name="Rules_Editor_TableNote_Column_Format" xml:space="preserve">
+    <value>Mọi ô dưới cột có tiêu đề chứa &quot;{0}&quot; sẽ được xử lý.</value>
+    <comment>Note of a column rule: {0} = text of the header.</comment>
+  </data>
+  <data name="Rules_Editor_TableNote_Row_Format" xml:space="preserve">
+    <value>Dòng có cột &quot;{0}&quot; bằng &quot;{1}&quot; sẽ được xử lý.</value>
+    <comment>Note of a row condition rule: {0} = column header, {1} = value.</comment>
+  </data>
 </root>

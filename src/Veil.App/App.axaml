@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Veil.App.ViewModels"
              xmlns:rvm="using:Veil.App.ViewModels.Review"
+             xmlns:rlvm="using:Veil.App.ViewModels.Rules"
              xmlns:evm="using:Veil.App.ViewModels.Export"
              xmlns:views="using:Veil.App.Views"
              x:Class="Veil.App.App"
@@ -29,7 +30,7 @@
     <DataTemplate DataType="vm:PasteTextViewModel">
       <views:PasteTextView />
     </DataTemplate>
-    <DataTemplate DataType="vm:RulesViewModel">
+    <DataTemplate DataType="rlvm:RulesViewModel">
       <views:RulesView />
     </DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel">

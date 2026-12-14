@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Veil.App.Resources;
 using Veil.App.Services;
+using Veil.App.ViewModels.Rules;
 
 namespace Veil.App.ViewModels;
 

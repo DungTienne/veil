@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:Veil.App.ViewModels"
+             xmlns:vm="using:Veil.App.ViewModels.Rules"
              xmlns:res="using:Veil.App.Resources"
              x:Class="Veil.App.Views.RulesView"
              x:DataType="vm:RulesViewModel">
