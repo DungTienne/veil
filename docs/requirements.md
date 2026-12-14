@@ -185,6 +185,7 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
   - Đọc file theo kiểu streaming/tiết kiệm bộ nhớ, không nạp toàn bộ định dạng khi chỉ cần quét.
   - Màn hình duyệt phải chịu được **hàng chục nghìn kết quả**: danh sách ảo (virtualized), lọc theo loại/sheet/độ tin cậy, **gom nhóm theo giá trị** (1 SĐT xuất hiện 500 lần = 1 dòng duyệt).
 - **Nạp file** (người dùng chọn 2026-12-14, plan 15): thả hoặc chọn là **quét ngay**; file thêm trong lúc quét được quét ở lượt sau với cùng bộ quy tắc. Thư mục lấy **cả thư mục con**, bỏ file tạm `~$*`, file/thư mục ẩn hoặc hệ thống, thư mục `Veil_cleaned`; chỉ nhận .docx/.xlsx/.xls. File không hỗ trợ (chọn trực tiếp) và file trùng bị bỏ qua, báo một dòng. Bỏ được mọi file trừ file đang quét. Đổi bộ quy tắc khi đã có kết quả → hỏi rồi quét lại cả danh sách.
+- **Gần đây** (người dùng chọn 2026-12-14, plan 17): ở trạng thái trống, 10 file gốc gần nhất được xuất thành công (đường dẫn + thời điểm), trùng → lên đầu, file không còn → ẩn; "Thêm lại" thêm và quét ngay; "Xóa lịch sử".
 - Song song **theo file**: hàng đợi nhiều file, chạy N file cùng lúc (N mặc định = số nhân CPU - 1, tối đa 4; cho chỉnh trong cài đặt). Mỗi file xử lý độc lập nên 1 file lỗi không làm hỏng file khác.
 - Giao diện không bị treo khi đang quét (quét chạy nền), có thanh tiến độ theo file và theo sheet (xlsx), nút **Tạm dừng** và **Hủy**. Hủy khi quét: file đã quét xong giữ kết quả, file còn lại "Đã hủy" (plan 14); nút "Quét tiếp" quét lại riêng các file đã hủy (plan 15). Có ước lượng thời gian còn lại khi đã có ≥ 1 file xong và chạy ≥ 5 giây.
 - Xem trước khi chạy nhiều file: bảng tổng hợp theo file (số phát hiện theo loại) → bấm vào file để duyệt chi tiết, hoặc "Duyệt tất cả" cho kết quả độ tin cậy cao.
@@ -192,7 +193,7 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 
 #### F20 - Kiểm chứng sau khi xuất (thêm 2026-12-11)
 - Sau khi ghi file mới, Veil quét lại file đó bằng cùng profile (bỏ qua các giá trị trong allowlist và các mã/nhãn do chính Veil chèn vào).
-- Kết quả theo file: "Đã kiểm chứng - 0 phát hiện còn sót" hoặc "Còn N phát hiện" kèm nút mở duyệt lại.
+- Kết quả theo file: "Đã kiểm chứng - 0 phát hiện còn sót" hoặc "Còn N phát hiện" kèm nút "Xem": (plan 17) hộp thoại liệt kê loại, vị trí, giá trị (ẩn được), ngữ cảnh + nút "Mở file"; không quét/xuất lại.
 - Bật mặc định, tắt được trong Cài đặt. Lý do: công cụ redaction phổ biến (Acrobat) từng bị phát hiện để sót dữ liệu ẩn.
 - (người dùng chọn 2026-12-11, plan 14) Giá trị người dùng đã cố ý bỏ qua ở màn Duyệt được **đếm riêng** ("0 phát hiện còn sót · 2 giá trị bạn đã bỏ qua"); chỉ phần sót thật mới là cảnh báo. Kiểm chứng chạy trên file tạm trước khi đổi tên; còn sót thì file vẫn được lưu.
 
@@ -214,6 +215,7 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 - **Nguyên tắc cốt lõi (người dùng nhấn mạnh 2026-12-11): file gốc không bao giờ bị sửa.** Mọi thao tác xóa/thay đổi chỉ áp dụng lên **file mới** được xuất ra; mặc định lưu `ten_file_cleaned.docx` trong **thư mục con `Veil_cleaned` cạnh file gốc**; chọn được "cùng thư mục file gốc" hoặc thư mục tùy chọn; hậu tố `_cleaned` chỉnh được (người dùng chọn 2026-12-11, plan 14).
 - (plan 14) Tên đích đã tồn tại hoặc trùng trong lô → **tự thêm số** `ten_cleaned (2).docx`, không bao giờ ghi đè. `.xls` → `ten_cleaned.xlsx`. Ghi vào file tạm cùng thư mục rồi mới đổi tên; lỗi/hủy thì xóa file tạm. File gốc bị sửa sau khi quét → báo lỗi "hãy quét lại" cho file đó. Hủy khi đang xuất: giữ file đã xuất xong.
 - Giữ nguyên định dạng (font, màu, bảng, công thức không liên quan, độ rộng cột).
+- (người dùng chọn 2026-12-14, plan 17) Màn Xuất: tùy chọn nơi lưu (ComboBox 3 chế độ), hậu tố, metadata, kiểm chứng **lưu ngay làm mặc định**. Chỉ xuất các file đang ở màn Duyệt; file còn đang quét/chưa "Thêm vào" được báo trước và không xuất. Đang xuất: tiến độ từng file + Hủy (giữ file đã xong). Xuất xong không quay lại duyệt; "Làm sạch file khác" xóa danh sách. "Mở thư mục": một thư mục mở luôn (chọn sẵn file), nhiều thư mục → menu chọn. "Lưu báo cáo" mở hộp lưu, tên gợi ý `Veil_BaoCao_yyyyMMdd_HHmm.xlsx` trong thư mục file xuất đầu tiên.
 - Báo cáo tóm tắt: số lượng theo loại, theo file. Báo cáo **không chứa giá trị gốc** (nếu không thì báo cáo lại thành file nhạy cảm).
 - (người dùng chọn 2026-12-11, plan 14) "Lưu báo cáo" ghi file **Excel .xlsx**, 3 sheet: Tóm tắt, Từng file, **Vị trí** (luôn kèm: file, vị trí, loại, quy tắc theo mã, cách xử lý; không có giá trị gốc/giá trị mới). Kèm cảnh báo: quy tắc không hợp lệ, regex quá giờ, sheet không thấy dòng tiêu đề, phần bị mất khi chuyển .xls, tracked changes/đối tượng nhúng/pivot/biểu đồ được xử lý.
 

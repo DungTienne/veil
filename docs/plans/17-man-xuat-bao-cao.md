@@ -53,4 +53,8 @@
 progress (#17, nhật ký, bước tiếp), requirements F06/F09/F10/F20 (Gần đây, lưu tùy chọn), architecture §3/§6 (Export VM, IShellService, RecentFiles trong settings), ui-design §6 (lệch: trạng thái đang xuất, overlay còn sót, dropdown thư mục, ComboBox nơi lưu, không quay lại duyệt), plan 17 mục 6.
 
 ## 6. Điểm lệch khi làm & kết quả
-(điền khi làm)
+- Đợt 1 (commit bda9b7f): `SettingsStore` thành `IDisposable` (CA1001, giống `ProfileStore`); danh sách rỗng dùng chung một instance để so sánh bằng.
+- Đợt 2 (commit 918bd02): `BuildExportRequest` bắt buộc 2 tham số cảnh báo; thêm overload `PickFolderAsync(title)`; Hủy xuất không hỏi xác nhận (giống Hủy quét); hậu tố lưu sau 400 ms ngừng gõ, lưu ngay khi Xuất/Quay lại; overlay còn sót hiện tối đa 1000 dòng + "…và N phát hiện khác"; file Gần đây đã mất chỉ ẩn, không xóa khỏi settings; seam `ExportRunner` cho test.
+- Đợt 3 (commit 865682d): `ExportView`, khung Gần đây; `OutputFolderChoice.ToString()` trả nhãn (accessibility). Lệch mockup ghi ở ui-design §6.
+- Kiểm tra: build 0 warning, format sạch; test liên quan pass (Core AppSettings/SettingsStore 66; App Export 67, Review 160, CleanFiles 144, Services 202); smoke test agent-desktop headless: Gần đây → Thêm lại → quét → Duyệt → Xuất → màn xong (0 phát hiện còn sót, KPI) → Làm sạch file khác → Gần đây; hash file gốc không đổi.
+- Chưa kiểm tra được headless: overlay còn sót + InfoBar còn sót (không tạo được file còn sót), trạng thái đang xuất (xong ~1 giây), bấm mục menu nhiều thư mục, hộp chọn thư mục/lưu báo cáo (hộp hệ thống).

@@ -7,15 +7,14 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#16, #12a xong (**mốc dùng thử sớm** đạt); tiếp theo #17 |
+| 5. Code | Đang làm | #1-#17, #12a xong (**mốc dùng thử sớm** đạt; luồng Làm sạch → Duyệt → Xuất chạy trọn); tiếp theo #18 |
 
 ## Bước tiếp theo
-1. Người dùng thử tay:
+1. Người dùng thử tay trên app thật (smoke test headless không làm được):
+   - **màn Xuất**: hộp chọn "Thư mục khác…", "Lưu báo cáo" (hộp lưu), file còn sót → InfoBar + hộp "Xem", nhiều thư mục đích → menu "Mở thư mục", trạng thái đang xuất + Hủy với lô lớn;
    - **màn Làm sạch file**: kéo thả file/thư mục, đổi bộ quy tắc khi đã có kết quả;
-   - **màn Duyệt**: đổi "Cách xử lý" bằng ComboBox, chọn nhiều dòng bằng Ctrl/Shift → BulkBar, ComboBox file/sheet, theme sáng.
-
-   Smoke test headless không làm được các việc này.
-2. Phần việc #17 (Màn Xuất & báo cáo) theo quy trình Plan mode. Đầu vào: `ReviewViewModel.BuildExportRequest(ExportOptions)` (đã có `Overrides`), `ApplyService`, `ReportWriter`, `MetadataOptions` trong settings; nối `ContinueCommand` (đang tắt); thêm "Gần đây" (quyết định #15).
+   - **màn Duyệt**: ComboBox "Cách xử lý", chọn nhiều bằng Ctrl/Shift → BulkBar, ComboBox file/sheet, theme sáng.
+2. Phần việc #18 (Màn Quy tắc, form modal) theo quy trình Plan mode; kèm quản lý danh sách ngoại lệ (nợ #16), `ProfileErrorCode` → chuỗi.
 3. Kiểm tra lỗi cũ trong log: exception ở `PasteTextViewModel.CopyAsync` (nợ #8).
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -38,7 +37,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 14 | Pipeline lô: BatchRunner song song (file + sheet), tiến độ, hủy; ApplyService (file tạm → đổi tên); ReportBuilder; kiểm chứng sau xuất; ProfileStore + settings JSON | F06, F08, F09, F20 | Đã xong | `docs/plans/14-pipeline-lo.md` | 497 test liên quan; báo cáo xlsx |
 | 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Đã xong | `docs/plans/15-man-lam-sach-file.md` | Icon file từ svgl.app |
 | 16 | Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn) | F05, F07 | Đã xong | `docs/plans/16-man-duyet-ket-qua.md` | ListBox ảo hóa, không dùng DataGrid |
-| 17 | Màn Xuất & báo cáo | F06, F10, F20 | Chưa làm | | |
+| 17 | Màn Xuất & báo cáo | F06, F10, F20 | Đã xong | `docs/plans/17-man-xuat-bao-cao.md` | Kèm "Gần đây" ở màn Làm sạch |
 | 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Chưa làm | | |
 | 19 | Màn Cài đặt | - | Chưa làm | | |
 | 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test bằng agent-desktop **chỉ phần bị ảnh hưởng bởi đóng gói** (khởi động, font/icon nhúng, đọc/ghi file từ bản portable) | NFR | Chưa làm | | ADR-005 |
@@ -149,6 +148,19 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Tài liệu đã cập nhật: requirements (F06, F09, F20, Profile), architecture (§1, §3, §4, §6, §7), decisions (ADR-006), ui-design §5, plan 14 (mục 6).
 - Còn dở / nợ: #15-#17 nối UI vào `BatchRunner`/`ApplyService`/`ReportWriter`; #18 `ProfileStore` + chuỗi lỗi `ProfileErrorCode`; #19 `SettingsStore` (theme hiện chưa đọc từ settings); `Random` dùng chung trong `ApplyService`; hiển thị chữ bị xóa docx "sẽ bị gỡ" (#16).
 
+### 2026-12-14 - #17 Màn Xuất & báo cáo
+- Đã làm (3 đợt):
+  - **Core:** `AppSettings.RecentFiles` (`RecentFile`, tối đa 10, `WithRecentFiles`/`ClearRecentFiles`); `SettingsStore.UpdateAsync` đọc-sửa-ghi tuần tự.
+  - **App:** `ViewModels/Export/` (`ExportViewModel` 3 trạng thái Tùy chọn/Đang xuất/Xong + factory, dòng file, phát hiện còn sót), `IShellService`, `IFilePickerService.PickSaveFileAsync`; Review `ContinueCommand` → `ExportRequested`, `BuildExportRequest` giữ cảnh báo quy tắc; CleanFiles `ActiveExport`/`IsExporting`, "Gần đây" (Thêm lại, Xóa lịch sử).
+  - **View:** `ExportView` (tùy chọn, đang xuất, kết quả, overlay còn sót), khung Gần đây.
+- Quyết định: tùy chọn lưu ngay làm mặc định; ComboBox 3 chế độ nơi lưu; chỉ xuất file đã ở màn Duyệt + báo trước; còn sót → hộp danh sách vị trí; Gần đây 10 file + Xóa lịch sử; Lưu báo cáo qua hộp Save; tiến độ + Hủy, xong không quay lại duyệt; nhiều thư mục → menu.
+- Kiểm tra: build 0 warning, format sạch; test liên quan pass (Core 66, App Export 67, Review 160, CleanFiles 144, Services 202); smoke test agent-desktop headless luồng Gần đây → quét → Duyệt → Xuất → xong → Gần đây; hash file gốc không đổi.
+- Tài liệu đã cập nhật: requirements F06/F09/F20, architecture §3 §4 §6 §7, ui-design §6, plan 17.
+- Còn dở / nợ:
+  - Chưa thử trên app thật: overlay còn sót, trạng thái đang xuất, menu nhiều thư mục, hộp chọn thư mục/lưu báo cáo.
+  - Accessibility value của ComboBox màn Duyệt (in tên record) - sửa như `OutputFolderChoice.ToString()`.
+  - Màn Cài đặt #19 sửa cùng các tùy chọn xuất (`SettingsStore.UpdateAsync`).
+
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
 
@@ -217,3 +229,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #14 Pipeline lô xong (Plan mode, 8 quyết định: Veil_cleaned, thêm số, F20 tách bỏ qua, báo cáo xlsx + sheet Vị trí, hủy giữ file xong, gốc đổi → quét lại, Mặc định sửa được; 4 đợt sub-agent Sonnet, commit từng đợt) | - | #15 Màn Làm sạch file |
 | 2026-12-14 | #15 Màn Làm sạch file xong (Plan mode, 11 quyết định; 4 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless; sửa lỗi chọn profile lúc khởi động) | Người dùng thử kéo thả + đổi profile | #16 Màn Duyệt kết quả |
 | 2026-12-14 | #16 Màn Duyệt kết quả xong (Plan mode, 8 quyết định; 3 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay ComboBox ghi đè, chọn nhiều, theme sáng | #17 Màn Xuất & báo cáo |
+| 2026-12-14 | #17 Màn Xuất & báo cáo xong (Plan mode, 8 quyết định; 3 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay màn Xuất (còn sót, Lưu báo cáo, nhiều thư mục) | #18 Màn Quy tắc |

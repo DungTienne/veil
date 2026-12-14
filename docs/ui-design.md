@@ -116,7 +116,6 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 | Dán văn bản | Thêm nút "Bắt đầu lại" ở đầu khung kết quả | Mã giả nhất quán suốt phiên (plan 06) | 2026-12-11 |
 | Dán văn bản | Giá trị đã thay không bo góc như `.rep` | `Run` trong Avalonia không có padding/bo góc | 2026-12-11 |
 | Dán văn bản | Tự làm sạch khi ngừng gõ 0,3 giây, Ctrl+Enter làm sạch ngay | Người dùng chọn | 2026-12-11 |
-| Làm sạch file | Chưa có khung "Gần đây" (làm ở #17, ghi khi xuất xong) | Người dùng chọn (plan 15) | 2026-12-14 |
 | Làm sạch file | Cột "Sheet" (không "Sheet / trang"); file Word hiện "-" | Không đoán số trang (plan 11) | 2026-12-14 |
 | Làm sạch file | Số theo loại ở "Đã phát hiện" cập nhật khi từng file xong; "Tổng" cập nhật theo sheet | `ScanProgress` chỉ có tổng số | 2026-12-14 |
 | Làm sạch file | Nút "Duyệt file đã xong" / "Duyệt kết quả" hiện nhưng tắt, có tooltip | Màn Duyệt ở #16 | 2026-12-14 |
@@ -130,8 +129,15 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 | Duyệt kết quả | Ngoại lệ có sẵn không thành dòng trong bảng, chỉ một dòng tổng ở footer | Core chỉ đếm (plan 16) | 2026-12-14 |
 | Duyệt kết quả | InfoBar .xls mất nội dung / sheet không có tiêu đề nằm dưới toolbar bảng (không ở khung File) | Khung File ẩn ở chế độ hẹp | 2026-12-14 |
 | Duyệt kết quả | Ngưỡng 3 khung theo bề rộng cửa sổ ≥ 1520 px (view ≥ 1444 px) | Đúng §3 | 2026-12-14 |
-| Duyệt kết quả | Nút "Tiếp tục: Xuất file" hiện nhưng tắt, có tooltip | Màn Xuất ở #17 | 2026-12-14 |
 | Duyệt kết quả | Thêm InfoBar "Có thêm N file đã quét xong · Thêm vào" và InfoBar "Luôn bỏ qua" có Hoàn tác | Người dùng chọn (plan 16) | 2026-12-14 |
+| Làm sạch file | Khung "Gần đây" có nút "Xóa lịch sử"; ẩn khi rỗng | Người dùng chọn (plan 17) | 2026-12-14 |
+| Xuất | "Lưu vào" là ComboBox 3 chế độ; caption đường dẫn mono dưới tiêu đề; "Đổi thư mục" chỉ hiện ở chế độ thư mục khác | Người dùng chọn (plan 17) | 2026-12-14 |
+| Xuất | Thêm trạng thái "Đang xuất": thanh tiến độ tổng, trạng thái từng dòng (Đang chờ/Đang ghi/Đang kiểm chứng/Xong/Lỗi/Đã hủy), nút Hủy | Mockup không có (plan 17) | 2026-12-14 |
+| Xuất | Tóm tắt theo loại chỉ có số giá trị, không có mẫu mã giả "[SĐT_001]…" | VM không có mẫu | 2026-12-14 |
+| Xuất | Ghi chú "Comment và ghi chú ô sẽ bị gỡ" khi mục Comment bật; InfoBar "N file chưa được xuất" khi còn file đang quét/chưa thêm vào duyệt | Nợ #13/#16; người dùng chọn (plan 17) | 2026-12-14 |
+| Xuất | Hero đổi màu cảnh báo khi còn sót; dòng còn sót có nút "Xem" (thay "Mở") mở hộp danh sách vị trí (overlay trong màn Xuất) | Người dùng chọn (plan 17) | 2026-12-14 |
+| Xuất | Nhiều thư mục đích → "Mở thư mục" mở flyout liệt kê thư mục | Người dùng chọn (plan 17) | 2026-12-14 |
+| Xuất | Xuất xong không có "Quay lại duyệt"; chỉ "Làm sạch file khác" | Người dùng chọn (plan 17) | 2026-12-14 |
 ## 7. Ghi chú người dùng khi chốt (2026-12-11) - áp dụng khi code
 - **Icon loại file (Word/Excel):** tải SVG từ **svgl.app** (thư viện logo thương hiệu) thay cho ô icon tô màu tự vẽ trong mockup. svgl.app không có icon giao diện → icon giao diện vẫn dùng Fluent UI System Icons. Lưu ý: logo Word/Excel là nhãn hiệu Microsoft - dùng cá nhân được; khi thương mại hóa cần xem lại hướng dẫn thương hiệu.
 - **Form "Thêm/Sửa quy tắc"** (màn Quy tắc): làm dạng **modal dialog** (ContentDialog kiểu Fluent, bo 8px, nền mờ phía sau), không mở rộng inline như mockup. Nội dung form giữ nguyên (5 thẻ kiểu + trường + "Thử với văn bản").
