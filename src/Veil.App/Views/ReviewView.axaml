@@ -1,0 +1,762 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Veil.App.ViewModels"
+             xmlns:rvm="using:Veil.App.ViewModels.Review"
+             xmlns:res="using:Veil.App.Resources"
+             xmlns:conv="using:Veil.App.Views.Converters"
+             xmlns:behaviors="using:Veil.App.Views.Behaviors"
+             xmlns:controls="using:Veil.App.Views.Controls"
+             x:Class="Veil.App.Views.ReviewView"
+             x:DataType="rvm:ReviewViewModel">
+
+  <UserControl.Styles>
+    <!-- Responsive layout (ui-design section 3): the code-behind puts "narrow" on the root grid below a window width of 1520. -->
+    <Style Selector="Grid.narrow :is(Control).wide-only">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Grid#Root:not(.narrow) :is(Control).narrow-only">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.file-pane">
+      <Setter Property="Width" Value="260" />
+    </Style>
+    <Style Selector="Border.detail-pane">
+      <Setter Property="Width" Value="380" />
+    </Style>
+    <Style Selector="Grid.narrow Border.detail-pane">
+      <Setter Property="Width" Value="320" />
+    </Style>
+    <Style Selector="TextBox.search">
+      <Setter Property="Width" Value="220" />
+    </Style>
+    <Style Selector="Grid.narrow TextBox.search">
+      <Setter Property="Width" Value="150" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid x:Name="Root" Classes="narrow" RowDefinitions="Auto,Auto,*,Auto">
+
+    <!-- ================= Head: title and stepper (steps 1 and 2 done, 3 current) ================= -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="24,20,24,12">
+      <StackPanel Grid.Column="0" VerticalAlignment="Center">
+        <TextBlock Classes="Subtitle"
+                   Text="{x:Static res:Strings.Review_Title_Text}"
+                   AutomationProperties.HeadingLevel="1" />
+        <TextBlock Classes="Caption Secondary"
+                   Text="{Binding SubtitleText}"
+                   AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+      <StackPanel Grid.Column="1"
+                  Classes="stepper"
+                  VerticalAlignment="Center"
+                  AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Stepper_Label}">
+        <StackPanel Classes="step done">
+          <Border Classes="num">
+            <controls:Icon Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Data="{DynamicResource Icon.checkmark.regular}" />
+          </Border>
+          <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Select_Text}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Classes="step-line done" />
+        <StackPanel Classes="step done">
+          <Border Classes="num">
+            <controls:Icon Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Data="{DynamicResource Icon.checkmark.regular}" />
+          </Border>
+          <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Scan_Text}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Classes="step-line done" />
+        <StackPanel Classes="step current">
+          <Border Classes="num"><TextBlock Text="3" /></Border>
+          <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Review_Text}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Classes="step-line" />
+        <StackPanel Classes="step">
+          <Border Classes="num"><TextBlock Text="4" /></Border>
+          <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Export_Text}" VerticalAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+
+    <!-- ================= Summary tiles: a tile filters the table, a second click goes back to "all" ================= -->
+    <ItemsControl Grid.Row="1"
+                  Margin="24,0,24,4"
+                  ItemsSource="{Binding Tiles}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="rvm:ReviewTileViewModel">
+          <Button Classes="sum-tile"
+                  Classes.on="{Binding IsActive}"
+                  Margin="0,0,8,8"
+                  Command="{Binding $parent[ItemsControl].((rvm:ReviewViewModel)DataContext).SelectTileCommand}"
+                  CommandParameter="{Binding}"
+                  AutomationProperties.Name="{Binding Label}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Border Classes="kind"
+                      Classes.phone="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.Phone}}"
+                      Classes.email="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.Email}}"
+                      Classes.id="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.Id}}"
+                      Classes.custom="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.Custom}}"
+                      Classes.plain="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.All}}"
+                      VerticalAlignment="Center">
+                <Border.Styles>
+                  <!-- The medium confidence tile is a bare caution icon too. -->
+                  <Style Selector="Border.kind:not(.phone):not(.email):not(.id):not(.custom):not(.plain)">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Padding" Value="2,0" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilCautionBrush}" />
+                  </Style>
+                </Border.Styles>
+                <controls:Icon Width="16" Height="16"
+                               VerticalAlignment="Center"
+                               Data="{Binding IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+              </Border>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="BodyLarge Strong num" TextAlignment="Left" Text="{Binding CountText}" />
+                <TextBlock Classes="Caption Secondary" Text="{Binding Label}" />
+              </StackPanel>
+            </StackPanel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- ================= Workbench: files | table | detail ================= -->
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+      <Border Grid.ColumnSpan="3"
+              BorderBrush="{DynamicResource VeilStrokeBrush}"
+              BorderThickness="0,1,0,0"
+              IsHitTestVisible="False" />
+
+      <!-- Pane: Pane 1: files (wide windows only) -->
+      <Border Grid.Column="0"
+              Classes="file-pane wide-only"
+              BorderBrush="{DynamicResource VeilStrokeBrush}"
+              BorderThickness="0,1,1,0">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="8">
+            <TextBlock Classes="BodyStrong"
+                       Margin="8,8,8,8"
+                       Text="{x:Static res:Strings.Review_Files_Title_Text}"
+                       AutomationProperties.HeadingLevel="2" />
+            <ListBox Classes="review-files"
+                     ItemsSource="{Binding Files}"
+                     SelectedItem="{Binding SelectedFile, Converter={x:Static conv:IgnoreNullConverter.Instance}}"
+                     AutomationProperties.Name="{x:Static res:Strings.Review_Files_Label}">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem" x:DataType="rvm:ReviewFileItemViewModel">
+                  <Setter Property="AutomationProperties.Name" Value="{Binding FileName}" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="rvm:ReviewFileItemViewModel">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Panel Grid.Column="0" Width="28" Height="28" Margin="0,0,12,0" VerticalAlignment="Center">
+                      <controls:Icon Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     IsVisible="{Binding IsAll}"
+                                     Data="{DynamicResource Icon.document_multiple.regular}" />
+                      <Image Classes="file-ico" Width="28" Height="28" Source="{StaticResource FileIcon.word}" IsVisible="{Binding IsWord}" />
+                      <Image Classes="file-ico" Width="28" Height="28" Source="{StaticResource FileIcon.excel}" IsVisible="{Binding IsExcel}" />
+                    </Panel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock Classes="Body file-name"
+                                 Text="{Binding FileName}"
+                                 TextTrimming="CharacterEllipsis"
+                                 ToolTip.Tip="{Binding FileName}" />
+                      <TextBlock Classes="Caption Secondary"
+                                 Text="{Binding SummaryText}"
+                                 TextTrimming="CharacterEllipsis"
+                                 ToolTip.Tip="{Binding SummaryText}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- Pane: Pane 2: grouped values -->
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" Background="{DynamicResource VeilBgCardBrush}">
+
+        <!-- Toolbar: filters on the left (they wrap when the pane is narrow), actions on the right. -->
+        <Border Grid.Row="0"
+                Padding="12,8"
+                BorderBrush="{DynamicResource VeilStrokeBrush}"
+                BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="*,Auto">
+            <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+              <WrapPanel.Styles>
+                <Style Selector="WrapPanel > :is(Control)">
+                  <Setter Property="Margin" Value="0,0,8,0" />
+                </Style>
+              </WrapPanel.Styles>
+
+              <!-- Narrow windows: the file pane is a drop-down. -->
+              <ComboBox Classes="narrow-only"
+                        MinWidth="190"
+                        ItemsSource="{Binding Files}"
+                        SelectedItem="{Binding SelectedFile, Converter={x:Static conv:IgnoreNullConverter.Instance}}"
+                        AutomationProperties.Name="{x:Static res:Strings.Review_FilePicker_Label}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="rvm:ReviewFileItemViewModel">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Panel Width="16" Height="16" VerticalAlignment="Center">
+                        <controls:Icon Width="16" Height="16" IsVisible="{Binding IsAll}"
+                                       Data="{DynamicResource Icon.document_multiple.regular}" />
+                        <Image Classes="file-ico" Width="16" Height="16" Source="{StaticResource FileIcon.word}" IsVisible="{Binding IsWord}" />
+                        <Image Classes="file-ico" Width="16" Height="16" Source="{StaticResource FileIcon.excel}" IsVisible="{Binding IsExcel}" />
+                      </Panel>
+                      <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+
+              <TextBox Classes="search"
+                       Text="{Binding SearchText}"
+                       PlaceholderText="{x:Static res:Strings.Review_Search_Watermark}"
+                       AutomationProperties.Name="{x:Static res:Strings.Review_Search_Label}">
+                <TextBox.InnerLeftContent>
+                  <controls:Icon Width="16" Height="16" Margin="10,0,0,0"
+                                 Foreground="{DynamicResource VeilText2Brush}"
+                                 Data="{DynamicResource Icon.search.regular}" />
+                </TextBox.InnerLeftContent>
+              </TextBox>
+
+              <ComboBox MinWidth="140"
+                        IsVisible="{Binding HasSheetFilter}"
+                        ItemsSource="{Binding SheetChoices}"
+                        SelectedItem="{Binding SelectedSheetChoice}"
+                        AutomationProperties.Name="{x:Static res:Strings.Review_SheetFilter_Label}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="rvm:SheetChoice">
+                    <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+
+              <ComboBox MinWidth="160"
+                        ItemsSource="{Binding ConfidenceChoices}"
+                        SelectedItem="{Binding SelectedConfidence, Converter={x:Static conv:IgnoreNullConverter.Instance}}"
+                        AutomationProperties.Name="{x:Static res:Strings.Review_ConfidenceFilter_Label}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="rvm:ConfidenceChoice">
+                    <TextBlock Text="{Binding Text}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </WrapPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+              <Button Classes="btn"
+                      Command="{Binding AcceptHighConfidenceCommand}"
+                      ToolTip.Tip="{x:Static res:Strings.Review_AcceptHigh_Tooltip}"
+                      AutomationProperties.Name="{x:Static res:Strings.Review_AcceptHigh_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.checkmark_circle.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Review_AcceptHigh_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="btn subtle icon-only"
+                      Command="{Binding ToggleHideValuesCommand}"
+                      ToolTip.Tip="{x:Static res:Strings.Review_ToggleValues_Label}"
+                      AutomationProperties.Name="{x:Static res:Strings.Review_ToggleValues_Label}">
+                <Panel>
+                  <controls:Icon IsVisible="{Binding !AreValuesHidden}" Data="{DynamicResource Icon.eye.regular}" />
+                  <controls:Icon IsVisible="{Binding AreValuesHidden}" Data="{DynamicResource Icon.eye_off.regular}" />
+                </Panel>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Warnings of the file that is selected (an .xls copy loses content; sheets without a header row). -->
+        <Border Grid.Row="1"
+                Classes="infobar warn"
+                Margin="12,8,12,0"
+                IsVisible="{Binding SelectedFile.HasXlsLostText}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <controls:Icon VerticalAlignment="Top" Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.filled}" />
+            <TextBlock Classes="Body" Text="{Binding SelectedFile.XlsLostText}" TextWrapping="Wrap" MaxWidth="900" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="2"
+                Classes="infobar warn"
+                Margin="12,8,12,0"
+                IsVisible="{Binding SelectedFile.HasSheetsWithoutHeaderText}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <controls:Icon VerticalAlignment="Top" Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.filled}" />
+            <TextBlock Classes="Body" Text="{Binding SelectedFile.SheetsWithoutHeaderText}" TextWrapping="Wrap" MaxWidth="900" />
+          </StackPanel>
+        </Border>
+
+        <!-- Files that were scanned after the review was opened. -->
+        <Border Grid.Row="3"
+                Classes="infobar info"
+                Margin="12,8,12,0"
+                IsVisible="{Binding HasPendingFiles}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" />
+            <TextBlock Grid.Column="1" Classes="Body" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Text="{Binding PendingFilesText}"
+                       AutomationProperties.LiveSetting="Polite" />
+            <Button Grid.Column="2" Classes="btn" Margin="12,0,0,0"
+                    Command="{Binding AddPendingFilesCommand}"
+                    AutomationProperties.Name="{x:Static res:Strings.Review_Pending_Add_Button}">
+              <TextBlock Text="{x:Static res:Strings.Review_Pending_Add_Button}" VerticalAlignment="Center" />
+            </Button>
+          </Grid>
+        </Border>
+
+        <!-- Notice: values were added to the allowlist (with undo), or an error. -->
+        <Border Grid.Row="4"
+                Classes="infobar info"
+                Classes.err="{Binding IsErrorNotice}"
+                Margin="12,8,12,0"
+                IsVisible="{Binding HasNotice}">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                           IsVisible="{Binding IsAllowlistNotice}"
+                           Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.shield_checkmark.regular}" />
+            <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                           IsVisible="{Binding IsErrorNotice}"
+                           Foreground="{DynamicResource VeilCriticalBrush}" Data="{DynamicResource Icon.error_circle.filled}" />
+            <TextBlock Grid.Column="1" Classes="Body" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Text="{Binding NoticeText}"
+                       AutomationProperties.LiveSetting="Assertive" />
+            <Button Grid.Column="2" Classes="btn" Margin="12,0,0,0"
+                    IsVisible="{Binding IsAllowlistNotice}"
+                    Command="{Binding UndoNoticeCommand}"
+                    AutomationProperties.Name="{x:Static res:Strings.Review_Notice_Undo_Button}">
+              <TextBlock Text="{x:Static res:Strings.Review_Notice_Undo_Button}" VerticalAlignment="Center" />
+            </Button>
+            <Button Grid.Column="3" Classes="btn subtle icon-only" Margin="4,0,0,0"
+                    Command="{Binding DismissNoticeCommand}"
+                    ToolTip.Tip="{x:Static res:Strings.CleanFiles_Notice_Dismiss_Label}"
+                    AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Notice_Dismiss_Label}">
+              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+            </Button>
+          </Grid>
+        </Border>
+
+        <!-- Bulk bar: several rows are selected. -->
+        <Border Grid.Row="5" Classes="bulkbar" Margin="0,8,0,0" IsVisible="{Binding HasBulkSelection}">
+          <WrapPanel Orientation="Horizontal">
+            <WrapPanel.Styles>
+              <Style Selector="WrapPanel > :is(Control)">
+                <Setter Property="Margin" Value="0,0,8,0" />
+              </Style>
+            </WrapPanel.Styles>
+            <Border Classes="checkbox-mixed">
+              <Border Width="8" Height="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Background="{DynamicResource VeilAccentOnBrush}" />
+            </Border>
+            <TextBlock Classes="BodyStrong" VerticalAlignment="Center" Text="{Binding BulkCountText}" AutomationProperties.LiveSetting="Polite" />
+            <Button Classes="btn subtle"
+                    Command="{Binding BulkProcessCommand}"
+                    AutomationProperties.Name="{x:Static res:Strings.Review_Bulk_Process_Button}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:Icon Data="{DynamicResource Icon.checkmark.regular}" />
+                <TextBlock Text="{x:Static res:Strings.Review_Bulk_Process_Button}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="btn subtle"
+                    Command="{Binding BulkSkipCommand}"
+                    AutomationProperties.Name="{x:Static res:Strings.Review_Bulk_Skip_Button}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:Icon Data="{DynamicResource Icon.eye_off.regular}" />
+                <TextBlock Text="{x:Static res:Strings.Review_Bulk_Skip_Button}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="btn subtle"
+                    Command="{Binding BulkAlwaysSkipCommand}"
+                    AutomationProperties.Name="{x:Static res:Strings.Review_Bulk_AlwaysSkip_Button}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:Icon Data="{DynamicResource Icon.shield_checkmark.regular}" />
+                <TextBlock Text="{x:Static res:Strings.Review_Bulk_AlwaysSkip_Button}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+        </Border>
+
+        <!-- Table: header row, then the virtualized rows. All rows share the column widths of the header. -->
+        <Grid Grid.Row="6" RowDefinitions="Auto,*" Margin="0,8,0,0">
+          <Border Grid.Row="0" Classes="table-head">
+            <Grid ColumnDefinitions="28,112,2*,64,Auto,124,2*">
+              <CheckBox Grid.Column="0"
+                        MinWidth="0" MinHeight="0" Padding="0"
+                        VerticalAlignment="Center"
+                        IsChecked="{Binding AllFilteredChecked, Mode=OneWay}"
+                        Command="{Binding ToggleAllFilteredCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Review_SelectAll_Label}" />
+              <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Static res:Strings.Review_Header_Kind_Text}" />
+              <TextBlock Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Text="{x:Static res:Strings.Review_Header_Value_Text}" />
+              <TextBlock Grid.Column="3" Classes="num" VerticalAlignment="Center" Text="{x:Static res:Strings.Review_Header_Count_Text}" />
+              <TextBlock Grid.Column="4" Classes="wide-only" Width="200" Margin="12,0,0,0" VerticalAlignment="Center"
+                         Text="{x:Static res:Strings.Review_Header_Where_Text}" />
+              <TextBlock Grid.Column="5" Margin="12,0,0,0" VerticalAlignment="Center" Text="{x:Static res:Strings.Review_Header_Confidence_Text}" />
+              <TextBlock Grid.Column="6" Margin="12,0,0,0" VerticalAlignment="Center" Text="{x:Static res:Strings.Review_Header_Result_Text}" />
+            </Grid>
+          </Border>
+
+          <ListBox Grid.Row="1"
+                   Classes="review-table"
+                   ItemsSource="{Binding FilteredGroups}"
+                   SelectedItem="{Binding SelectedGroup}"
+                   SelectionMode="Multiple"
+                   behaviors:ListBoxSelection.SelectedItems="{Binding SelectedGroups}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   AutomationProperties.Name="{x:Static res:Strings.Review_Table_Label}">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <VirtualizingStackPanel />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem" x:DataType="rvm:ValueGroupViewModel">
+                <Setter Property="AutomationProperties.Name" Value="{Binding DisplayValue}" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="rvm:ValueGroupViewModel">
+                <Grid ColumnDefinitions="28,112,2*,64,Auto,124,2*"
+                      Classes.skipped="{Binding !ShowsResult}">
+                  <!-- Replace this value (everything / nothing / some places = indeterminate). -->
+                  <CheckBox Grid.Column="0"
+                            MinWidth="0" MinHeight="0" Padding="0"
+                            VerticalAlignment="Center"
+                            IsChecked="{Binding IsChecked}"
+                            IsEnabled="{Binding !IsAllowlisted}">
+                    <!-- "Xử lý giá trị này: <value>" so that screen readers (and UI tests) tell the rows apart. -->
+                    <AutomationProperties.Name>
+                      <MultiBinding StringFormat="{}{0}: {1}">
+                        <Binding Source="{x:Static res:Strings.Review_RowCheck_Label}" />
+                        <Binding Path="DisplayValue" />
+                      </MultiBinding>
+                    </AutomationProperties.Name>
+                  </CheckBox>
+
+                  <!-- Kind -->
+                  <Border Grid.Column="1" Classes="kind" HorizontalAlignment="Left" VerticalAlignment="Center" MaxWidth="104"
+                          Classes.phone="{Binding KindChip.IsPhone}"
+                          Classes.email="{Binding KindChip.IsEmail}"
+                          Classes.id="{Binding KindChip.IsId}"
+                          Classes.custom="{Binding KindChip.IsCustom}"
+                          ToolTip.Tip="{Binding KindChip.Text}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <controls:Icon Width="16" Height="16"
+                                     Data="{Binding KindChip.IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                      <TextBlock Classes="Caption Strong" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                 Text="{Binding KindChip.Text}" />
+                    </StackPanel>
+                  </Border>
+
+                  <!-- Value -->
+                  <TextBlock Grid.Column="2" Classes="val" Margin="12,0,0,0" Text="{Binding DisplayValue}"
+                             ToolTip.Tip="{Binding DisplayValue}" />
+
+                  <!-- Count -->
+                  <TextBlock Grid.Column="3" Classes="Body num" VerticalAlignment="Center" Text="{Binding CountText}" />
+
+                  <!-- Where (wide windows only) -->
+                  <TextBlock Grid.Column="4" Classes="Caption Secondary wide-only" Width="200" Margin="12,0,0,0"
+                             VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                             Text="{Binding WhereText}" ToolTip.Tip="{Binding WhereText}" />
+
+                  <!-- Confidence: three bars and the word -->
+                  <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <ContentControl Classes="conf-bars" Classes.high="{Binding IsHighConfidence}" Classes.mid="{Binding !IsHighConfidence}" />
+                    <TextBlock Classes="Caption Secondary" VerticalAlignment="Center" Text="{Binding ConfidenceText}" />
+                  </StackPanel>
+
+                  <!-- Result after processing: arrow and example, or "Giữ nguyên" / "Ngoại lệ" -->
+                  <Panel Grid.Column="6" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <StackPanel IsVisible="{Binding ShowsResult}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <controls:Icon Width="16" Height="16" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource VeilText3Brush}"
+                                       Data="{DynamicResource Icon.arrow_right.regular}" />
+                        <TextBlock Classes="val"
+                                   Foreground="{DynamicResource VeilText2Brush}"
+                                   Text="{Binding PreviewText}"
+                                   ToolTip.Tip="{Binding PreviewToolTip}" />
+                      </StackPanel>
+                      <TextBlock Classes="Caption"
+                                 Foreground="{DynamicResource VeilInfoBrush}"
+                                 TextTrimming="CharacterEllipsis"
+                                 Text="{Binding StatusText}"
+                                 IsVisible="{Binding IsPartial}" />
+                    </StackPanel>
+                    <StackPanel Classes="status neutral" IsVisible="{Binding IsSkip}">
+                      <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.eye_off.regular}" />
+                      <TextBlock Text="{Binding PreviewText}" />
+                    </StackPanel>
+                    <StackPanel Classes="status neutral" IsVisible="{Binding IsAllowlisted}">
+                      <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.shield_checkmark.regular}" />
+                      <TextBlock Text="{Binding PreviewText}" />
+                    </StackPanel>
+                  </Panel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <!-- Empty table: nothing was found, or no value passes the filters. -->
+          <StackPanel Grid.Row="1" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
+                      IsHitTestVisible="False"
+                      IsVisible="{Binding FilteredGroups, Converter={x:Static conv:IsEmptyConverter.Instance}}">
+            <controls:Icon Width="24" Height="24" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource VeilText3Brush}"
+                           Data="{DynamicResource Icon.document_search.regular}" />
+            <TextBlock Classes="Body Secondary" TextAlignment="Center" TextWrapping="Wrap"
+                       IsVisible="{Binding !HasGroups}"
+                       Text="{x:Static res:Strings.Review_Empty_None_Text}" />
+            <TextBlock Classes="Body Secondary" TextAlignment="Center" TextWrapping="Wrap"
+                       IsVisible="{Binding HasGroups}"
+                       Text="{x:Static res:Strings.Review_Empty_Filtered_Text}" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+
+      <!-- Pane: Pane 3: detail of the selected value -->
+      <Border Grid.Column="2"
+              Classes="detail-pane"
+              BorderBrush="{DynamicResource VeilStrokeBrush}"
+              BorderThickness="1,1,0,0">
+        <Panel>
+          <StackPanel Spacing="8" Margin="24" VerticalAlignment="Center"
+                      IsVisible="{Binding SelectedGroup, Converter={x:Static ObjectConverters.IsNull}}">
+            <controls:Icon Width="24" Height="24" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource VeilText3Brush}"
+                           Data="{DynamicResource Icon.document_search.regular}" />
+            <TextBlock Classes="Body Secondary" TextAlignment="Center" TextWrapping="Wrap"
+                       Text="{x:Static res:Strings.Review_Detail_Empty_Text}" />
+          </StackPanel>
+
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                        IsVisible="{Binding SelectedGroup, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <StackPanel Margin="20">
+
+              <Border Classes="kind" HorizontalAlignment="Left"
+                      Classes.phone="{Binding SelectedGroup.KindChip.IsPhone}"
+                      Classes.email="{Binding SelectedGroup.KindChip.IsEmail}"
+                      Classes.id="{Binding SelectedGroup.KindChip.IsId}"
+                      Classes.custom="{Binding SelectedGroup.KindChip.IsCustom}">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <controls:Icon Width="16" Height="16"
+                                 Data="{Binding SelectedGroup.KindChip.IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                  <TextBlock Classes="Caption Strong" VerticalAlignment="Center"
+                             Text="{Binding SelectedGroup.KindChip.Text}" />
+                </StackPanel>
+              </Border>
+              <TextBlock Margin="0,8,0,4" TextWrapping="Wrap"
+                         FontFamily="{DynamicResource VeilMonoFontFamily}" FontSize="20" LineHeight="28"
+                         Text="{Binding SelectedGroup.DisplayValue}" />
+              <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding SelectedGroup.SummaryText}" />
+              <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                         IsVisible="{Binding SelectedGroup.HasOtherSpellings}"
+                         Text="{Binding SelectedGroup.OtherSpellingsText}" />
+
+              <!-- Why the value was found -->
+              <ItemsControl Margin="0,12,0,0" ItemsSource="{Binding SelectedGroup.ReasonLines}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,3">
+                      <controls:Icon Width="16" Height="16" VerticalAlignment="Top"
+                                     Foreground="{DynamicResource VeilSuccessBrush}"
+                                     Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                      <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" MaxWidth="250" Text="{Binding}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- How the value is handled -->
+              <StackPanel Margin="0,16,0,0" Spacing="4">
+                <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Review_Detail_Method_Label}" />
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding OverrideChoices}"
+                          SelectedItem="{Binding SelectedGroup.OverrideChoice, Converter={x:Static conv:IgnoreNullConverter.Instance}}"
+                          IsEnabled="{Binding !SelectedGroup.IsAllowlisted}"
+                          AutomationProperties.Name="{x:Static res:Strings.Review_Detail_Method_Label}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="rvm:OverrideChoice">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <controls:Icon Width="16" Height="16" VerticalAlignment="Center"
+                                       Data="{DynamicResource Icon.key.regular}" />
+                        <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Margin="0,4,0,0">
+                  <Run Text="{x:Static res:Strings.Review_Detail_ByRule_Text}" />
+                  <Run Text=" " />
+                  <Run FontWeight="SemiBold" Text="{Binding SelectedGroup.RuleName}" />
+                  <Run Text="{Binding SelectedGroup.RuleMethodText, StringFormat=': {0}.'}" />
+                </TextBlock>
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{x:Static res:Strings.Review_Detail_MethodNote_Text}" />
+              </StackPanel>
+
+              <!-- Decision buttons -->
+              <WrapPanel Margin="0,16,0,0" Orientation="Horizontal">
+                <Button Classes="btn" Margin="0,0,8,8"
+                        IsVisible="{Binding SelectedGroup.ShowsResult}"
+                        Command="{Binding SkipThisCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Review_Detail_Skip_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.eye_off.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.Review_Detail_Skip_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="btn" Margin="0,0,8,8"
+                        IsVisible="{Binding SelectedGroup.IsSkip}"
+                        Command="{Binding ProcessThisCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Review_Detail_Process_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.checkmark.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.Review_Detail_Process_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="btn subtle" Margin="0,0,8,8"
+                        IsVisible="{Binding !SelectedGroup.IsAllowlisted}"
+                        Command="{Binding AlwaysSkipCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Review_Detail_AlwaysSkip_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.shield_checkmark.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.Review_Detail_AlwaysSkip_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </WrapPanel>
+              <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                         IsVisible="{Binding SelectedGroup.IsAllowlisted}"
+                         Text="{x:Static res:Strings.Review_Detail_Allowlisted_Text}" />
+
+              <!-- Places -->
+              <Grid ColumnDefinitions="*,Auto" Margin="0,24,0,0">
+                <TextBlock Grid.Column="0" Classes="BodyStrong"
+                           Text="{x:Static res:Strings.Review_Detail_Places_Title}"
+                           AutomationProperties.HeadingLevel="3" />
+                <TextBlock Grid.Column="1" Classes="Caption Secondary num" VerticalAlignment="Center"
+                           Text="{Binding SelectedGroup.OccurrenceRangeText}" />
+              </Grid>
+              <Border Classes="occ-card" Margin="0,8,0,0">
+                <ItemsControl Margin="0,0,0,-1" ItemsSource="{Binding SelectedGroup.Occurrences}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="rvm:OccurrenceViewModel">
+                      <Border Classes="occ-item">
+                        <Grid ColumnDefinitions="Auto,*">
+                          <CheckBox Grid.Column="0"
+                                    MinWidth="0" MinHeight="0" Padding="0" Margin="0,0,8,0"
+                                    VerticalAlignment="Top"
+                                    IsChecked="{Binding IsChecked}"
+                                    IsEnabled="{Binding IsEnabled}">
+                            <AutomationProperties.Name>
+                              <MultiBinding StringFormat="{}{0}: {1}">
+                                <Binding Source="{x:Static res:Strings.Review_Occurrence_Check_Label}" />
+                                <Binding Path="LocationText" />
+                              </MultiBinding>
+                            </AutomationProperties.Name>
+                          </CheckBox>
+                          <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                                       FontFamily="{DynamicResource VeilMonoFontFamily}"
+                                       Text="{Binding LocationText}" />
+                            <TextBlock Classes="Caption Secondary" TextTrimming="CharacterEllipsis"
+                                       Text="{Binding FileName}"
+                                       IsVisible="{Binding $parent[ItemsControl].((rvm:ReviewViewModel)DataContext).SelectedGroup.ShowFileNames}" />
+                            <TextBlock FontSize="13" LineHeight="18" TextWrapping="Wrap"
+                                       behaviors:HighlightedText.Pieces="{Binding ContextPieces}" />
+                            <TextBlock Classes="Caption"
+                                       Foreground="{DynamicResource VeilCautionBrush}"
+                                       TextWrapping="Wrap"
+                                       Text="{Binding DeletedNote}"
+                                       IsVisible="{Binding IsDeletedText}" />
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+              <Button Classes="btn subtle" Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      IsVisible="{Binding SelectedGroup.HasMoreOccurrences}"
+                      Command="{Binding ShowMoreOccurrencesCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Review_Detail_MoreOccurrences_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.chevron_down.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Review_Detail_MoreOccurrences_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </ScrollViewer>
+        </Panel>
+      </Border>
+
+      <!-- Building the table (first time, or after files were added or removed): nothing can be changed meanwhile. -->
+      <Border Grid.Column="0" Grid.ColumnSpan="3"
+              Background="{DynamicResource VeilBgLayerBrush}"
+              Opacity="0.92"
+              IsVisible="{Binding IsLoading}">
+        <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" Width="240">
+          <ProgressBar Classes="progress" IsIndeterminate="True" />
+          <TextBlock Classes="Body Secondary" TextAlignment="Center"
+                     Text="{x:Static res:Strings.Review_Loading_Text}"
+                     AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ================= Footer ================= -->
+    <Border Grid.Row="3"
+            Background="{DynamicResource VeilBgLayerBrush}"
+            BorderBrush="{DynamicResource VeilStrokeBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="24,12">
+      <Grid ColumnDefinitions="*,Auto">
+        <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,20,0">
+            <TextBlock Classes="Caption Strong num" Text="{Binding ProcessCountText}" />
+            <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Review_Footer_Process_Text}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,20,0">
+            <TextBlock Classes="Caption Strong num" Text="{Binding SkipCountText}" />
+            <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Review_Footer_Skip_Text}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,20,0">
+            <controls:Icon Width="16" Height="16" Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.regular}" />
+            <TextBlock Classes="Caption Strong num" Foreground="{DynamicResource VeilCautionBrush}" Text="{Binding MediumCountText}" />
+            <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Review_Footer_Medium_Text}" />
+          </StackPanel>
+          <TextBlock Classes="Caption Secondary" IsVisible="{Binding HasAllowedLine}" Text="{Binding AllowedLineText}" />
+        </WrapPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="btn lg"
+                  Command="{Binding BackCommand}"
+                  AutomationProperties.Name="{x:Static res:Strings.Review_Back_Button}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <controls:Icon Data="{DynamicResource Icon.arrow_left.regular}" />
+              <TextBlock Text="{x:Static res:Strings.Review_Back_Button}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="btn accent lg"
+                  Command="{Binding ContinueCommand}"
+                  ToolTip.Tip="{Binding ContinueToolTip}"
+                  ToolTip.ShowOnDisabled="True"
+                  AutomationProperties.Name="{x:Static res:Strings.Review_Continue_Button}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{x:Static res:Strings.Review_Continue_Button}" VerticalAlignment="Center" />
+              <controls:Icon Data="{DynamicResource Icon.arrow_right.regular}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

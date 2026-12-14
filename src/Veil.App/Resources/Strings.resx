@@ -872,10 +872,6 @@
     <value>Duyệt kết quả (khi quét xong)</value>
     <comment>Review button while the scan is running.</comment>
   </data>
-  <data name="CleanFiles_Review_Unavailable_Tooltip" xml:space="preserve">
-    <value>Màn Duyệt sẽ có trong bản sau</value>
-    <comment>Tooltip of the disabled review buttons.</comment>
-  </data>
   <data name="CleanFiles_ChangeProfile_Button" xml:space="preserve">
     <value>Đổi</value>
     <comment>Opens the rule profile list while scanning.</comment>
@@ -1554,5 +1550,181 @@
   <data name="Review_Continue_Unavailable_Tooltip" xml:space="preserve">
     <value>Màn Xuất sẽ có trong bản sau</value>
     <comment>Tooltip of the disabled continue button.</comment>
+  </data>
+  <data name="Review_Title_Text" xml:space="preserve">
+    <value>Duyệt kết quả</value>
+    <comment>Title of the review screen.</comment>
+  </data>
+  <data name="Review_Loading_Text" xml:space="preserve">
+    <value>Đang tổng hợp kết quả...</value>
+    <comment>Shown while the review table is being built.</comment>
+  </data>
+  <data name="Review_Files_Title_Text" xml:space="preserve">
+    <value>File</value>
+    <comment>Title of the file pane of the review.</comment>
+  </data>
+  <data name="Review_Files_Label" xml:space="preserve">
+    <value>Danh sách file</value>
+    <comment>Accessible name of the file list.</comment>
+  </data>
+  <data name="Review_FilePicker_Label" xml:space="preserve">
+    <value>Chọn file để xem</value>
+    <comment>Accessible name of the file drop-down of the toolbar (narrow window).</comment>
+  </data>
+  <data name="Review_Search_Watermark" xml:space="preserve">
+    <value>Tìm giá trị...</value>
+    <comment>Watermark of the search box.</comment>
+  </data>
+  <data name="Review_Search_Label" xml:space="preserve">
+    <value>Tìm giá trị</value>
+    <comment>Accessible name of the search box.</comment>
+  </data>
+  <data name="Review_SheetFilter_Label" xml:space="preserve">
+    <value>Lọc theo sheet</value>
+    <comment>Accessible name of the sheet filter.</comment>
+  </data>
+  <data name="Review_ConfidenceFilter_Label" xml:space="preserve">
+    <value>Lọc theo độ tin cậy</value>
+    <comment>Accessible name of the confidence filter.</comment>
+  </data>
+  <data name="Review_AcceptHigh_Button" xml:space="preserve">
+    <value>Chấp nhận tin cậy cao</value>
+    <comment>Button that accepts every value of high confidence.</comment>
+  </data>
+  <data name="Review_AcceptHigh_Tooltip" xml:space="preserve">
+    <value>Chấp nhận mọi kết quả có độ tin cậy cao</value>
+    <comment>Tooltip of the accept button.</comment>
+  </data>
+  <data name="Review_ToggleValues_Label" xml:space="preserve">
+    <value>Ẩn/hiện giá trị</value>
+    <comment>Accessible name and tooltip of the eye button.</comment>
+  </data>
+  <data name="Review_Pending_Add_Button" xml:space="preserve">
+    <value>Thêm vào</value>
+    <comment>Button that adds the files scanned later to the review.</comment>
+  </data>
+  <data name="Review_Notice_Undo_Button" xml:space="preserve">
+    <value>Hoàn tác</value>
+    <comment>Button that takes back the values added to the allowlist.</comment>
+  </data>
+  <data name="Review_Bulk_Process_Button" xml:space="preserve">
+    <value>Xử lý</value>
+    <comment>Bulk bar: replace the selected values.</comment>
+  </data>
+  <data name="Review_Bulk_Skip_Button" xml:space="preserve">
+    <value>Bỏ qua</value>
+    <comment>Bulk bar: leave the selected values as they are.</comment>
+  </data>
+  <data name="Review_Bulk_AlwaysSkip_Button" xml:space="preserve">
+    <value>Luôn bỏ qua (thêm vào danh sách ngoại lệ)</value>
+    <comment>Bulk bar: add the selected values to the allowlist.</comment>
+  </data>
+  <data name="Review_Table_Label" xml:space="preserve">
+    <value>Các giá trị đã phát hiện</value>
+    <comment>Accessible name of the table.</comment>
+  </data>
+  <data name="Review_Header_Kind_Text" xml:space="preserve">
+    <value>Loại</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="Review_Header_Value_Text" xml:space="preserve">
+    <value>Giá trị</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="Review_Header_Count_Text" xml:space="preserve">
+    <value>Số lần</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="Review_Header_Where_Text" xml:space="preserve">
+    <value>Xuất hiện ở</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="Review_Header_Confidence_Text" xml:space="preserve">
+    <value>Tin cậy</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="Review_Header_Result_Text" xml:space="preserve">
+    <value>Kết quả sau khi xử lý</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="Review_SelectAll_Label" xml:space="preserve">
+    <value>Xử lý hoặc bỏ qua mọi giá trị đang hiển thị</value>
+    <comment>Accessible name of the checkbox of the table header.</comment>
+  </data>
+  <data name="Review_RowCheck_Label" xml:space="preserve">
+    <value>Xử lý giá trị này</value>
+    <comment>Accessible name of the checkbox of a row.</comment>
+  </data>
+  <data name="Review_Empty_None_Text" xml:space="preserve">
+    <value>Không tìm thấy dữ liệu cá nhân trong các file đã quét.</value>
+    <comment>Table is empty because nothing was found.</comment>
+  </data>
+  <data name="Review_Empty_Filtered_Text" xml:space="preserve">
+    <value>Không có giá trị nào khớp bộ lọc.</value>
+    <comment>Table is empty because of the filters.</comment>
+  </data>
+  <data name="Review_Detail_Empty_Text" xml:space="preserve">
+    <value>Chọn một giá trị trong bảng để xem chi tiết.</value>
+    <comment>Detail pane without a selected value.</comment>
+  </data>
+  <data name="Review_Detail_Method_Label" xml:space="preserve">
+    <value>Cách xử lý giá trị này</value>
+    <comment>Label of the method list of the detail pane.</comment>
+  </data>
+  <data name="Review_Detail_ByRule_Text" xml:space="preserve">
+    <value>Theo quy tắc</value>
+    <comment>Start of the line that names the rule of the value.</comment>
+  </data>
+  <data name="Review_Detail_MethodNote_Text" xml:space="preserve">
+    <value>Đổi ở đây chỉ áp dụng cho giá trị này.</value>
+    <comment>Note under the method list.</comment>
+  </data>
+  <data name="Review_Detail_Skip_Button" xml:space="preserve">
+    <value>Bỏ qua lần này</value>
+    <comment>Detail pane: leave this value as it is.</comment>
+  </data>
+  <data name="Review_Detail_AlwaysSkip_Button" xml:space="preserve">
+    <value>Luôn bỏ qua</value>
+    <comment>Detail pane: add this value to the allowlist.</comment>
+  </data>
+  <data name="Review_Detail_Process_Button" xml:space="preserve">
+    <value>Xử lý</value>
+    <comment>Detail pane: replace a value that was left.</comment>
+  </data>
+  <data name="Review_Detail_Allowlisted_Text" xml:space="preserve">
+    <value>Giá trị này nằm trong danh sách ngoại lệ nên được giữ nguyên.</value>
+    <comment>Detail pane note of a value on the allowlist.</comment>
+  </data>
+  <data name="Review_Detail_Places_Title" xml:space="preserve">
+    <value>Vị trí xuất hiện</value>
+    <comment>Title of the list of places of a value.</comment>
+  </data>
+  <data name="Review_Detail_MoreOccurrences_Button" xml:space="preserve">
+    <value>Xem thêm vị trí</value>
+    <comment>Loads the next page of places.</comment>
+  </data>
+  <data name="Review_Occurrence_Check_Label" xml:space="preserve">
+    <value>Xử lý vị trí này</value>
+    <comment>Accessible name of the checkbox of one place.</comment>
+  </data>
+  <data name="Review_Footer_Process_Text" xml:space="preserve">
+    <value>giá trị sẽ được xử lý</value>
+    <comment>Footer: count of values that are replaced, after the number.</comment>
+  </data>
+  <data name="Review_Footer_Skip_Text" xml:space="preserve">
+    <value>bỏ qua</value>
+    <comment>Footer: count of values that are left, after the number.</comment>
+  </data>
+  <data name="Review_Footer_Medium_Text" xml:space="preserve">
+    <value>tin cậy trung bình</value>
+    <comment>Footer: count of values of medium confidence that are replaced, after the number.</comment>
+  </data>
+  <data name="Review_Back_Button" xml:space="preserve">
+    <value>Quay lại</value>
+    <comment>Back to the file list of the clean files page.</comment>
+  </data>
+  <data name="Review_Continue_Button" xml:space="preserve">
+    <value>Tiếp tục: Xuất file</value>
+    <comment>Continue to the export (disabled until the export screen exists).</comment>
   </data>
 </root>

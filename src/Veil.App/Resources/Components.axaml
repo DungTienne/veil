@@ -334,4 +334,222 @@
     <Setter Property="TextAlignment" Value="Right" />
     <Setter Property="FontFeatures" Value="+tnum" />
   </Style>
+
+  <!-- InfoBar for errors: critical tint, same full 1px stroke. -->
+  <Style Selector="Border.infobar.err">
+    <Setter Property="Background" Value="{DynamicResource VeilCriticalBgBrush}" />
+  </Style>
+
+  <!--
+    Review screen (mockups/review.html). Selection is a light fill, never a one-sided bar.
+  -->
+
+  <!-- SummaryTile (.sum-tile): a button with a card look; "on" marks the tile that filters the table. -->
+  <Style Selector="Button.sum-tile">
+    <Setter Property="Padding" Value="12,8,16,8" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource VeilRadiusOverlay}" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.sum-tile /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilBgCardBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilText1Brush}" />
+  </Style>
+  <Style Selector="Button.sum-tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilBgCardHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeStrongBrush}" />
+  </Style>
+  <Style Selector="Button.sum-tile.on /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilAccentSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+  </Style>
+  <Style Selector="Button.sum-tile.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilAccentSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+  </Style>
+  <!-- The tiles without a kind (all values, medium confidence) show a bare icon in the place of the chip. -->
+  <Style Selector="Border.kind.plain">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="2,0" />
+  </Style>
+  <Style Selector="Border.kind.plain.warn">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilCautionBrush}" />
+  </Style>
+
+  <!--
+    ConfidenceBars (.conf .bars): three bars of growing height. Put "high" or "mid" on the control:
+    high lights all three bars, mid the first two. Markup: <ContentControl Classes="conf-bars high" />
+  -->
+  <Style Selector="ContentControl.conf-bars">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Orientation="Horizontal" Spacing="2" Height="12">
+          <Border Classes="bar b1" />
+          <Border Classes="bar b2" />
+          <Border Classes="bar b3" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ContentControl.conf-bars /template/ Border.bar">
+    <Setter Property="Width" Value="3" />
+    <Setter Property="CornerRadius" Value="1" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Background" Value="{DynamicResource VeilStrokeStrongBrush}" />
+  </Style>
+  <Style Selector="ContentControl.conf-bars /template/ Border.b1">
+    <Setter Property="Height" Value="6" />
+  </Style>
+  <Style Selector="ContentControl.conf-bars /template/ Border.b2">
+    <Setter Property="Height" Value="9" />
+  </Style>
+  <Style Selector="ContentControl.conf-bars /template/ Border.b3">
+    <Setter Property="Height" Value="12" />
+  </Style>
+  <Style Selector="ContentControl.conf-bars.high /template/ Border.bar">
+    <Setter Property="Background" Value="{DynamicResource VeilText1Brush}" />
+  </Style>
+  <Style Selector="ContentControl.conf-bars.mid /template/ Border.b1, ContentControl.conf-bars.mid /template/ Border.b2">
+    <Setter Property="Background" Value="{DynamicResource VeilText1Brush}" />
+  </Style>
+
+  <!-- BulkBar (.bulkbar): shown above the table while several rows are selected. -->
+  <Style Selector="Border.bulkbar">
+    <Setter Property="Background" Value="{DynamicResource VeilAccentSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="12,8" />
+  </Style>
+  <!-- The "some selected" checkbox of the bulk bar (.checkbox.mixed), drawn: 18px accent box with a dash. -->
+  <Style Selector="Border.checkbox-mixed">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="CornerRadius" Value="{StaticResource VeilRadiusControl}" />
+    <Setter Property="Background" Value="{DynamicResource VeilAccentBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- File list of the review: a light fill for the selected file, its name in bold. -->
+  <Style Selector="ListBox.review-files">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.review-files > ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,0,0,2" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border Name="PART_Box"
+                  CornerRadius="{StaticResource VeilRadiusControl}"
+                  Background="Transparent"
+                  Padding="8">
+            <!-- Not named PART_ContentPresenter, so the Fluent selected/hover fills do not apply to it. -->
+            <ContentPresenter Name="PART_ItemContent"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalContentAlignment="Center" />
+          </Border>
+          <Border Name="PART_Focus"
+                  CornerRadius="{StaticResource VeilRadiusControl}"
+                  BorderBrush="Transparent"
+                  BorderThickness="2"
+                  IsHitTestVisible="False" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.review-files > ListBoxItem:pointerover /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource VeilBgSubtleHoverBrush}" />
+  </Style>
+  <Style Selector="ListBox.review-files > ListBoxItem:selected /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource VeilBgSubtleHoverBrush}" />
+  </Style>
+  <Style Selector="ListBox.review-files > ListBoxItem:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+  </Style>
+  <Style Selector="ListBox.review-files > ListBoxItem:selected TextBlock.file-name">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Value table of the review: rows are Grids with fixed columns; selected = light accent fill, skipped = dimmed. -->
+  <Style Selector="ListBox.review-table">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.review-table > ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border Name="PART_Row"
+                  Background="Transparent"
+                  BorderBrush="{DynamicResource VeilStrokeBrush}"
+                  BorderThickness="0,0,0,1"
+                  Padding="12,0">
+            <ContentPresenter Name="PART_RowContent"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="Stretch"
+                              VerticalContentAlignment="Center" />
+          </Border>
+          <Border Name="PART_Focus"
+                  BorderBrush="Transparent"
+                  BorderThickness="2"
+                  IsHitTestVisible="False" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.review-table > ListBoxItem:pointerover /template/ Border#PART_Row">
+    <Setter Property="Background" Value="{DynamicResource VeilBgCardHoverBrush}" />
+  </Style>
+  <Style Selector="ListBox.review-table > ListBoxItem:selected /template/ Border#PART_Row">
+    <Setter Property="Background" Value="{DynamicResource VeilSelectionBrush}" />
+  </Style>
+  <Style Selector="ListBox.review-table > ListBoxItem:selected:pointerover /template/ Border#PART_Row">
+    <Setter Property="Background" Value="{DynamicResource VeilSelectionBrush}" />
+  </Style>
+  <Style Selector="ListBox.review-table > ListBoxItem:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+  </Style>
+  <Style Selector="ListBox.review-table > ListBoxItem:selected TextBlock.val">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.val">
+    <Setter Property="FontFamily" Value="{DynamicResource VeilMonoFontFamily}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Grid.skipped TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource VeilText3Brush}" />
+  </Style>
+  <Style Selector="Grid.skipped TextBlock.val">
+    <Setter Property="TextDecorations" Value="Strikethrough" />
+  </Style>
+  <Style Selector="Grid.skipped Border.kind">
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+
+  <!-- Detail pane: places of a value as cards. Items are separated by a line; the last line is hidden by the clip. -->
+  <Style Selector="Border.occ-card">
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource VeilRadiusControl}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.occ-item">
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
 </Styles>

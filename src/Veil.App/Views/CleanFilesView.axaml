@@ -32,7 +32,10 @@
     </Style>
   </UserControl.Styles>
 
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+  <Panel>
+  <!-- The review screen is a step of this page: while it is open the file list is hidden (its state stays). -->
+  <ContentControl Content="{Binding ActiveReview}" IsVisible="{Binding IsReviewing}" />
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !IsReviewing}">
     <!-- Page padding 32 top / 40 sides / 48 bottom and max width 1480, as .page in the mockup. -->
     <StackPanel Margin="40,32,40,48" MaxWidth="1480" HorizontalAlignment="Stretch">
 
@@ -375,7 +378,7 @@
               </StackPanel>
             </Border>
 
-            <!-- Finished files can be reviewed while the rest is scanned (the review screen is not built yet). -->
+            <!-- Finished files can be reviewed while the rest is scanned. -->
             <Border Classes="infobar info" IsVisible="{Binding HasReviewHint}">
               <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                 <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
@@ -389,8 +392,6 @@
                         Classes="btn"
                         Margin="12,0,0,0"
                         Command="{Binding ReviewCommand}"
-                        ToolTip.Tip="{x:Static res:Strings.CleanFiles_Review_Unavailable_Tooltip}"
-                        ToolTip.ShowOnDisabled="True"
                         AutomationProperties.Name="{x:Static res:Strings.CleanFiles_ReviewDone_Button}">
                   <TextBlock Text="{x:Static res:Strings.CleanFiles_ReviewDone_Button}" VerticalAlignment="Center" />
                 </Button>
@@ -557,9 +558,7 @@
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
                     Margin="0,4,0,0"
-                    Command="{Binding ReviewCommand}"
-                    ToolTip.Tip="{x:Static res:Strings.CleanFiles_Review_Unavailable_Tooltip}"
-                    ToolTip.ShowOnDisabled="True">
+                    Command="{Binding ReviewCommand}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <controls:Icon Data="{DynamicResource Icon.arrow_right.regular}" />
                 <TextBlock Classes="review-text"
@@ -572,4 +571,5 @@
       </Grid>
     </StackPanel>
   </ScrollViewer>
+  </Panel>
 </UserControl>
