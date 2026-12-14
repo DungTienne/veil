@@ -61,4 +61,71 @@ public sealed class ProfileSummaryFormatterTests
 
         Assert.Equal("Chưa bật quy tắc nào", ProfileSummaryFormatter.Format(new Profile("x", [.. rules], [])));
     }
+
+    [Fact]
+    public void Describe_DefaultProfile_MergesTheIdsIntoOneLine()
+    {
+        ProfileCardInfo card = ProfileSummaryFormatter.Describe(DefaultProfile.Create("Mặc định"));
+
+        Assert.Equal(["SĐT", "email", "CCCD/CMND"], card.Kinds.Select(line => line.Kind.Text));
+        Assert.Equal(["Mã giả", "Mã giả", "Che toàn bộ"], card.Kinds.Select(line => line.MethodText));
+        Assert.Equal([FindingKind.Phone, FindingKind.Email, FindingKind.CitizenId], card.Kinds.Select(line => line.Kind.Kind));
+        Assert.Equal(0, card.CustomRuleCount);
+    }
+
+    [Fact]
+    public void Describe_IdsWithDifferentMethods_AreSeparateLines()
+    {
+        Rule[] rules =
+        [
+            new BuiltInRule("builtin.citizen-id", "CitizenId", true, new RedactionOptions(RedactionMethod.MaskAll), FindingKind.CitizenId),
+            new BuiltInRule("builtin.legacy-id", "LegacyId", true, new RedactionOptions(RedactionMethod.Remove), FindingKind.LegacyId),
+        ];
+
+        ProfileCardInfo card = ProfileSummaryFormatter.Describe(new Profile("x", rules, []));
+
+        Assert.Equal(["CCCD", "CMND"], card.Kinds.Select(line => line.Kind.Text));
+        Assert.Equal(["Che toàn bộ", "Xóa"], card.Kinds.Select(line => line.MethodText));
+    }
+
+    [Fact]
+    public void Describe_OneIdEnabled_KeepsItsOwnName()
+    {
+        var rules = DefaultProfile.Create("x").Rules.Select(rule => rule is BuiltInRule { Kind: FindingKind.LegacyId } ? rule with { Enabled = false } : rule);
+
+        ProfileCardInfo card = ProfileSummaryFormatter.Describe(new Profile("x", [.. rules], []));
+
+        Assert.Equal(["SĐT", "email", "CCCD"], card.Kinds.Select(line => line.Kind.Text));
+    }
+
+    [Fact]
+    public void Describe_DisabledAndCustomRules_AreCountedOrLeftOut()
+    {
+        Rule[] custom =
+        [
+            PasteTextTestData.KeywordPseudonymRule("c1", "Tên KH", "Minh Phát"),
+            PasteTextTestData.KeywordPseudonymRule("c2", "Tắt", "Zeta") with { Enabled = false },
+        ];
+        var builtIn = DefaultProfile.Create("x").Rules.Select(rule => rule is BuiltInRule { Kind: FindingKind.Email } ? rule with { Enabled = false } : rule);
+
+        ProfileCardInfo card = ProfileSummaryFormatter.Describe(new Profile("x", [.. builtIn, .. custom], []));
+
+        Assert.Equal(["SĐT", "CCCD/CMND"], card.Kinds.Select(line => line.Kind.Text));
+        Assert.Equal(1, card.CustomRuleCount);
+        Assert.Equal("1 quy tắc riêng", ProfileSummaryFormatter.CustomRulesText(card.CustomRuleCount));
+    }
+
+    [Fact]
+    public void Describe_NoEnabledRule_HasNoLines()
+    {
+        var rules = DefaultProfile.Create("x").Rules.Select(rule => rule with { Enabled = false });
+
+        ProfileCardInfo card = ProfileSummaryFormatter.Describe(new Profile("x", [.. rules], []));
+
+        Assert.Empty(card.Kinds);
+        Assert.Equal(0, card.CustomRuleCount);
+    }
+
+    [Fact]
+    public void Describe_NullProfile_Throws() => Assert.Throws<ArgumentNullException>(() => ProfileSummaryFormatter.Describe(null!));
 }

@@ -1,4 +1,1101 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
+using Veil.App.Resources;
+using Veil.App.Services;
+using Veil.Core.Detection;
+using Veil.Core.Model;
+using Veil.Core.Pipeline;
+using Veil.Core.Profiles;
+
 namespace Veil.App.ViewModels;
 
-/// <summary>Placeholder view model of the CleanFiles page (its logic arrives with the feature work).</summary>
-public sealed class CleanFilesViewModel : ViewModelBase;
+/// <summary>
+/// The clean files page (F01, F09): collects files and folders, scans them in parallel with the selected profile and shows
+/// the progress, the counts and the problems per file. Scanning starts as soon as files are added. Neither file content
+/// nor any value found is logged; the log has file counts and codes only.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Scanning runs in rounds: a single loop takes all waiting files, scans them with one <see cref="BatchRunner.ScanAsync"/>
+/// call, and starts another round when files were added meanwhile. A file dropped from the list while waiting is skipped
+/// by the runner (<see cref="FileItemViewModel.IsRemoved"/>). The loop keeps running when the user leaves the page, because
+/// the shell keeps the page alive.
+/// </para>
+/// <para>
+/// Threading: the view model belongs to the UI thread. Progress reports come from worker threads and are posted to the
+/// <see cref="SynchronizationContext"/> that was current when the view model was created (the UI thread in the app). Without
+/// a context (unit tests) they are applied at once, one at a time, so tests need no sleeps.
+/// </para>
+/// </remarks>
+public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
+{
+    // Parsed once: the strings come from resources, which do not change while the app runs.
+    private static readonly CompositeFormat _batchTitleFormat = CompositeFormat.Parse(Strings.CleanFiles_Batch_Title_Format);
+    private static readonly CompositeFormat _parallelFormat = CompositeFormat.Parse(Strings.CleanFiles_Batch_Parallel_Format);
+    private static readonly CompositeFormat _progressFilesFormat = CompositeFormat.Parse(Strings.CleanFiles_Progress_Files_Format);
+    private static readonly CompositeFormat _progressFilesSheetsFormat = CompositeFormat.Parse(Strings.CleanFiles_Progress_FilesSheets_Format);
+    private static readonly CompositeFormat _skippedFormat = CompositeFormat.Parse(Strings.CleanFiles_Notice_Skipped_Format);
+    private static readonly CompositeFormat _duplicateJoinedFormat = CompositeFormat.Parse(Strings.CleanFiles_Notice_DuplicateJoined_Format);
+    private static readonly CompositeFormat _duplicateOnlyFormat = CompositeFormat.Parse(Strings.CleanFiles_Notice_DuplicateOnly_Format);
+    private static readonly CompositeFormat _invalidRulesFormat = CompositeFormat.Parse(Strings.CleanFiles_RuleWarning_Invalid_Format);
+    private static readonly CompositeFormat _timedOutRulesFormat = CompositeFormat.Parse(Strings.CleanFiles_RuleWarning_TimedOut_Format);
+    private static readonly CompositeFormat _rescanMessageFormat = CompositeFormat.Parse(Strings.CleanFiles_Rescan_Message_Format);
+
+    private readonly BatchRunner _runner;
+    private readonly ProfileStore _profileStore;
+    private readonly SettingsStore _settingsStore;
+    private readonly IFilePickerService _filePicker;
+    private readonly IDialogService _dialogs;
+    private readonly INavigationService _navigation;
+    private readonly ILogger<CleanFilesViewModel> _logger;
+    private readonly SynchronizationContext? _uiContext;
+    private readonly ScanEstimate _estimate;
+
+    // Ends everything when the page is disposed. Not disposed itself: a late Cancel() must not throw.
+    private readonly CancellationTokenSource _pageCancellation = new();
+
+    // Without a UI context, progress reports of different worker threads are applied one at a time.
+    private readonly Lock _progressLock = new();
+
+    // Adding files and changing the profile are one at a time. Not disposed: they hold no unmanaged resources.
+    private readonly SemaphoreSlim _addGate = new(1, 1);
+    private readonly SemaphoreSlim _profileGate = new(1, 1);
+
+    private readonly HashSet<string> _invalidRuleIds = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _timedOutRuleIds = new(StringComparer.Ordinal);
+
+    private Profile _profile;
+    private Dictionary<string, string> _ruleNames = [];
+    private AppSettings _settings = AppSettings.Default;
+    private int _parallelFiles = 1;
+    private Task? _initialization;
+    private Task _profileChange = Task.CompletedTask;
+    private bool _suppressProfileChange;
+    private bool _reviewHintDismissed;
+
+    // The scan loop. All of this belongs to the UI thread; _stopRequested is also read by the loop after an await.
+    private bool _loopRunning;
+    private Task _loopTask = Task.CompletedTask;
+    private CancellationTokenSource? _roundCancellation;
+    private PauseGate _pause = new();
+    private volatile bool _stopRequested;
+
+    /// <summary>Initializes the page; call <see cref="InitializeAsync"/> when the page is shown.</summary>
+    /// <param name="runner">Scans the files.</param>
+    /// <param name="profileStore">Lists and loads the profiles.</param>
+    /// <param name="settingsStore">Remembers the last profile and gives the number of parallel files.</param>
+    /// <param name="filePicker">Lets the user pick files and folders.</param>
+    /// <param name="dialogs">Asks the user to confirm a rescan.</param>
+    /// <param name="navigation">Opens other pages.</param>
+    /// <param name="timeProvider">The clock of the time estimate.</param>
+    /// <param name="logger">Receives counts and codes only.</param>
+    public CleanFilesViewModel(
+        BatchRunner runner,
+        ProfileStore profileStore,
+        SettingsStore settingsStore,
+        IFilePickerService filePicker,
+        IDialogService dialogs,
+        INavigationService navigation,
+        TimeProvider timeProvider,
+        ILogger<CleanFilesViewModel> logger)
+        : this(runner, profileStore, settingsStore, filePicker, dialogs, navigation, timeProvider, logger, SynchronizationContext.Current)
+    {
+    }
+
+    /// <summary>Initializes the page with an explicit UI context (tests pass null to apply progress at once).</summary>
+    /// <param name="runner">Scans the files.</param>
+    /// <param name="profileStore">Lists and loads the profiles.</param>
+    /// <param name="settingsStore">Remembers the last profile and gives the number of parallel files.</param>
+    /// <param name="filePicker">Lets the user pick files and folders.</param>
+    /// <param name="dialogs">Asks the user to confirm a rescan.</param>
+    /// <param name="navigation">Opens other pages.</param>
+    /// <param name="timeProvider">The clock of the time estimate.</param>
+    /// <param name="logger">Receives counts and codes only.</param>
+    /// <param name="uiContext">Where progress reports are posted; null applies them on the reporting thread.</param>
+    internal CleanFilesViewModel(
+        BatchRunner runner,
+        ProfileStore profileStore,
+        SettingsStore settingsStore,
+        IFilePickerService filePicker,
+        IDialogService dialogs,
+        INavigationService navigation,
+        TimeProvider timeProvider,
+        ILogger<CleanFilesViewModel> logger,
+        SynchronizationContext? uiContext)
+    {
+        ArgumentNullException.ThrowIfNull(runner);
+        ArgumentNullException.ThrowIfNull(profileStore);
+        ArgumentNullException.ThrowIfNull(settingsStore);
+        ArgumentNullException.ThrowIfNull(filePicker);
+        ArgumentNullException.ThrowIfNull(dialogs);
+        ArgumentNullException.ThrowIfNull(navigation);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentNullException.ThrowIfNull(logger);
+
+        _runner = runner;
+        _profileStore = profileStore;
+        _settingsStore = settingsStore;
+        _filePicker = filePicker;
+        _dialogs = dialogs;
+        _navigation = navigation;
+        _logger = logger;
+        _uiContext = uiContext;
+        _estimate = new ScanEstimate(timeProvider);
+
+        // Until the stores are read the built-in default profile is shown.
+        _profile = DefaultProfile.Create(Strings.Profile_Default_Name);
+        ApplyProfile(_profile);
+        SelectWithoutChange(_profile.Name);
+        Profiles = [_profile.Name];
+        RefreshSummary();
+    }
+
+    /// <summary>Gets the files of the list, in the order they were added.</summary>
+    public ObservableCollection<FileItemViewModel> Files { get; } = [];
+
+    /// <summary>Gets the names of the profiles the user can choose from.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> Profiles { get; private set; }
+
+    /// <summary>
+    /// Gets or sets the name of the selected profile. Changing it by the user loads that profile and, when there are
+    /// results, first asks whether to scan again; "no" puts the old selection back.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileName))]
+    public partial string? SelectedProfileName { get; set; }
+
+    /// <summary>Gets the name of the profile in use.</summary>
+    public string ProfileName => _profile.Name;
+
+    /// <summary>Gets one line per enabled built-in kind of the profile in use, with what happens to it.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ProfileKindLine> ProfileLines { get; private set; } = [];
+
+    /// <summary>Gets the number of enabled custom rules of the profile in use.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CustomRuleCountText), nameof(HasCustomRules))]
+    public partial int CustomRuleCount { get; private set; }
+
+    /// <summary>Gets the text "N quy tắc riêng".</summary>
+    public string CustomRuleCountText => ProfileSummaryFormatter.CustomRulesText(CustomRuleCount);
+
+    /// <summary>Gets a value indicating whether the profile in use has custom rules.</summary>
+    public bool HasCustomRules => CustomRuleCount > 0;
+
+    /// <summary>Gets the profile the results in <see cref="ScannedResults"/> were found with (for the review step).</summary>
+    public Profile ScanProfile => _profile;
+
+    /// <summary>Gets the results of the files that were scanned completely, in list order (for the review step).</summary>
+    public IReadOnlyList<FileScanResult> ScannedResults =>
+        [.. Files.Where(file => file.State == FileScanState.Scanned && file.Result is not null).Select(file => file.Result!)];
+
+    /// <summary>Gets a value indicating whether the list has no files, so the page shows the drop area.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Step1Current), nameof(Step1Done), nameof(Step2Pending), nameof(Step2Current), nameof(Step3Pending))]
+    public partial bool IsEmpty { get; private set; } = true;
+
+    /// <summary>Gets a value indicating whether a scan is running (also while paused).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PauseResumeCommand), nameof(CancelCommand))]
+    public partial bool IsScanning { get; private set; }
+
+    /// <summary>Gets a value indicating whether the running scan is paused.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PauseResumeText))]
+    public partial bool IsPaused { get; private set; }
+
+    /// <summary>Gets a value indicating whether every file is scanned or failed and nothing is running.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Step2Current), nameof(Step2Done), nameof(Step3Pending), nameof(Step3Current))]
+    public partial bool IsFinished { get; private set; }
+
+    /// <summary>Gets the text of the pause button: "Tạm dừng", or "Tiếp tục" while paused.</summary>
+    public string PauseResumeText => IsPaused ? Strings.CleanFiles_Resume_Button : Strings.CleanFiles_Pause_Button;
+
+    /// <summary>Gets a value indicating whether step 1 (choose files) is the current step.</summary>
+    public bool Step1Current => IsEmpty;
+
+    /// <summary>Gets a value indicating whether step 1 is done.</summary>
+    public bool Step1Done => !IsEmpty;
+
+    /// <summary>Gets a value indicating whether step 2 (scan) has not started.</summary>
+    public bool Step2Pending => IsEmpty;
+
+    /// <summary>Gets a value indicating whether step 2 is the current step (files are scanning, waiting or were cancelled).</summary>
+    public bool Step2Current => !IsEmpty && !IsFinished;
+
+    /// <summary>Gets a value indicating whether step 2 is done.</summary>
+    public bool Step2Done => IsFinished;
+
+    /// <summary>Gets a value indicating whether step 3 (review) has not started.</summary>
+    public bool Step3Pending => !IsFinished;
+
+    /// <summary>Gets a value indicating whether step 3 is the current step.</summary>
+    public bool Step3Current => IsFinished;
+
+    /// <summary>Gets the batch title, for example "6 file · 412 MB".</summary>
+    [ObservableProperty]
+    public partial string BatchTitle { get; private set; } = string.Empty;
+
+    /// <summary>Gets the line under the title: "Đang quét song song N file", "Đang tạm dừng", "Đã quét xong" or "Đã hủy quét".</summary>
+    [ObservableProperty]
+    public partial string BatchStatusText { get; private set; } = string.Empty;
+
+    /// <summary>Gets the progress text, for example "Đã quét 3/6 file · 41/78 sheet" (files only when no workbook is known).</summary>
+    [ObservableProperty]
+    public partial string ProgressText { get; private set; } = string.Empty;
+
+    /// <summary>Gets the progress of the whole batch from 0 to 100.</summary>
+    [ObservableProperty]
+    public partial double ProgressValue { get; private set; }
+
+    /// <summary>Gets the rounded time left, for example "Còn khoảng 25 giây"; null while it is not known.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRemainingText))]
+    public partial string? RemainingText { get; private set; }
+
+    /// <summary>Gets a value indicating whether <see cref="RemainingText"/> has text.</summary>
+    public bool HasRemainingText => RemainingText is not null;
+
+    /// <summary>Gets the number of phone numbers found, as text with the thousands separator ("8.412").</summary>
+    [ObservableProperty]
+    public partial string PhoneCountText { get; private set; } = "0";
+
+    /// <summary>Gets the number of email addresses found, as text.</summary>
+    [ObservableProperty]
+    public partial string EmailCountText { get; private set; } = "0";
+
+    /// <summary>Gets the number of citizen and legacy ids found, as text.</summary>
+    [ObservableProperty]
+    public partial string IdCountText { get; private set; } = "0";
+
+    /// <summary>Gets the number of values found by custom rules, as text.</summary>
+    [ObservableProperty]
+    public partial string CustomCountText { get; private set; } = "0";
+
+    /// <summary>Gets the total number of findings, as text; files being scanned count with what they found so far.</summary>
+    [ObservableProperty]
+    public partial string TotalFindingsText { get; private set; } = "0";
+
+    /// <summary>Gets a value indicating whether the hint "you can already review finished files" is shown.</summary>
+    [ObservableProperty]
+    public partial bool HasReviewHint { get; private set; }
+
+    /// <summary>Gets a value indicating whether some files were cancelled and can be scanned again.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ContinueScanCommand))]
+    public partial bool CanContinueScan { get; private set; }
+
+    /// <summary>Gets a value indicating whether the list can be cleared (it has files and nothing is scanning).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ClearListCommand))]
+    public partial bool CanClearList { get; private set; }
+
+    /// <summary>Gets the one-line note about files that were left out (unsupported or already listed), or null.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNotice))]
+    public partial string? Notice { get; private set; }
+
+    /// <summary>Gets a value indicating whether <see cref="Notice"/> has text.</summary>
+    public bool HasNotice => Notice is not null;
+
+    /// <summary>Gets the warning about rules that were skipped or ran out of time, or null.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRuleWarning))]
+    public partial string? RuleWarning { get; private set; }
+
+    /// <summary>Gets a value indicating whether <see cref="RuleWarning"/> has text.</summary>
+    public bool HasRuleWarning => RuleWarning is not null;
+
+    // The review screen arrives with #16: the command exists for the button, and stays disabled.
+    private static bool CanReview => false;
+
+    /// <summary>Gets a task that completes when the scan loop is idle (everything queued has been scanned).</summary>
+    internal Task WhenScanFinishedAsync() => _loopTask;
+
+    /// <summary>Gets a task that completes when the latest change of profile (prompt, reload, rescan start) is done.</summary>
+    internal Task WhenProfileChangedAsync() => _profileChange;
+
+    /// <summary>
+    /// Recalculates the remaining time from the current state. The estimate is also updated at every progress report; call
+    /// this from a timer (about once a second) so it keeps moving while a long sheet is read. Does nothing when no scan runs.
+    /// </summary>
+    public void RefreshEstimate()
+    {
+        if (IsScanning)
+        {
+            RefreshSummary();
+        }
+    }
+
+    /// <summary>
+    /// Reads the settings and the profiles, and selects the profile used last (or the default one). Safe to call more than
+    /// once: later calls return the same task. Failures fall back to the built-in default profile.
+    /// </summary>
+    /// <returns>A task that completes when the page is ready.</returns>
+    public Task InitializeAsync() => _initialization ??= InitializeCoreAsync();
+
+    /// <summary>
+    /// Adds files and folders to the list and starts scanning what is new. Folders are searched including subfolders. This
+    /// is also the entry point of drag and drop.
+    /// </summary>
+    /// <param name="paths">The paths the user gave.</param>
+    /// <returns>A task that completes when the files are in the list and the scan has been started (not when it is done).</returns>
+    public async Task AddPathsAsync(IEnumerable<string> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+
+        List<string> requested = [.. paths];
+        if (requested.Count == 0)
+        {
+            return;
+        }
+
+        await InitializeAsync();
+        await _addGate.WaitAsync(_pageCancellation.Token);
+        try
+        {
+            HashSet<string> existing = Files.Select(file => file.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            // Walking folders and reading sizes is file system work: keep it off the UI thread.
+            (CollectedInputFiles collected, List<(string Path, long Size)> sizes) = await Task.Run(() =>
+            {
+                CollectedInputFiles found = InputFileCollector.Collect(requested, existing);
+                return (found, found.Accepted.Select(path => (path, ReadSize(path))).ToList());
+            });
+
+            foreach ((string path, long size) in sizes)
+            {
+                Files.Add(new FileItemViewModel(path, size) { IsPaused = IsPaused });
+            }
+
+            Notice = BuildNotice(collected);
+            LogFilesAdded(sizes.Count, collected.UnsupportedCount, collected.DuplicateCount);
+            RefreshSummary();
+            EnsureLoopRunning();
+        }
+        finally
+        {
+            _addGate.Release();
+        }
+    }
+
+    partial void OnSelectedProfileNameChanged(string? oldValue, string? newValue)
+    {
+        if (_suppressProfileChange || newValue is null)
+        {
+            return;
+        }
+
+        _profileChange = ChangeProfileAsync(oldValue, newValue);
+    }
+
+    [RelayCommand]
+    private async Task PickFilesAsync()
+    {
+        IReadOnlyList<string> paths;
+        try
+        {
+            paths = await _filePicker.PickFilesAsync(_pageCancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception exception)
+        {
+            LogPickerFailed(exception);
+            return;
+        }
+
+        await AddPathsAsync(paths);
+    }
+
+    [RelayCommand]
+    private async Task PickFolderAsync()
+    {
+        string? folder;
+        try
+        {
+            folder = await _filePicker.PickFolderAsync(_pageCancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception exception)
+        {
+            LogPickerFailed(exception);
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(folder))
+        {
+            await AddPathsAsync([folder]);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsScanning))]
+    private void PauseResume()
+    {
+        if (IsPaused)
+        {
+            _pause.Resume();
+            _estimate.Resume();
+            SetPaused(false);
+        }
+        else
+        {
+            _pause.Pause();
+            _estimate.Pause();
+            SetPaused(true);
+        }
+
+        RefreshSummary();
+    }
+
+    [RelayCommand(CanExecute = nameof(IsScanning))]
+    private async Task CancelAsync()
+    {
+        await StopLoopAsync();
+
+        // Files that were added during the last round never started; they count as cancelled too.
+        foreach (FileItemViewModel file in Files.Where(file => file.State == FileScanState.Queued))
+        {
+            file.MarkCancelled();
+        }
+
+        LogCancelled();
+        RefreshSummary();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanContinueScan))]
+    private void ContinueScan()
+    {
+        foreach (FileItemViewModel file in Files.Where(file => file.State == FileScanState.Cancelled))
+        {
+            file.ResetToWaiting();
+        }
+
+        RefreshSummary();
+        EnsureLoopRunning();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRemoveItem))]
+    private void Remove(FileItemViewModel? item)
+    {
+        if (item is null || !item.CanRemove || !Files.Contains(item))
+        {
+            return;
+        }
+
+        // A waiting file of a running round is skipped by the runner when its turn comes; its result is never used.
+        item.IsRemoved = true;
+        Files.Remove(item);
+        if (Files.Count == 0)
+        {
+            CancelRound();
+            ResetPageNotes();
+        }
+
+        RefreshSummary();
+    }
+
+    private static bool CanRemoveItem(FileItemViewModel? item) => item is { CanRemove: true };
+
+    [RelayCommand(CanExecute = nameof(CanClearList))]
+    private void ClearList()
+    {
+        foreach (FileItemViewModel file in Files)
+        {
+            file.IsRemoved = true;
+        }
+
+        Files.Clear();
+        ResetPageNotes();
+        RefreshSummary();
+    }
+
+    [RelayCommand]
+    private void DismissNotice() => Notice = null;
+
+    [RelayCommand]
+    private void DismissReviewHint()
+    {
+        _reviewHintDismissed = true;
+        HasReviewHint = false;
+    }
+
+    [RelayCommand]
+    private void OpenRules() => _navigation.NavigateTo(NavKey.Rules);
+
+    [RelayCommand(CanExecute = nameof(CanReview))]
+    private static void Review()
+    {
+        // The review screen arrives with its own feature; until then CanReview keeps this command disabled.
+    }
+
+    private async Task InitializeCoreAsync()
+    {
+        CancellationToken ct = _pageCancellation.Token;
+        Profile? profile = null;
+        IReadOnlyList<string> names = [];
+        try
+        {
+            _settings = await _settingsStore.LoadAsync(ct);
+            await _profileStore.EnsureDefaultAsync(ct);
+            names = (await _profileStore.ListAsync(ct)).Names;
+
+            string? wanted = names.FirstOrDefault(name => string.Equals(name, _settings.LastProfileName, StringComparison.OrdinalIgnoreCase))
+                ?? names.FirstOrDefault(name => string.Equals(name, Strings.Profile_Default_Name, StringComparison.OrdinalIgnoreCase))
+                ?? (names.Count > 0 ? names[0] : null);
+            if (wanted is not null)
+            {
+                profile = (await _profileStore.LoadAsync(wanted, ct)).Profile;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            LogInitializationFailed(exception);
+        }
+
+        _parallelFiles = _settings.EffectiveParallelFiles(Environment.ProcessorCount);
+        profile ??= DefaultProfile.Create(Strings.Profile_Default_Name);
+        ApplyProfile(profile);
+        Profiles = names.Contains(profile.Name, StringComparer.OrdinalIgnoreCase) ? names : [profile.Name, .. names];
+        SelectWithoutChange(profile.Name);
+    }
+
+    private async Task ChangeProfileAsync(string? previous, string name)
+    {
+        try
+        {
+            await _profileGate.WaitAsync(_pageCancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        try
+        {
+            if (Files.Any(file => file.Result is not null || file.State == FileScanState.Scanning))
+            {
+                bool confirmed = await _dialogs.ConfirmAsync(
+                    Strings.CleanFiles_Rescan_Title_Text,
+                    string.Format(CultureInfo.CurrentCulture, _rescanMessageFormat, Files.Count, name),
+                    Strings.CleanFiles_Rescan_Primary_Button,
+                    Strings.CleanFiles_Rescan_Close_Button,
+                    _pageCancellation.Token);
+                if (!confirmed)
+                {
+                    SelectWithoutChange(previous);
+                    return;
+                }
+            }
+
+            ProfileLoadResult loaded = await _profileStore.LoadAsync(name, _pageCancellation.Token);
+            if (loaded.Profile is null)
+            {
+                LogProfileLoadFailed(loaded.Error);
+                SelectWithoutChange(previous);
+                return;
+            }
+
+            // A round that is still running uses the old profile: end it before the new one is used.
+            await StopLoopAsync();
+            ApplyProfile(loaded.Profile);
+            await SaveLastProfileAsync(loaded.Profile.Name);
+
+            if (Files.Count > 0)
+            {
+                foreach (FileItemViewModel file in Files)
+                {
+                    file.ResetToWaiting();
+                }
+
+                LogRescan(Files.Count);
+                RefreshSummary();
+                EnsureLoopRunning();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            SelectWithoutChange(previous);
+        }
+        catch (Exception exception)
+        {
+            LogProfileChangeFailed(exception);
+            SelectWithoutChange(previous);
+        }
+        finally
+        {
+            _profileGate.Release();
+        }
+    }
+
+    private async Task SaveLastProfileAsync(string name)
+    {
+        try
+        {
+            // Read again so that settings changed on the settings page meanwhile are not overwritten.
+            AppSettings current = await _settingsStore.LoadAsync(_pageCancellation.Token);
+            _settings = current with { LastProfileName = name };
+            await _settingsStore.SaveAsync(_settings, _pageCancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            LogSettingsSaveFailed(exception);
+        }
+    }
+
+    // Puts a selection back (or sets the first one) without starting another change of profile.
+    private void SelectWithoutChange(string? name)
+    {
+        _suppressProfileChange = true;
+        try
+        {
+            SelectedProfileName = name;
+        }
+        finally
+        {
+            _suppressProfileChange = false;
+        }
+    }
+
+    private void ApplyProfile(Profile profile)
+    {
+        _profile = profile;
+        _ruleNames = profile.Rules.ToDictionary(rule => rule.Id, rule => rule.Name);
+        _invalidRuleIds.Clear();
+        _timedOutRuleIds.Clear();
+        RuleWarning = null;
+
+        ProfileCardInfo card = ProfileSummaryFormatter.Describe(profile);
+        ProfileLines = card.Kinds;
+        CustomRuleCount = card.CustomRuleCount;
+        OnPropertyChanged(nameof(ProfileName));
+    }
+
+    private void EnsureLoopRunning()
+    {
+        if (_loopRunning || !Files.Any(file => file.State == FileScanState.Queued && !file.IsRemoved))
+        {
+            return;
+        }
+
+        _stopRequested = false;
+        _pause = new PauseGate();
+        _loopRunning = true;
+        SetPaused(false);
+        _estimate.Start();
+        IsScanning = true;
+        RefreshSummary();
+        _loopTask = RunLoopAsync();
+    }
+
+    private async Task RunLoopAsync()
+    {
+        try
+        {
+            while (!_stopRequested)
+            {
+                List<FileItemViewModel> round = [.. Files.Where(file => file.State == FileScanState.Queued && !file.IsRemoved)];
+                if (round.Count == 0)
+                {
+                    break;
+                }
+
+                await RunRoundAsync(round);
+            }
+        }
+        catch (Exception exception)
+        {
+            LogLoopFailed(exception);
+        }
+        finally
+        {
+            _pause.Resume();
+            SetPaused(false);
+            _estimate.Stop();
+            _loopRunning = false;
+            IsScanning = false;
+            RefreshSummary();
+        }
+    }
+
+    private async Task RunRoundAsync(List<FileItemViewModel> round)
+    {
+        List<string> paths = [.. round.Select(file => file.Path)];
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_pageCancellation.Token);
+        _roundCancellation = cancellation;
+        if (_stopRequested)
+        {
+            cancellation.Cancel();
+        }
+
+        Profile profile = _profile;
+        var options = new BatchOptions(_parallelFiles);
+        PauseGate pause = _pause;
+        var progress = new RoundProgress(this, round);
+        LogRoundStarted(round.Count, options.MaxParallelFiles);
+
+        try
+        {
+            // The runner prepares every path before its first await, so the call goes to the pool to keep the UI free.
+            ScanJob job = await Task.Run(
+                () => _runner.ScanAsync(paths, profile, options, progress, pause, index => round[index].IsRemoved, cancellation.Token),
+                CancellationToken.None);
+
+            // Progress reports are posted before the job returns; this fills in anything that was missed.
+            for (int i = 0; i < round.Count; i++)
+            {
+                if (!round[i].IsRemoved && round[i].Result is null)
+                {
+                    round[i].Finish(job.Files[i]);
+                }
+            }
+
+            CollectRuleWarnings(job);
+            int scannedCount = job.Files.Count(file => file.Status == FileScanState.Scanned);
+            int failedCount = job.Files.Count(file => file.Status == FileScanState.Failed);
+            LogRoundFinished(scannedCount, failedCount);
+        }
+        catch (OperationCanceledException)
+        {
+            // Only the page being disposed ends a round this way; the files are marked below.
+        }
+        catch (Exception exception)
+        {
+            LogRoundFailed(exception);
+        }
+        finally
+        {
+            _roundCancellation = null;
+
+            // Whatever the round could not finish is offered for scanning again instead of looping for ever.
+            foreach (FileItemViewModel file in round.Where(file => !file.IsRemoved && file.Result is null))
+            {
+                file.MarkCancelled();
+            }
+
+            RemoveCommand.NotifyCanExecuteChanged();
+            RefreshSummary();
+        }
+    }
+
+    private async Task StopLoopAsync()
+    {
+        if (!_loopRunning)
+        {
+            return;
+        }
+
+        _stopRequested = true;
+        CancelRound();
+        await _loopTask;
+    }
+
+    private void CancelRound()
+    {
+        try
+        {
+            _roundCancellation?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // The round ended just now.
+        }
+    }
+
+    private void SetPaused(bool paused)
+    {
+        IsPaused = paused;
+        foreach (FileItemViewModel file in Files)
+        {
+            file.IsPaused = paused;
+        }
+    }
+
+    // Called for every progress report, on the UI thread (or on the reporting thread without a UI context).
+    private void ApplyProgress(List<FileItemViewModel> round, ScanProgress progress)
+    {
+        if ((uint)progress.FileIndex >= (uint)round.Count)
+        {
+            return;
+        }
+
+        FileItemViewModel file = round[progress.FileIndex];
+        if (file.IsRemoved)
+        {
+            return;
+        }
+
+        FileScanState before = file.State;
+        file.IsPaused = IsPaused;
+        file.Apply(progress);
+        if (before != file.State)
+        {
+            RemoveCommand.NotifyCanExecuteChanged();
+        }
+
+        RefreshSummary();
+    }
+
+    private void CollectRuleWarnings(ScanJob job)
+    {
+        foreach (InvalidRule rule in job.InvalidRules)
+        {
+            _invalidRuleIds.Add(rule.RuleId);
+        }
+
+        foreach (string id in job.TimedOutRuleIds)
+        {
+            _timedOutRuleIds.Add(id);
+        }
+
+        RuleWarning = BuildRuleWarning();
+    }
+
+    private string? BuildRuleWarning()
+    {
+        List<string> parts = [];
+        if (_invalidRuleIds.Count > 0)
+        {
+            parts.Add(string.Format(CultureInfo.CurrentCulture, _invalidRulesFormat, JoinRuleNames(_invalidRuleIds)));
+        }
+
+        if (_timedOutRuleIds.Count > 0)
+        {
+            parts.Add(string.Format(CultureInfo.CurrentCulture, _timedOutRulesFormat, JoinRuleNames(_timedOutRuleIds)));
+        }
+
+        return parts.Count == 0 ? null : string.Join(' ', parts);
+    }
+
+    private string JoinRuleNames(IEnumerable<string> ruleIds) =>
+        string.Join(
+            Strings.Common_ListSeparator_Text,
+            ruleIds.Select(id => _ruleNames.GetValueOrDefault(id, id)).Distinct(StringComparer.Ordinal).Order(StringComparer.CurrentCulture));
+
+    private void ResetPageNotes()
+    {
+        Notice = null;
+        _invalidRuleIds.Clear();
+        _timedOutRuleIds.Clear();
+        RuleWarning = null;
+        _reviewHintDismissed = false;
+    }
+
+    private static string? BuildNotice(CollectedInputFiles collected)
+    {
+        string? skipped = null;
+        if (collected.UnsupportedExtensions.Count > 0)
+        {
+            string extensions = string.Join(
+                Strings.Common_ListSeparator_Text,
+                collected.UnsupportedExtensions.Select(extension => extension.Length == 0 ? Strings.CleanFiles_Notice_NoExtension_Text : extension));
+            skipped = string.Format(CultureInfo.CurrentCulture, _skippedFormat, collected.UnsupportedCount, extensions);
+        }
+
+        if (collected.DuplicateCount == 0)
+        {
+            return skipped;
+        }
+
+        return skipped is null
+            ? string.Format(CultureInfo.CurrentCulture, _duplicateOnlyFormat, collected.DuplicateCount)
+            : skipped + Strings.CleanFiles_Notice_Join_Text + string.Format(CultureInfo.CurrentCulture, _duplicateJoinedFormat, collected.DuplicateCount);
+    }
+
+    private static long ReadSize(string path)
+    {
+        try
+        {
+            return new FileInfo(path).Length;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // The size is only shown; a file that cannot be measured now fails properly when it is scanned.
+            return 0;
+        }
+    }
+
+    // Recomputes everything the page shows from the files; cheap enough to run after every progress report.
+    private void RefreshSummary()
+    {
+        int total = Files.Count;
+        int done = 0;
+        int scanning = 0;
+        int scanned = 0;
+        int cancelled = 0;
+        int sheetsDone = 0;
+        int sheetsTotal = 0;
+        int phone = 0;
+        int email = 0;
+        int id = 0;
+        int custom = 0;
+        int inProgressFindings = 0;
+        long bytes = 0;
+        List<double> inProgress = [];
+
+        foreach (FileItemViewModel file in Files)
+        {
+            bytes += file.SizeBytes;
+            sheetsDone += file.SheetsDone;
+            sheetsTotal += file.SheetsTotal;
+            switch (file.State)
+            {
+                case FileScanState.Scanned:
+                    scanned++;
+                    done++;
+                    if (file.Result is { } result)
+                    {
+                        phone += result.CountsByKind.GetValueOrDefault(FindingKind.Phone);
+                        email += result.CountsByKind.GetValueOrDefault(FindingKind.Email);
+                        id += result.CountsByKind.GetValueOrDefault(FindingKind.CitizenId) + result.CountsByKind.GetValueOrDefault(FindingKind.LegacyId);
+                        custom += result.CountsByKind.GetValueOrDefault(FindingKind.Custom);
+                    }
+
+                    break;
+                case FileScanState.Failed:
+                    done++;
+                    break;
+                case FileScanState.Scanning:
+                    scanning++;
+                    inProgressFindings += file.FindingsSoFar;
+                    inProgress.Add(file.SheetsTotal > 0 ? (double)file.SheetsDone / file.SheetsTotal : 0);
+                    break;
+                case FileScanState.Cancelled:
+                    cancelled++;
+                    break;
+            }
+        }
+
+        bool empty = total == 0;
+        bool finished = !empty && !IsScanning && done == total;
+        double fraction = ScanEstimate.Fraction(done, total, inProgress);
+
+        IsEmpty = empty;
+        IsFinished = finished;
+        CanContinueScan = !IsScanning && cancelled > 0;
+        CanClearList = !IsScanning && !empty;
+        BatchTitle = empty ? string.Empty : string.Format(CultureInfo.CurrentCulture, _batchTitleFormat, total, FileSizeFormatter.Format(bytes));
+        BatchStatusText = BuildStatusText(empty, finished, scanning, cancelled);
+        ProgressText = empty ? string.Empty : sheetsTotal > 0
+            ? string.Format(CultureInfo.CurrentCulture, _progressFilesSheetsFormat, done, total, sheetsDone, sheetsTotal)
+            : string.Format(CultureInfo.CurrentCulture, _progressFilesFormat, done, total);
+        ProgressValue = 100 * fraction;
+        RemainingText = IsScanning ? _estimate.GetRemainingText(done, fraction) : null;
+        PhoneCountText = FileSizeFormatter.FormatCount(phone);
+        EmailCountText = FileSizeFormatter.FormatCount(email);
+        IdCountText = FileSizeFormatter.FormatCount(id);
+        CustomCountText = FileSizeFormatter.FormatCount(custom);
+        TotalFindingsText = FileSizeFormatter.FormatCount(phone + email + id + custom + inProgressFindings);
+        HasReviewHint = IsScanning && scanned > 0 && !_reviewHintDismissed;
+    }
+
+    private string BuildStatusText(bool empty, bool finished, int scanning, int cancelled)
+    {
+        if (empty)
+        {
+            return string.Empty;
+        }
+
+        if (IsScanning)
+        {
+            if (IsPaused)
+            {
+                return Strings.CleanFiles_Status_Paused_Text;
+            }
+
+            return scanning > 0
+                ? string.Format(CultureInfo.CurrentCulture, _parallelFormat, scanning)
+                : Strings.CleanFiles_Status_Scanning_Text;
+        }
+
+        if (finished)
+        {
+            return Strings.CleanFiles_Batch_Finished_Text;
+        }
+
+        return cancelled > 0 ? Strings.CleanFiles_Batch_Cancelled_Text : string.Empty;
+    }
+
+    /// <summary>Carries the progress reports of one round to the view model on the UI thread.</summary>
+    private sealed class RoundProgress(CleanFilesViewModel owner, List<FileItemViewModel> round) : IProgress<ScanProgress>
+    {
+        public void Report(ScanProgress value)
+        {
+            if (owner._uiContext is { } context)
+            {
+                // Post keeps the order of the reports and never blocks a worker.
+                context.Post(_ => owner.ApplyProgress(round, value), null);
+                return;
+            }
+
+            lock (owner._progressLock)
+            {
+                owner.ApplyProgress(round, value);
+            }
+        }
+    }
+
+    // Log messages carry counts and codes only, never file content or values.
+    [LoggerMessage(Level = LogLevel.Information, Message = "Added {Count} files to the list ({Unsupported} unsupported files, {Duplicates} duplicates left out)")]
+    private partial void LogFilesAdded(int count, int unsupported, int duplicates);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Scan round started: {Count} files, {Parallel} at a time")]
+    private partial void LogRoundStarted(int count, int parallel);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Scan round finished: {Scanned} scanned, {Failed} failed")]
+    private partial void LogRoundFinished(int scanned, int failed);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Scan cancelled by the user")]
+    private partial void LogCancelled();
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Profile changed: scanning {Count} files again")]
+    private partial void LogRescan(int count);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Loading the selected profile failed ({Error})")]
+    private partial void LogProfileLoadFailed(ProfileErrorCode? error);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Saving the last profile name failed")]
+    private partial void LogSettingsSaveFailed(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Reading the settings or profiles failed; using the default profile")]
+    private partial void LogInitializationFailed(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The file picker failed")]
+    private partial void LogPickerFailed(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Changing the profile failed")]
+    private partial void LogProfileChangeFailed(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "A scan round failed")]
+    private partial void LogRoundFailed(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The scan loop failed")]
+    private partial void LogLoopFailed(Exception exception);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _stopRequested = true;
+        _pageCancellation.Cancel();
+        _pause.Resume();
+    }
+}

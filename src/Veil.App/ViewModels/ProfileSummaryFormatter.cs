@@ -55,6 +55,42 @@ internal static class ProfileSummaryFormatter
         return parts.Count == 0 ? Strings.Profile_Summary_None_Text : string.Join(Strings.Profile_Summary_Separator_Text, parts);
     }
 
+    /// <summary>Builds the lines of the profile card: each enabled built-in kind with what happens to it, and the custom rule count.</summary>
+    /// <param name="profile">The profile to describe.</param>
+    /// <returns>
+    /// The lines in rule order (the method text starts with a capital letter). Citizen and legacy ids share one line when
+    /// both are enabled with the same method.
+    /// </returns>
+    public static ProfileCardInfo Describe(Profile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        var enabledBuiltIns = profile.Rules.Where(rule => rule.Enabled).OfType<BuiltInRule>().ToList();
+        var citizen = enabledBuiltIns.FirstOrDefault(rule => rule.Kind == FindingKind.CitizenId);
+        var legacy = enabledBuiltIns.FirstOrDefault(rule => rule.Kind == FindingKind.LegacyId);
+        bool mergeIds = citizen is not null && legacy is not null && citizen.Redaction.Method == legacy.Redaction.Method;
+
+        var lines = new List<ProfileKindLine>();
+        foreach (BuiltInRule rule in enabledBuiltIns)
+        {
+            if (mergeIds && rule.Kind == FindingKind.LegacyId)
+            {
+                continue;
+            }
+
+            string name = mergeIds && rule.Kind == FindingKind.CitizenId ? Strings.CleanFiles_Detected_Id_Name : KindName(rule.Kind);
+            lines.Add(new ProfileKindLine(new KindChip(rule.Kind, name), Capitalize(MethodName(rule.Redaction.Method))));
+        }
+
+        int customCount = profile.Rules.Count(rule => rule.Enabled && rule is not BuiltInRule);
+        return new ProfileCardInfo(lines, customCount);
+    }
+
+    /// <summary>Gets the localized text "N custom rules".</summary>
+    /// <param name="count">The number of custom rules.</param>
+    internal static string CustomRulesText(int count) =>
+        string.Format(CultureInfo.CurrentCulture, _customRulesFormat, count);
+
     /// <summary>Gets the localized name of a built-in data kind (the custom kind gets a generic name).</summary>
     /// <param name="kind">The kind.</param>
     internal static string KindName(FindingKind kind) => kind switch
@@ -65,6 +101,9 @@ internal static class ProfileSummaryFormatter
         FindingKind.LegacyId => Strings.Kind_LegacyId_Name,
         _ => Strings.Kind_Custom_Name,
     };
+
+    private static string Capitalize(string text) =>
+        text.Length == 0 ? text : string.Concat(char.ToUpper(text[0], CultureInfo.CurrentCulture).ToString(), text.AsSpan(1));
 
     private static string MethodName(RedactionMethod method) => method switch
     {

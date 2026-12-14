@@ -39,6 +39,7 @@ public sealed class InputFileCollectorTests : IDisposable
         // Files of a folder come first, then its subfolders; names compare without regard to case.
         Assert.Equal([a, b, inSub, deep, zed], result.Accepted);
         Assert.Empty(result.UnsupportedExtensions);
+        Assert.Equal(0, result.UnsupportedCount);
         Assert.Equal(0, result.DuplicateCount);
     }
 
@@ -79,6 +80,7 @@ public sealed class InputFileCollectorTests : IDisposable
         Assert.Equal([real], fromFolder.Accepted);
         Assert.Empty(explicitOnly.Accepted);
         Assert.Empty(explicitOnly.UnsupportedExtensions);
+        Assert.Equal(0, explicitOnly.UnsupportedCount);
         Assert.Equal(0, explicitOnly.DuplicateCount);
     }
 
@@ -123,7 +125,19 @@ public sealed class InputFileCollectorTests : IDisposable
 
         Assert.Equal([good], result.Accepted);
         Assert.Equal([".pdf", ".doc", string.Empty], result.UnsupportedExtensions);
+        Assert.Equal(4, result.UnsupportedCount);
         Assert.Equal(0, result.DuplicateCount);
+    }
+
+    [Fact]
+    public void Collect_SameUnsupportedFileGivenTwice_CountsOnce()
+    {
+        string pdf = Touch("a.pdf");
+
+        CollectedInputFiles result = InputFileCollector.Collect([pdf, pdf.ToUpperInvariant()], _none);
+
+        Assert.Equal(1, result.UnsupportedCount);
+        Assert.Equal([".pdf"], result.UnsupportedExtensions);
     }
 
     [Fact]
@@ -135,6 +149,7 @@ public sealed class InputFileCollectorTests : IDisposable
 
         Assert.Empty(result.Accepted);
         Assert.Equal([".txt"], result.UnsupportedExtensions);
+        Assert.Equal(1, result.UnsupportedCount);
     }
 
     [Fact]
@@ -149,6 +164,7 @@ public sealed class InputFileCollectorTests : IDisposable
 
         Assert.Equal([good], result.Accepted);
         Assert.Empty(result.UnsupportedExtensions);
+        Assert.Equal(0, result.UnsupportedCount);
         Assert.Equal(0, result.DuplicateCount);
     }
 
@@ -211,6 +227,7 @@ public sealed class InputFileCollectorTests : IDisposable
 
         Assert.Empty(result.Accepted);
         Assert.Empty(result.UnsupportedExtensions);
+        Assert.Equal(0, result.UnsupportedCount);
         Assert.Equal(0, result.DuplicateCount);
     }
 
@@ -224,6 +241,7 @@ public sealed class InputFileCollectorTests : IDisposable
 
         Assert.Empty(result.Accepted);
         Assert.Empty(result.UnsupportedExtensions);
+        Assert.Equal(0, result.UnsupportedCount);
     }
 
     [Fact]
@@ -233,6 +251,7 @@ public sealed class InputFileCollectorTests : IDisposable
 
         Assert.Empty(result.Accepted);
         Assert.Empty(result.UnsupportedExtensions);
+        Assert.Equal(0, result.UnsupportedCount);
         Assert.Equal(0, result.DuplicateCount);
     }
 

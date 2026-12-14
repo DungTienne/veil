@@ -58,7 +58,7 @@ public static class InputFileCollector
             }
         }
 
-        return new CollectedInputFiles(state.Accepted, state.UnsupportedExtensions, state.DuplicateCount);
+        return new CollectedInputFiles(state.Accepted, state.UnsupportedExtensions, state.UnsupportedCount, state.DuplicateCount);
     }
 
     private static string? GetFullPathOrNull(string? path)
@@ -95,7 +95,7 @@ public static class InputFileCollector
             return;
         }
 
-        state.AddUnsupported(Path.GetExtension(fullPath).ToLowerInvariant());
+        state.AddUnsupported(fullPath, Path.GetExtension(fullPath).ToLowerInvariant());
     }
 
     private static bool IsSupported(string path) => DocumentSource.TryGetType(path, out DocumentType type) && type != DocumentType.PlainText;
@@ -155,10 +155,13 @@ public static class InputFileCollector
         // Own case-insensitive set: the caller's set may compare differently, and it is not changed here.
         private readonly HashSet<string> _seen = new(existing, StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _unsupportedSeen = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _unsupportedPaths = new(StringComparer.OrdinalIgnoreCase);
 
         public List<string> Accepted { get; } = [];
 
         public List<string> UnsupportedExtensions { get; } = [];
+
+        public int UnsupportedCount { get; private set; }
 
         public int DuplicateCount { get; private set; }
 
@@ -174,8 +177,13 @@ public static class InputFileCollector
             }
         }
 
-        public void AddUnsupported(string extension)
+        public void AddUnsupported(string fullPath, string extension)
         {
+            if (_unsupportedPaths.Add(fullPath))
+            {
+                UnsupportedCount++;
+            }
+
             if (_unsupportedSeen.Add(extension))
             {
                 UnsupportedExtensions.Add(extension);

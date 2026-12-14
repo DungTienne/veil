@@ -10,8 +10,13 @@ namespace Veil.Core.Pipeline;
 /// cannot be scanned, in the order first seen; an empty string stands for a file without an extension. Files found inside
 /// a folder are not counted here.
 /// </param>
+/// <param name="UnsupportedCount">
+/// How many files the user named directly that cannot be scanned (a file named twice counts once). Files found inside a
+/// folder are not counted.
+/// </param>
 /// <param name="DuplicateCount">How many supported files were left out because they are already in the list or came twice.</param>
 public sealed record CollectedInputFiles(
     IReadOnlyList<string> Accepted,
     IReadOnlyList<string> UnsupportedExtensions,
+    int UnsupportedCount,
     int DuplicateCount);
