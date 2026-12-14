@@ -9,6 +9,7 @@
         x:Class="Veil.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{x:Static res:Strings.Shell_AppName_Text}"
+        Icon="avares://Veil/Assets/veil.ico"
         Width="1440"
         Height="900"
         MinWidth="1200"

@@ -4,6 +4,13 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>Veil</AssemblyName>
     <Version>0.1.0</Version>
+    <ApplicationIcon>Assets\veil.ico</ApplicationIcon>
+    <Company>Lê Dũng Tiến</Company>
+    <Product>Veil</Product>
+    <Copyright>© 2026 Lê Dũng Tiến</Copyright>
+    <Description>Veil</Description>
+    <!-- Keep ProductVersion clean (no +commit hash suffix). -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RootNamespace>Veil.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NeutralLanguage>vi</NeutralLanguage>
