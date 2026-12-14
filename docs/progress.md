@@ -17,8 +17,7 @@
    - **màn Quy tắc**: Enter trong ô ngoại lệ, menu "…" của bộ và từng quy tắc (Nhập/Xuất .json, Đổi tên, Nhân bản, Xóa, Khôi phục), bấm đúp để sửa, bật/tắt loại có sẵn, InfoBar "Quét lại" ở màn Làm sạch sau khi sửa bộ;
    - **màn Cài đặt**: đổi Chế độ màu ngay khi đang chạy (Sáng/Tối), "Thư mục khác…" + "Đổi…" (hộp chọn thư mục, Hủy), Hủy hộp Khôi phục mặc định, "Mở thư mục nhật ký";
    - **màn Dán văn bản**: Sao chép nhiều lần (bản sửa thử lại khi clipboard bận, nợ #8 - chưa tái hiện được lỗi thật).
-2. Quyết định đề xuất "ToggleSwitch màu xanh ở theme Sáng" (mục Đề xuất cải tiến).
-3. Phần việc #20 (Hiệu năng + đóng gói portable) theo quy trình Plan mode; kèm soát dòng bản quyền trong hộp Giấy phép với file LICENSE gốc (Avalonia, OpenXml…).
+2. Phần việc #20 (Hiệu năng + đóng gói portable) theo quy trình Plan mode; kèm soát dòng bản quyền trong hộp Giấy phép với file LICENSE gốc (Avalonia, OpenXml…).
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
 | # | Phần việc | Chức năng | Trạng thái | Plan | Ghi chú |
@@ -195,7 +194,8 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 
-### 2026-12-14 - ToggleSwitch màu xanh ở theme Sáng (phát hiện ở #19)
+### 2026-12-14 - ToggleSwitch màu xanh ở theme Sáng (phát hiện ở #19) - **Đã sửa**
+- Người dùng đồng ý 2026-12-14; commit `17cc711`: accent đặt cả trên `FluentTheme.Palettes` Light/Dark (cùng giá trị token). Cùng commit: mở app ở trạng thái cửa sổ phóng to (người dùng yêu cầu).
 - Ở theme Sáng, ToggleSwitch trên màn Cài đặt và Quy tắc tô xanh (accent mặc định của Fluent) thay vì hổ phách; theme Tối đúng màu. Có thể do `ToggleSwitchFillOn` của Light chưa trỏ vào token accent. Đề xuất: sửa trong `Tokens.axaml`/`Components.axaml` (nhỏ, không đổi design token).-
 
 ### 2026-12-14 - #15 Màn Làm sạch file
