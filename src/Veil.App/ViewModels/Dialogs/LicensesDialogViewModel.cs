@@ -15,7 +15,8 @@ public sealed partial class LicensesDialogViewModel : DialogContentViewModel<boo
     private const string ApacheText = "Licenses/Apache-2.0.txt";
     private const string FontText = "Fonts/OFL.txt";
 
-    private const string MicrosoftCopyright = "Copyright (c) Microsoft Corporation";
+    // Copyright lines as written in each project's LICENSE file (checked 2026-12-14); the Serilog LICENSE files leave
+    // the line blank, so the holder named in the Serilog READMEs is used.
     private const string DotNetFoundationCopyright = "Copyright (c) .NET Foundation and Contributors";
     private const string SerilogCopyright = "Copyright (c) Serilog Contributors";
 
@@ -34,8 +35,8 @@ public sealed partial class LicensesDialogViewModel : DialogContentViewModel<boo
             // Versions are those of Directory.Packages.props.
             new LicenseEntry("Avalonia", "12.2.1", "MIT", "Copyright (c) AvaloniaUI OÜ", "https://avaloniaui.net", Text(MitText)),
             new LicenseEntry("CommunityToolkit.Mvvm", "8.4.2", "MIT", DotNetFoundationCopyright, "https://github.com/CommunityToolkit/dotnet", Text(MitText)),
-            new LicenseEntry("DocumentFormat.OpenXml", "3.5.1", "MIT", MicrosoftCopyright, "https://github.com/dotnet/Open-XML-SDK", Text(MitText)),
-            new LicenseEntry("ExcelDataReader", "3.9.0", "MIT", "Copyright (c) 2014 ExcelDataReader", "https://github.com/ExcelDataReader/ExcelDataReader", Text(MitText)),
+            new LicenseEntry("DocumentFormat.OpenXml", "3.5.1", "MIT", DotNetFoundationCopyright, "https://github.com/dotnet/Open-XML-SDK", Text(MitText)),
+            new LicenseEntry("ExcelDataReader", "3.9.0", "MIT", "Copyright (c) 2014-2026 ExcelDataReader contributors", "https://github.com/ExcelDataReader/ExcelDataReader", Text(MitText)),
             new LicenseEntry("Microsoft.Extensions.Hosting", "10.0.16", "MIT", DotNetFoundationCopyright, "https://github.com/dotnet/runtime", Text(MitText)),
             new LicenseEntry("Serilog.Extensions.Hosting", "10.0.0", "Apache-2.0", SerilogCopyright, "https://serilog.net", Text(ApacheText)),
             new LicenseEntry("Serilog.Sinks.File", "8.0.0", "Apache-2.0", SerilogCopyright, "https://serilog.net", Text(ApacheText)),
