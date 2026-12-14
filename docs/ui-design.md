@@ -138,6 +138,12 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 | Xuất | Hero đổi màu cảnh báo khi còn sót; dòng còn sót có nút "Xem" (thay "Mở") mở hộp danh sách vị trí (overlay trong màn Xuất) | Người dùng chọn (plan 17) | 2026-12-14 |
 | Xuất | Nhiều thư mục đích → "Mở thư mục" mở flyout liệt kê thư mục | Người dùng chọn (plan 17) | 2026-12-14 |
 | Xuất | Xuất xong không có "Quay lại duyệt"; chỉ "Làm sạch file khác" | Người dùng chọn (plan 17) | 2026-12-14 |
+| Dán văn bản | Nhãn bộ quy tắc thành ComboBox bộ đang dùng (dùng chung cả app) | Người dùng chọn (plan 18) | 2026-12-14 |
+| Làm sạch file | InfoBar cảnh báo "Bộ quy tắc đã thay đổi" + "Quét lại" ngay dưới card lô | Người dùng chọn (plan 18) | 2026-12-14 |
+| Quy tắc | Không có nút "Lưu" (lưu ngay); thêm InfoBar thông báo/lỗi có Hoàn tác và nút đóng | Người dùng chọn (plan 18) | 2026-12-14 |
+| Quy tắc | Ngoại lệ: 2 ô Giá trị + Ghi chú và nút "Thêm" dưới các chip (không ô nhập nằm trong hàng chip); có trạng thái trống | Ghi chú tùy chọn (plan 18) | 2026-12-14 |
+| Quy tắc | Form quy tắc là modal (ui-design §7); nút chính đứng trước "Hủy" như các hộp thoại khác; Theo cột / Điều kiện dòng thay ô "Thử với văn bản" bằng ghi chú | Người dùng chọn (plan 18) | 2026-12-14 |
+| Quy tắc | Quy tắc lỗi trong file: icon cảnh báo + lý do dưới cột Điều kiện; menu "…" chỉ có chữ, không icon; trang rộng tối đa 1120 px | Menu Fluent không có cột icon | 2026-12-14 |
 ## 7. Ghi chú người dùng khi chốt (2026-12-11) - áp dụng khi code
 - **Icon loại file (Word/Excel):** tải SVG từ **svgl.app** (thư viện logo thương hiệu) thay cho ô icon tô màu tự vẽ trong mockup. svgl.app không có icon giao diện → icon giao diện vẫn dùng Fluent UI System Icons. Lưu ý: logo Word/Excel là nhãn hiệu Microsoft - dùng cá nhân được; khi thương mại hóa cần xem lại hướng dẫn thương hiệu.
 - **Form "Thêm/Sửa quy tắc"** (màn Quy tắc): làm dạng **modal dialog** (ContentDialog kiểu Fluent, bo 8px, nền mờ phía sau), không mở rộng inline như mockup. Nội dung form giữ nguyên (5 thẻ kiểu + trường + "Thử với văn bản").

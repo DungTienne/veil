@@ -7,14 +7,15 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#17, #12a xong (**mốc dùng thử sớm** đạt; luồng Làm sạch → Duyệt → Xuất chạy trọn); tiếp theo #18 |
+| 5. Code | Đang làm | #1-#18, #12a xong (**mốc dùng thử sớm** đạt; luồng Làm sạch → Duyệt → Xuất chạy trọn; màn Quy tắc xong); tiếp theo #19 |
 
 ## Bước tiếp theo
 1. Người dùng thử tay trên app thật (smoke test headless không làm được):
    - **màn Xuất**: hộp chọn "Thư mục khác…", "Lưu báo cáo" (hộp lưu), file còn sót → InfoBar + hộp "Xem", nhiều thư mục đích → menu "Mở thư mục", trạng thái đang xuất + Hủy với lô lớn;
    - **màn Làm sạch file**: kéo thả file/thư mục, đổi bộ quy tắc khi đã có kết quả;
-   - **màn Duyệt**: ComboBox "Cách xử lý", chọn nhiều bằng Ctrl/Shift → BulkBar, ComboBox file/sheet, theme sáng.
-2. Phần việc #18 (Màn Quy tắc, form modal) theo quy trình Plan mode; kèm quản lý danh sách ngoại lệ (nợ #16), `ProfileErrorCode` → chuỗi.
+   - **màn Duyệt**: ComboBox "Cách xử lý", chọn nhiều bằng Ctrl/Shift → BulkBar, ComboBox file/sheet, theme sáng;
+   - **màn Quy tắc**: Enter trong ô ngoại lệ, menu "…" của bộ và từng quy tắc (Nhập/Xuất .json, Đổi tên, Nhân bản, Xóa, Khôi phục), bấm đúp để sửa, bật/tắt loại có sẵn, InfoBar "Quét lại" ở màn Làm sạch sau khi sửa bộ.
+2. Phần việc #19 (Màn Cài đặt) theo quy trình Plan mode; kèm sửa tùy chọn xuất qua `SettingsStore.UpdateAsync`, theme đọc từ settings.
 3. Kiểm tra lỗi cũ trong log: exception ở `PasteTextViewModel.CopyAsync` (nợ #8).
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -38,7 +39,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Đã xong | `docs/plans/15-man-lam-sach-file.md` | Icon file từ svgl.app |
 | 16 | Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn) | F05, F07 | Đã xong | `docs/plans/16-man-duyet-ket-qua.md` | ListBox ảo hóa, không dùng DataGrid |
 | 17 | Màn Xuất & báo cáo | F06, F10, F20 | Đã xong | `docs/plans/17-man-xuat-bao-cao.md` | Kèm "Gần đây" ở màn Làm sạch |
-| 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Đang làm | `docs/plans/18-man-quy-tac.md` |
+| 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Đã xong | `docs/plans/18-man-quy-tac.md` | `IActiveProfileService` dùng chung; 12 quyết định |
 | 19 | Màn Cài đặt | - | Chưa làm | | |
 | 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test bằng agent-desktop **chỉ phần bị ảnh hưởng bởi đóng gói** (khởi động, font/icon nhúng, đọc/ghi file từ bản portable) | NFR | Chưa làm | | ADR-005 |
 
@@ -161,8 +162,21 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
   - Accessibility value của ComboBox màn Duyệt (in tên record) - sửa như `OutputFolderChoice.ToString()`.
   - Màn Cài đặt #19 sửa cùng các tùy chọn xuất (`SettingsStore.UpdateAsync`).
 
-## Đề xuất cải tiến (chờ người dùng quyết định)
--
+### 2026-12-14 - #18 Màn Quy tắc
+- Đã làm (4 đợt):
+  - **Core:** `RulePreview` (xem trước một quy tắc trên văn bản, vị trí gốc), `RuleLabel.FromName`, `RuleIds.NewCustomId`, `Allowlist.ContainsValue`, `ProfileErrorCode.WriteFailed`.
+  - **App dịch vụ:** `IActiveProfileService` (bộ đang dùng chung cả app; Làm sạch/Dán văn bản/Duyệt đi qua đây), `IDialogService.ShowAsync` nội dung tùy ý + `PromptDialogViewModel`, picker .json, chuỗi `ProfileErrorCode`/`CustomRuleError`.
+  - **VM:** `ViewModels/Rules/` (`RulesViewModel`, hàng loại có sẵn/quy tắc riêng/ngoại lệ, `RuleEditorViewModel`); CleanFiles `IsProfileStale` + `RescanCommand`; PasteText ComboBox bộ quy tắc.
+  - **View:** `RulesView`, `RuleEditorView` (modal), InfoBar "Quét lại", ComboBox ở Dán văn bản.
+- Quyết định: lưu ngay; bộ đang dùng chung; sửa bộ → báo "Quét lại"; ô Thử cho 3 kiểu văn bản; menu bộ đủ 6 lệnh; bộ mới như Mặc định; Sửa/Nhân bản/Xóa + Hoàn tác, không đổi thứ tự; nhãn tự sinh sửa được; ngoại lệ Giá trị + Ghi chú; Dán văn bản theo bộ đang dùng; 2 checkbox từ khóa; tên bắt buộc không trùng.
+- Kiểm tra: build 0 warning, format sạch; test liên quan pass (Core 79; App Services 233, Review 163, CleanFiles 157, PasteText/Dialog 77, Rules 128; ProfileStore 69); smoke test agent-desktop headless (plan 18 mục 6), `%APPDATA%\Veil` sao lưu và khôi phục giống hệt.
+- Tài liệu đã cập nhật: requirements F07/F08, architecture §3 §6, ui-design §6, plan 18.
+- Còn dở / nợ:
+  - Chưa thử trên app thật: Enter ô ngoại lệ, menu "…", bấm đúp sửa, InfoBar "Quét lại", hộp chọn/lưu .json.
+  - App chưa có cách đổi thư mục dữ liệu cho smoke test (phải sao lưu `%APPDATA%\Veil`) - cân nhắc biến môi trường ở #19/#20.
+  - Thẻ kiểu trong form là Button + class `.on`, không báo trạng thái chọn cho UI Automation.
+
+## Đề xuất cải tiến (chờ người dùng quyết định)-
 
 ### 2026-12-14 - #15 Màn Làm sạch file
 - Đã làm (4 đợt): Core `InputFileCollector` + `CollectedInputFiles`, tham số `skip` của `BatchRunner.ScanAsync`; App `IFilePickerService`, `IDialogService` (modal `DialogHost`), icon Fluent + logo Word/Excel (svgl.app → `DrawingImage`), style Stepper/dropzone/progress/status/bảng, 80+ chuỗi; `CleanFilesViewModel` (quét ngay, lượt nối tiếp, tạm dừng/hủy/quét tiếp, bỏ file, đổi profile → hỏi quét lại, ước lượng thời gian, số theo loại), `FileItemViewModel`, `ScanEstimate`, `FileSizeFormatter`; `CleanFilesView` (trống + đang quét, kéo thả, timer 1 giây).
@@ -230,3 +244,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-14 | #15 Màn Làm sạch file xong (Plan mode, 11 quyết định; 4 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless; sửa lỗi chọn profile lúc khởi động) | Người dùng thử kéo thả + đổi profile | #16 Màn Duyệt kết quả |
 | 2026-12-14 | #16 Màn Duyệt kết quả xong (Plan mode, 8 quyết định; 3 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay ComboBox ghi đè, chọn nhiều, theme sáng | #17 Màn Xuất & báo cáo |
 | 2026-12-14 | #17 Màn Xuất & báo cáo xong (Plan mode, 8 quyết định; 3 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay màn Xuất (còn sót, Lưu báo cáo, nhiều thư mục) | #18 Màn Quy tắc |
+| 2026-12-14 | #18 Màn Quy tắc xong (Plan mode, 12 quyết định; 4 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay màn Quy tắc (menu "…", Enter, bấm đúp, .json) | #19 Màn Cài đặt |

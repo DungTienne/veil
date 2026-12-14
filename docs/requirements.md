@@ -166,6 +166,17 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 #### F07 - Danh sách ngoại lệ (allowlist)
 - So khớp **chuẩn hóa** (người dùng chọn 2026-12-11): SĐT/CCCD/CMND chỉ so phần chữ số (bỏ dấu cách, chấm, gạch; `+84`/`84` đầu số ≡ `0`), nên `1900 6868`, `19006868` và `1900.6868` là cùng một giá trị. Email và từ khóa so không phân biệt hoa/thường.
 - "Luôn bỏ qua" ở màn Duyệt (người dùng chọn 2026-12-14, plan 16): **lưu ngay** vào danh sách ngoại lệ của bộ quy tắc đang dùng, có Hoàn tác; không quét lại. Giá trị đã có sẵn trong danh sách ngoại lệ chỉ hiện một dòng tổng số lần được giữ nguyên.
+- Màn Quy tắc (người dùng chọn 2026-12-14, plan 18): nhập **Giá trị + Ghi chú** (tùy chọn), Enter để thêm; giá trị đã có (so chuẩn hóa) → báo "đã có trong danh sách"; × xóa ngay, có Hoàn tác.
+
+#### F08 - Bộ quy tắc & màn Quy tắc (người dùng chọn 2026-12-14, plan 18)
+- **Lưu ngay** mọi thay đổi (bật/tắt, cách xử lý, thêm/sửa/xóa quy tắc, ngoại lệ); không có nút Lưu.
+- **Một bộ "đang dùng" chung cả app** (màn Quy tắc, Làm sạch file, Dán văn bản; lưu `LastProfileName`). Đổi bộ khi màn Làm sạch có kết quả → hỏi quét lại; từ chối thì vẫn giữ bộ mới (bộ dùng chung), kết quả cũ giữ và màn Làm sạch báo "Quét lại".
+- Bộ đang dùng bị sửa khi màn Làm sạch đã có kết quả: giữ kết quả cũ, InfoBar "Bộ quy tắc đã thay đổi · Quét lại"; file thêm sau dùng bộ mới; phiên Duyệt đang mở giữ nguyên. Dán văn bản làm sạch lại ngay (mã giả phiên giữ nguyên).
+- Menu bộ: Nhập file, Xuất file (.json), Đổi tên, Nhân bản ("Tên (bản sao)", trùng thêm số), Xóa (hỏi; hết bộ → tạo lại Mặc định), Khôi phục Mặc định (chỉ khi đang chọn Mặc định, hỏi). Tạo bộ mới: hỏi tên, nội dung như Mặc định, thành bộ đang dùng.
+- Quy tắc riêng: Sửa (cả bấm đúp) / Nhân bản / Xóa (không hỏi, có Hoàn tác); không đổi thứ tự, quy tắc mới thêm cuối. Tên bắt buộc, không trùng tên quy tắc riêng khác trong bộ (không phân biệt hoa/thường).
+- Nhãn mã giả/thay nhãn tự sinh từ tên (bỏ dấu, viết hoa, nối `_`: "Người liên hệ" → `NGUOI_LIEN_HE`) tới khi người dùng sửa ô Nhãn; loại có sẵn giữ SĐT/EMAIL/CCCD/CMND.
+- Từ khóa: mỗi dòng một từ khóa + 2 checkbox "Phân biệt hoa/thường" (tắt), "Khớp nguyên từ" (bật).
+- "Thử với văn bản" cho Từ khóa / Mẫu / Sau nhãn (tô đoạn khớp sau 0,3 giây ngừng gõ, chỉ trong RAM); Theo cột / Điều kiện dòng thay bằng ghi chú mô tả điều kiện.
 
 #### Kết quả trùng/chồng lấn (người dùng chọn 2026-12-11, plan 06)
 - Áp dụng cho mọi detector (có sẵn và quy tắc riêng). **Đoạn dài hơn thắng**: đoạn nằm trọn trong đoạn khác bị bỏ. Hai đoạn chồng một phần thì gộp thành một, lấy loại và cách xử lý của đoạn dài hơn, nên không sót ký tự nào. Trùng khít thì ưu tiên tin cậy Cao, rồi quy tắc đứng trước trong bộ quy tắc.
