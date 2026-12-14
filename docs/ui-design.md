@@ -124,6 +124,14 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 | Làm sạch file | Khi kéo vào: dropzone đổi chữ "Thả để thêm vào danh sách"; khi đã có file thì card lô viền accent đủ 4 cạnh | Mockup không có trạng thái kéo | 2026-12-14 |
 | Làm sạch file | Thêm nút "Quét tiếp" (sau Hủy) và "Xóa danh sách" | Người dùng chọn (plan 15) | 2026-12-14 |
 | Chung | Hộp xác nhận modal (`IDialogService`) phủ cả cửa sổ, nền mờ | Dùng lại cho #18 | 2026-12-14 |
+| Duyệt kết quả | Không có mức tin cậy Thấp; ô "Cần xem lại" thành "Tin cậy trung bình"; mọi kết quả chọn sẵn | Core chỉ có Cao/Trung bình (plan 16) | 2026-12-14 |
+| Duyệt kết quả | Bỏ thanh "Đã duyệt" ở khung File, thay bằng "N giá trị · M sẽ xử lý · K sheet" | Người dùng chọn (plan 16) | 2026-12-14 |
+| Duyệt kết quả | Thêm trạng thái "Một phần · n/m vị trí" và checkbox từng vị trí ở khung chi tiết | Bỏ chọn từng vị trí (plan 16) | 2026-12-14 |
+| Duyệt kết quả | Ngoại lệ có sẵn không thành dòng trong bảng, chỉ một dòng tổng ở footer | Core chỉ đếm (plan 16) | 2026-12-14 |
+| Duyệt kết quả | InfoBar .xls mất nội dung / sheet không có tiêu đề nằm dưới toolbar bảng (không ở khung File) | Khung File ẩn ở chế độ hẹp | 2026-12-14 |
+| Duyệt kết quả | Ngưỡng 3 khung theo bề rộng cửa sổ ≥ 1520 px (view ≥ 1444 px) | Đúng §3 | 2026-12-14 |
+| Duyệt kết quả | Nút "Tiếp tục: Xuất file" hiện nhưng tắt, có tooltip | Màn Xuất ở #17 | 2026-12-14 |
+| Duyệt kết quả | Thêm InfoBar "Có thêm N file đã quét xong · Thêm vào" và InfoBar "Luôn bỏ qua" có Hoàn tác | Người dùng chọn (plan 16) | 2026-12-14 |
 ## 7. Ghi chú người dùng khi chốt (2026-12-11) - áp dụng khi code
 - **Icon loại file (Word/Excel):** tải SVG từ **svgl.app** (thư viện logo thương hiệu) thay cho ô icon tô màu tự vẽ trong mockup. svgl.app không có icon giao diện → icon giao diện vẫn dùng Fluent UI System Icons. Lưu ý: logo Word/Excel là nhãn hiệu Microsoft - dùng cá nhân được; khi thương mại hóa cần xem lại hướng dẫn thương hiệu.
 - **Form "Thêm/Sửa quy tắc"** (màn Quy tắc): làm dạng **modal dialog** (ContentDialog kiểu Fluent, bo 8px, nền mờ phía sau), không mở rộng inline như mockup. Nội dung form giữ nguyên (5 thẻ kiểu + trường + "Thử với văn bản").

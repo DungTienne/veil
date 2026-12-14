@@ -1,7 +1,7 @@
 # Plan 16: Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn)
 
 > Backlog: #16 · Chức năng: F05, F07 · Mockup: `mockups/review.html`
-> Trạng thái: Đang làm (duyệt 2026-12-14)
+> Trạng thái: Đã xong (2026-12-14)
 > Chế độ chạy: Tuần tự (3 đợt, sub-agent Sonnet, commit từng đợt)
 
 ## Context
@@ -76,4 +76,37 @@
 - `docs/progress.md` (#16 xong, nhật ký, nợ), `docs/requirements.md` F05/F07 (quyết định trên), `docs/architecture.md` (Finding evidence/context, ValueGroupKey, ReviewPreview, ghi đè xuất, ViewModels/Review), `docs/ui-design.md` §6 (lệch: không mức Thấp, bỏ thanh Đã duyệt, ngoại lệ cũ chỉ dòng tổng, nút Xuất tắt), plan 16 mục 6.
 
 ## 6. Điểm lệch khi làm & kết quả
-(điền khi làm)
+**Commit:** `da1cce6` plan · `b5fa929` Core · `fd7ecca` ViewModel · `13ec7fd` View.
+
+**Điểm lệch:**
+- Core: thêm `FindingKey` (tách khỏi `ApplyService`), `ReplacementPlanner` (dùng chung cho xuất và xem trước), `FindingContextBuilder`. `FindingContext` có thêm `CutBefore/CutAfter` (dấu "…" do App thêm). `Finding` giữ record equality mặc định (Evidence/Context tham gia); xuất vẫn khớp theo `FindingKey`. Ngữ cảnh gắn cho cả finding bị ngoại lệ.
+- Cắt ngữ cảnh: chỉ lùi về ranh giới từ khi còn chữ; 40 ký tự tính cả dấu cách cạnh giá trị.
+- ViewModel: checkbox dòng là `IsChecked` (`bool?`, Một phần = null) để khỏi lẫn `ListBoxItem.IsSelected`. `ReviewSession` chỉ gom nhóm, `ReviewViewModel` tra quy tắc. `ReviewViewModelFactory` đăng ký trong `AddVeilCore`. BulkBar hiện khi chọn ≥ 2 dòng. "Xử lý" lại một giá trị ngoại lệ không gỡ khỏi danh sách (chỉ Hoàn tác hoặc màn Quy tắc #18). Số "tin cậy trung bình" ở footer = giá trị Trung bình đang được xử lý; ô tóm tắt đếm tất cả. Bảng bị khóa khi đang nạp lại.
+- `BuildExportRequest(ExportOptions)` tự dựng `ScanJob` từ profile hiện tại (kèm ngoại lệ mới) và file của phiên duyệt (`InvalidRules`/`TimedOutRuleIds` rỗng); `Overrides` null nếu không ghi đè.
+- View: lệch so với mockup ghi ở `ui-design.md` §6. Behavior `ListBoxSelection` đồng bộ chọn nhiều; converter `IgnoreNullConverter`, `IsEmptyConverter`. Bỏ khóa `CleanFiles_Review_Unavailable_Tooltip`.
+
+**Kiểm tra:**
+- Build 0 warning, format sạch.
+- Test liên quan pass:
+  - Core (Detection, Pipeline, Model, Redaction): 1091 test.
+  - App: Review 158 test, CleanFiles 124 test, ServiceRegistration 6 test.
+  - Độ phủ phần Core mới 100% dòng.
+  - Lô 200k phát hiện / 50k giá trị chạy khoảng 3 giây.
+- Smoke test agent-desktop headless (4 file mẫu, 208 phát hiện):
+  - mở Duyệt, lọc ô, chi tiết + ngữ cảnh, bỏ 1 vị trí → Một phần, Bỏ qua lần này;
+  - Quay lại giữ quyết định;
+  - Luôn bỏ qua + Hoàn tác (file profile về đúng byte);
+  - tìm chuẩn hóa, con mắt, thêm file khi đang duyệt, InfoBar .xls;
+  - danh sách rỗng, co giãn 1200/1456/1700 px;
+  - log không chứa giá trị.
+
+**Chưa kiểm tra trên app thật** (headless không mở được ComboBox, không click kèm Ctrl/Shift):
+- đổi "Cách xử lý" bằng ComboBox;
+- chọn nhiều dòng → BulkBar;
+- ComboBox file (chế độ hẹp) và sheet;
+- theme sáng.
+
+**Nợ:**
+- Dòng "Theo quy tắc  SĐT : Mã giả…" ở khung chi tiết dư khoảng trắng.
+- Accessibility value của ComboBox hiện `ToString()` của item.
+- Thanh cuộn overlay đè cột kết quả khi rất hẹp.

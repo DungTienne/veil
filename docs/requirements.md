@@ -154,9 +154,18 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 #### F05 - Xem trước & duyệt (xác nhận 2026-12-11: bắt buộc có trong MVP)
 - Danh sách kết quả: loại, giá trị (đã che một phần), vị trí (trang/đoạn hoặc sheet!ô), đoạn ngữ cảnh xung quanh.
 - Bỏ chọn từng kết quả; "bỏ qua giá trị này ở mọi nơi" (thêm vào whitelist).
+- **Chi tiết** (người dùng chọn 2026-12-14, plan 16):
+  - Gom theo giá trị trên cả lô (loại + quy tắc + giá trị chuẩn hóa, như mã giả). Giá trị hiển thị là cách viết gặp nhiều nhất.
+  - Độ tin cậy giữ 2 mức Cao/Trung bình, **cả hai chọn sẵn**; ô tóm tắt "Tin cậy trung bình" để lọc nhanh (không có mức Thấp).
+  - Bỏ chọn theo giá trị **và từng vị trí**; giá trị có vị trí bị bỏ là "Một phần".
+  - Đổi cách xử lý riêng cho một giá trị (chỉ trong lần duyệt, không ghi vào bộ quy tắc).
+  - Mỗi giá trị có lý do phát hiện (định dạng, từ khóa ngữ cảnh, tiêu đề cột, quy tắc riêng), ngữ cảnh ~40 ký tự mỗi bên (chỉ trong RAM) và kết quả xem trước; mã giả xem trước khớp lúc xuất, dữ liệu giả chỉ là ví dụ.
+  - Duyệt khi đang quét: file quét xong sau khi mở màn Duyệt chỉ được báo, bấm "Thêm vào" mới nạp; quyết định cũ giữ nguyên.
+  - Đổi bộ quy tắc / quét lại cả danh sách thì phiên duyệt bắt đầu lại.
 
 #### F07 - Danh sách ngoại lệ (allowlist)
 - So khớp **chuẩn hóa** (người dùng chọn 2026-12-11): SĐT/CCCD/CMND chỉ so phần chữ số (bỏ dấu cách, chấm, gạch; `+84`/`84` đầu số ≡ `0`), nên `1900 6868`, `19006868` và `1900.6868` là cùng một giá trị. Email và từ khóa so không phân biệt hoa/thường.
+- "Luôn bỏ qua" ở màn Duyệt (người dùng chọn 2026-12-14, plan 16): **lưu ngay** vào danh sách ngoại lệ của bộ quy tắc đang dùng, có Hoàn tác; không quét lại. Giá trị đã có sẵn trong danh sách ngoại lệ chỉ hiện một dòng tổng số lần được giữ nguyên.
 
 #### Kết quả trùng/chồng lấn (người dùng chọn 2026-12-11, plan 06)
 - Áp dụng cho mọi detector (có sẵn và quy tắc riêng). **Đoạn dài hơn thắng**: đoạn nằm trọn trong đoạn khác bị bỏ. Hai đoạn chồng một phần thì gộp thành một, lấy loại và cách xử lý của đoạn dài hơn, nên không sót ký tự nào. Trùng khít thì ưu tiên tin cậy Cao, rồi quy tắc đứng trước trong bộ quy tắc.

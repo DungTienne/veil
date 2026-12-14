@@ -7,12 +7,16 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#15, #12a xong (**mốc dùng thử sớm** đạt); tiếp theo #16 |
+| 5. Code | Đang làm | #1-#16, #12a xong (**mốc dùng thử sớm** đạt); tiếp theo #17 |
 
 ## Bước tiếp theo
-1. Người dùng thử tay màn Làm sạch file: **kéo thả** file/thư mục và **đổi bộ quy tắc khi đã có kết quả** (hộp xác nhận) - 2 việc smoke test headless không làm được.
-2. Phần việc #16 (Màn Duyệt kết quả) theo quy trình Plan mode. Đầu vào: `CleanFilesViewModel.ScannedResults` + `ScanProfile`; nối `ReviewCommand` (đang luôn tắt) và nút "Duyệt file đã xong"; hiện phần bị mất của .xls (`FileScanResult.XlsLost`); cân nhắc bộ nhớ khi hàng trăm nghìn phát hiện.
-3. Kiểm tra lỗi cũ trong log: exception ở `PasteTextViewModel.CopyAsync` (nợ #8 "Sao chép chưa kiểm tra trên app thật").
+1. Người dùng thử tay:
+   - **màn Làm sạch file**: kéo thả file/thư mục, đổi bộ quy tắc khi đã có kết quả;
+   - **màn Duyệt**: đổi "Cách xử lý" bằng ComboBox, chọn nhiều dòng bằng Ctrl/Shift → BulkBar, ComboBox file/sheet, theme sáng.
+
+   Smoke test headless không làm được các việc này.
+2. Phần việc #17 (Màn Xuất & báo cáo) theo quy trình Plan mode. Đầu vào: `ReviewViewModel.BuildExportRequest(ExportOptions)` (đã có `Overrides`), `ApplyService`, `ReportWriter`, `MetadataOptions` trong settings; nối `ContinueCommand` (đang tắt); thêm "Gần đây" (quyết định #15).
+3. Kiểm tra lỗi cũ trong log: exception ở `PasteTextViewModel.CopyAsync` (nợ #8).
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
 | # | Phần việc | Chức năng | Trạng thái | Plan | Ghi chú |
@@ -33,7 +37,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 13 | Xóa metadata từng mục | F10 | Đã xong | `docs/plans/13-xoa-metadata.md` | 66 test Metadata; ảnh xem trước + nhật ký Excel luôn xóa; bỏ checkbox "Lịch sử sửa" |
 | 14 | Pipeline lô: BatchRunner song song (file + sheet), tiến độ, hủy; ApplyService (file tạm → đổi tên); ReportBuilder; kiểm chứng sau xuất; ProfileStore + settings JSON | F06, F08, F09, F20 | Đã xong | `docs/plans/14-pipeline-lo.md` | 497 test liên quan; báo cáo xlsx |
 | 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Đã xong | `docs/plans/15-man-lam-sach-file.md` | Icon file từ svgl.app |
-| 16 | Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn) | F05, F07 | Chưa làm | | Danh sách ảo hóa cho hàng chục nghìn dòng |
+| 16 | Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn) | F05, F07 | Đã xong | `docs/plans/16-man-duyet-ket-qua.md` | ListBox ảo hóa, không dùng DataGrid |
 | 17 | Màn Xuất & báo cáo | F06, F10, F20 | Chưa làm | | |
 | 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Chưa làm | | |
 | 19 | Màn Cài đặt | - | Chưa làm | | |
@@ -154,6 +158,34 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Kiểm tra: build 0 warning, format sạch, test liên quan pass (CleanFiles 115, InputFileCollector 24, BatchRunner/Apply/Report 87, ProfileSummaryFormatter 11, DialogHost 12); smoke test agent-desktop headless (plan 15 mục 6); hash file không đổi; log sạch.
 - Tài liệu đã cập nhật: requirements F09, architecture §3 §6, ui-design §6, plan 15.
 - Còn dở / nợ: chưa thử kéo thả + hộp xác nhận đổi profile trên app thật; sắp xếp tên tự nhiên; bộ nhớ khi rất nhiều phát hiện (#16/#20); #16 nối nút Duyệt + phần mất .xls; #17 "Gần đây".
+
+### 2026-12-14 - #16 Màn Duyệt kết quả
+- Đã làm (3 đợt):
+  - **Core:** `Finding.Evidence` (cờ lý do) + `Finding.Context` (`FindingContext`, ~40 ký tự mỗi bên); detector gán lý do, `Scanner` gán ngữ cảnh. `ValueGroupKey` là khóa gom. Ghi đè cách xử lý qua `ExportRequest.Overrides` → `EditBuilder`/`ApplyService`. `ReviewPreview` + `ReplacementPlanner` dùng chung với xuất.
+  - **App:** `ViewModels/Review/` (`ReviewViewModel` + factory, `ReviewSession`, VM dòng/vị trí/file/ô, `LocationFormatter`, `EvidenceFormatter`). `CleanFilesViewModel` có `ActiveReview`/`IsReviewing`, nút Duyệt bật khi có file xong.
+  - **View:** `ReviewView` 3 khung co giãn, behavior `ListBoxSelection`.
+- Quyết định:
+  - **Tin cậy:** 2 mức, chọn sẵn cả 2.
+  - **Ghi đè:** đổi cách xử lý riêng từng giá trị (sửa Core).
+  - **Ngữ cảnh:** lưu lúc quét.
+  - **Duyệt khi đang quét:** báo + "Thêm vào".
+  - **Bỏ chọn:** theo giá trị + từng vị trí.
+  - **Luôn bỏ qua:** lưu ngay + Hoàn tác.
+  - **Ngoại lệ cũ:** chỉ một dòng tổng.
+  - **Khung File:** bỏ thanh "Đã duyệt".
+- Kiểm tra:
+  - Build 0 warning, format sạch.
+  - Test liên quan pass: Core 1091 test (phần mới 100%), App Review 158, CleanFiles 124, ServiceRegistration 6.
+  - Lô 200k phát hiện chạy ~3 giây.
+  - Smoke test agent-desktop headless (plan 16 mục 6). File profile về đúng byte sau Hoàn tác. Log sạch.
+- Tài liệu đã cập nhật: requirements F05/F07, architecture §3 §4 §6, ui-design §6, plan 16.
+- Còn dở / nợ:
+  - Chưa thử trên app thật: ComboBox ghi đè, chọn nhiều + BulkBar, ComboBox file/sheet, theme sáng.
+  - Dư khoảng trắng ở dòng "Theo quy tắc … :".
+  - Accessibility value ComboBox.
+  - #17 dùng `BuildExportRequest`.
+  - Quản lý danh sách ngoại lệ ở #18.
+  - Ghi chú "comment sẽ bị gỡ" (nợ #13) chuyển sang #17 vì tùy chọn metadata nằm ở màn Xuất.
 ## Nhật ký phiên
 | Ngày | Đã làm | Đang dở | Bước tiếp theo |
 |---|---|---|---|
@@ -184,3 +216,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #13 Xóa metadata xong (Plan mode, 6 quyết định: Tác giả N, bỏ ẩn, nhật ký Excel luôn xóa, 4 nhóm dấu vết luôn xóa, bỏ checkbox lịch sử, ảnh xem trước + nhật ký xóa cả khi tắt tổng; sub-agent Sonnet 2 đợt; kiểm tra Word/Excel thật; commit) | - | #14 Pipeline lô |
 | 2026-12-11 | #14 Pipeline lô xong (Plan mode, 8 quyết định: Veil_cleaned, thêm số, F20 tách bỏ qua, báo cáo xlsx + sheet Vị trí, hủy giữ file xong, gốc đổi → quét lại, Mặc định sửa được; 4 đợt sub-agent Sonnet, commit từng đợt) | - | #15 Màn Làm sạch file |
 | 2026-12-14 | #15 Màn Làm sạch file xong (Plan mode, 11 quyết định; 4 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless; sửa lỗi chọn profile lúc khởi động) | Người dùng thử kéo thả + đổi profile | #16 Màn Duyệt kết quả |
+| 2026-12-14 | #16 Màn Duyệt kết quả xong (Plan mode, 8 quyết định; 3 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay ComboBox ghi đè, chọn nhiều, theme sáng | #17 Màn Xuất & báo cáo |
