@@ -7,16 +7,18 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#18, #12a xong (**mốc dùng thử sớm** đạt; luồng Làm sạch → Duyệt → Xuất chạy trọn; màn Quy tắc xong); tiếp theo #19 |
+| 5. Code | Đang làm | #1-#19, #12a xong (**mốc dùng thử sớm** đạt; luồng Làm sạch → Duyệt → Xuất chạy trọn; đủ các màn hình); tiếp theo #20 |
 
 ## Bước tiếp theo
 1. Người dùng thử tay trên app thật (smoke test headless không làm được):
    - **màn Xuất**: hộp chọn "Thư mục khác…", "Lưu báo cáo" (hộp lưu), file còn sót → InfoBar + hộp "Xem", nhiều thư mục đích → menu "Mở thư mục", trạng thái đang xuất + Hủy với lô lớn;
    - **màn Làm sạch file**: kéo thả file/thư mục, đổi bộ quy tắc khi đã có kết quả;
    - **màn Duyệt**: ComboBox "Cách xử lý", chọn nhiều bằng Ctrl/Shift → BulkBar, ComboBox file/sheet, theme sáng;
-   - **màn Quy tắc**: Enter trong ô ngoại lệ, menu "…" của bộ và từng quy tắc (Nhập/Xuất .json, Đổi tên, Nhân bản, Xóa, Khôi phục), bấm đúp để sửa, bật/tắt loại có sẵn, InfoBar "Quét lại" ở màn Làm sạch sau khi sửa bộ.
-2. Phần việc #19 (Màn Cài đặt) theo quy trình Plan mode; kèm sửa tùy chọn xuất qua `SettingsStore.UpdateAsync`, theme đọc từ settings.
-3. Kiểm tra lỗi cũ trong log: exception ở `PasteTextViewModel.CopyAsync` (nợ #8).
+   - **màn Quy tắc**: Enter trong ô ngoại lệ, menu "…" của bộ và từng quy tắc (Nhập/Xuất .json, Đổi tên, Nhân bản, Xóa, Khôi phục), bấm đúp để sửa, bật/tắt loại có sẵn, InfoBar "Quét lại" ở màn Làm sạch sau khi sửa bộ;
+   - **màn Cài đặt**: đổi Chế độ màu ngay khi đang chạy (Sáng/Tối), "Thư mục khác…" + "Đổi…" (hộp chọn thư mục, Hủy), Hủy hộp Khôi phục mặc định, "Mở thư mục nhật ký";
+   - **màn Dán văn bản**: Sao chép nhiều lần (bản sửa thử lại khi clipboard bận, nợ #8 - chưa tái hiện được lỗi thật).
+2. Quyết định đề xuất "ToggleSwitch màu xanh ở theme Sáng" (mục Đề xuất cải tiến).
+3. Phần việc #20 (Hiệu năng + đóng gói portable) theo quy trình Plan mode; kèm soát dòng bản quyền trong hộp Giấy phép với file LICENSE gốc (Avalonia, OpenXml…).
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
 | # | Phần việc | Chức năng | Trạng thái | Plan | Ghi chú |
@@ -40,7 +42,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 16 | Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn) | F05, F07 | Đã xong | `docs/plans/16-man-duyet-ket-qua.md` | ListBox ảo hóa, không dùng DataGrid |
 | 17 | Màn Xuất & báo cáo | F06, F10, F20 | Đã xong | `docs/plans/17-man-xuat-bao-cao.md` | Kèm "Gần đây" ở màn Làm sạch |
 | 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Đã xong | `docs/plans/18-man-quy-tac.md` | `IActiveProfileService` dùng chung; 12 quyết định |
-| 19 | Màn Cài đặt | - | Chưa làm | | |
+| 19 | Màn Cài đặt | F10, F20, NFR | Đã xong | `docs/plans/19-man-cai-dat.md` | `ISettingsService` dùng chung; `VEIL_DATA_DIR` (ADR-014) |
 | 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test bằng agent-desktop **chỉ phần bị ảnh hưởng bởi đóng gói** (khởi động, font/icon nhúng, đọc/ghi file từ bản portable) | NFR | Chưa làm | | ADR-005 |
 
 ## Đã xong
@@ -176,7 +178,25 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
   - App chưa có cách đổi thư mục dữ liệu cho smoke test (phải sao lưu `%APPDATA%\Veil`) - cân nhắc biến môi trường ở #19/#20.
   - Thẻ kiểu trong form là Button + class `.on`, không báo trạng thái chọn cho UI Automation.
 
-## Đề xuất cải tiến (chờ người dùng quyết định)-
+### 2026-12-14 - #19 Màn Cài đặt
+- Đã làm (3 đợt + 1 sửa nhỏ):
+  - **Dịch vụ:** `ISettingsService` (cài đặt dùng chung, lưu lỗi giữ giá trị cũ, sự kiện `Changed`); Làm sạch / Xuất / Duyệt / `ActiveProfileService` chuyển sang dịch vụ này. `AppPaths` + `VEIL_DATA_DIR` (ADR-014). Theme đọc trước khi mở cửa sổ và đổi ngay khi settings đổi. Version 0.1.0.
+  - **VM:** `ViewModels/Settings/SettingsViewModel` (theme, stepper 1-16 + Dùng tự động, thư mục xuất, hậu tố + lỗi + ví dụ, 3 công tắc, phiên bản, mở thư mục nhật ký, Khôi phục mặc định); `LicensesDialogViewModel` (10 mục, toàn văn MIT/Apache-2.0/OFL trong `Assets/Licenses`).
+  - **View:** `SettingsView` theo mockup, `LicensesDialogView` (modal 2 khung).
+  - **Nợ:** #8 clipboard thử lại tối đa 5 lần khi `COMException` (log 2026-12-11 có 5 lần lỗi COM khi ghi clipboard, nhiều khả năng do chương trình khác giữ clipboard); #16/#17 ComboBox màn Duyệt có `ToString()` cho trình đọc màn hình.
+- Quyết định: stepper + "Dùng tự động", áp từ lượt sau; "Ẩn giá trị" là trạng thái đầu, con mắt chỉ đổi tạm; hộp Giấy phép; kèm `VEIL_DATA_DIR`, Khôi phục mặc định (giữ bộ gần nhất + Gần đây), nợ #8, accessibility ComboBox.
+- Kiểm tra: build 0 warning, format sạch; test liên quan pass (Services 268, Export 67, Review 173, CleanFiles 158, PasteText 43, Settings 48, Licenses 13, ServiceRegistration 8); smoke test agent-desktop headless với `VEIL_DATA_DIR` trỏ thư mục tạm: stepper, hậu tố (cả hậu tố lỗi), công tắc, Dùng tự động, hộp Giấy phép, Khôi phục mặc định đều ghi đúng `settings.json`; khởi động với theme Sáng không nháy; `%APPDATA%\Veil\settings.json` không đổi.
+- Tài liệu đã cập nhật: ADR-014, architecture §3 §6 §7, requirements F05/F09/F20, ui-design §6, plan 19.
+- Còn dở / nợ:
+  - Chưa thử trên app thật: đổi theme khi đang chạy (ComboBox không điều khiển được ở headless), hộp chọn thư mục, Hủy Khôi phục, Mở thư mục nhật ký.
+  - Dòng bản quyền trong hộp Giấy phép viết theo trí nhớ; thông tin gói Avalonia ghi "The AvaloniaUI Project", OpenXml đã chuyển sang .NET Foundation → soát ở #20.
+  - Toàn văn Apache xuống dòng làm lệch các dòng căn giữa ở đầu; cây accessibility không đọc được ô toàn văn dài.
+  - Bản sửa clipboard chỉ kiểm bằng unit test.
+
+## Đề xuất cải tiến (chờ người dùng quyết định)
+
+### 2026-12-14 - ToggleSwitch màu xanh ở theme Sáng (phát hiện ở #19)
+- Ở theme Sáng, ToggleSwitch trên màn Cài đặt và Quy tắc tô xanh (accent mặc định của Fluent) thay vì hổ phách; theme Tối đúng màu. Có thể do `ToggleSwitchFillOn` của Light chưa trỏ vào token accent. Đề xuất: sửa trong `Tokens.axaml`/`Components.axaml` (nhỏ, không đổi design token).-
 
 ### 2026-12-14 - #15 Màn Làm sạch file
 - Đã làm (4 đợt): Core `InputFileCollector` + `CollectedInputFiles`, tham số `skip` của `BatchRunner.ScanAsync`; App `IFilePickerService`, `IDialogService` (modal `DialogHost`), icon Fluent + logo Word/Excel (svgl.app → `DrawingImage`), style Stepper/dropzone/progress/status/bảng, 80+ chuỗi; `CleanFilesViewModel` (quét ngay, lượt nối tiếp, tạm dừng/hủy/quét tiếp, bỏ file, đổi profile → hỏi quét lại, ước lượng thời gian, số theo loại), `FileItemViewModel`, `ScanEstimate`, `FileSizeFormatter`; `CleanFilesView` (trống + đang quét, kéo thả, timer 1 giây).
@@ -245,3 +265,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-14 | #16 Màn Duyệt kết quả xong (Plan mode, 8 quyết định; 3 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay ComboBox ghi đè, chọn nhiều, theme sáng | #17 Màn Xuất & báo cáo |
 | 2026-12-14 | #17 Màn Xuất & báo cáo xong (Plan mode, 8 quyết định; 3 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay màn Xuất (còn sót, Lưu báo cáo, nhiều thư mục) | #18 Màn Quy tắc |
 | 2026-12-14 | #18 Màn Quy tắc xong (Plan mode, 12 quyết định; 4 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless) | Người dùng thử tay màn Quy tắc (menu "…", Enter, bấm đúp, .json) | #19 Màn Cài đặt |
+| 2026-12-14 | #19 Màn Cài đặt xong (Plan mode, 4 quyết định + ADR-014 `VEIL_DATA_DIR`; 3 đợt sub-agent Sonnet, commit từng đợt; smoke test headless trên thư mục dữ liệu tạm; kèm nợ #8, #16/#17) | Người dùng thử tay theme khi đang chạy, hộp chọn thư mục; quyết định ToggleSwitch theme Sáng | #20 Hiệu năng + đóng gói |

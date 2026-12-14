@@ -144,6 +144,11 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 | Quy tắc | Ngoại lệ: 2 ô Giá trị + Ghi chú và nút "Thêm" dưới các chip (không ô nhập nằm trong hàng chip); có trạng thái trống | Ghi chú tùy chọn (plan 18) | 2026-12-14 |
 | Quy tắc | Form quy tắc là modal (ui-design §7); nút chính đứng trước "Hủy" như các hộp thoại khác; Theo cột / Điều kiện dòng thay ô "Thử với văn bản" bằng ghi chú | Người dùng chọn (plan 18) | 2026-12-14 |
 | Quy tắc | Quy tắc lỗi trong file: icon cảnh báo + lý do dưới cột Điều kiện; menu "…" chỉ có chữ, không icon; trang rộng tối đa 1120 px | Menu Fluent không có cột icon | 2026-12-14 |
+| Cài đặt | Không có nút "Lưu" (lưu ngay); stepper số file có link "Dùng tự động" khi đang đặt số cố định; thư mục khác hiện đường dẫn ở caption + nút "Đổi…" | Người dùng chọn (plan 19) | 2026-12-14 |
+| Cài đặt | Caption "Mặc định xóa thông tin ẩn" ghi 5 mục chọn được (tác giả, công ty, comment, thuộc tính tùy chỉnh, sheet ẩn) + "Chọn chi tiết ở màn Xuất"; công tắc này là công tắc tổng | Lịch sử sửa, ảnh xem trước luôn bị xóa (plan 13) | 2026-12-14 |
+| Cài đặt | Dòng phiên bản "Phiên bản 0.1.0 · Windows x64" (bỏ "(MVP)"); thêm nút "Khôi phục cài đặt mặc định" cuối trang và InfoBar lỗi lưu | Người dùng chọn (plan 19) | 2026-12-14 |
+| Cài đặt | "Giấy phép mã nguồn mở" mở hộp modal 2 khung: danh sách thư viện (trái) + bản quyền và toàn văn giấy phép (phải), nút "Đóng" | Người dùng chọn (plan 19) | 2026-12-14 |
+
 ## 7. Ghi chú người dùng khi chốt (2026-12-11) - áp dụng khi code
 - **Icon loại file (Word/Excel):** tải SVG từ **svgl.app** (thư viện logo thương hiệu) thay cho ô icon tô màu tự vẽ trong mockup. svgl.app không có icon giao diện → icon giao diện vẫn dùng Fluent UI System Icons. Lưu ý: logo Word/Excel là nhãn hiệu Microsoft - dùng cá nhân được; khi thương mại hóa cần xem lại hướng dẫn thương hiệu.
 - **Form "Thêm/Sửa quy tắc"** (màn Quy tắc): làm dạng **modal dialog** (ContentDialog kiểu Fluent, bo 8px, nền mờ phía sau), không mở rộng inline như mockup. Nội dung form giữ nguyên (5 thẻ kiểu + trường + "Thử với văn bản").

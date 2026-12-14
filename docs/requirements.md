@@ -162,6 +162,7 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
   - Mỗi giá trị có lý do phát hiện (định dạng, từ khóa ngữ cảnh, tiêu đề cột, quy tắc riêng), ngữ cảnh ~40 ký tự mỗi bên (chỉ trong RAM) và kết quả xem trước; mã giả xem trước khớp lúc xuất, dữ liệu giả chỉ là ví dụ.
   - Duyệt khi đang quét: file quét xong sau khi mở màn Duyệt chỉ được báo, bấm "Thêm vào" mới nạp; quyết định cũ giữ nguyên.
   - Đổi bộ quy tắc / quét lại cả danh sách thì phiên duyệt bắt đầu lại.
+  - (người dùng chọn 2026-12-14, plan 19) "Ẩn giá trị khi duyệt" trong Cài đặt là trạng thái lúc mở màn Duyệt/Xuất; nút con mắt ở màn Duyệt chỉ đổi tạm cho phiên đó, không lưu; đổi trong Cài đặt khi đang duyệt thì áp ngay.
 
 #### F07 - Danh sách ngoại lệ (allowlist)
 - So khớp **chuẩn hóa** (người dùng chọn 2026-12-11): SĐT/CCCD/CMND chỉ so phần chữ số (bỏ dấu cách, chấm, gạch; `+84`/`84` đầu số ≡ `0`), nên `1900 6868`, `19006868` và `1900.6868` là cùng một giá trị. Email và từ khóa so không phân biệt hoa/thường.
@@ -197,7 +198,7 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
   - Màn hình duyệt phải chịu được **hàng chục nghìn kết quả**: danh sách ảo (virtualized), lọc theo loại/sheet/độ tin cậy, **gom nhóm theo giá trị** (1 SĐT xuất hiện 500 lần = 1 dòng duyệt).
 - **Nạp file** (người dùng chọn 2026-12-14, plan 15): thả hoặc chọn là **quét ngay**; file thêm trong lúc quét được quét ở lượt sau với cùng bộ quy tắc. Thư mục lấy **cả thư mục con**, bỏ file tạm `~$*`, file/thư mục ẩn hoặc hệ thống, thư mục `Veil_cleaned`; chỉ nhận .docx/.xlsx/.xls. File không hỗ trợ (chọn trực tiếp) và file trùng bị bỏ qua, báo một dòng. Bỏ được mọi file trừ file đang quét. Đổi bộ quy tắc khi đã có kết quả → hỏi rồi quét lại cả danh sách.
 - **Gần đây** (người dùng chọn 2026-12-14, plan 17): ở trạng thái trống, 10 file gốc gần nhất được xuất thành công (đường dẫn + thời điểm), trùng → lên đầu, file không còn → ẩn; "Thêm lại" thêm và quét ngay; "Xóa lịch sử".
-- Song song **theo file**: hàng đợi nhiều file, chạy N file cùng lúc (N mặc định = số nhân CPU - 1, tối đa 4; cho chỉnh trong cài đặt). Mỗi file xử lý độc lập nên 1 file lỗi không làm hỏng file khác.
+- Song song **theo file**: hàng đợi nhiều file, chạy N file cùng lúc (N mặc định = số nhân CPU - 1, tối đa 4; cho chỉnh trong cài đặt). (người dùng chọn 2026-12-14, plan 19) Cài đặt có stepper 1-16 + "Dùng tự động"; áp từ lượt quét/xuất tiếp theo. Mỗi file xử lý độc lập nên 1 file lỗi không làm hỏng file khác.
 - Giao diện không bị treo khi đang quét (quét chạy nền), có thanh tiến độ theo file và theo sheet (xlsx), nút **Tạm dừng** và **Hủy**. Hủy khi quét: file đã quét xong giữ kết quả, file còn lại "Đã hủy" (plan 14); nút "Quét tiếp" quét lại riêng các file đã hủy (plan 15). Có ước lượng thời gian còn lại khi đã có ≥ 1 file xong và chạy ≥ 5 giây.
 - Xem trước khi chạy nhiều file: bảng tổng hợp theo file (số phát hiện theo loại) → bấm vào file để duyệt chi tiết, hoặc "Duyệt tất cả" cho kết quả độ tin cậy cao.
 - Bộ quy tắc và cách xử lý áp dụng chung cho cả lô; mã giả nhất quán (`[SĐT_001]`) dùng chung cho cả lô để cùng 1 số ở nhiều file ra cùng mã.
@@ -205,7 +206,7 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 #### F20 - Kiểm chứng sau khi xuất (thêm 2026-12-11)
 - Sau khi ghi file mới, Veil quét lại file đó bằng cùng profile (bỏ qua các giá trị trong allowlist và các mã/nhãn do chính Veil chèn vào).
 - Kết quả theo file: "Đã kiểm chứng - 0 phát hiện còn sót" hoặc "Còn N phát hiện" kèm nút "Xem": (plan 17) hộp thoại liệt kê loại, vị trí, giá trị (ẩn được), ngữ cảnh + nút "Mở file"; không quét/xuất lại.
-- Bật mặc định, tắt được trong Cài đặt. Lý do: công cụ redaction phổ biến (Acrobat) từng bị phát hiện để sót dữ liệu ẩn.
+- Bật mặc định, tắt được trong Cài đặt (và ở màn Xuất; hai nơi cùng một giá trị). Lý do: công cụ redaction phổ biến (Acrobat) từng bị phát hiện để sót dữ liệu ẩn.
 - (người dùng chọn 2026-12-11, plan 14) Giá trị người dùng đã cố ý bỏ qua ở màn Duyệt được **đếm riêng** ("0 phát hiện còn sót · 2 giá trị bạn đã bỏ qua"); chỉ phần sót thật mới là cảnh báo. Kiểm chứng chạy trên file tạm trước khi đổi tên; còn sót thì file vẫn được lưu.
 
 #### F10 - Xóa thông tin ẩn (metadata) (người dùng chọn 2026-12-11, plan 13)

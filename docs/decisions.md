@@ -142,3 +142,11 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 - **Quyết định:** Thêm `tests/Veil.App.Tests` (xUnit v3 trên Microsoft Testing Platform, giống Core.Tests), tham chiếu `Veil.App`. Test ViewModel không mở cửa sổ. Clipboard và điều hướng qua interface, test dùng bản giả tự viết, không thêm package. View không unit test (vẫn smoke test bằng agent-desktop).
 - **Lý do:** Người dùng chọn 2026-12-11.
 - **Hệ quả:** Cập nhật architecture §3, conventions §6 và CLAUDE.md (lệnh test App). Vẫn giữ quy tắc chỉ chạy test liên quan.
+
+## ADR-014: Biến môi trường `VEIL_DATA_DIR` đổi thư mục dữ liệu
+- **Ngày:** 2026-12-14
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Phần việc #19 (plan `docs/plans/19-man-cai-dat.md`). Smoke test phải sao lưu và khôi phục `%APPDATA%\Veil` (nợ #18); architecture §7 ghi "Không dùng biến môi trường".
+- **Quyết định:** Nếu `VEIL_DATA_DIR` có giá trị là đường dẫn tuyệt đối thì `settings.json`, `profiles\` nằm trong thư mục đó và log ghi vào `<dir>\logs`. Không có hoặc là đường dẫn tương đối thì dùng như cũ (`%APPDATA%\Veil`, log `%LOCALAPPDATA%\Veil\logs`). Tính trong `Services/AppPaths`. Log chỉ ghi biến có được dùng hay không, không ghi đường dẫn.
+- **Lý do:** Người dùng chọn 2026-12-14; cho smoke test chạy trên thư mục tạm, không đụng dữ liệu thật.
+- **Hệ quả:** Cập nhật architecture §7. Không có giao diện để đổi thư mục dữ liệu; người dùng thường không cần biết biến này.
