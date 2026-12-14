@@ -61,6 +61,9 @@ public sealed partial class ReviewFileItemViewModel : ObservableObject
         SummaryText = string.Empty;
     }
 
+    /// <inheritdoc />
+    public override string ToString() => FileName; // The text a screen reader reads for the selected item.
+
     /// <summary>Gets a value indicating whether this is the "all files" entry.</summary>
     public bool IsAll { get; }
 

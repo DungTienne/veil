@@ -8,6 +8,9 @@ namespace Veil.App.ViewModels.Review;
 /// <param name="Text">The localized name of the choice.</param>
 public sealed record OverrideChoice(RedactionMethod? Method, string Text)
 {
+    /// <inheritdoc />
+    public override string ToString() => Text; // The text a screen reader reads for the selected item.
+
     /// <summary>Gets every choice in the order of the list: the rule first, then the six methods.</summary>
     public static IReadOnlyList<OverrideChoice> All { get; } =
     [
