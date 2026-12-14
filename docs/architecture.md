@@ -98,9 +98,9 @@ clean-private-data/
 │   │   ├── Detection/             # IDetector, Phone/Email/CitizenId/LegacyIdDetector, BuiltInDetectors, Allowlist, ContextKeywords; quy tắc riêng: Keyword/Pattern/LabelDetector, Column/RowConditionDetector (xlsx, HeaderMatcher), CustomRuleDetectors, CustomRuleValidator, ComposedText (khớp văn bản tổ hợp)
 │   │   ├── Redaction/             # IRedactionStrategy + strategies, PseudonymMap
 │   │   ├── Metadata/              # F10: MetadataCleaner (sau apply, trên stream file xuất), MetadataOptions, MetadataReport, PackagePropertiesCleaner, Docx/XlsxMetadataCleaner, AuthorAliases, StreamingPartRewriter (lọc part lớn bằng OpenXmlReader/Writer)
-│   │   ├── Pipeline/              # Scanner (detector + chồng lấn + ngoại lệ), EditBuilder, TextCleaner (F18); BatchRunner (quét lô song song, PauseGate, ScanJob/FileScanResult/FileStamp), ApplyService (xuất + metadata + F20, OutputPathResolver, ExportRequest/ExportResult), ReportBuilder + ReportWriter (báo cáo xlsx, chuỗi qua IReportText)
+│   │   ├── Pipeline/              # Scanner (detector + chồng lấn + ngoại lệ), EditBuilder, TextCleaner (F18); BatchRunner (quét lô song song, PauseGate, tham số `skip` bỏ file đang chờ, ScanJob/FileScanResult/FileStamp), InputFileCollector (mở rộng thư mục đệ quy, bỏ `~$`/ẩn/`Veil_cleaned`, bỏ trùng, đếm file không hỗ trợ → CollectedInputFiles), ApplyService (xuất + metadata + F20, OutputPathResolver, ExportRequest/ExportResult), ReportBuilder + ReportWriter (báo cáo xlsx, chuỗi qua IReportText)
 │   │   └── Profiles/              # ProfileStore, SettingsStore + AppSettings (JSON, ghi nguyên tử qua AtomicFile, tiếng Việt không escape)
-│   └── Veil.App/      # Avalonia: Views/ (+Converters/, Behaviors/, Controls/), ViewModels/, Services/ (IThemeService, IClipboardService, INavigationService, SafeExceptionEnricher), Resources/ (Strings.resx, Tokens/Typography/Icons/NavRail/Components.axaml), Assets/Fonts/
+│   └── Veil.App/      # Avalonia: Views/ (+Converters/, Behaviors/, Controls/), ViewModels/, Services/ (IThemeService, IClipboardService, INavigationService, IFilePickerService, IDialogService → DialogHostViewModel + Views/Controls/DialogHost (modal phủ MainWindow), SafeExceptionEnricher), Resources/ (Strings.resx, Tokens/Typography/Icons/NavRail/Components.axaml), Assets/Fonts/
 ├── tests/
 │   ├── Veil.Core.Tests/
 │   ├── Veil.App.Tests/            # test ViewModel (ADR-013)
@@ -132,7 +132,7 @@ Không có API mạng (app offline). Ranh giới giữa App và Core là các in
 
 ## 6. Luồng chính
 **Quét → duyệt → xuất (F01-F10):**
-1. Người dùng chọn file/thư mục (F01, F09) và profile (F08).
+1. Người dùng kéo thả hoặc chọn file/thư mục (F01, F09) và profile (F08). `CleanFilesViewModel` gom file bằng `InputFileCollector` (luồng nền) rồi **quét ngay**; quét theo "lượt" nối tiếp (file thêm trong lúc quét vào lượt sau); tiến độ về luồng UI qua `SynchronizationContext.Post`; giữ `FileScanResult` từng file + profile đã dùng cho bước duyệt (#16).
 2. `BatchRunner` tạo hàng đợi file; chạy song song tối đa N file (N = min(CPU-1, 4), chỉnh được) (ADR-007).
 3. Mỗi file: handler mở **chỉ đọc** (`FileAccess.Read`, `FileShare.Read`); xlsx: quét các sheet song song, mỗi luồng tự mở package chỉ đọc; đọc worksheet bằng `OpenXmlReader` (streaming).
 4. `TextSegment` → các detector → `Finding`; lọc whitelist (F07); gom nhóm theo giá trị để hiển thị (F05).

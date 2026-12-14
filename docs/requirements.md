@@ -175,8 +175,9 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
   - **Quét song song theo sheet** bên trong 1 file (quét là việc tốn CPU, các sheet độc lập); **ghi file kết quả tuần tự** (1 file chỉ ghi được bởi 1 luồng).
   - Đọc file theo kiểu streaming/tiết kiệm bộ nhớ, không nạp toàn bộ định dạng khi chỉ cần quét.
   - Màn hình duyệt phải chịu được **hàng chục nghìn kết quả**: danh sách ảo (virtualized), lọc theo loại/sheet/độ tin cậy, **gom nhóm theo giá trị** (1 SĐT xuất hiện 500 lần = 1 dòng duyệt).
+- **Nạp file** (người dùng chọn 2026-12-14, plan 15): thả hoặc chọn là **quét ngay**; file thêm trong lúc quét được quét ở lượt sau với cùng bộ quy tắc. Thư mục lấy **cả thư mục con**, bỏ file tạm `~$*`, file/thư mục ẩn hoặc hệ thống, thư mục `Veil_cleaned`; chỉ nhận .docx/.xlsx/.xls. File không hỗ trợ (chọn trực tiếp) và file trùng bị bỏ qua, báo một dòng. Bỏ được mọi file trừ file đang quét. Đổi bộ quy tắc khi đã có kết quả → hỏi rồi quét lại cả danh sách.
 - Song song **theo file**: hàng đợi nhiều file, chạy N file cùng lúc (N mặc định = số nhân CPU - 1, tối đa 4; cho chỉnh trong cài đặt). Mỗi file xử lý độc lập nên 1 file lỗi không làm hỏng file khác.
-- Giao diện không bị treo khi đang quét (quét chạy nền), có thanh tiến độ theo file và theo sheet (xlsx), nút **Tạm dừng** và **Hủy**. Hủy khi quét: file đã quét xong giữ kết quả, file còn lại "Đã hủy" (plan 14).
+- Giao diện không bị treo khi đang quét (quét chạy nền), có thanh tiến độ theo file và theo sheet (xlsx), nút **Tạm dừng** và **Hủy**. Hủy khi quét: file đã quét xong giữ kết quả, file còn lại "Đã hủy" (plan 14); nút "Quét tiếp" quét lại riêng các file đã hủy (plan 15). Có ước lượng thời gian còn lại khi đã có ≥ 1 file xong và chạy ≥ 5 giây.
 - Xem trước khi chạy nhiều file: bảng tổng hợp theo file (số phát hiện theo loại) → bấm vào file để duyệt chi tiết, hoặc "Duyệt tất cả" cho kết quả độ tin cậy cao.
 - Bộ quy tắc và cách xử lý áp dụng chung cho cả lô; mã giả nhất quán (`[SĐT_001]`) dùng chung cho cả lô để cùng 1 số ở nhiều file ra cùng mã.
 

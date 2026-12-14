@@ -1,6 +1,6 @@
 # Plan 15: Màn Làm sạch file (trạng thái trống + đang quét)
 
-> Trạng thái: Đang làm (duyệt 2026-12-14) · Backlog: #15 · Chức năng: F01, F09 · Mockup: `mockups/clean-files.html`
+> Trạng thái: Đã xong (2026-12-14) · Backlog: #15 · Chức năng: F01, F09 · Mockup: `mockups/clean-files.html`
 > Chế độ chạy: Tuần tự (4 đợt, sub-agent Sonnet, commit từng đợt)
 
 ## Context
@@ -94,3 +94,12 @@ Core đã có `BatchRunner.ScanAsync` (+ `PauseGate`, `ScanProgress`), `ProfileS
 - ui-design §6 (lệch: chưa có Gần đây, cột "Sheet", docx "-", số theo loại cập nhật theo file, nút Duyệt tắt);
 - architecture (dịch vụ App mới, `InputFileCollector`, tham số `skip`);
 - plan 15 mục điểm lệch.
+
+## 6. Điểm lệch khi làm & kết quả
+- Tên kiểu `CollectedInputFiles` (không `InputFileCollection`: analyzer CA1711); thêm `UnsupportedCount` (đếm file, không chỉ đuôi). `skip` đứng trước `ct` (CA1068).
+- `InputFileCollector`: không đi theo symlink/junction; thư mục người dùng chọn trực tiếp vẫn quét kể cả tên `Veil_cleaned`; file ẩn chọn trực tiếp vẫn nhận; đường dẫn không tồn tại bỏ qua, không báo.
+- App: `DialogHostViewModel` + `DialogHost` (modal, hàng đợi 1 hộp/lần, Esc/Enter); `FileSizeFormatter` (vi-VN, "86 MB", "2,0 MB"); `RefreshEstimate()` gọi mỗi giây từ view; sửa nút accent ở giao diện sáng bị màu xanh Fluent.
+- Sửa lỗi phát hiện khi smoke test: lúc khởi động với bộ quy tắc khác "Mặc định", ComboBox đẩy giá trị cũ về làm ghi đè `LastProfileName` → đặt `Profiles` + lựa chọn cùng lúc khi chặn sự kiện.
+- Kiểm tra: build 0 warning, format sạch; test liên quan: InputFileCollector 24, BatchRunner + Apply/Report 87, CleanFiles 115, ProfileSummaryFormatter 11, DialogHost 12; độ phủ `CleanFilesViewModel` 94,5%, lớp mới khác 96-100%. Smoke test agent-desktop (headless) trên bản sao file test: trống, chọn thư mục qua hộp thoại thật, quét 10 file (file mật khẩu báo lỗi, docx "-"), tạm dừng/tiếp tục, hủy → Quét tiếp, bỏ file, xóa danh sách, link Xem; hash bản sao không đổi; log không chứa giá trị.
+- **Chưa kiểm tra trên app thật:** kéo thả, và hộp xác nhận khi đổi bộ quy tắc (agent-desktop headless không mở được ComboBox/kéo thả) → người dùng thử tay.
+- Còn để sau: sắp xếp tên tự nhiên (`b2` trước `b10`); bộ nhớ khi rất nhiều phát hiện (giữ mọi `Finding` cho bước duyệt, xem ở #16/#20); snapshot UIA chậm khi CPU bận hết.

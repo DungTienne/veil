@@ -116,6 +116,14 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 | Dán văn bản | Thêm nút "Bắt đầu lại" ở đầu khung kết quả | Mã giả nhất quán suốt phiên (plan 06) | 2026-12-11 |
 | Dán văn bản | Giá trị đã thay không bo góc như `.rep` | `Run` trong Avalonia không có padding/bo góc | 2026-12-11 |
 | Dán văn bản | Tự làm sạch khi ngừng gõ 0,3 giây, Ctrl+Enter làm sạch ngay | Người dùng chọn | 2026-12-11 |
+| Làm sạch file | Chưa có khung "Gần đây" (làm ở #17, ghi khi xuất xong) | Người dùng chọn (plan 15) | 2026-12-14 |
+| Làm sạch file | Cột "Sheet" (không "Sheet / trang"); file Word hiện "-" | Không đoán số trang (plan 11) | 2026-12-14 |
+| Làm sạch file | Số theo loại ở "Đã phát hiện" cập nhật khi từng file xong; "Tổng" cập nhật theo sheet | `ScanProgress` chỉ có tổng số | 2026-12-14 |
+| Làm sạch file | Nút "Duyệt file đã xong" / "Duyệt kết quả" hiện nhưng tắt, có tooltip | Màn Duyệt ở #16 | 2026-12-14 |
+| Làm sạch file | "Đổi" bộ quy tắc khi đang quét là ComboBox gọn, không phải link | ComboBox ẩn không mở được dropdown | 2026-12-14 |
+| Làm sạch file | Khi kéo vào: dropzone đổi chữ "Thả để thêm vào danh sách"; khi đã có file thì card lô viền accent đủ 4 cạnh | Mockup không có trạng thái kéo | 2026-12-14 |
+| Làm sạch file | Thêm nút "Quét tiếp" (sau Hủy) và "Xóa danh sách" | Người dùng chọn (plan 15) | 2026-12-14 |
+| Chung | Hộp xác nhận modal (`IDialogService`) phủ cả cửa sổ, nền mờ | Dùng lại cho #18 | 2026-12-14 |
 ## 7. Ghi chú người dùng khi chốt (2026-12-11) - áp dụng khi code
 - **Icon loại file (Word/Excel):** tải SVG từ **svgl.app** (thư viện logo thương hiệu) thay cho ô icon tô màu tự vẽ trong mockup. svgl.app không có icon giao diện → icon giao diện vẫn dùng Fluent UI System Icons. Lưu ý: logo Word/Excel là nhãn hiệu Microsoft - dùng cá nhân được; khi thương mại hóa cần xem lại hướng dẫn thương hiệu.
 - **Form "Thêm/Sửa quy tắc"** (màn Quy tắc): làm dạng **modal dialog** (ContentDialog kiểu Fluent, bo 8px, nền mờ phía sau), không mở rộng inline như mockup. Nội dung form giữ nguyên (5 thẻ kiểu + trường + "Thử với văn bản").

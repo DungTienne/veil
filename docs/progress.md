@@ -7,12 +7,12 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | #1-#14, #12a xong (**mốc dùng thử sớm** đạt); tiếp theo #15 |
+| 5. Code | Đang làm | #1-#15, #12a xong (**mốc dùng thử sớm** đạt); tiếp theo #16 |
 
 ## Bước tiếp theo
-1. Phần việc #15 (Màn Làm sạch file: trống + đang quét) theo quy trình: Plan mode → hỏi quyết định → plan → duyệt → lưu `docs/plans/15-...md` → sub-agent Sonnet → kiểm tra (agent-desktop headless) → cập nhật tài liệu. Dùng `BatchRunner.ScanAsync` + `PauseGate` + `ScanProgress`, `ProfileStore`/`SettingsStore` (đã đăng ký DI qua `AddVeilCore`); icon file từ svgl.app; cần thêm `IFilePickerService` (chọn file/thư mục) và kéo thả.
-2. Kiểm tra lỗi cũ trong log: exception ở `PasteTextViewModel.CopyAsync` (từ một phiên chạy trước; nợ #8 "Sao chép chưa kiểm tra trên app thật").
-
+1. Người dùng thử tay màn Làm sạch file: **kéo thả** file/thư mục và **đổi bộ quy tắc khi đã có kết quả** (hộp xác nhận) - 2 việc smoke test headless không làm được.
+2. Phần việc #16 (Màn Duyệt kết quả) theo quy trình Plan mode. Đầu vào: `CleanFilesViewModel.ScannedResults` + `ScanProfile`; nối `ReviewCommand` (đang luôn tắt) và nút "Duyệt file đã xong"; hiện phần bị mất của .xls (`FileScanResult.XlsLost`); cân nhắc bộ nhớ khi hàng trăm nghìn phát hiện.
+3. Kiểm tra lỗi cũ trong log: exception ở `PasteTextViewModel.CopyAsync` (nợ #8 "Sao chép chưa kiểm tra trên app thật").
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
 | # | Phần việc | Chức năng | Trạng thái | Plan | Ghi chú |
@@ -32,7 +32,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 12a | Sửa: header/footer Excel quét theo vùng trái/giữa/phải, bỏ mã định dạng (lỗi từ #9) | F01 | Đã xong | `docs/plans/12a-header-footer-excel.md` | Index = 3 × slot + vùng |
 | 13 | Xóa metadata từng mục | F10 | Đã xong | `docs/plans/13-xoa-metadata.md` | 66 test Metadata; ảnh xem trước + nhật ký Excel luôn xóa; bỏ checkbox "Lịch sử sửa" |
 | 14 | Pipeline lô: BatchRunner song song (file + sheet), tiến độ, hủy; ApplyService (file tạm → đổi tên); ReportBuilder; kiểm chứng sau xuất; ProfileStore + settings JSON | F06, F08, F09, F20 | Đã xong | `docs/plans/14-pipeline-lo.md` | 497 test liên quan; báo cáo xlsx |
-| 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Đang làm | `docs/plans/15-man-lam-sach-file.md` | Icon file từ svgl.app |
+| 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Đã xong | `docs/plans/15-man-lam-sach-file.md` | Icon file từ svgl.app |
 | 16 | Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn) | F05, F07 | Chưa làm | | Danh sách ảo hóa cho hàng chục nghìn dòng |
 | 17 | Màn Xuất & báo cáo | F06, F10, F20 | Chưa làm | | |
 | 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Chưa làm | | |
@@ -148,6 +148,12 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 ## Đề xuất cải tiến (chờ người dùng quyết định)
 -
 
+### 2026-12-14 - #15 Màn Làm sạch file
+- Đã làm (4 đợt): Core `InputFileCollector` + `CollectedInputFiles`, tham số `skip` của `BatchRunner.ScanAsync`; App `IFilePickerService`, `IDialogService` (modal `DialogHost`), icon Fluent + logo Word/Excel (svgl.app → `DrawingImage`), style Stepper/dropzone/progress/status/bảng, 80+ chuỗi; `CleanFilesViewModel` (quét ngay, lượt nối tiếp, tạm dừng/hủy/quét tiếp, bỏ file, đổi profile → hỏi quét lại, ước lượng thời gian, số theo loại), `FileItemViewModel`, `ScanEstimate`, `FileSizeFormatter`; `CleanFilesView` (trống + đang quét, kéo thả, timer 1 giây).
+- Quyết định: quét ngay; thư mục con; Gần đây ở #17; hỏi rồi quét lại khi đổi profile; nút Duyệt hiện nhưng tắt; thời gian còn lại sau khi có dữ liệu; hủy → Quét tiếp; file lạ/trùng bỏ qua + báo 1 dòng; docx cột Sheet "-"; bỏ mọi file trừ đang quét; logo chuyển tay sang XAML.
+- Kiểm tra: build 0 warning, format sạch, test liên quan pass (CleanFiles 115, InputFileCollector 24, BatchRunner/Apply/Report 87, ProfileSummaryFormatter 11, DialogHost 12); smoke test agent-desktop headless (plan 15 mục 6); hash file không đổi; log sạch.
+- Tài liệu đã cập nhật: requirements F09, architecture §3 §6, ui-design §6, plan 15.
+- Còn dở / nợ: chưa thử kéo thả + hộp xác nhận đổi profile trên app thật; sắp xếp tên tự nhiên; bộ nhớ khi rất nhiều phát hiện (#16/#20); #16 nối nút Duyệt + phần mất .xls; #17 "Gần đây".
 ## Nhật ký phiên
 | Ngày | Đã làm | Đang dở | Bước tiếp theo |
 |---|---|---|---|
@@ -177,3 +183,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | #12a Sửa header/footer Excel (Plan mode, 2 quyết định: quét theo vùng, giữ mã chữ mới vào phần đầu; sub-agent Sonnet; commit) | - | #13 Xóa metadata |
 | 2026-12-11 | #13 Xóa metadata xong (Plan mode, 6 quyết định: Tác giả N, bỏ ẩn, nhật ký Excel luôn xóa, 4 nhóm dấu vết luôn xóa, bỏ checkbox lịch sử, ảnh xem trước + nhật ký xóa cả khi tắt tổng; sub-agent Sonnet 2 đợt; kiểm tra Word/Excel thật; commit) | - | #14 Pipeline lô |
 | 2026-12-11 | #14 Pipeline lô xong (Plan mode, 8 quyết định: Veil_cleaned, thêm số, F20 tách bỏ qua, báo cáo xlsx + sheet Vị trí, hủy giữ file xong, gốc đổi → quét lại, Mặc định sửa được; 4 đợt sub-agent Sonnet, commit từng đợt) | - | #15 Màn Làm sạch file |
+| 2026-12-14 | #15 Màn Làm sạch file xong (Plan mode, 11 quyết định; 4 đợt sub-agent Sonnet, commit từng đợt; smoke test agent-desktop headless; sửa lỗi chọn profile lúc khởi động) | Người dùng thử kéo thả + đổi profile | #16 Màn Duyệt kết quả |
