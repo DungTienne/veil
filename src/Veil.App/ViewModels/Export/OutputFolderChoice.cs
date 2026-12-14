@@ -11,6 +11,9 @@ public sealed record OutputFolderChoice(OutputFolderMode Mode, string Label)
     /// <summary>Gets a value indicating whether choosing this entry asks the user for a folder.</summary>
     public bool IsCustom => Mode == OutputFolderMode.Custom;
 
+    /// <inheritdoc />
+    public override string ToString() => Label; // The text a screen reader reads for the selected item.
+
     /// <summary>Gets the three entries in the order of the drop-down.</summary>
     public static IReadOnlyList<OutputFolderChoice> All { get; } =
     [

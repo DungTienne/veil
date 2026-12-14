@@ -552,4 +552,14 @@
     <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
   </Style>
+
+  <!-- Setting row (.setting-row): an icon, a text block and a control, at least 68px high; "sep" draws the line above a row that follows another. -->
+  <Style Selector="Border.setting-row">
+    <Setter Property="MinHeight" Value="68" />
+    <Setter Property="Padding" Value="20,16" />
+  </Style>
+  <Style Selector="Border.setting-row.sep">
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
 </Styles>

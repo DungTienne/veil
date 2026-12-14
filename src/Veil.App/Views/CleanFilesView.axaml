@@ -33,8 +33,16 @@
   </UserControl.Styles>
 
   <Panel>
-  <!-- The review screen is a step of this page: while it is open the file list is hidden (its state stays). -->
-  <ContentControl Content="{Binding ActiveReview}" IsVisible="{Binding IsReviewing}" />
+  <!-- The review and the export screen are steps of this page: while one is open the file list is hidden (its state stays). -->
+  <ContentControl Content="{Binding ActiveReview}">
+    <ContentControl.IsVisible>
+      <MultiBinding Converter="{x:Static BoolConverters.And}">
+        <Binding Path="IsReviewing" />
+        <Binding Path="!IsExporting" />
+      </MultiBinding>
+    </ContentControl.IsVisible>
+  </ContentControl>
+  <ContentControl Content="{Binding ActiveExport}" IsVisible="{Binding IsExporting}" />
   <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !IsReviewing}">
     <!-- Page padding 32 top / 40 sides / 48 bottom and max width 1480, as .page in the mockup. -->
     <StackPanel Margin="40,32,40,48" MaxWidth="1480" HorizontalAlignment="Stretch">
@@ -91,10 +99,10 @@
         <!-- ================= Main column ================= -->
         <Panel Grid.Column="0">
 
-          <!-- Empty state: the drop zone. -->
+          <!-- Empty state: the drop zone, then the recent files. -->
+          <StackPanel IsVisible="{Binding IsEmpty}">
           <ContentControl x:Name="DropZone"
                           Classes="dropzone"
-                          IsVisible="{Binding IsEmpty}"
                           AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Dropzone_Label}">
             <StackPanel Spacing="12" HorizontalAlignment="Center">
               <Border Classes="dropzone-icon" HorizontalAlignment="Center">
@@ -137,6 +145,68 @@
               </StackPanel>
             </StackPanel>
           </ContentControl>
+          <!-- Recent files (the empty state only): the originals cleaned lately, with a button to add one again. -->
+          <StackPanel Spacing="12" Margin="0,32,0,0" IsVisible="{Binding HasRecentFiles}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="BodyLarge" VerticalAlignment="Center"
+                         Text="{x:Static res:Strings.CleanFiles_Recent_Title_Text}"
+                         AutomationProperties.HeadingLevel="2" />
+              <Button Grid.Column="1" Classes="btn subtle"
+                      Command="{Binding ClearRecentCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Recent_Clear_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.delete.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.CleanFiles_Recent_Clear_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <Border Classes="card" ClipToBounds="True">
+              <ItemsControl ItemsSource="{Binding RecentFiles}"
+                            Margin="0,0,0,-1"
+                            AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Recent_List_Label}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RecentFileViewModel">
+                    <Border Classes="table-row">
+                      <Grid ColumnDefinitions="*,Auto,Auto">
+                        <Grid Grid.Column="0" ColumnDefinitions="Auto,*" Margin="0,4,12,4">
+                          <Panel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                            <Image Classes="file-ico" Source="{StaticResource FileIcon.word}" IsVisible="{Binding IsWord}" />
+                            <Image Classes="file-ico" Source="{StaticResource FileIcon.excel}" IsVisible="{Binding IsExcel}" />
+                          </Panel>
+                          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Classes="Body"
+                                       Text="{Binding FileName}"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding FileName}" />
+                            <TextBlock Classes="Caption Secondary"
+                                       Text="{Binding FolderPath}"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding FolderPath}" />
+                          </StackPanel>
+                        </Grid>
+                        <TextBlock Grid.Column="1" Classes="Caption Secondary" Margin="0,0,16,0" VerticalAlignment="Center"
+                                   Text="{Binding WhenText}" />
+                        <Button Grid.Column="2" Classes="btn subtle" VerticalAlignment="Center"
+                                Command="{Binding ReAddCommand}">
+                          <AutomationProperties.Name>
+                            <MultiBinding StringFormat="{}{0}: {1}">
+                              <Binding Source="{x:Static res:Strings.CleanFiles_Recent_ReAdd_Button}" />
+                              <Binding Path="FileName" />
+                            </MultiBinding>
+                          </AutomationProperties.Name>
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <controls:Icon Data="{DynamicResource Icon.add.regular}" />
+                            <TextBlock Text="{x:Static res:Strings.CleanFiles_Recent_ReAdd_Button}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+          </StackPanel>
+          </StackPanel>
 
           <!-- Scanning / finished state: the batch card, then the infobars. -->
           <StackPanel Spacing="16" IsVisible="{Binding !IsEmpty}">

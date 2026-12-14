@@ -1983,4 +1983,216 @@
     <value>Làm sạch ngày {0:dd/MM/yyyy}</value>
     <comment>Time of a recent file: {0} = date.</comment>
   </data>
+  <data name="Export_Folder_Title_Text" xml:space="preserve">
+    <value>Lưu vào</value>
+    <comment>Title of the folder row on the export screen.</comment>
+  </data>
+  <data name="Export_Folder_Select_Label" xml:space="preserve">
+    <value>Nơi lưu file mới</value>
+    <comment>Accessible name of the drop-down for the folder of the new files.</comment>
+  </data>
+  <data name="Export_Folder_Change_Button" xml:space="preserve">
+    <value>Đổi thư mục</value>
+    <comment>Button that opens the folder picker for the custom folder.</comment>
+  </data>
+  <data name="Export_FileName_Title_Text" xml:space="preserve">
+    <value>Tên file mới</value>
+    <comment>Title of the row with the suffix of the new file names.</comment>
+  </data>
+  <data name="Export_FileName_Input_Label" xml:space="preserve">
+    <value>Hậu tố tên file mới</value>
+    <comment>Accessible name of the suffix box.</comment>
+  </data>
+  <data name="Export_Metadata_Title_Text" xml:space="preserve">
+    <value>Xóa thông tin ẩn của file</value>
+    <comment>Title of the hidden information card.</comment>
+  </data>
+  <data name="Export_Metadata_Description_Text" xml:space="preserve">
+    <value>Metadata Word/Excel có thể chứa tên người, công ty, nội dung đã xóa</value>
+    <comment>Caption of the hidden information card.</comment>
+  </data>
+  <data name="Export_Metadata_Toggle_Label" xml:space="preserve">
+    <value>Xóa thông tin ẩn của file</value>
+    <comment>Accessible name of the switch of the hidden information card.</comment>
+  </data>
+  <data name="Export_Metadata_Authors_Text" xml:space="preserve">
+    <value>Tác giả, người sửa cuối</value>
+    <comment>Check box: author and last editor.</comment>
+  </data>
+  <data name="Export_Metadata_CompanyManager_Text" xml:space="preserve">
+    <value>Công ty, người quản lý</value>
+    <comment>Check box: company and manager.</comment>
+  </data>
+  <data name="Export_Metadata_Comments_Text" xml:space="preserve">
+    <value>Comment và ghi chú ô</value>
+    <comment>Check box: comments and cell notes.</comment>
+  </data>
+  <data name="Export_Metadata_CustomProperties_Text" xml:space="preserve">
+    <value>Thuộc tính tùy chỉnh</value>
+    <comment>Check box: custom properties.</comment>
+  </data>
+  <data name="Export_Metadata_Sheets_Text" xml:space="preserve">
+    <value>Sheet và dòng/cột ẩn</value>
+    <comment>Check box: hidden sheets, rows and columns.</comment>
+  </data>
+  <data name="Export_Verify_Title_Text" xml:space="preserve">
+    <value>Kiểm chứng sau khi xuất</value>
+    <comment>Title of the verification card.</comment>
+  </data>
+  <data name="Export_Verify_Description_Text" xml:space="preserve">
+    <value>Quét lại file mới bằng cùng bộ quy tắc để chắc chắn không còn sót dữ liệu</value>
+    <comment>Caption of the verification card.</comment>
+  </data>
+  <data name="Export_Verify_Toggle_Label" xml:space="preserve">
+    <value>Kiểm chứng sau khi xuất</value>
+    <comment>Accessible name of the verification switch.</comment>
+  </data>
+  <data name="Export_File_Header" xml:space="preserve">
+    <value>File mới</value>
+    <comment>Column header: new file.</comment>
+  </data>
+  <data name="Export_ValueCount_Header" xml:space="preserve">
+    <value>Giá trị xử lý</value>
+    <comment>Column header: values that are replaced.</comment>
+  </data>
+  <data name="Export_Skipped_Header" xml:space="preserve">
+    <value>Bỏ qua</value>
+    <comment>Column header: values that are skipped.</comment>
+  </data>
+  <data name="Export_Note_Header" xml:space="preserve">
+    <value>Ghi chú</value>
+    <comment>Column header: note.</comment>
+  </data>
+  <data name="Export_Status_Header" xml:space="preserve">
+    <value>Trạng thái</value>
+    <comment>Column header: state of the file while exporting.</comment>
+  </data>
+  <data name="Export_Files_Label" xml:space="preserve">
+    <value>Các file sẽ được xuất</value>
+    <comment>Accessible name of the list of files.</comment>
+  </data>
+  <data name="Export_Summary_Title" xml:space="preserve">
+    <value>Tóm tắt</value>
+    <comment>Title of the summary card.</comment>
+  </data>
+  <data name="Export_Summary_Total_Label" xml:space="preserve">
+    <value>Tổng giá trị xử lý</value>
+    <comment>Summary: number of values that are processed.</comment>
+  </data>
+  <data name="Export_Summary_Occurrences_Label" xml:space="preserve">
+    <value>Số lần thay trong file</value>
+    <comment>Summary: number of places that are replaced.</comment>
+  </data>
+  <data name="Export_Back_Button" xml:space="preserve">
+    <value>Quay lại duyệt</value>
+    <comment>Button back to the review screen.</comment>
+  </data>
+  <data name="Export_Cancel_Button" xml:space="preserve">
+    <value>Hủy xuất</value>
+    <comment>Button that cancels the export.</comment>
+  </data>
+  <data name="Export_Progress_Label" xml:space="preserve">
+    <value>Tiến độ xuất file</value>
+    <comment>Accessible name of the progress bar.</comment>
+  </data>
+  <data name="Export_SaveReport_Button" xml:space="preserve">
+    <value>Lưu báo cáo</value>
+    <comment>Button that saves the report.</comment>
+  </data>
+  <data name="Export_OpenFolder_Button" xml:space="preserve">
+    <value>Mở thư mục</value>
+    <comment>Button that opens the folder of the new files.</comment>
+  </data>
+  <data name="Export_OpenFolder_Item_Format" xml:space="preserve">
+    <value>Mở {0}</value>
+    <comment>Menu item that opens one folder: {0} = folder path.</comment>
+  </data>
+  <data name="Export_Open_Button" xml:space="preserve">
+    <value>Mở</value>
+    <comment>Button that opens a new file.</comment>
+  </data>
+  <data name="Export_ViewRemaining_Button" xml:space="preserve">
+    <value>Xem</value>
+    <comment>Button that shows what is left in a new file.</comment>
+  </data>
+  <data name="Export_Kpi_Exported_Label" xml:space="preserve">
+    <value>File đã xuất</value>
+    <comment>KPI caption.</comment>
+  </data>
+  <data name="Export_Kpi_Values_Label" xml:space="preserve">
+    <value>Giá trị đã xử lý</value>
+    <comment>KPI caption.</comment>
+  </data>
+  <data name="Export_Kpi_Hidden_Label" xml:space="preserve">
+    <value>Thông tin ẩn đã xóa</value>
+    <comment>KPI caption.</comment>
+  </data>
+  <data name="Export_Kpi_Duration_Label" xml:space="preserve">
+    <value>Thời gian</value>
+    <comment>KPI caption.</comment>
+  </data>
+  <data name="Export_Results_Title" xml:space="preserve">
+    <value>Kết quả từng file</value>
+    <comment>Title of the table of results.</comment>
+  </data>
+  <data name="Export_Results_Label" xml:space="preserve">
+    <value>Kết quả từng file</value>
+    <comment>Accessible name of the table of results.</comment>
+  </data>
+  <data name="Export_Replaced_Header" xml:space="preserve">
+    <value>Đã thay</value>
+    <comment>Column header: number of replacements.</comment>
+  </data>
+  <data name="Export_Verification_Header" xml:space="preserve">
+    <value>Kiểm chứng</value>
+    <comment>Column header: result of the verification.</comment>
+  </data>
+  <data name="Export_Report_Privacy_Text" xml:space="preserve">
+    <value>Báo cáo chỉ ghi số lượng và vị trí, không chứa giá trị gốc.</value>
+    <comment>Note under the table of results.</comment>
+  </data>
+  <data name="Export_Finish_Button" xml:space="preserve">
+    <value>Làm sạch file khác</value>
+    <comment>Button that clears the page and goes back to the empty state.</comment>
+  </data>
+  <data name="Export_ActionMessage_Dismiss_Label" xml:space="preserve">
+    <value>Đóng thông báo</value>
+    <comment>Accessible name of the button that closes a message.</comment>
+  </data>
+  <data name="Export_Remaining_Subtitle_Text" xml:space="preserve">
+    <value>Các giá trị này còn trong file mới. Veil không sửa hay xuất lại file; hãy mở file để xử lý.</value>
+    <comment>Caption of the dialog with the findings that are left.</comment>
+  </data>
+  <data name="Export_Remaining_List_Label" xml:space="preserve">
+    <value>Phát hiện còn sót</value>
+    <comment>Accessible name of the list of findings that are left.</comment>
+  </data>
+  <data name="Export_Remaining_OpenFile_Button" xml:space="preserve">
+    <value>Mở file</value>
+    <comment>Button that opens the file with findings that are left.</comment>
+  </data>
+  <data name="Export_Remaining_Close_Button" xml:space="preserve">
+    <value>Đóng</value>
+    <comment>Button that closes the dialog.</comment>
+  </data>
+  <data name="CleanFiles_Recent_Title_Text" xml:space="preserve">
+    <value>Gần đây</value>
+    <comment>Title of the list of recent files.</comment>
+  </data>
+  <data name="CleanFiles_Recent_Clear_Button" xml:space="preserve">
+    <value>Xóa lịch sử</value>
+    <comment>Button that clears the list of recent files.</comment>
+  </data>
+  <data name="CleanFiles_Recent_ReAdd_Button" xml:space="preserve">
+    <value>Thêm lại</value>
+    <comment>Button that adds a recent file again.</comment>
+  </data>
+  <data name="CleanFiles_Recent_ReAdd_Label_Format" xml:space="preserve">
+    <value>Thêm lại {0}</value>
+    <comment>Accessible name of the add button of one recent file: {0} = file name.</comment>
+  </data>
+  <data name="CleanFiles_Recent_List_Label" xml:space="preserve">
+    <value>Các file làm sạch gần đây</value>
+    <comment>Accessible name of the list of recent files.</comment>
+  </data>
 </root>

@@ -1,0 +1,839 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:evm="using:Veil.App.ViewModels.Export"
+             xmlns:res="using:Veil.App.Resources"
+             xmlns:conv="using:Veil.App.Views.Converters"
+             xmlns:behaviors="using:Veil.App.Views.Behaviors"
+             xmlns:controls="using:Veil.App.Views.Controls"
+             x:Class="Veil.App.Views.ExportView"
+             x:DataType="evm:ExportViewModel">
+
+  <UserControl.Styles>
+    <!-- The list of findings that are left is read only: a row is neither selected nor highlighted. -->
+    <Style Selector="ListBox.remaining">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.remaining > ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style Selector="ListBox.remaining > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.remaining > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <!-- The 48px round badge of the result (.result-hero .big). -->
+    <Style Selector="Border.hero-ico">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="CornerRadius" Value="24" />
+      <Setter Property="Background" Value="{DynamicResource VeilSuccessBgBrush}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilSuccessBrush}" />
+    </Style>
+    <Style Selector="Border.hero-ico.warn">
+      <Setter Property="Background" Value="{DynamicResource VeilCautionBgBrush}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilCautionBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <!-- Page padding 32 top / 40 sides / 48 bottom and max width 1480, as .page in the mockup. -->
+      <StackPanel Margin="40,32,40,48" MaxWidth="1480" HorizontalAlignment="Stretch">
+
+        <StackPanel Spacing="4" Margin="0,0,0,24">
+          <TextBlock Classes="Title"
+                     Text="{Binding PageTitle}"
+                     AutomationProperties.HeadingLevel="1"
+                     AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Classes="Body Secondary"
+                     Text="{Binding PageSubtitle}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Stepper: the first three steps are done; the last one is current until the export is over. -->
+        <StackPanel Classes="stepper"
+                    Margin="0,0,0,24"
+                    AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Stepper_Label}">
+          <StackPanel Classes="step done">
+            <Border Classes="num">
+              <controls:Icon Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.checkmark.regular}" />
+            </Border>
+            <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Select_Text}" VerticalAlignment="Center" />
+          </StackPanel>
+          <Border Classes="step-line done" />
+          <StackPanel Classes="step done">
+            <Border Classes="num">
+              <controls:Icon Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.checkmark.regular}" />
+            </Border>
+            <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Scan_Text}" VerticalAlignment="Center" />
+          </StackPanel>
+          <Border Classes="step-line done" />
+          <StackPanel Classes="step done">
+            <Border Classes="num">
+              <controls:Icon Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.checkmark.regular}" />
+            </Border>
+            <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Review_Text}" VerticalAlignment="Center" />
+          </StackPanel>
+          <Border Classes="step-line done" />
+          <StackPanel Classes="step" Classes.current="{Binding !IsDone}" Classes.done="{Binding IsDone}">
+            <Border Classes="num">
+              <Panel>
+                <TextBlock Text="4" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsDone}" />
+                <controls:Icon Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Data="{DynamicResource Icon.checkmark.regular}" IsVisible="{Binding IsDone}" />
+              </Panel>
+            </Border>
+            <TextBlock Classes="Body" Text="{x:Static res:Strings.CleanFiles_Step_Export_Text}" VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- ================= Options ================= -->
+        <Grid ColumnDefinitions="*,24,380" IsVisible="{Binding IsOptions}">
+
+          <StackPanel Grid.Column="0" Spacing="12">
+
+            <!-- Where the new files go, and how they are named. -->
+            <Border Classes="card" ClipToBounds="True">
+              <StackPanel>
+                <Border Classes="setting-row">
+                  <Grid ColumnDefinitions="32,16,*,16,Auto" RowDefinitions="Auto,Auto">
+                    <controls:Icon Grid.Column="0" Grid.Row="0" VerticalAlignment="Center"
+                                   Data="{DynamicResource Icon.folder_open.regular}" />
+                    <TextBlock Grid.Column="2" Grid.Row="0" Classes="Body" VerticalAlignment="Center"
+                               Text="{x:Static res:Strings.Export_Folder_Title_Text}" />
+                    <StackPanel Grid.Column="4" Grid.Row="0" Orientation="Horizontal" Spacing="8">
+                      <Button Classes="btn"
+                              IsVisible="{Binding IsCustomFolder}"
+                              Command="{Binding PickCustomFolderCommand}"
+                              AutomationProperties.Name="{x:Static res:Strings.Export_Folder_Change_Button}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <controls:Icon Data="{DynamicResource Icon.folder_open.regular}" />
+                          <TextBlock Text="{x:Static res:Strings.Export_Folder_Change_Button}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <ComboBox Width="320"
+                                ItemsSource="{Binding OutputFolderChoices}"
+                                SelectedItem="{Binding SelectedFolderChoice}"
+                                AutomationProperties.Name="{x:Static res:Strings.Export_Folder_Select_Label}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="evm:OutputFolderChoice">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Grid.ColumnSpan="3" Grid.Row="1" Classes="Caption Secondary"
+                               Margin="0,4,0,0"
+                               FontFamily="{DynamicResource VeilMonoFontFamily}"
+                               TextWrapping="Wrap"
+                               Text="{Binding OutputFolderCaption}"
+                               AutomationProperties.LiveSetting="Polite" />
+                  </Grid>
+                </Border>
+                <Border Classes="setting-row sep">
+                  <Grid ColumnDefinitions="32,16,*,16,Auto">
+                    <controls:Icon Grid.Column="0" VerticalAlignment="Center"
+                                   Data="{DynamicResource Icon.text_t.regular}" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Classes="Body" Text="{x:Static res:Strings.Export_FileName_Title_Text}" />
+                      <TextBlock Classes="Caption Secondary" TextWrapping="Wrap">
+                        <Run Text="{Binding ExampleBeforeText}" /><Run Text="{Binding ExampleSuffixText}" FontWeight="SemiBold" /><Run Text="{Binding ExampleAfterText}" />
+                      </TextBlock>
+                    </StackPanel>
+                    <TextBox Grid.Column="4" Width="160" VerticalAlignment="Center"
+                             Text="{Binding FileNameSuffix}"
+                             AutomationProperties.Name="{x:Static res:Strings.Export_FileName_Input_Label}" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </Border>
+
+            <!-- Hidden information (metadata): a switch for all and one check box per item. -->
+            <Border Classes="card" ClipToBounds="True">
+              <StackPanel>
+                <Border Classes="setting-row">
+                  <Grid ColumnDefinitions="32,16,*,16,Auto">
+                    <controls:Icon Grid.Column="0" VerticalAlignment="Center"
+                                   Data="{DynamicResource Icon.document_search.regular}" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Classes="Body" Text="{x:Static res:Strings.Export_Metadata_Title_Text}" />
+                      <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                                 Text="{x:Static res:Strings.Export_Metadata_Description_Text}" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="4" VerticalAlignment="Center"
+                                  OnContent="" OffContent=""
+                                  IsChecked="{Binding MetadataEnabled}"
+                                  AutomationProperties.Name="{x:Static res:Strings.Export_Metadata_Toggle_Label}" />
+                  </Grid>
+                </Border>
+                <StackPanel Margin="68,0,20,16" Spacing="8">
+                  <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto"
+                        IsEnabled="{Binding AreMetadataItemsEnabled}">
+                    <CheckBox Grid.Column="0" Grid.Row="0" MinHeight="28" IsChecked="{Binding RemoveAuthors}"
+                              Content="{x:Static res:Strings.Export_Metadata_Authors_Text}"
+                              AutomationProperties.Name="{x:Static res:Strings.Export_Metadata_Authors_Text}" />
+                    <CheckBox Grid.Column="1" Grid.Row="0" MinHeight="28" IsChecked="{Binding RemoveCompanyManager}"
+                              Content="{x:Static res:Strings.Export_Metadata_CompanyManager_Text}"
+                              AutomationProperties.Name="{x:Static res:Strings.Export_Metadata_CompanyManager_Text}" />
+                    <CheckBox Grid.Column="0" Grid.Row="1" MinHeight="28" IsChecked="{Binding RemoveComments}"
+                              Content="{x:Static res:Strings.Export_Metadata_Comments_Text}"
+                              AutomationProperties.Name="{x:Static res:Strings.Export_Metadata_Comments_Text}" />
+                    <CheckBox Grid.Column="1" Grid.Row="1" MinHeight="28" IsChecked="{Binding RemoveCustomProperties}"
+                              Content="{x:Static res:Strings.Export_Metadata_CustomProperties_Text}"
+                              AutomationProperties.Name="{x:Static res:Strings.Export_Metadata_CustomProperties_Text}" />
+                    <CheckBox Grid.Column="0" Grid.Row="2" MinHeight="28" IsChecked="{Binding UnhideSheets}"
+                              Content="{x:Static res:Strings.Export_Metadata_Sheets_Text}"
+                              AutomationProperties.Name="{x:Static res:Strings.Export_Metadata_Sheets_Text}" />
+                  </Grid>
+                  <!-- Comments and cell notes are removed from the new file: said before the export, not after. -->
+                  <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowCommentNote}">
+                    <controls:Icon Width="16" Height="16" VerticalAlignment="Top"
+                                   Foreground="{DynamicResource VeilCautionBrush}"
+                                   Data="{DynamicResource Icon.info.regular}" />
+                    <TextBlock Classes="Caption" TextWrapping="Wrap"
+                               Foreground="{DynamicResource VeilCautionBrush}"
+                               Text="{Binding CommentNoteText}" />
+                  </StackPanel>
+                  <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding AlwaysRemovedNoteText}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- Verification after the export (F20). -->
+            <Border Classes="card" ClipToBounds="True">
+              <Border Classes="setting-row">
+                <Grid ColumnDefinitions="32,16,*,16,Auto">
+                  <controls:Icon Grid.Column="0" VerticalAlignment="Center"
+                                 Data="{DynamicResource Icon.shield_checkmark.regular}" />
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Classes="Body" Text="{x:Static res:Strings.Export_Verify_Title_Text}" />
+                    <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                               Text="{x:Static res:Strings.Export_Verify_Description_Text}" />
+                  </StackPanel>
+                  <ToggleSwitch Grid.Column="4" VerticalAlignment="Center"
+                                OnContent="" OffContent=""
+                                IsChecked="{Binding VerifyAfterExport}"
+                                AutomationProperties.Name="{x:Static res:Strings.Export_Verify_Toggle_Label}" />
+                </Grid>
+              </Border>
+            </Border>
+
+            <!-- Files that are not exported (still scanning, or not added to the review). -->
+            <Border Classes="infobar info" IsVisible="{Binding HasExcludedFiles}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <controls:Icon VerticalAlignment="Top" Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" />
+                <TextBlock Classes="Body" TextWrapping="Wrap" MaxWidth="900"
+                           Text="{Binding ExcludedNoticeText}"
+                           AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="BodyLarge" Margin="0,20,0,0"
+                       Text="{Binding FilesTitleText}"
+                       AutomationProperties.HeadingLevel="2" />
+            <Border Classes="card" ClipToBounds="True">
+              <StackPanel>
+                <Border Classes="table-head">
+                  <Grid ColumnDefinitions="2*,104,72,2*">
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_File_Header}" />
+                    <TextBlock Grid.Column="1" Classes="num" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_ValueCount_Header}" />
+                    <TextBlock Grid.Column="2" Classes="num" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_Skipped_Header}" />
+                    <TextBlock Grid.Column="3" Margin="24,0,0,0" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_Note_Header}" />
+                  </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Rows}"
+                              Margin="0,0,0,-1"
+                              AutomationProperties.Name="{x:Static res:Strings.Export_Files_Label}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="evm:ExportFileRowViewModel">
+                      <Border Classes="table-row">
+                        <Grid ColumnDefinitions="2*,104,72,2*">
+                          <Grid Grid.Column="0" ColumnDefinitions="Auto,*" Margin="0,4,12,4">
+                            <Panel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                              <Image Classes="file-ico" Source="{StaticResource FileIcon.word}" IsVisible="{Binding IsWord}" />
+                              <Image Classes="file-ico" Source="{StaticResource FileIcon.excel}" IsVisible="{Binding IsExcel}" />
+                            </Panel>
+                            <TextBlock Grid.Column="1" Classes="Body" VerticalAlignment="Center"
+                                       Text="{Binding FileName}"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding FileName}" />
+                          </Grid>
+                          <TextBlock Grid.Column="1" Classes="Body num" VerticalAlignment="Center" Text="{Binding ValueCountText}" />
+                          <TextBlock Grid.Column="2" Classes="Body Secondary num" VerticalAlignment="Center" Text="{Binding SkippedValueCountText}" />
+                          <StackPanel Grid.Column="3" Classes="status" Margin="24,4,0,4" IsVisible="{Binding HasNote}"
+                                      Classes.warn="{Binding IsNoteWarning}" Classes.info="{Binding !IsNoteWarning}">
+                            <Panel VerticalAlignment="Top">
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.warning.filled}" IsVisible="{Binding IsNoteWarning}" />
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.info.filled}" IsVisible="{Binding !IsNoteWarning}" />
+                            </Panel>
+                            <TextBlock Text="{Binding NoteText}" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- Aside: summary per kind, totals, the buttons. -->
+          <StackPanel Grid.Column="2" Spacing="16" VerticalAlignment="Top">
+            <Border Classes="card card-pad">
+              <StackPanel>
+                <TextBlock Classes="BodyStrong"
+                           Text="{x:Static res:Strings.Export_Summary_Title}"
+                           AutomationProperties.HeadingLevel="2" />
+                <ItemsControl Margin="0,12,0,0" ItemsSource="{Binding SummaryLines}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="evm:ExportKindSummary">
+                      <Border Classes="kind-line">
+                        <Grid ColumnDefinitions="Auto,*">
+                          <Border Grid.Column="0"
+                                  Classes="kind"
+                                  Classes.phone="{Binding Chip.IsPhone}"
+                                  Classes.email="{Binding Chip.IsEmail}"
+                                  Classes.id="{Binding Chip.IsId}"
+                                  Classes.custom="{Binding Chip.IsCustom}">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                              <controls:Icon Width="16" Height="16"
+                                             Data="{Binding Chip.IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                              <TextBlock Classes="Caption Strong" Text="{Binding Chip.Text}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Border>
+                          <TextBlock Grid.Column="1" Classes="BodyStrong num" VerticalAlignment="Center"
+                                     Text="{Binding ValueCountText}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Classes="divider" Margin="0,12,0,0" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                  <TextBlock Grid.Column="0" Classes="Body Secondary" Text="{x:Static res:Strings.Export_Summary_Total_Label}" />
+                  <TextBlock Grid.Column="1" Classes="BodyStrong num" Text="{Binding TotalValueCountText}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                  <TextBlock Grid.Column="0" Classes="Body Secondary" Text="{x:Static res:Strings.Export_Summary_Occurrences_Label}" />
+                  <TextBlock Grid.Column="1" Classes="BodyStrong num" Text="{Binding TotalOccurrenceCountText}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="infobar err" IsVisible="{Binding HasError}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <controls:Icon VerticalAlignment="Top" Foreground="{DynamicResource VeilCriticalBrush}" Data="{DynamicResource Icon.error_circle.filled}" />
+                <TextBlock Classes="Body" TextWrapping="Wrap" MaxWidth="290"
+                           Text="{Binding ErrorText}"
+                           AutomationProperties.LiveSetting="Assertive" />
+              </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="Auto,8,*">
+              <Button Grid.Column="0" Classes="btn lg"
+                      Command="{Binding BackCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Export_Back_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.arrow_left.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Export_Back_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="2" Classes="btn accent lg"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center"
+                      Command="{Binding StartCommand}"
+                      AutomationProperties.Name="{Binding StartText}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.arrow_export_ltr.regular}" />
+                  <TextBlock Text="{Binding StartText}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </StackPanel>
+        </Grid>
+
+        <!-- ================= Running ================= -->
+        <StackPanel Spacing="16" IsVisible="{Binding IsRunning}">
+          <Border Classes="card" Padding="20,16">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Classes="Body" VerticalAlignment="Center"
+                           Text="{Binding ProgressText}"
+                           AutomationProperties.LiveSetting="Polite" />
+                <Button Grid.Column="1" Classes="btn"
+                        Command="{Binding CancelCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Export_Cancel_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.dismiss.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.Export_Cancel_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <ProgressBar Classes="progress"
+                           Minimum="0"
+                           Maximum="100"
+                           Value="{Binding ProgressValue}"
+                           AutomationProperties.Name="{x:Static res:Strings.Export_Progress_Label}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" ClipToBounds="True">
+            <StackPanel>
+              <Border Classes="table-head">
+                <Grid ColumnDefinitions="*,240">
+                  <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_File_Header}" />
+                  <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_Status_Header}" />
+                </Grid>
+              </Border>
+              <ItemsControl ItemsSource="{Binding Rows}"
+                            Margin="0,0,0,-1"
+                            AutomationProperties.Name="{x:Static res:Strings.Export_Files_Label}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="evm:ExportFileRowViewModel">
+                    <Border Classes="table-row">
+                      <Grid ColumnDefinitions="*,240">
+                        <Grid Grid.Column="0" ColumnDefinitions="Auto,*" Margin="0,4,12,4">
+                          <Panel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                            <Image Classes="file-ico" Source="{StaticResource FileIcon.word}" IsVisible="{Binding IsWord}" />
+                            <Image Classes="file-ico" Source="{StaticResource FileIcon.excel}" IsVisible="{Binding IsExcel}" />
+                          </Panel>
+                          <TextBlock Grid.Column="1" Classes="Body" VerticalAlignment="Center"
+                                     Text="{Binding FileName}"
+                                     TextTrimming="CharacterEllipsis"
+                                     ToolTip.Tip="{Binding FileName}" />
+                        </Grid>
+                        <!-- State of the file: a small bar while it is written or checked, otherwise an icon with the text. -->
+                        <Panel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                          <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsWorking}">
+                            <ProgressBar Classes="progress mini"
+                                         IsIndeterminate="True"
+                                         VerticalAlignment="Center" />
+                            <TextBlock Classes="Caption Secondary" VerticalAlignment="Center" Text="{Binding StatusText}" />
+                          </StackPanel>
+                          <StackPanel Classes="status ok" IsVisible="{Binding IsExported}">
+                            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                            <TextBlock Text="{Binding StatusText}" />
+                          </StackPanel>
+                          <StackPanel Classes="status err" IsVisible="{Binding IsFailed}">
+                            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.error_circle.filled}" />
+                            <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StatusText}" />
+                          </StackPanel>
+                          <StackPanel Classes="status neutral" IsVisible="{Binding IsCancelled}">
+                            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+                            <TextBlock Text="{Binding StatusText}" />
+                          </StackPanel>
+                          <StackPanel Classes="status neutral">
+                            <StackPanel.IsVisible>
+                              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!IsWorking" />
+                                <Binding Path="!IsExported" />
+                                <Binding Path="!IsFailed" />
+                                <Binding Path="!IsCancelled" />
+                              </MultiBinding>
+                            </StackPanel.IsVisible>
+                            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.clock.regular}" />
+                            <TextBlock Text="{Binding StatusText}" />
+                          </StackPanel>
+                        </Panel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ================= Done ================= -->
+        <StackPanel Spacing="16" IsVisible="{Binding IsDone}">
+
+          <Border Classes="card" ClipToBounds="True">
+            <StackPanel>
+              <Grid ColumnDefinitions="Auto,16,*,16,Auto" Margin="24,20">
+                <Panel Grid.Column="0" VerticalAlignment="Center">
+                  <Border Classes="hero-ico" IsVisible="{Binding !HasIssues}">
+                    <controls:Icon Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Data="{DynamicResource Icon.shield_checkmark.filled}" />
+                  </Border>
+                  <Border Classes="hero-ico warn" IsVisible="{Binding HasIssues}">
+                    <controls:Icon Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Data="{DynamicResource Icon.warning.filled}" />
+                  </Border>
+                </Panel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Classes="Subtitle" TextWrapping="Wrap" Text="{Binding ResultTitle}"
+                             AutomationProperties.HeadingLevel="2" />
+                  <TextBlock Classes="Body Secondary" TextWrapping="Wrap" Text="{Binding ResultSubtitle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Button Classes="btn"
+                          Command="{Binding SaveReportCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Export_SaveReport_Button}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <controls:Icon Data="{DynamicResource Icon.document_text.regular}" />
+                      <TextBlock Text="{x:Static res:Strings.Export_SaveReport_Button}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <!-- One folder: open it with the first file selected. Many folders: a drop-down lists them. -->
+                  <Button Classes="btn accent"
+                          IsVisible="{Binding HasSingleOutputFolder}"
+                          Command="{Binding OpenFolderCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Export_OpenFolder_Button}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <controls:Icon Data="{DynamicResource Icon.open.regular}" />
+                      <TextBlock Text="{x:Static res:Strings.Export_OpenFolder_Button}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="OpenFolderMenuButton"
+                          Classes="btn accent"
+                          IsVisible="{Binding HasManyOutputFolders}"
+                          AutomationProperties.Name="{x:Static res:Strings.Export_OpenFolder_Button}">
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedRight" ShowMode="Standard">
+                        <ItemsControl MinWidth="320"
+                                      DataContext="{Binding #OpenFolderMenuButton.DataContext}"
+                                      ItemsSource="{Binding OutputFolders}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                              <Button Classes="btn subtle"
+                                      HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Left"
+                                      Command="{Binding #OpenFolderMenuButton.((evm:ExportViewModel)DataContext).OpenFolderCommand}"
+                                      CommandParameter="{Binding}"
+                                      AutomationProperties.Name="{Binding}">
+                                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}" />
+                              </Button>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Flyout>
+                    </Button.Flyout>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <controls:Icon Data="{DynamicResource Icon.open.regular}" />
+                      <TextBlock Text="{x:Static res:Strings.Export_OpenFolder_Button}" VerticalAlignment="Center" />
+                      <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.chevron_down.regular}" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </Grid>
+
+              <!-- KPIs. -->
+              <Border BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,1,0,0">
+                <Grid ColumnDefinitions="*,*,*,*">
+                  <StackPanel Grid.Column="0" Margin="24,16">
+                    <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Export_Kpi_Exported_Label}" />
+                    <TextBlock Classes="Subtitle num" TextAlignment="Left" Text="{Binding ExportedCountText}" />
+                  </StackPanel>
+                  <Border Grid.Column="1" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="1,0,0,0">
+                    <StackPanel Margin="24,16">
+                      <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Export_Kpi_Values_Label}" />
+                      <TextBlock Classes="Subtitle num" TextAlignment="Left" Text="{Binding ProcessedValueCountText}" />
+                    </StackPanel>
+                  </Border>
+                  <Border Grid.Column="2" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="1,0,0,0">
+                    <StackPanel Margin="24,16">
+                      <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Export_Kpi_Hidden_Label}" />
+                      <TextBlock Classes="Subtitle num" TextAlignment="Left" Text="{Binding HiddenInfoCountText}" />
+                    </StackPanel>
+                  </Border>
+                  <Border Grid.Column="3" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="1,0,0,0">
+                    <StackPanel Margin="24,16">
+                      <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Export_Kpi_Duration_Label}" />
+                      <TextBlock Classes="Subtitle" Text="{Binding DurationText}" />
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- A warning per file that still has findings. -->
+          <ItemsControl ItemsSource="{Binding RemainingRows}" IsVisible="{Binding HasRemainingRows}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="8" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="evm:ExportFileRowViewModel">
+                <Border Classes="infobar warn">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.filled}" />
+                    <TextBlock Grid.Column="1" Classes="Body Strong" VerticalAlignment="Center" TextWrapping="Wrap"
+                               Text="{Binding RemainingNoticeText}" />
+                    <Button Grid.Column="2" Classes="btn" Margin="12,0,0,0"
+                            Command="{Binding $parent[UserControl].((evm:ExportViewModel)DataContext).ShowRemainingCommand}"
+                            CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding ShowRemainingText}">
+                      <TextBlock Text="{Binding ShowRemainingText}" VerticalAlignment="Center" />
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- The outcome of "save report" and "open": a message that can be closed. -->
+          <Border Classes="infobar" Classes.err="{Binding IsActionError}" Classes.info="{Binding !IsActionError}"
+                  IsVisible="{Binding HasActionMessage}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Panel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                <controls:Icon Foreground="{DynamicResource VeilCriticalBrush}" Data="{DynamicResource Icon.error_circle.filled}" IsVisible="{Binding IsActionError}" />
+                <controls:Icon Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" IsVisible="{Binding !IsActionError}" />
+              </Panel>
+              <TextBlock Grid.Column="1" Classes="Body" VerticalAlignment="Center" TextWrapping="Wrap"
+                         Text="{Binding ActionMessage}"
+                         AutomationProperties.LiveSetting="Polite" />
+              <Button Grid.Column="2" Classes="btn subtle icon-only" Margin="12,0,0,0"
+                      Command="{Binding DismissActionMessageCommand}"
+                      ToolTip.Tip="{x:Static res:Strings.Export_ActionMessage_Dismiss_Label}"
+                      AutomationProperties.Name="{x:Static res:Strings.Export_ActionMessage_Dismiss_Label}">
+                <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <TextBlock Classes="BodyLarge" Margin="0,16,0,0"
+                     Text="{x:Static res:Strings.Export_Results_Title}"
+                     AutomationProperties.HeadingLevel="2" />
+          <Border Classes="card" ClipToBounds="True">
+            <StackPanel>
+              <Border Classes="table-head">
+                <Grid ColumnDefinitions="2*,104,2*,96">
+                  <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_File_Header}" />
+                  <TextBlock Grid.Column="1" Classes="num" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_Replaced_Header}" />
+                  <TextBlock Grid.Column="2" Margin="24,0,0,0" VerticalAlignment="Center" Text="{x:Static res:Strings.Export_Verification_Header}" />
+                </Grid>
+              </Border>
+              <ItemsControl ItemsSource="{Binding Rows}"
+                            Margin="0,0,0,-1"
+                            AutomationProperties.Name="{x:Static res:Strings.Export_Results_Label}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="evm:ExportFileRowViewModel">
+                    <Border Classes="table-row">
+                      <Grid ColumnDefinitions="2*,104,2*,96">
+                        <Grid Grid.Column="0" ColumnDefinitions="Auto,*" Margin="0,4,12,4">
+                          <Panel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                            <Image Classes="file-ico" Source="{StaticResource FileIcon.word}" IsVisible="{Binding IsWord}" />
+                            <Image Classes="file-ico" Source="{StaticResource FileIcon.excel}" IsVisible="{Binding IsExcel}" />
+                          </Panel>
+                          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Classes="Body"
+                                       Text="{Binding FileName}"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding FileName}" />
+                            <TextBlock Classes="Caption Secondary"
+                                       Text="{Binding SizeText}"
+                                       IsVisible="{Binding IsExported}" />
+                          </StackPanel>
+                        </Grid>
+                        <TextBlock Grid.Column="1" Classes="Body num" VerticalAlignment="Center"
+                                   Text="{Binding ReplacementCountText}" />
+                        <!-- Result of the check: an icon and the text, never the color alone. -->
+                        <Panel Grid.Column="2" Margin="24,4,0,4" VerticalAlignment="Center">
+                          <StackPanel Classes="status ok" IsVisible="{Binding IsVerifyClean}">
+                            <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                            <TextBlock Text="{Binding VerificationText}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <StackPanel Classes="status warn" IsVisible="{Binding IsVerifyRemaining}">
+                            <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Data="{DynamicResource Icon.warning.filled}" />
+                            <TextBlock Text="{Binding VerificationText}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <StackPanel Classes="status neutral" IsVisible="{Binding IsVerifyNotRun}">
+                            <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Data="{DynamicResource Icon.info.regular}" />
+                            <TextBlock Text="{Binding VerificationText}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <StackPanel Classes="status err" IsVisible="{Binding IsVerifyFailed}">
+                            <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Data="{DynamicResource Icon.error_circle.filled}" />
+                            <TextBlock Text="{Binding VerificationText}" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </Panel>
+                        <Panel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                          <Button Classes="btn subtle"
+                                  IsVisible="{Binding CanOpen}"
+                                  Command="{Binding $parent[UserControl].((evm:ExportViewModel)DataContext).OpenFileCommand}"
+                                  CommandParameter="{Binding}">
+                            <AutomationProperties.Name>
+                              <MultiBinding StringFormat="{}{0}: {1}">
+                                <Binding Source="{x:Static res:Strings.Export_Open_Button}" />
+                                <Binding Path="FileName" />
+                              </MultiBinding>
+                            </AutomationProperties.Name>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <controls:Icon Data="{DynamicResource Icon.open.regular}" />
+                              <TextBlock Text="{x:Static res:Strings.Export_Open_Button}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Button>
+                          <Button Classes="btn subtle"
+                                  IsVisible="{Binding HasRemaining}"
+                                  Command="{Binding $parent[UserControl].((evm:ExportViewModel)DataContext).ShowRemainingCommand}"
+                                  CommandParameter="{Binding}">
+                            <AutomationProperties.Name>
+                              <MultiBinding StringFormat="{}{0}: {1}">
+                                <Binding Source="{x:Static res:Strings.Export_ViewRemaining_Button}" />
+                                <Binding Path="FileName" />
+                              </MultiBinding>
+                            </AutomationProperties.Name>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <controls:Icon Data="{DynamicResource Icon.document_search.regular}" />
+                              <TextBlock Text="{x:Static res:Strings.Export_ViewRemaining_Button}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Button>
+                        </Panel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,0">
+            <TextBlock Grid.Column="0" Classes="Caption Secondary" VerticalAlignment="Center"
+                       Text="{x:Static res:Strings.Export_Report_Privacy_Text}" />
+            <Button Grid.Column="1" Classes="btn"
+                    Command="{Binding FinishCommand}"
+                    AutomationProperties.Name="{x:Static res:Strings.Export_Finish_Button}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:Icon Data="{DynamicResource Icon.add.regular}" />
+                <TextBlock Text="{x:Static res:Strings.Export_Finish_Button}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ================= Findings that are left (modal overlay, like the dialog host: dim backdrop, 8px card) ================= -->
+    <Panel x:Name="RemainingOverlay" IsVisible="{Binding IsRemainingOpen}">
+      <Border Background="#4D000000" />
+      <Border x:Name="RemainingCard"
+              MinWidth="480"
+              MaxWidth="720"
+              MaxHeight="560"
+              Margin="24"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Background="{DynamicResource VeilBgCardBrush}"
+              BorderBrush="{DynamicResource VeilStrokeBrush}"
+              BorderThickness="1"
+              CornerRadius="{StaticResource VeilRadiusOverlay}"
+              BoxShadow="{DynamicResource VeilShadowFlyout}"
+              KeyboardNavigation.TabNavigation="Cycle"
+              AutomationProperties.Name="{Binding RemainingTitleText}">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="24,20,24,12">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Classes="Subtitle" TextWrapping="Wrap"
+                         Text="{Binding RemainingTitleText}"
+                         AutomationProperties.HeadingLevel="2" />
+              <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                         Text="{x:Static res:Strings.Export_Remaining_Subtitle_Text}" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="btn subtle icon-only" VerticalAlignment="Top" Margin="12,0,0,0"
+                    Command="{Binding ToggleHideRemainingValuesCommand}"
+                    ToolTip.Tip="{x:Static res:Strings.Review_ToggleValues_Label}"
+                    AutomationProperties.Name="{x:Static res:Strings.Review_ToggleValues_Label}">
+              <Panel>
+                <controls:Icon IsVisible="{Binding !AreRemainingValuesHidden}" Data="{DynamicResource Icon.eye.regular}" />
+                <controls:Icon IsVisible="{Binding AreRemainingValuesHidden}" Data="{DynamicResource Icon.eye_off.regular}" />
+              </Panel>
+            </Button>
+          </Grid>
+
+          <Border Grid.Row="1"
+                  BorderBrush="{DynamicResource VeilStrokeBrush}"
+                  BorderThickness="0,1,0,1">
+            <Grid RowDefinitions="*,Auto">
+              <ListBox Grid.Row="0"
+                       Classes="remaining"
+                       ItemsSource="{Binding RemainingFindings}"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                       AutomationProperties.Name="{x:Static res:Strings.Export_Remaining_List_Label}">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="evm:RemainingFindingViewModel">
+                    <Border BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,0,0,1" Padding="24,10">
+                      <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="Auto,12,*,12,Auto">
+                          <Border Grid.Column="0"
+                                  Classes="kind"
+                                  VerticalAlignment="Center"
+                                  Classes.phone="{Binding Chip.IsPhone}"
+                                  Classes.email="{Binding Chip.IsEmail}"
+                                  Classes.id="{Binding Chip.IsId}"
+                                  Classes.custom="{Binding Chip.IsCustom}">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                              <controls:Icon Width="16" Height="16"
+                                             Data="{Binding Chip.IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                              <TextBlock Classes="Caption Strong" Text="{Binding Chip.Text}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Border>
+                          <TextBlock Grid.Column="2" Classes="val" Text="{Binding ValueText}" />
+                          <TextBlock Grid.Column="4" Classes="Caption Secondary" VerticalAlignment="Center"
+                                     FontFamily="{DynamicResource VeilMonoFontFamily}"
+                                     Text="{Binding LocationText}" />
+                        </Grid>
+                        <TextBlock FontSize="13" LineHeight="18" TextWrapping="Wrap"
+                                   behaviors:HighlightedText.Pieces="{Binding ContextPieces}" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Grid.Row="1" Classes="Caption Secondary" Margin="24,8"
+                         Text="{Binding RemainingMoreText}"
+                         IsVisible="{Binding HasRemainingMore}" />
+            </Grid>
+          </Border>
+
+          <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="24,16">
+            <Button Classes="btn"
+                    Command="{Binding OpenFileCommand}"
+                    CommandParameter="{Binding RemainingRow}"
+                    AutomationProperties.Name="{x:Static res:Strings.Export_Remaining_OpenFile_Button}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:Icon Data="{DynamicResource Icon.open.regular}" />
+                <TextBlock Text="{x:Static res:Strings.Export_Remaining_OpenFile_Button}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="RemainingCloseButton"
+                    Classes="btn accent"
+                    Command="{Binding CloseRemainingCommand}"
+                    AutomationProperties.Name="{x:Static res:Strings.Export_Remaining_Close_Button}">
+              <TextBlock Text="{x:Static res:Strings.Export_Remaining_Close_Button}" VerticalAlignment="Center" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Panel>
+  </Panel>
+</UserControl>
