@@ -96,6 +96,7 @@ Không có API mạng. Hợp đồng giữa App và Core là các interface tron
   dotnet test --project tests/Veil.Core.Tests --filter-method "*Detect_PhoneWithDots*"
   dotnet test --project tests/Veil.App.Tests --filter-namespace "Veil.App.Tests.ViewModels"   # ViewModel (ADR-013)
   ```
+  Ngoại lệ duy nhất: workflow phát hành trên GitHub Actions (ADR-016) chạy toàn bộ test khi push tag `v*`; Claude/sub-agent không tự chạy toàn bộ test trên máy.
   Khi sửa interface/model dùng chung, xác định các class phụ thuộc rồi chạy test của chúng (không chạy cả solution). Plan mỗi phần việc ghi rõ phạm vi test sẽ chạy. Build và `dotnet format` vẫn chạy cho cả solution (đó là kiểm tra biên dịch/định dạng, không phải test).- **Bắt buộc test cho:**
   - Mỗi detector: `[Theory]` với bảng ca **đúng** (phải bắt) và ca **dễ nhầm** (không được bắt: mã đơn hàng, số tiền, ngày tháng...).
   - Mỗi handler: round-trip với file mẫu → file xuất mở được, **chỉ** các chuỗi đã duyệt bị đổi, phần còn lại giữ nguyên.
@@ -114,7 +115,8 @@ Không có API mạng. Hợp đồng giữa App và Core là các interface tron
 
 ## 7. Git
 - Repo khởi tạo (`git init`) ở phần việc đầu tiên của Giai đoạn 5, nhánh `main`.
-- **Commit thẳng vào `main`** (người dùng chọn 2026-12-11), không dùng nhánh feature/PR. Mỗi commit phải build + test pass. Chưa đẩy lên remote.
+- **Commit thẳng vào `main`** (người dùng chọn 2026-12-11), không dùng nhánh feature/PR. Mỗi commit phải build + test pass. Remote `origin` = `https://github.com/DungTienne/veil` (2026-12-14); chỉ push khi người dùng đồng ý.
+- **Phiên bản & phát hành** (ADR-016): SemVer, nguồn duy nhất là `<Version>` trong `src/Veil.App/Veil.App.csproj`; tag `vX.Y.Z` khớp phiên bản; commit ra bản `chore(release): vX.Y.Z`. Mỗi phần việc xong ghi vào mục `## [Unreleased]` của `CHANGELOG.md` (tiếng Việt, cho người dùng cuối, nhóm Thêm / Thay đổi / Sửa / Gỡ bỏ, không tên class).
 - Commit message: Conventional Commits - `feat(core): add phone detector`, `fix(xlsx): keep shared strings used by other cells`, `test: ...`, `docs: ...`, `chore: ...`. Commit message **tiếng Anh**.
 - `.gitignore` chuẩn .NET (`bin/`, `obj/`, `*.user`, `publish/`, `TestResults/`).
 

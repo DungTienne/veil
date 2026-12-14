@@ -17,7 +17,8 @@ Desktop app chạy offline giúp phát hiện và xóa/che dữ liệu cá nhân
 - Git: commit thẳng vào `main`, Conventional Commits tiếng Anh, **không** thêm `Co-Authored-By`/attribution. Trước commit: build 0 warning, `dotnet format --verify-no-changes`, test **phần liên quan** pass.
 - Mỗi phần việc ở giai đoạn 5: vào **Plan mode** trước khi sửa code, hỏi người dùng mọi quyết định nghiệp vụ (không tự quyết), chia plan thành task/đợt, chờ duyệt, lưu plan vào `docs/plans/NN-ten-phan-viec.md`, rồi giao sub-agent triển khai. Mặc định tuần tự; **chỉ chạy song song khi người dùng đồng ý**.
 - Chọn model cho sub-agent: research/phân tích → nhẹ (Haiku); triển khai → tầm trung (Sonnet); brainstorm, nghiệp vụ, lập plan → phiên chính (model hiện tại/mạnh).
-- Làm xong một phần việc thì **cập nhật tài liệu** (progress, và architecture/requirements/decisions/ui-design nếu bị ảnh hưởng). Tài liệu chưa cập nhật thì chưa tính là xong.
+- Làm xong một phần việc thì **cập nhật tài liệu** (progress, mục `[Unreleased]` của `CHANGELOG.md`, và architecture/requirements/decisions/ui-design nếu bị ảnh hưởng). Tài liệu chưa cập nhật thì chưa tính là xong.
+- **Ra bản mới** (khi người dùng yêu cầu; ADR-016): (1) đề xuất số SemVer + nháp mục CHANGELOG từ `[Unreleased]` và `git log <tag trước>..HEAD` → chờ người dùng duyệt; (2) sửa `<Version>` trong `src/Veil.App/Veil.App.csproj`, chuyển `[Unreleased]` thành `## [X.Y.Z] - ngày`; (3) build 0 warning + format; (4) commit `chore(release): vX.Y.Z`, tag `vX.Y.Z`, push commit + tag (hỏi trước khi push); (5) workflow `.github/workflows/release.yml` tự test toàn bộ, đóng gói, tạo **Release nháp** - nhắc người dùng tải thử exe rồi bấm Publish trên GitHub.
 - Trước khi kết thúc phiên, cập nhật "Nhật ký phiên" trong `docs/progress.md`, kèm bước tiếp theo cụ thể.
 
 ## Trạng thái giai đoạn

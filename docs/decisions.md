@@ -158,3 +158,16 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 - **Quyết định:** Profile `src/Veil.App/Properties/PublishProfiles/win-x64.pubxml` (chỉ dùng khi publish, `dotnet build` không đổi): self-contained, `PublishSingleFile`, `IncludeNativeLibrariesForSelfExtract`, `PublishReadyToRun`, `EnableCompressionInSingleFile`, `DebugType` none, bỏ mọi `.pdb` khỏi thư mục publish; vẫn không trimming/NativeAOT. Script `publish.ps1` ở gốc repo ra `publish\Veil.exe`. Thuộc tính exe: Company/Copyright "Lê Dũng Tiến" (© 2026), Product/Description "Veil", phiên bản 0.1.0 (không kèm hash commit). Icon `Assets/veil.ico` vẽ từ logo B, dải màu accent hổ phách.
 - **Lý do:** Người dùng chọn 2026-12-14: khởi động nhanh hơn (biên dịch sẵn), nén bù dung lượng.
 - **Hệ quả:** Một file `Veil.exe` 73,9 MB; publish ~45 giây; khởi động ấm ~0,9 giây tới khi có cửa sổ. Chưa ký số (SmartScreen có thể cảnh báo lần đầu).
+
+## ADR-016: Phát hành tự động bằng GitHub Actions + CHANGELOG
+- **Ngày:** 2026-12-14
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Plan `docs/plans/21-quy-trinh-phat-hanh.md`. Backlog MVP xong, repo `DungTienne/veil` trên GitHub; chưa có tag, Release hay changelog. Thêm `.github/` là đổi cấu trúc thư mục.
+- **Quyết định:**
+  - `.github/workflows/release.yml` chạy trên `windows-latest` khi push tag `v*`: kiểm tag khớp `<Version>` trong `Veil.App.csproj` và `CHANGELOG.md` có mục phiên bản đó → build Release + `dotnet format --verify-no-changes` + **toàn bộ test** (test hiệu năng tự skip) → `publish.ps1` → tạo **Release nháp** bằng `gh release create` kèm `Veil-<version>-win-x64.exe` + `.sha256`, nội dung = mục CHANGELOG + SHA-256 + ghi chú SmartScreen. Người dùng tải thử rồi bấm Publish.
+  - Chỉ dùng `actions/checkout@v7`, `actions/setup-dotnet@v6` (đọc `global.json`), `GITHUB_TOKEN` với `contents: write`; không action bên thứ ba, không secret khác.
+  - `CHANGELOG.md` theo Keep a Changelog, tiếng Việt (Thêm / Thay đổi / Sửa / Gỡ bỏ), viết cho người dùng cuối. Mỗi phần việc xong ghi vào `[Unreleased]`.
+  - Ra bản: Claude đề xuất số SemVer + nháp mục CHANGELOG → người dùng duyệt → Claude sửa `<Version>`, commit `chore(release): vX.Y.Z`, tag `vX.Y.Z`, push (push/tag cần người dùng xác nhận).
+  - Chưa ký số exe.
+- **Lý do:** Người dùng chọn 2026-12-14 (tự động, chưa ký số, có CHANGELOG, chạy toàn bộ test chỉ khi phát hành, Release nháp, Claude chuẩn bị + người dùng duyệt).
+- **Hệ quả:** Quy tắc "không bao giờ chạy toàn bộ test" vẫn áp cho Claude/sub-agent; CI là ngoại lệ duy nhất (conventions §6). Không có CI cho push `main`. Cập nhật architecture §3, conventions, CLAUDE.md, README.
