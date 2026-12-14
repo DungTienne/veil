@@ -38,7 +38,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Đã xong | `docs/plans/15-man-lam-sach-file.md` | Icon file từ svgl.app |
 | 16 | Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn) | F05, F07 | Đã xong | `docs/plans/16-man-duyet-ket-qua.md` | ListBox ảo hóa, không dùng DataGrid |
 | 17 | Màn Xuất & báo cáo | F06, F10, F20 | Đã xong | `docs/plans/17-man-xuat-bao-cao.md` | Kèm "Gần đây" ở màn Làm sạch |
-| 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Chưa làm | | |
+| 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Đang làm | `docs/plans/18-man-quy-tac.md` |
 | 19 | Màn Cài đặt | - | Chưa làm | | |
 | 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test bằng agent-desktop **chỉ phần bị ảnh hưởng bởi đóng gói** (khởi động, font/icon nhúng, đọc/ghi file từ bản portable) | NFR | Chưa làm | | ADR-005 |
 
