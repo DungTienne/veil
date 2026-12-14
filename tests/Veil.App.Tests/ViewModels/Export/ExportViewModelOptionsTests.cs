@@ -77,7 +77,7 @@ public sealed class ExportViewModelOptionsTests : IDisposable
     public async Task OptionChange_KeepsWhatOtherPartsOfTheSettingsHoldAsync()
     {
         ExportViewModel export = await CreateAsync();
-        await _harness!.Settings.SaveAsync(AppSettings.Default with { LastProfileName = "Mẫu", HideValuesInReview = true }, TestContext.Current.CancellationToken);
+        Assert.True(await _harness!.SettingsService.UpdateAsync(settings => settings with { LastProfileName = "Mẫu", HideValuesInReview = true }, TestContext.Current.CancellationToken));
 
         export.VerifyAfterExport = false;
         AppSettings saved = await _harness.LoadSettingsAsync();

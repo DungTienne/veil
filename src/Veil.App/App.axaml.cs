@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
+using Veil.App.Services;
 using Veil.App.Views;
 
 namespace Veil.App;
@@ -21,6 +22,9 @@ public sealed partial class App : Application
         if (Services is not null && ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             Program.RegisterUiThreadExceptionLogging();
+
+            // The theme is applied before the window exists, so it does not flash in the other one. The settings were read in Program.
+            Services.GetRequiredService<IThemeService>().Apply(Services.GetRequiredService<ISettingsService>().Current.Theme);
             desktop.MainWindow = Services.GetRequiredService<MainWindow>();
         }
 

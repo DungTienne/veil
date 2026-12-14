@@ -34,7 +34,6 @@ public sealed class CleanFilesViewModelExportTests : IDisposable
     private async Task<ExportViewModel> OpenExportAsync(ReviewViewModel review)
     {
         review.ContinueCommand.Execute(null);
-        await ViewModel.WhenExportOpenedAsync().WaitAsync(_failSafe, TestContext.Current.CancellationToken);
         return ViewModel.ActiveExport!;
     }
 
@@ -67,7 +66,7 @@ public sealed class CleanFilesViewModelExportTests : IDisposable
         ReviewViewModel review = await OpenReviewAsync();
 
         // Changed on the settings page after the clean files page started.
-        await _harness.Settings.UpdateAsync(settings => settings with { FileNameSuffix = "_moi", VerifyAfterExport = false }, TestContext.Current.CancellationToken);
+        await _harness.UpdateSettingsAsync(settings => settings with { FileNameSuffix = "_moi", VerifyAfterExport = false });
         ExportViewModel export = await OpenExportAsync(review);
 
         Assert.Equal("_moi", export.FileNameSuffix);

@@ -307,9 +307,9 @@ public sealed class ExportViewModelDoneTests : IDisposable
     public async Task Done_RecentFiles_PutTheNewFilesOnTopOfTheOldOnesWithoutRepeatingAsync()
     {
         _harness = await ExportHarness.CreateAsync();
-        await _harness.Settings.SaveAsync(
-            AppSettings.Default.WithRecentFiles([PathOf("old.docx"), PathOf("A.XLSX")], new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero)),
-            TestContext.Current.CancellationToken);
+        Assert.True(await _harness.SettingsService.UpdateAsync(
+            settings => settings.WithRecentFiles([PathOf("old.docx"), PathOf("A.XLSX")], new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero)),
+            TestContext.Current.CancellationToken));
 
         await _harness.RunAsync();
         AppSettings saved = await _harness.LoadSettingsAsync();

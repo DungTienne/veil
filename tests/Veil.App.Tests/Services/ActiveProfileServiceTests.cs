@@ -43,8 +43,10 @@ public sealed class ActiveProfileServiceTests : IDisposable
         string profiles = folder ?? Path.Combine(_root, "profiles-" + Guid.NewGuid().ToString("N"));
         var store = new ProfileStore(profiles, DefaultName);
         var settings = new SettingsStore(Path.Combine(_root, "settings-" + Guid.NewGuid().ToString("N") + ".json"));
-        var service = new ActiveProfileService(store, settings, NullLogger<ActiveProfileService>.Instance, uiContext);
+        var settingsService = new SettingsService(settings, initial: null, NullLogger<SettingsService>.Instance, uiContext: null);
+        var service = new ActiveProfileService(store, settingsService, NullLogger<ActiveProfileService>.Instance, uiContext);
         _disposables.Add(service);
+        _disposables.Add(settingsService);
         _disposables.Add(store);
         _disposables.Add(settings);
         var context = new Context(service, store, settings);
@@ -508,8 +510,9 @@ public sealed class ActiveProfileServiceTests : IDisposable
     public void Constructor_NullStore_Throws()
     {
         using var settings = new SettingsStore(Path.Combine(_root, "s.json"));
+        using var settingsService = new SettingsService(settings);
 
-        Assert.Throws<ArgumentNullException>(() => new ActiveProfileService(null!, settings));
+        Assert.Throws<ArgumentNullException>(() => new ActiveProfileService(null!, settingsService));
     }
 
     // A path below a file: nothing can be created there, so reading falls back and saving fails like a full or locked disk.

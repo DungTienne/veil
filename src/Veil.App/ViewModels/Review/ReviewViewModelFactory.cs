@@ -10,19 +10,23 @@ namespace Veil.App.ViewModels.Review;
 public sealed class ReviewViewModelFactory
 {
     private readonly IActiveProfileService _activeProfile;
+    private readonly ISettingsService _settings;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<ReviewViewModel> _logger;
 
     /// <summary>Initializes the factory.</summary>
     /// <param name="activeProfile">Saves the profile when values are added to the allowlist.</param>
+    /// <param name="settings">Tells whether values start hidden on the review.</param>
     /// <param name="timeProvider">The clock of the delays of the search and of the preview.</param>
     /// <param name="logger">Receives counts only, never values.</param>
-    public ReviewViewModelFactory(IActiveProfileService activeProfile, TimeProvider timeProvider, ILogger<ReviewViewModel>? logger = null)
+    public ReviewViewModelFactory(IActiveProfileService activeProfile, ISettingsService settings, TimeProvider timeProvider, ILogger<ReviewViewModel>? logger = null)
     {
         ArgumentNullException.ThrowIfNull(activeProfile);
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(timeProvider);
 
         _activeProfile = activeProfile;
+        _settings = settings;
         _timeProvider = timeProvider;
         _logger = logger ?? NullLogger<ReviewViewModel>.Instance;
     }
@@ -32,5 +36,5 @@ public sealed class ReviewViewModelFactory
     /// <param name="results">The files that were scanned completely, in list order.</param>
     /// <returns>The review.</returns>
     public ReviewViewModel Create(Profile profile, IReadOnlyList<FileScanResult> results) =>
-        new(profile, results, _activeProfile, _timeProvider, _logger);
+        new(profile, results, _activeProfile, _settings, _timeProvider, _logger);
 }

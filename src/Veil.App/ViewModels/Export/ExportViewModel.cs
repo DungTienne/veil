@@ -53,7 +53,7 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
 
     private readonly ExportRequest _request;
     private readonly ExportRunner _runner;
-    private readonly SettingsStore _settingsStore;
+    private readonly ISettingsService _settingsService;
     private readonly IFilePickerService _filePicker;
     private readonly IShellService _shell;
     private readonly ReportWriter _reportWriter;
@@ -86,10 +86,9 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
 
     /// <summary>Initializes the screen with an explicit runner, delay and UI context (the factory and the tests use this).</summary>
     /// <param name="request">The request of the review; its options are replaced by the ones chosen here when the export starts.</param>
-    /// <param name="settings">The settings the screen starts with (the saved options).</param>
     /// <param name="excludedFileCount">The number of files of the page that are not in the request (still scanning or not added to the review).</param>
     /// <param name="runner">Writes the files.</param>
-    /// <param name="settingsStore">Saves every option as soon as it changes, and the recent files.</param>
+    /// <param name="settingsService">Gives the options the screen starts with (the settings in use now), and saves every option as soon as it changes, and the recent files.</param>
     /// <param name="filePicker">Lets the user pick a folder and the place of the report.</param>
     /// <param name="shell">Opens the new files and their folders.</param>
     /// <param name="reportWriter">Writes the report.</param>
@@ -100,10 +99,9 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
     /// <param name="uiContext">Where reports of the export are posted; null applies them on the reporting thread.</param>
     internal ExportViewModel(
         ExportRequest request,
-        AppSettings settings,
         int excludedFileCount,
         ExportRunner runner,
-        SettingsStore settingsStore,
+        ISettingsService settingsService,
         IFilePickerService filePicker,
         IShellService shell,
         ReportWriter reportWriter,
@@ -114,9 +112,8 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
         SynchronizationContext? uiContext)
     {
         ArgumentNullException.ThrowIfNull(request);
-        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(runner);
-        ArgumentNullException.ThrowIfNull(settingsStore);
+        ArgumentNullException.ThrowIfNull(settingsService);
         ArgumentNullException.ThrowIfNull(filePicker);
         ArgumentNullException.ThrowIfNull(shell);
         ArgumentNullException.ThrowIfNull(reportWriter);
@@ -126,7 +123,8 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
 
         _request = request;
         _runner = runner;
-        _settingsStore = settingsStore;
+        _settingsService = settingsService;
+        AppSettings settings = settingsService.Current;
         _filePicker = filePicker;
         _shell = shell;
         _reportWriter = reportWriter;
@@ -657,8 +655,8 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
         await previous;
         try
         {
-            // Not cancelled by the screen: an option changed just before leaving is still saved.
-            await _settingsStore.UpdateAsync(update, CancellationToken.None);
+            // Not cancelled by the screen: an option changed just before leaving is still saved. The service logs a failed save.
+            await _settingsService.UpdateAsync(update, CancellationToken.None);
         }
         catch (Exception exception)
         {

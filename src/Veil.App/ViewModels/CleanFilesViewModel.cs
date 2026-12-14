@@ -49,7 +49,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
     private readonly BatchRunner _runner;
     private readonly IActiveProfileService _activeProfile;
-    private readonly SettingsStore _settingsStore;
+    private readonly ISettingsService _settings;
     private readonly IFilePickerService _filePicker;
     private readonly IDialogService _dialogs;
     private readonly INavigationService _navigation;
@@ -76,15 +76,12 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
     private Profile _profile;
     private Dictionary<string, string> _ruleNames = [];
-    private AppSettings _settings = AppSettings.Default;
-    private int _parallelFiles = 1;
     private Task? _initialization;
     private Task _profileChange = Task.CompletedTask;
     private bool _suppressProfileChange;
     private bool _initialized;
     private bool _selectingProfile;
     private bool _reviewHintDismissed;
-    private Task _exportOpening = Task.CompletedTask;
     private Task _exportFinishing = Task.CompletedTask;
     private Task _recentLoad = Task.CompletedTask;
     private int _recentVersion;
@@ -99,7 +96,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     /// <summary>Initializes the page; call <see cref="InitializeAsync"/> when the page is shown.</summary>
     /// <param name="runner">Scans the files.</param>
     /// <param name="activeProfile">The profile in use by the whole app: lists, selects and announces the profiles.</param>
-    /// <param name="settingsStore">Gives the number of parallel files and the recent files.</param>
+    /// <param name="settings">Gives the number of parallel files (read at the start of every scan round) and the recent files.</param>
     /// <param name="filePicker">Lets the user pick files and folders.</param>
     /// <param name="dialogs">Asks the user to confirm a rescan.</param>
     /// <param name="navigation">Opens other pages.</param>
@@ -110,7 +107,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     public CleanFilesViewModel(
         BatchRunner runner,
         IActiveProfileService activeProfile,
-        SettingsStore settingsStore,
+        ISettingsService settings,
         IFilePickerService filePicker,
         IDialogService dialogs,
         INavigationService navigation,
@@ -118,14 +115,14 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         ExportViewModelFactory exportFactory,
         TimeProvider timeProvider,
         ILogger<CleanFilesViewModel> logger)
-        : this(runner, activeProfile, settingsStore, filePicker, dialogs, navigation, reviewFactory, exportFactory, timeProvider, logger, SynchronizationContext.Current)
+        : this(runner, activeProfile, settings, filePicker, dialogs, navigation, reviewFactory, exportFactory, timeProvider, logger, SynchronizationContext.Current)
     {
     }
 
     /// <summary>Initializes the page with an explicit UI context (tests pass null to apply progress at once).</summary>
     /// <param name="runner">Scans the files.</param>
     /// <param name="activeProfile">The profile in use by the whole app: lists, selects and announces the profiles.</param>
-    /// <param name="settingsStore">Gives the number of parallel files and the recent files.</param>
+    /// <param name="settings">Gives the number of parallel files (read at the start of every scan round) and the recent files.</param>
     /// <param name="filePicker">Lets the user pick files and folders.</param>
     /// <param name="dialogs">Asks the user to confirm a rescan.</param>
     /// <param name="navigation">Opens other pages.</param>
@@ -137,7 +134,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     internal CleanFilesViewModel(
         BatchRunner runner,
         IActiveProfileService activeProfile,
-        SettingsStore settingsStore,
+        ISettingsService settings,
         IFilePickerService filePicker,
         IDialogService dialogs,
         INavigationService navigation,
@@ -149,7 +146,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     {
         ArgumentNullException.ThrowIfNull(runner);
         ArgumentNullException.ThrowIfNull(activeProfile);
-        ArgumentNullException.ThrowIfNull(settingsStore);
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(filePicker);
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(navigation);
@@ -160,7 +157,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
         _runner = runner;
         _activeProfile = activeProfile;
-        _settingsStore = settingsStore;
+        _settings = settings;
         _filePicker = filePicker;
         _dialogs = dialogs;
         _navigation = navigation;
@@ -389,9 +386,6 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
     /// <summary>Gets a task that completes when the latest reading of the recent files is done.</summary>
     internal Task WhenRecentLoadedAsync() => _recentLoad;
-
-    /// <summary>Gets a task that completes when the export screen was opened (the settings are read first).</summary>
-    internal Task WhenExportOpenedAsync() => _exportOpening;
 
     /// <summary>Gets a task that completes when the page is cleared after the export.</summary>
     internal Task WhenExportFinishedAsync() => _exportFinishing;
@@ -637,15 +631,15 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     {
         try
         {
-            await _settingsStore.UpdateAsync(settings => settings.ClearRecentFiles(), _pageCancellation.Token);
+            // The settings service logs a failed save; the list then stays as it is saved.
+            if (!await _settings.UpdateAsync(settings => settings.ClearRecentFiles(), _pageCancellation.Token))
+            {
+                return;
+            }
         }
         catch (OperationCanceledException)
         {
             return;
-        }
-        catch (Exception exception)
-        {
-            LogRecentFailed(exception);
         }
 
         // A reading that is still running must not bring the old list back.
@@ -655,15 +649,14 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     }
 
     // Reads the recent files again and shows the ones that still exist (a missing file is hidden, not forgotten: a drive may be back later).
-    private void StartRecentReload(AppSettings? loaded = null) => _recentLoad = ReloadRecentAsync(loaded);
+    private void StartRecentReload() => _recentLoad = ReloadRecentAsync();
 
-    private async Task ReloadRecentAsync(AppSettings? loaded)
+    private async Task ReloadRecentAsync()
     {
         int version = ++_recentVersion;
         try
         {
-            AppSettings settings = loaded ?? await _settingsStore.LoadAsync(_pageCancellation.Token);
-            RecentFile[] entries = [.. settings.RecentFiles];
+            RecentFile[] entries = [.. _settings.Current.RecentFiles];
 
             // File.Exists can wait for a slow drive: the check stays off the UI thread.
             RecentFile[] existing = await Task.Run(() => entries.Where(entry => File.Exists(entry.Path)).ToArray(), _pageCancellation.Token);
@@ -765,7 +758,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
     private void OnReviewBackRequested(object? sender, EventArgs e) => IsReviewing = false;
 
-    private void OnReviewExportRequested(object? sender, EventArgs e) => _exportOpening = OpenExportAsync();
+    private void OnReviewExportRequested(object? sender, EventArgs e) => OpenExport();
 
     // The allowlist was saved by the review; the page keeps using the same profile without asking to scan again.
     private void OnReviewProfileChanged(object? sender, Profile profile)
@@ -774,8 +767,8 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(ScanProfile));
     }
 
-    // The settings are read again so that what the user changed on the settings page since the page started is used.
-    private async Task OpenExportAsync()
+    // The export starts from the settings in use now, so what the user changed on the settings page since the page started counts.
+    private void OpenExport()
     {
         if (ActiveReview is not { } review || ActiveExport is not null)
         {
@@ -784,28 +777,17 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
         try
         {
-            AppSettings settings = await _settingsStore.LoadAsync(_pageCancellation.Token);
-            if (!ReferenceEquals(ActiveReview, review) || ActiveExport is not null)
-            {
-                return;
-            }
-
-            _settings = settings;
-            ExportOptions options = ExportOptions.FromSettings(settings, Environment.ProcessorCount);
+            ExportOptions options = ExportOptions.FromSettings(_settings.Current, Environment.ProcessorCount);
             ExportRequest request = review.BuildExportRequest(options, [.. _invalidRules.Values], [.. _timedOutRuleIds]);
 
             // Files that are still scanning or waiting, and files that were scanned after the review was opened, are not exported.
             int excluded = Files.Count(file => file.State is FileScanState.Queued or FileScanState.Scanning) + review.PendingFileCount;
-            ExportViewModel export = _exportFactory.Create(request, settings, excluded);
+            ExportViewModel export = _exportFactory.Create(request, excluded);
             export.BackRequested += OnExportBackRequested;
             export.Finished += OnExportFinished;
             ActiveExport = export;
             IsExporting = true;
             LogExportOpened(request.Items.Count, excluded);
-        }
-        catch (OperationCanceledException)
-        {
-            // The page was disposed.
         }
         catch (Exception exception)
         {
@@ -867,24 +849,14 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private async Task InitializeCoreAsync()
     {
         CancellationToken ct = _pageCancellation.Token;
-        try
-        {
-            _settings = await _settingsStore.LoadAsync(ct);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception exception)
-        {
-            LogInitializationFailed(exception);
-        }
+
+        // A file that cannot be read gives the default settings.
+        await _settings.InitializeAsync(ct);
 
         // The service falls back to the built-in default profile when the profiles cannot be read.
         await _activeProfile.InitializeAsync(ct);
 
-        _parallelFiles = _settings.EffectiveParallelFiles(Environment.ProcessorCount);
-        StartRecentReload(_settings);
+        StartRecentReload();
         Profile profile = _activeProfile.Current;
         ApplyProfile(profile);
         ShowProfileNames();
@@ -1173,7 +1145,8 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         }
 
         Profile profile = _profile;
-        var options = new BatchOptions(_parallelFiles);
+        // Read at the start of every round, so a change of the setting counts from the next round (a running round is not touched).
+        var options = new BatchOptions(_settings.Current.EffectiveParallelFiles(Environment.ProcessorCount));
         PauseGate pause = _pause;
         var progress = new RoundProgress(this, round);
         LogRoundStarted(round.Count, options.MaxParallelFiles);
@@ -1507,9 +1480,6 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Loading the selected profile failed ({Error})")]
     private partial void LogProfileLoadFailed(ProfileErrorCode? error);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Reading the settings failed; using the defaults")]
-    private partial void LogInitializationFailed(Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The file picker failed")]
     private partial void LogPickerFailed(Exception exception);

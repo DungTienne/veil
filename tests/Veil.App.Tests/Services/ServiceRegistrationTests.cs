@@ -54,9 +54,23 @@ public sealed class ServiceRegistrationTests : IDisposable
         Assert.NotNull(provider.GetRequiredService<MetadataCleaner>());
         Assert.NotNull(provider.GetRequiredService<ReviewViewModelFactory>());
         Assert.IsType<ActiveProfileService>(provider.GetRequiredService<IActiveProfileService>());
+        Assert.IsType<SettingsService>(provider.GetRequiredService<ISettingsService>());
         Assert.IsType<ShellService>(provider.GetRequiredService<IShellService>());
         Assert.IsType<ReportText>(provider.GetRequiredService<IReportText>());
         Assert.Same(TimeProvider.System, provider.GetRequiredService<TimeProvider>());
+    }
+
+    [Fact]
+    public void AddVeilCore_SettingsService_IsOneInstanceAndStartsWithTheSeed()
+    {
+        var services = new ServiceCollection();
+        services.AddVeilCore(_folder, "Mặc định", AppSettings.Default with { Theme = ThemePreference.Dark });
+        using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+
+        ISettingsService settings = provider.GetRequiredService<ISettingsService>();
+
+        Assert.Same(settings, provider.GetRequiredService<ISettingsService>());
+        Assert.Equal(ThemePreference.Dark, settings.Current.Theme);
     }
 
     [Fact]

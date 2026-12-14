@@ -21,13 +21,15 @@ internal sealed class ReviewHarness : IDisposable
     /// <param name="time">The clock; defaults to the real one.</param>
     /// <param name="compute">The preview function; null uses the real one.</param>
     /// <param name="brokenStore">True to make saving the profile fail.</param>
+    /// <param name="settings">The settings in use; null uses the defaults.</param>
     public ReviewHarness(
         IReadOnlyList<FileScanResult> files,
         Profile? profile = null,
         TimeSpan? debounce = null,
         TimeProvider? time = null,
         PreviewCompute? compute = null,
-        bool brokenStore = false)
+        bool brokenStore = false,
+        AppSettings? settings = null)
     {
         Profile = profile ?? ReviewTestData.Profile();
 
@@ -43,11 +45,13 @@ internal sealed class ReviewHarness : IDisposable
         _brokenStore = brokenStore;
         Store = new ProfileStore(storeFolder, "Test");
         Settings = new SettingsStore(Path.Combine(_root, "settings.json"));
-        Service = new ActiveProfileService(Store, Settings, NullLogger<ActiveProfileService>.Instance, uiContext: null);
+        SettingsService = new SettingsService(Settings, settings, NullLogger<SettingsService>.Instance, uiContext: null);
+        Service = new ActiveProfileService(Store, SettingsService, NullLogger<ActiveProfileService>.Instance, uiContext: null);
         ViewModel = new ReviewViewModel(
             Profile,
             files,
             Service,
+            SettingsService,
             time ?? TimeProvider.System,
             NullLogger<ReviewViewModel>.Instance,
             debounce ?? TimeSpan.Zero,
@@ -60,6 +64,8 @@ internal sealed class ReviewHarness : IDisposable
 
     public SettingsStore Settings { get; }
 
+    public SettingsService SettingsService { get; }
+
     public ActiveProfileService Service { get; }
 
     public ReviewViewModel ViewModel { get; }
@@ -71,9 +77,10 @@ internal sealed class ReviewHarness : IDisposable
         TimeSpan? debounce = null,
         TimeProvider? time = null,
         PreviewCompute? compute = null,
-        bool brokenStore = false)
+        bool brokenStore = false,
+        AppSettings? settings = null)
     {
-        var harness = new ReviewHarness(files, profile, debounce, time, compute, brokenStore);
+        var harness = new ReviewHarness(files, profile, debounce, time, compute, brokenStore, settings);
         await harness.LoadAsync();
         return harness;
     }
@@ -102,6 +109,7 @@ internal sealed class ReviewHarness : IDisposable
     {
         ViewModel.Dispose();
         Service.Dispose();
+        SettingsService.Dispose();
         Store.Dispose();
         Settings.Dispose();
         Directory.Delete(_root, recursive: true);

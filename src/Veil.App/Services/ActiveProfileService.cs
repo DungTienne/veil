@@ -24,7 +24,7 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
     private static readonly CompositeFormat _duplicateNumberedFormat = CompositeFormat.Parse(Strings.Profile_Duplicate_NameNumbered_Format);
 
     private readonly ProfileStore _profiles;
-    private readonly SettingsStore _settings;
+    private readonly ISettingsService _settings;
     private readonly ILogger<ActiveProfileService> _logger;
     private readonly SynchronizationContext? _uiContext;
     private readonly Lazy<Task> _initialization;
@@ -39,7 +39,7 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
     /// <param name="profiles">Keeps the profile files.</param>
     /// <param name="settings">Remembers the profile used last.</param>
     /// <param name="logger">Receives operation names and error codes only.</param>
-    public ActiveProfileService(ProfileStore profiles, SettingsStore settings, ILogger<ActiveProfileService>? logger = null)
+    public ActiveProfileService(ProfileStore profiles, ISettingsService settings, ILogger<ActiveProfileService>? logger = null)
         : this(profiles, settings, logger, SynchronizationContext.Current)
     {
     }
@@ -51,7 +51,7 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
     /// <param name="uiContext">Where events are raised; null raises them on the calling thread.</param>
     internal ActiveProfileService(
         ProfileStore profiles,
-        SettingsStore settings,
+        ISettingsService settings,
         ILogger<ActiveProfileService>? logger,
         SynchronizationContext? uiContext)
     {
@@ -340,7 +340,8 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
         IReadOnlyList<string> names = [];
         try
         {
-            AppSettings settings = await _settings.LoadAsync();
+            await _settings.InitializeAsync();
+            AppSettings settings = _settings.Current;
             await _profiles.EnsureDefaultAsync();
             names = (await _profiles.ListAsync()).Names;
 
@@ -372,18 +373,9 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
         RaiseCurrentChanged(profile, reason, origin);
     }
 
-    private async Task RememberAsync(string name)
-    {
-        try
-        {
-            await _settings.UpdateAsync(settings => settings with { LastProfileName = name });
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            // Not being able to remember the choice must not undo it.
-            LogRememberFailed(exception);
-        }
-    }
+    // Not being able to remember the choice must not undo it: the settings service logs the failure and reports false.
+    private async Task RememberAsync(string name) =>
+        await _settings.UpdateAsync(settings => settings with { LastProfileName = name });
 
     private async Task RefreshNamesAsync(CancellationToken ct)
     {
@@ -434,9 +426,6 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Profile operation {Operation} failed with a file system error")]
     private partial void LogOperationCrashed(string operation, Exception exception);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Saving the last profile name failed")]
-    private partial void LogRememberFailed(Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Reading the settings or profiles failed; using the default profile")]
     private partial void LogInitializationFailed(Exception exception);

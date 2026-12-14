@@ -40,6 +40,7 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     private static readonly CompositeFormat _noticeAllowlistedFormat = CompositeFormat.Parse(Strings.Review_Notice_Allowlisted_Format);
 
     private readonly IActiveProfileService _activeProfile;
+    private readonly ISettingsService _settings;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<ReviewViewModel> _logger;
     private readonly TimeSpan _debounce;
@@ -68,15 +69,17 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     /// <param name="profile">The profile the files were scanned with.</param>
     /// <param name="results">The files that were scanned completely, in list order.</param>
     /// <param name="activeProfile">Saves the profile when values are added to the allowlist.</param>
+    /// <param name="settings">Tells whether values start hidden, and when that setting changes while the review is open.</param>
     /// <param name="timeProvider">The clock of the delays of the search and of the preview.</param>
     /// <param name="logger">Receives counts only, never values.</param>
     public ReviewViewModel(
         Profile profile,
         IReadOnlyList<FileScanResult> results,
         IActiveProfileService activeProfile,
+        ISettingsService settings,
         TimeProvider timeProvider,
         ILogger<ReviewViewModel> logger)
-        : this(profile, results, activeProfile, timeProvider, logger, _defaultDebounce, computePreview: null)
+        : this(profile, results, activeProfile, settings, timeProvider, logger, _defaultDebounce, computePreview: null)
     {
     }
 
@@ -84,6 +87,7 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     /// <param name="profile">The profile the files were scanned with.</param>
     /// <param name="results">The files that were scanned completely, in list order.</param>
     /// <param name="activeProfile">Saves the profile when values are added to the allowlist.</param>
+    /// <param name="settings">Tells whether values start hidden, and when that setting changes while the review is open.</param>
     /// <param name="timeProvider">The clock of the delays of the search and of the preview.</param>
     /// <param name="logger">Receives counts only, never values.</param>
     /// <param name="debounce">How long a search or a decision must stay unchanged before the table or the preview is updated; zero updates at once.</param>
@@ -92,6 +96,7 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
         Profile profile,
         IReadOnlyList<FileScanResult> results,
         IActiveProfileService activeProfile,
+        ISettingsService settings,
         TimeProvider timeProvider,
         ILogger<ReviewViewModel> logger,
         TimeSpan debounce,
@@ -100,12 +105,14 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(results);
         ArgumentNullException.ThrowIfNull(activeProfile);
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(logger);
 
         _profile = profile;
         _initialResults = [.. results.Where(IsScanned)];
         _activeProfile = activeProfile;
+        _settings = settings;
         _timeProvider = timeProvider;
         _logger = logger;
         _debounce = debounce;
@@ -125,6 +132,10 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
         _suspendFiltering--;
         SelectedGroups.CollectionChanged += (_, _) => OnSelectedGroupsChanged();
         IsLoading = true;
+
+        // The setting is the default when the review opens; the eye button changes it for this review only and never saves it.
+        AreValuesHidden = settings.Current.HideValuesInReview;
+        settings.Changed += OnSettingsChanged;
     }
 
     /// <summary>Occurs when the user leaves the review (the decisions are kept in this object).</summary>
@@ -324,6 +335,7 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        _settings.Changed -= OnSettingsChanged;
         _lifetime.Cancel();
         _searchCancellation?.Cancel();
         _previewCancellation?.Cancel();
@@ -384,10 +396,24 @@ public sealed partial class ReviewViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void ToggleHideValues()
     {
-        AreValuesHidden = !AreValuesHidden;
+        SetValuesHidden(!AreValuesHidden);
+    }
+
+    private void SetValuesHidden(bool hidden)
+    {
+        AreValuesHidden = hidden;
         foreach (ValueGroupViewModel group in _allGroups)
         {
-            group.SetHidden(AreValuesHidden);
+            group.SetHidden(hidden);
+        }
+    }
+
+    // Changing the setting while the review is open counts at once; any other change leaves the eye button as the user set it.
+    private void OnSettingsChanged(object? sender, SettingsChangedEventArgs e)
+    {
+        if (e.Old.HideValuesInReview != e.New.HideValuesInReview)
+        {
+            SetValuesHidden(e.New.HideValuesInReview);
         }
     }
 

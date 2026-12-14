@@ -30,14 +30,14 @@ internal sealed class ExportHarness : IDisposable
         _review = review;
         Root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "veil-export-" + Guid.NewGuid().ToString("N"))).FullName;
         Settings = new SettingsStore(Path.Combine(Root, "settings.json"));
+        SettingsService = new SettingsService(Settings, settings, NullLogger<SettingsService>.Instance, uiContext: null);
         Request = request;
         Clock = clock ?? new FixedClock(new DateTimeOffset(2026, 12, 14, 9, 30, 0, TimeSpan.Zero));
         ViewModel = new ExportViewModel(
             request,
-            settings,
             excluded,
             runner ?? ExportTestData.Succeed,
-            Settings,
+            SettingsService,
             Picker,
             Shell,
             new ReportWriter(),
@@ -51,6 +51,8 @@ internal sealed class ExportHarness : IDisposable
     public string Root { get; }
 
     public SettingsStore Settings { get; }
+
+    public SettingsService SettingsService { get; }
 
     public FakeFilePickerService Picker { get; } = new();
 
@@ -109,6 +111,7 @@ internal sealed class ExportHarness : IDisposable
     public void Dispose()
     {
         ViewModel.Dispose();
+        SettingsService.Dispose();
         Settings.Dispose();
         _review.Dispose();
         Directory.Delete(Root, recursive: true);

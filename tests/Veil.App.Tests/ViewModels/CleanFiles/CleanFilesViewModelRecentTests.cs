@@ -140,7 +140,7 @@ public sealed class CleanFilesViewModelRecentTests : IDisposable
         await _harness.AddAndScanAsync("first.docx");
 
         // Another clean (for example the export of an earlier page) changed the history meanwhile.
-        await _harness.Settings.UpdateAsync(settings => settings.WithRecentFiles([second], _harness.Clock.GetUtcNow()), TestContext.Current.CancellationToken);
+        await _harness.UpdateSettingsAsync(settings => settings.WithRecentFiles([second], _harness.Clock.GetUtcNow()));
         ViewModel.ClearListCommand.Execute(null);
         await ViewModel.WhenRecentLoadedAsync().WaitAsync(_failSafe, TestContext.Current.CancellationToken);
 

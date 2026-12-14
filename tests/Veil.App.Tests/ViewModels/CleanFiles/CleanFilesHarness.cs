@@ -32,16 +32,17 @@ internal sealed class CleanFilesHarness : IDisposable
         Profiles = new ProfileStore(Path.Combine(data, "profiles"), Strings.Profile_Default_Name);
         Settings = new SettingsStore(Path.Combine(data, "settings.json"));
         Runner = new BatchRunner([Handler, new XlsxHandler()]);
-        ActiveProfile = new ActiveProfileService(Profiles, Settings, NullLogger<ActiveProfileService>.Instance, uiContext: null);
-        ReviewFactory = new ReviewViewModelFactory(ActiveProfile, Clock);
+        SettingsService = new SettingsService(Settings, initial: null, NullLogger<SettingsService>.Instance, uiContext: null);
+        ActiveProfile = new ActiveProfileService(Profiles, SettingsService, NullLogger<ActiveProfileService>.Instance, uiContext: null);
+        ReviewFactory = new ReviewViewModelFactory(ActiveProfile, SettingsService, Clock);
         Apply = new ApplyService([Handler, new XlsxHandler()], new MetadataCleaner());
-        ExportFactory = new ExportViewModelFactory(Apply, Settings, Picker, Shell, new ReportWriter(), new ReportText(), Clock);
+        ExportFactory = new ExportViewModelFactory(Apply, SettingsService, Picker, Shell, new ReportWriter(), new ReportText(), Clock);
 
         // A null UI context applies progress at once on the reporting thread, which keeps the tests deterministic.
         _viewModel = new CleanFilesViewModel(
             Runner,
             ActiveProfile,
-            Settings,
+            SettingsService,
             Picker,
             Dialogs,
             Navigation,
@@ -70,6 +71,8 @@ internal sealed class CleanFilesHarness : IDisposable
 
     public SettingsStore Settings { get; }
 
+    public SettingsService SettingsService { get; }
+
     public ActiveProfileService ActiveProfile { get; }
 
     public BatchRunner Runner { get; }
@@ -90,8 +93,14 @@ internal sealed class CleanFilesHarness : IDisposable
     public async Task StartAsync(int parallelFiles = 1, string? lastProfileName = null)
     {
         await Settings.SaveAsync(AppSettings.Default with { MaxParallelFiles = parallelFiles, LastProfileName = lastProfileName });
+        await SettingsService.InitializeAsync();
         await _viewModel.InitializeAsync();
     }
+
+    /// <summary>Changes the settings the way the settings page does.</summary>
+    /// <param name="change">Returns the new settings.</param>
+    public async Task UpdateSettingsAsync(Func<AppSettings, AppSettings> change) =>
+        Assert.True(await SettingsService.UpdateAsync(change, TestContext.Current.CancellationToken));
 
     /// <summary>Saves a profile next to the default one (the default is only created when the profiles folder is empty).</summary>
     /// <param name="profile">The profile.</param>
@@ -143,6 +152,7 @@ internal sealed class CleanFilesHarness : IDisposable
     {
         _viewModel.Dispose();
         ActiveProfile.Dispose();
+        SettingsService.Dispose();
         Profiles.Dispose();
         Directory.Delete(Root, recursive: true);
     }

@@ -17,15 +17,16 @@ namespace Veil.App.Services;
 /// <summary>Registers the services of <c>Veil.Core</c> and the report texts of the App.</summary>
 internal static class ServiceCollectionExtensions
 {
-    private const string SettingsFileName = "settings.json";
+    internal const string SettingsFileName = "settings.json";
     private const string ProfilesFolderName = "profiles";
 
     /// <summary>Registers the document handlers, the pipeline, the stores, the active profile service, the report writer and the factories of the review and export screens as singletons.</summary>
     /// <param name="services">The collection to add to.</param>
-    /// <param name="dataFolder">The folder of the user data (<c>%APPDATA%\Veil</c>): <c>settings.json</c> and the <c>profiles</c> folder go inside.</param>
+    /// <param name="dataFolder">The folder of the user data (<c>%APPDATA%\Veil</c>, or the folder of <c>VEIL_DATA_DIR</c>): <c>settings.json</c> and the <c>profiles</c> folder go inside.</param>
     /// <param name="defaultProfileName">The name of the default profile (a UI string).</param>
+    /// <param name="initialSettings">The settings the app read before the window opened; null makes the settings service read the file when it is initialized.</param>
     /// <returns>The same collection.</returns>
-    public static IServiceCollection AddVeilCore(this IServiceCollection services, string dataFolder, string defaultProfileName)
+    public static IServiceCollection AddVeilCore(this IServiceCollection services, string dataFolder, string defaultProfileName, AppSettings? initialSettings = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentException.ThrowIfNullOrWhiteSpace(dataFolder);
@@ -60,15 +61,22 @@ internal static class ServiceCollectionExtensions
             defaultProfileName,
             provider.GetService<ILogger<ProfileStore>>()));
 
+        // The settings in use by the whole app; the screens read them and change them only through this service.
+        services.AddSingleton<ISettingsService>(provider => new SettingsService(
+            provider.GetRequiredService<SettingsStore>(),
+            initialSettings,
+            provider.GetService<ILogger<SettingsService>>()));
+
         // The profile in use by the whole app; the screens read it and change it only through this service.
         services.AddSingleton<IActiveProfileService>(provider => new ActiveProfileService(
             provider.GetRequiredService<ProfileStore>(),
-            provider.GetRequiredService<SettingsStore>(),
+            provider.GetRequiredService<ISettingsService>(),
             provider.GetService<ILogger<ActiveProfileService>>()));
 
-        // Makes the review of a batch; it needs the active profile (to save the allowlist) and the clock (for its delays).
+        // Makes the review of a batch; it needs the active profile (to save the allowlist), the settings (values hidden) and the clock (for its delays).
         services.AddSingleton(provider => new ReviewViewModelFactory(
             provider.GetRequiredService<IActiveProfileService>(),
+            provider.GetRequiredService<ISettingsService>(),
             provider.GetRequiredService<TimeProvider>(),
             provider.GetService<ILogger<ReviewViewModel>>()));
 
@@ -81,7 +89,7 @@ internal static class ServiceCollectionExtensions
         // Makes the export screen of a batch. A factory, so the host decides which picker the screen gets.
         services.AddSingleton(provider => new ExportViewModelFactory(
             provider.GetRequiredService<ApplyService>(),
-            provider.GetRequiredService<SettingsStore>(),
+            provider.GetRequiredService<ISettingsService>(),
             provider.GetRequiredService<IFilePickerService>(),
             provider.GetRequiredService<IShellService>(),
             provider.GetRequiredService<ReportWriter>(),

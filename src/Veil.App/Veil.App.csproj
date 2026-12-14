@@ -3,6 +3,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName>Veil</AssemblyName>
+    <Version>0.1.0</Version>
     <RootNamespace>Veil.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NeutralLanguage>vi</NeutralLanguage>

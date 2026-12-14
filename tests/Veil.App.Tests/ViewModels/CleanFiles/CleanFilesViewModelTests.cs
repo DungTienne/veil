@@ -136,6 +136,30 @@ public sealed class CleanFilesViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Scan_ParallelFilesSettingChanged_AppliesFromTheNextRoundAsync()
+    {
+        await _harness.StartAsync(parallelFiles: 1);
+        ScriptedDocxHandler.Gate first = _harness.Handler.Block("a.docx");
+        ScriptedDocxHandler.Gate second = _harness.Handler.Block("b.docx");
+        ScriptedDocxHandler.Gate third = _harness.Handler.Block("c.docx");
+        await _harness.AddAsync("a.docx");
+        await CleanFilesHarness.WaitAsync(first.Started);
+        await _harness.AddAsync("b.docx", "c.docx");
+
+        // Changed on the settings page while the first round runs: the round keeps its one file, the next one gets two.
+        await _harness.UpdateSettingsAsync(settings => settings with { MaxParallelFiles = 2 });
+        first.Release();
+
+        // With one file at a time the third file could not start before the second one is released.
+        await Task.WhenAll(second.Started, third.Started).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        second.Release();
+        third.Release();
+        await _harness.WaitForScanAsync();
+
+        Assert.All(ViewModel.Files, file => Assert.True(file.IsOk));
+    }
+
+    [Fact]
     public async Task AddPaths_DuringAScan_WaitForTheNextRoundAsync()
     {
         await _harness.StartAsync();
@@ -271,7 +295,7 @@ public sealed class CleanFilesViewModelTests : IDisposable
         using var viewModel = new CleanFilesViewModel(
             _harness.Runner,
             _harness.ActiveProfile,
-            _harness.Settings,
+            _harness.SettingsService,
             _harness.Picker,
             _harness.Dialogs,
             _harness.Navigation,
