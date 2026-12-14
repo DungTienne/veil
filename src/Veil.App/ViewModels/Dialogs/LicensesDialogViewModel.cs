@@ -52,7 +52,8 @@ public sealed partial class LicensesDialogViewModel : DialogContentViewModel<boo
     public override string Title => Strings.Licenses_Title;
 
     /// <inheritdoc />
-    public override double MaxWidth => 760;
+    // Wide enough for the 80-column license texts next to the 240 px list, so they rarely need horizontal scrolling.
+    public override double MaxWidth => 1040;
 
     /// <summary>Gets the libraries and resources, in the order of the list.</summary>
     public IReadOnlyList<LicenseEntry> Entries { get; }
