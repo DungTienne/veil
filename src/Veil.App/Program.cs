@@ -10,6 +10,7 @@ using Veil.App.Resources;
 using Veil.App.Services;
 using Veil.App.ViewModels;
 using Veil.App.ViewModels.Rules;
+using Veil.App.ViewModels.Settings;
 using Veil.App.Views;
 using Veil.Core.Profiles;
 
@@ -91,6 +92,8 @@ internal static class Program
         builder.Services.AddSingleton<IClipboardService, ClipboardService>();
         builder.Services.AddSingleton<INavigationService, NavigationService>();
         builder.Services.AddSingleton<IFilePickerService, FilePickerService>();
+        builder.Services.AddSingleton<ILicenseTextLoader, AvaloniaLicenseTextLoader>();
+        builder.Services.AddSingleton(paths);
         builder.Services.AddSingleton<DialogHostViewModel>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
 

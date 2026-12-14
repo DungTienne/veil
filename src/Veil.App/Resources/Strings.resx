@@ -2803,4 +2803,250 @@
     <value>Nội dung form quy tắc</value>
     <comment>Accessible name of the scrolling area of the rule form.</comment>
   </data>
+  <data name="Settings_Section_Appearance_Title" xml:space="preserve">
+    <value>Giao diện</value>
+    <comment>Section title of the settings page.</comment>
+  </data>
+  <data name="Settings_Section_Processing_Title" xml:space="preserve">
+    <value>Xử lý</value>
+    <comment>Section title of the settings page.</comment>
+  </data>
+  <data name="Settings_Section_Safety_Title" xml:space="preserve">
+    <value>An toàn</value>
+    <comment>Section title of the settings page.</comment>
+  </data>
+  <data name="Settings_Section_About_Title" xml:space="preserve">
+    <value>Giới thiệu</value>
+    <comment>Section title of the settings page.</comment>
+  </data>
+  <data name="Settings_Theme_Title" xml:space="preserve">
+    <value>Chế độ màu</value>
+    <comment>Title of the color theme row.</comment>
+  </data>
+  <data name="Settings_Theme_Caption_Text" xml:space="preserve">
+    <value>Sáng, tối hoặc theo Windows</value>
+    <comment>Text under the title of the color theme row.</comment>
+  </data>
+  <data name="Settings_Theme_Select_Label" xml:space="preserve">
+    <value>Chọn chế độ màu</value>
+    <comment>Accessible name of the color theme drop-down.</comment>
+  </data>
+  <data name="Settings_Theme_System_Text" xml:space="preserve">
+    <value>Theo hệ thống</value>
+    <comment>Color theme entry: follow Windows.</comment>
+  </data>
+  <data name="Settings_Theme_Light_Text" xml:space="preserve">
+    <value>Sáng</value>
+    <comment>Color theme entry: light.</comment>
+  </data>
+  <data name="Settings_Theme_Dark_Text" xml:space="preserve">
+    <value>Tối</value>
+    <comment>Color theme entry: dark.</comment>
+  </data>
+  <data name="Settings_Parallel_Title" xml:space="preserve">
+    <value>Số file xử lý cùng lúc</value>
+    <comment>Title of the row with the number of files processed at the same time.</comment>
+  </data>
+  <data name="Settings_Parallel_Caption_Format" xml:space="preserve">
+    <value>Máy này có {0} nhân CPU. Tăng lên quét nhanh hơn nhưng tốn RAM hơn.</value>
+    <comment>Text under the title of the parallel files row: {0} = number of CPU cores.</comment>
+  </data>
+  <data name="Settings_Parallel_CaptionAuto_Format" xml:space="preserve">
+    <value>Máy này có {0} nhân CPU. Tự động: {1}. Tăng lên quét nhanh hơn nhưng tốn RAM hơn.</value>
+    <comment>Text under the title of the parallel files row in automatic mode: {0} = number of CPU cores, {1} = number chosen by the app.</comment>
+  </data>
+  <data name="Settings_Parallel_Auto_Text" xml:space="preserve">
+    <value>Tự động</value>
+    <comment>Mark next to the number of parallel files while the app chooses it.</comment>
+  </data>
+  <data name="Settings_Parallel_UseAuto_Button" xml:space="preserve">
+    <value>Dùng tự động</value>
+    <comment>Link that goes back to the automatic number of parallel files.</comment>
+  </data>
+  <data name="Settings_Parallel_Decrease_Label" xml:space="preserve">
+    <value>Giảm số file xử lý cùng lúc</value>
+    <comment>Accessible name of the minus button of the stepper.</comment>
+  </data>
+  <data name="Settings_Parallel_Increase_Label" xml:space="preserve">
+    <value>Tăng số file xử lý cùng lúc</value>
+    <comment>Accessible name of the plus button of the stepper.</comment>
+  </data>
+  <data name="Settings_Parallel_Value_Label" xml:space="preserve">
+    <value>Số file xử lý cùng lúc</value>
+    <comment>Accessible name of the number of the stepper.</comment>
+  </data>
+  <data name="Settings_Folder_Title" xml:space="preserve">
+    <value>Thư mục xuất mặc định</value>
+    <comment>Title of the default output folder row.</comment>
+  </data>
+  <data name="Settings_Folder_Select_Label" xml:space="preserve">
+    <value>Thư mục xuất mặc định</value>
+    <comment>Accessible name of the output folder drop-down.</comment>
+  </data>
+  <data name="Settings_Folder_CaptionSubfolder_Format" xml:space="preserve">
+    <value>Thư mục con "{0}" cạnh file gốc</value>
+    <comment>Text under the folder row for the subfolder mode: {0} = name of the subfolder.</comment>
+  </data>
+  <data name="Settings_Folder_CaptionBeside_Text" xml:space="preserve">
+    <value>Lưu cùng thư mục với file gốc</value>
+    <comment>Text under the folder row for the mode beside the source file.</comment>
+  </data>
+  <data name="Settings_Folder_CaptionNone_Text" xml:space="preserve">
+    <value>Chưa chọn thư mục</value>
+    <comment>Text under the folder row when the custom folder is not set.</comment>
+  </data>
+  <data name="Settings_Folder_Change_Button" xml:space="preserve">
+    <value>Đổi…</value>
+    <comment>Button that opens the folder picker for the custom folder.</comment>
+  </data>
+  <data name="Settings_Folder_Change_Label" xml:space="preserve">
+    <value>Đổi thư mục xuất</value>
+    <comment>Accessible name of the button that changes the custom folder.</comment>
+  </data>
+  <data name="Settings_Suffix_Title" xml:space="preserve">
+    <value>Hậu tố tên file mới</value>
+    <comment>Title of the file name suffix row.</comment>
+  </data>
+  <data name="Settings_Suffix_Label" xml:space="preserve">
+    <value>Hậu tố tên file mới</value>
+    <comment>Accessible name of the suffix box.</comment>
+  </data>
+  <data name="Settings_Suffix_ExampleBefore_Text" xml:space="preserve">
+    <value>bao_cao.xlsx → bao_cao</value>
+    <comment>Example of a new file name, the part before the suffix.</comment>
+  </data>
+  <data name="Settings_Suffix_ExampleAfter_Text" xml:space="preserve">
+    <value>.xlsx</value>
+    <comment>Example of a new file name, the part after the suffix.</comment>
+  </data>
+  <data name="Settings_Suffix_Error_Empty_Text" xml:space="preserve">
+    <value>Hậu tố không được để trống.</value>
+    <comment>Error under the suffix box: the text is empty or blank.</comment>
+  </data>
+  <data name="Settings_Suffix_Error_InvalidChars_Text" xml:space="preserve">
+    <value>Hậu tố không được chứa ký tự \ / : * ? " &lt; &gt; |.</value>
+    <comment>Error under the suffix box: the text has characters that a file name cannot have.</comment>
+  </data>
+  <data name="Settings_Verify_Title" xml:space="preserve">
+    <value>Kiểm chứng sau khi xuất</value>
+    <comment>Title of the verify after export row.</comment>
+  </data>
+  <data name="Settings_Verify_Caption_Text" xml:space="preserve">
+    <value>Quét lại file mới để chắc chắn không còn sót dữ liệu nhạy cảm</value>
+    <comment>Text under the title of the verify after export row.</comment>
+  </data>
+  <data name="Settings_Metadata_Title" xml:space="preserve">
+    <value>Mặc định xóa thông tin ẩn của file</value>
+    <comment>Title of the remove hidden information row.</comment>
+  </data>
+  <data name="Settings_Metadata_Caption_Text" xml:space="preserve">
+    <value>Tác giả, công ty, comment, thuộc tính tùy chỉnh, sheet ẩn. Chọn chi tiết ở màn Xuất.</value>
+    <comment>Text under the title of the remove hidden information row.</comment>
+  </data>
+  <data name="Settings_HideValues_Title" xml:space="preserve">
+    <value>Ẩn giá trị khi duyệt</value>
+    <comment>Title of the hide values in review row.</comment>
+  </data>
+  <data name="Settings_HideValues_Caption_Text" xml:space="preserve">
+    <value>Hiện dạng 091•••678 trong màn Duyệt, tiện khi chia sẻ màn hình</value>
+    <comment>Text under the title of the hide values in review row.</comment>
+  </data>
+  <data name="Settings_About_AppName_Text" xml:space="preserve">
+    <value>Veil</value>
+    <comment>Name of the application in the about block.</comment>
+  </data>
+  <data name="Settings_About_Version_Format" xml:space="preserve">
+    <value>Phiên bản {0} · Windows x64</value>
+    <comment>Version line of the about block: {0} = version number.</comment>
+  </data>
+  <data name="Settings_About_Licenses_Button" xml:space="preserve">
+    <value>Giấy phép mã nguồn mở</value>
+    <comment>Button that opens the open source licenses dialog.</comment>
+  </data>
+  <data name="Settings_About_Offline_Title" xml:space="preserve">
+    <value>Hoạt động hoàn toàn offline</value>
+    <comment>Title of the offline row in the about block.</comment>
+  </data>
+  <data name="Settings_About_Offline_Caption_Text" xml:space="preserve">
+    <value>Veil không kết nối mạng, không gửi nội dung file hay thống kê sử dụng. Nhật ký chỉ ghi tên file và số lượng, không ghi dữ liệu.</value>
+    <comment>Text under the title of the offline row.</comment>
+  </data>
+  <data name="Settings_About_OpenLogFolder_Button" xml:space="preserve">
+    <value>Mở thư mục nhật ký</value>
+    <comment>Button that opens the log folder.</comment>
+  </data>
+  <data name="Settings_Restore_Button" xml:space="preserve">
+    <value>Khôi phục cài đặt mặc định</value>
+    <comment>Button at the end of the settings page.</comment>
+  </data>
+  <data name="Settings_Restore_Title" xml:space="preserve">
+    <value>Khôi phục cài đặt mặc định?</value>
+    <comment>Title of the restore defaults question.</comment>
+  </data>
+  <data name="Settings_Restore_Message_Text" xml:space="preserve">
+    <value>Mọi cài đặt trên trang này trở về mặc định. Các bộ quy tắc, bộ quy tắc đang chọn và danh sách file gần đây được giữ nguyên.</value>
+    <comment>Text of the restore defaults question.</comment>
+  </data>
+  <data name="Settings_Restore_Primary_Button" xml:space="preserve">
+    <value>Khôi phục</value>
+    <comment>Primary button of the restore defaults question.</comment>
+  </data>
+  <data name="Settings_Restore_Cancel_Button" xml:space="preserve">
+    <value>Hủy</value>
+    <comment>Close button of the restore defaults question.</comment>
+  </data>
+  <data name="Settings_Error_SaveFailed_Text" xml:space="preserve">
+    <value>Không lưu được cài đặt. Giá trị đã lưu trước đó vẫn được giữ.</value>
+    <comment>Message bar: a setting could not be saved.</comment>
+  </data>
+  <data name="Settings_Error_OpenLogFolder_Text" xml:space="preserve">
+    <value>Không mở được thư mục nhật ký.</value>
+    <comment>Message bar: the log folder could not be opened.</comment>
+  </data>
+  <data name="Settings_Error_Dismiss_Button" xml:space="preserve">
+    <value>Đóng</value>
+    <comment>Message bar: hides the message.</comment>
+  </data>
+  <data name="Licenses_Title" xml:space="preserve">
+    <value>Giấy phép mã nguồn mở</value>
+    <comment>Title of the open source licenses dialog.</comment>
+  </data>
+  <data name="Licenses_Intro_Text" xml:space="preserve">
+    <value>Veil dùng các thư viện và tài nguyên mã nguồn mở dưới đây. Toàn văn giấy phép có sẵn trong ứng dụng, không cần mạng.</value>
+    <comment>Text under the title of the licenses dialog.</comment>
+  </data>
+  <data name="Licenses_List_Label" xml:space="preserve">
+    <value>Danh sách thư viện</value>
+    <comment>Accessible name of the list of libraries in the licenses dialog.</comment>
+  </data>
+  <data name="Licenses_Text_Label" xml:space="preserve">
+    <value>Toàn văn giấy phép</value>
+    <comment>Accessible name of the box with the full license text.</comment>
+  </data>
+  <data name="Licenses_Close_Button" xml:space="preserve">
+    <value>Đóng</value>
+    <comment>Button that closes the licenses dialog.</comment>
+  </data>
+  <data name="Licenses_TextMissing_Text" xml:space="preserve">
+    <value>Không đọc được toàn văn giấy phép của mục này.</value>
+    <comment>Shown in place of a license text that could not be read.</comment>
+  </data>
+  <data name="Licenses_Logos_Name" xml:space="preserve">
+    <value>Logo Word và Excel</value>
+    <comment>Name of the entry for the Word and Excel logos.</comment>
+  </data>
+  <data name="Licenses_Logos_License" xml:space="preserve">
+    <value>Ghi nguồn</value>
+    <comment>License name of the entry for the Word and Excel logos (a credit, not a license).</comment>
+  </data>
+  <data name="Licenses_Logos_Copyright" xml:space="preserve">
+    <value>Microsoft Word và Microsoft Excel là nhãn hiệu của Microsoft Corporation.</value>
+    <comment>Copyright line of the entry for the Word and Excel logos.</comment>
+  </data>
+  <data name="Licenses_Logos_Text" xml:space="preserve">
+    <value>Các logo Word và Excel trong Veil lấy từ svgl.app (https://svgl.app), thư viện logo SVG mã nguồn mở.
+
+Microsoft Word, Microsoft Excel và logo của chúng là nhãn hiệu của Microsoft Corporation. Veil là phần mềm độc lập, không liên kết với Microsoft và không được Microsoft bảo trợ. Logo chỉ dùng để người dùng nhận ra loại file.</value>
+    <comment>Credit text of the Word and Excel logos.</comment>
+  </data>
 </root>

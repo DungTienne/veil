@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Veil.App.Resources;
 using Veil.App.Services;
 using Veil.App.ViewModels.Rules;
+using Veil.App.ViewModels.Settings;
 
 namespace Veil.App.ViewModels;
 
