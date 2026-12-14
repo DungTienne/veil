@@ -110,10 +110,15 @@ internal sealed class ExportHarness : IDisposable
 
     public void Dispose()
     {
+        // A test may end while a save it started is still writing the settings file; deleting the folder then fails
+        // on slower machines. Disposing the screen flushes a pending suffix save and cancels its wait, so wait after it.
         ViewModel.Dispose();
+        WaitForSaves();
         SettingsService.Dispose();
         Settings.Dispose();
         _review.Dispose();
         Directory.Delete(Root, recursive: true);
     }
+
+    private void WaitForSaves() => ViewModel.WhenIdleAsync().Wait(TimeSpan.FromSeconds(30));
 }

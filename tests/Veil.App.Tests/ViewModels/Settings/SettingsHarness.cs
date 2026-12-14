@@ -78,7 +78,10 @@ internal sealed class SettingsHarness : IDisposable
 
     public void Dispose()
     {
+        // Disposing the page flushes a pending suffix save and cancels its wait; let that save and any other one
+        // still writing the settings file finish before the folder is deleted (it fails on slower machines otherwise).
         ViewModel.Dispose();
+        ViewModel.WhenIdleAsync().Wait(TimeSpan.FromSeconds(30));
         Service.Dispose();
         Store.Dispose();
         Directory.Delete(Root, recursive: true);
