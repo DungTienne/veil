@@ -116,7 +116,7 @@ public sealed class ReportBuilderTests : IDisposable
 
         // The scan result of the third file stops matching the file, so its export fails although findings are approved.
         ScanJob job = await new BatchRunner(ReportFlow.Handlers()).ScanAsync(
-            [docx, xlsx, changed], PipelineTestData.Default(), new BatchOptions(2), null, null, Token);
+            [docx, xlsx, changed], PipelineTestData.Default(), new BatchOptions(2), null, null, ct: Token);
         await File.AppendAllTextAsync(changed, "changed", Token);
         ReportFlow.Run run = await ReportFlow.ExportAsync(job, file => [.. file.Findings.Take(2)]);
 

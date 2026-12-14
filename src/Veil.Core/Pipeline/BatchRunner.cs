@@ -63,6 +63,12 @@ public sealed partial class BatchRunner
     /// <param name="options">How many files and sheets are scanned at once.</param>
     /// <param name="progress">Receives a report when a file is queued, starts, finishes a sheet, and reaches its final state.</param>
     /// <param name="pause">While paused, scanning waits between segments; resume to go on.</param>
+    /// <param name="skip">
+    /// Optional. Asked with the index of a file (its position in <paramref name="paths"/>) when that file's turn comes; when
+    /// it returns true the file is not opened and finishes as <see cref="FileScanState.Cancelled"/> with
+    /// <see cref="FileErrorCode.Cancelled"/>, so a file that is still waiting can be dropped from a running scan. It may be
+    /// called from any thread, so it must be thread-safe.
+    /// </param>
     /// <param name="ct">Cancels the scan; this still returns a job (see the remarks of the class).</param>
     /// <returns>One result per path, in the order of <paramref name="paths"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A parallel limit in <paramref name="options"/> is below 1.</exception>
@@ -72,6 +78,7 @@ public sealed partial class BatchRunner
         BatchOptions options,
         IProgress<ScanProgress>? progress = null,
         PauseGate? pause = null,
+        Func<int, bool>? skip = null,
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(paths);
@@ -84,7 +91,7 @@ public sealed partial class BatchRunner
         var scanner = new Scanner(profile, _timeProvider);
         bool trackHeaders = profile.Rules.Any(static rule => rule.Enabled && rule is ColumnRule or RowConditionRule);
         using var sheetGate = new SemaphoreSlim(options.MaxParallelSheets);
-        var context = new JobContext(scanner, trackHeaders, sheetGate, progress, pause);
+        var context = new JobContext(scanner, trackHeaders, sheetGate, progress, pause, skip);
 
         var entries = new FileEntry[paths.Count];
         for (int i = 0; i < entries.Length; i++)
@@ -162,6 +169,12 @@ public sealed partial class BatchRunner
         }
 
         if (ct.IsCancellationRequested)
+        {
+            return Finished(context, index, Failure(entry, null, FileScanState.Cancelled, FileErrorCode.Cancelled, TimeSpan.Zero), 0);
+        }
+
+        // A file the caller dropped while it was waiting is never opened.
+        if (context.Skip?.Invoke(index) == true)
         {
             return Finished(context, index, Failure(entry, null, FileScanState.Cancelled, FileErrorCode.Cancelled, TimeSpan.Zero), 0);
         }
@@ -405,7 +418,12 @@ public sealed partial class BatchRunner
     private partial void LogJobFinished(int fileCount, int scannedCount, int failedCount, int cancelledCount, double elapsedMs);
 
     private sealed record JobContext(
-        Scanner Scanner, bool TrackHeaders, SemaphoreSlim SheetGate, IProgress<ScanProgress>? Progress, PauseGate? Pause);
+        Scanner Scanner,
+        bool TrackHeaders,
+        SemaphoreSlim SheetGate,
+        IProgress<ScanProgress>? Progress,
+        PauseGate? Pause,
+        Func<int, bool>? Skip);
 
     private readonly record struct FileEntry(string Path, DocumentSource? Source, FileErrorCode? Problem);
 

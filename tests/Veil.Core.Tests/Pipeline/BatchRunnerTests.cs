@@ -108,8 +108,9 @@ public sealed class BatchRunnerTests : IDisposable
         IProgress<ScanProgress>? progress = null,
         PauseGate? pause = null,
         CancellationToken? ct = null,
-        BatchRunner? runner = null) =>
-        (runner ?? CreateRunner()).ScanAsync(paths, profile ?? PipelineTestData.Default(), options ?? new BatchOptions(2), progress, pause, ct ?? Token);
+        BatchRunner? runner = null,
+        Func<int, bool>? skip = null) =>
+        (runner ?? CreateRunner()).ScanAsync(paths, profile ?? PipelineTestData.Default(), options ?? new BatchOptions(2), progress, pause, skip, ct ?? Token);
 
     private static ColumnRule ColumnRuleFor(string header, bool enabled = true) =>
         new("custom.column", "Column", enabled, new RedactionOptions(RedactionMethod.MaskAll), header);
@@ -620,6 +621,100 @@ public sealed class BatchRunnerTests : IDisposable
         ScanJob job = await scan.WaitAsync(TimeSpan.FromSeconds(30), Token);
 
         Assert.Equal(FileScanState.Cancelled, job.Files[0].Status);
+    }
+
+    // ---- skipping files that wait ----
+
+    [Fact]
+    public async Task ScanAsync_SkippedFile_IsCancelledWithoutBeingReadAndTheOthersAreScannedAsync()
+    {
+        string first = CreateDocx("first.docx");
+        string dropped = CreateDocx("dropped.docx");
+        string last = CreateWorkbook("last.xlsx");
+        int reads = 0;
+        var counting = new FakeHandler(DocumentType.Docx, () => Interlocked.Increment(ref reads));
+        BatchRunner runner = CreateRunner(null, counting, new XlsxHandler());
+        var progress = new CollectingProgress();
+
+        // Locked for writing: opening it would fail with Locked, so Cancelled shows it was never opened.
+        using var writer = new FileStream(dropped, FileMode.Open, FileAccess.ReadWrite, FileShare.Read);
+        ScanJob job = await ScanAsync([first, dropped, last], options: new BatchOptions(1), progress: progress, runner: runner, skip: index => index == 1);
+
+        Assert.Equal(FileScanState.Scanned, job.Files[0].Status);
+        Assert.Equal(FileScanState.Cancelled, job.Files[1].Status);
+        Assert.Equal(FileErrorCode.Cancelled, job.Files[1].Error);
+        Assert.Empty(job.Files[1].Findings);
+        Assert.Equal(FileScanState.Scanned, job.Files[2].Status);
+        Assert.NotEmpty(job.Files[2].Findings);
+        Assert.Equal(1, reads);
+
+        // The skipped file still gets one final report, and never a "scanning" one.
+        Assert.Single(progress.Reports, report => report is { FileIndex: 1, Result: not null, State: FileScanState.Cancelled });
+        Assert.DoesNotContain(progress.Reports, report => report is { FileIndex: 1, State: FileScanState.Scanning });
+    }
+
+    [Fact]
+    public async Task ScanAsync_SkipDecidedWhenTheFilesTurnComes_DropsAFileFlaggedWhileAnotherIsRunningAsync()
+    {
+        string[] paths = [.. Enumerable.Range(0, 3).Select(i => CreateDocx($"file{i}.docx"))];
+        bool dropLast = false;
+        var progress = new CollectingProgress
+        {
+            OnReport = report =>
+            {
+                // The user drops the last file while the first one is still being scanned.
+                if (report is { FileIndex: 0, State: FileScanState.Scanning })
+                {
+                    Volatile.Write(ref dropLast, true);
+                }
+            },
+        };
+
+        ScanJob job = await ScanAsync(paths, options: new BatchOptions(1), progress: progress, skip: index => index == 2 && Volatile.Read(ref dropLast));
+
+        Assert.Equal([FileScanState.Scanned, FileScanState.Scanned, FileScanState.Cancelled], job.Files.Select(file => file.Status));
+        Assert.Equal(FileErrorCode.Cancelled, job.Files[2].Error);
+    }
+
+    [Fact]
+    public async Task ScanAsync_SkipNeverTrue_GivesTheSameResultAsWithoutSkipAsync()
+    {
+        string[] paths = [CreateDocx("a.docx"), CreateWorkbook("b.xlsx"), CopyXls("basic.xls")];
+        var asked = new ConcurrentQueue<int>();
+
+        ScanJob without = await ScanAsync(paths, options: new BatchOptions(1, 1));
+        ScanJob with = await ScanAsync(paths, options: new BatchOptions(1, 1), skip: index =>
+        {
+            asked.Enqueue(index);
+            return false;
+        });
+
+        Assert.Equal([0, 1, 2], asked.Order());
+        Assert.Equal(without.Files.Select(file => file.Status), with.Files.Select(file => file.Status));
+        Assert.Equal(without.Files.Select(file => file.Findings.Count), with.Files.Select(file => file.Findings.Count));
+        Assert.Equal(without.Files.Select(file => file.Error), with.Files.Select(file => file.Error));
+    }
+
+    [Fact]
+    public async Task ScanAsync_NullSkip_ScansEveryFileAsync()
+    {
+        string[] paths = [CreateDocx("a.docx"), CreateDocx("b.docx")];
+
+        ScanJob job = await ScanAsync(paths, skip: null);
+
+        Assert.All(job.Files, file => Assert.Equal(FileScanState.Scanned, file.Status));
+    }
+
+    [Fact]
+    public async Task ScanAsync_SkipForAFileWithAnUnsupportedType_KeepsTheFailureAsync()
+    {
+        string pdf = WriteBytes("scan.pdf", [.. "x"u8]);
+
+        ScanJob job = await ScanAsync([pdf], skip: _ => true);
+
+        // A file that cannot be scanned anyway keeps its own error; skip is only asked for files that would be opened.
+        Assert.Equal(FileScanState.Failed, job.Files[0].Status);
+        Assert.Equal(FileErrorCode.UnsupportedFormat, job.Files[0].Error);
     }
 
     // ---- progress ----

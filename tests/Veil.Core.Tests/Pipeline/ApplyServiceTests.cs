@@ -76,7 +76,7 @@ public sealed partial class ApplyServiceTests : IDisposable
     }
 
     private static Task<ScanJob> ScanAsync(IReadOnlyList<string> paths, Profile? profile = null) =>
-        new BatchRunner(RealHandlers()).ScanAsync(paths, profile ?? PipelineTestData.Default(), new BatchOptions(2), null, null, Token);
+        new BatchRunner(RealHandlers()).ScanAsync(paths, profile ?? PipelineTestData.Default(), new BatchOptions(2), null, null, ct: Token);
 
     private static IDocumentHandler[] RealHandlers() => [new DocxHandler(), new XlsxHandler(), new XlsHandler()];
 

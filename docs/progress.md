@@ -32,7 +32,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 12a | Sửa: header/footer Excel quét theo vùng trái/giữa/phải, bỏ mã định dạng (lỗi từ #9) | F01 | Đã xong | `docs/plans/12a-header-footer-excel.md` | Index = 3 × slot + vùng |
 | 13 | Xóa metadata từng mục | F10 | Đã xong | `docs/plans/13-xoa-metadata.md` | 66 test Metadata; ảnh xem trước + nhật ký Excel luôn xóa; bỏ checkbox "Lịch sử sửa" |
 | 14 | Pipeline lô: BatchRunner song song (file + sheet), tiến độ, hủy; ApplyService (file tạm → đổi tên); ReportBuilder; kiểm chứng sau xuất; ProfileStore + settings JSON | F06, F08, F09, F20 | Đã xong | `docs/plans/14-pipeline-lo.md` | 497 test liên quan; báo cáo xlsx |
-| 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Chưa làm | | Icon file từ svgl.app |
+| 15 | Màn Làm sạch file (trống + đang quét) | F01, F09 | Đang làm | `docs/plans/15-man-lam-sach-file.md` | Icon file từ svgl.app |
 | 16 | Màn Duyệt kết quả (gom theo giá trị, lọc, chi tiết, bulk, co giãn) | F05, F07 | Chưa làm | | Danh sách ảo hóa cho hàng chục nghìn dòng |
 | 17 | Màn Xuất & báo cáo | F06, F10, F20 | Chưa làm | | |
 | 18 | Màn Quy tắc (form thêm/sửa dạng **modal**) | F02-F04, F07, F08 | Chưa làm | | |

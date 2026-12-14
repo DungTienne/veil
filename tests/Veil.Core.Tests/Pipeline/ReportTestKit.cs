@@ -135,7 +135,7 @@ internal sealed class ReportFlow : IDisposable
         Func<FileScanResult, IReadOnlyList<Finding>>? approve = null,
         TimeProvider? timeProvider = null)
     {
-        ScanJob job = await new BatchRunner(Handlers()).ScanAsync(paths, profile ?? PipelineTestData.Default(), new BatchOptions(2), null, null, Token);
+        ScanJob job = await new BatchRunner(Handlers()).ScanAsync(paths, profile ?? PipelineTestData.Default(), new BatchOptions(2), null, null, ct: Token);
         return await ExportAsync(job, approve, timeProvider);
     }
 
