@@ -69,11 +69,15 @@ public sealed class MaskingTests
     [InlineData(FindingKind.Secret, "github_pat_11ABCDEFG0abcdefgh", "github_pat_******************")]
     [InlineData(FindingKind.Secret, "sk-ant-abc123def456ghi789", "sk-ant-******************")]
     [InlineData(FindingKind.Secret, "sk-abcdefghijklmnopqrstuvwxyz", "sk-**************************")]
+    [InlineData(FindingKind.Secret, "sk-proj-abc123def456ghi789", "sk-proj-******************")]
+    [InlineData(FindingKind.Secret, "sk_live_abcdefghijklmnop12", "sk_live_******************")]
+    [InlineData(FindingKind.Secret, "sk_test_abcdefghijklmnop12", "sk_test_******************")]
+    [InlineData(FindingKind.Secret, "rk_test_abcdefghijklmnop12", "rk_test_******************")]
     [InlineData(FindingKind.Secret, "xoxb-1234567890-abcdefghij", "xoxb-**********-**********")]
     [InlineData(FindingKind.Secret, "eyJhbGciOiJIUzI1NiJ9.e30.abc", "eyJ*****************.***.***")]
     [InlineData(FindingKind.Secret, "Bearer abcdefghijklmnop12", "Bearer ******************")]
-    [InlineData(FindingKind.Secret, "hunter2secret", "hunt*********")] // No known prefix: the first 4
-    [InlineData(FindingKind.Secret, "abc12", "ab***")] // Short: only half may stay
+    [InlineData(FindingKind.Secret, "hunter2secret", "*************")] // No known prefix: nothing stays
+    [InlineData(FindingKind.Secret, "abc12", "*****")] // No known prefix: nothing stays, even for a short value
     [InlineData(FindingKind.TaxCode, "0101248141", "*******141")]
     [InlineData(FindingKind.TaxCode, "0101248141-001", "**********-001")]
     [InlineData(FindingKind.Passport, "B1234567", "*****567")]

@@ -67,9 +67,11 @@ public static class BuiltInDetectors
                 case FindingKind.DateOfBirth:
                     detectors.Add(new DateOfBirthDetector(builtIn, timeProvider));
                     break;
+                case FindingKind.Secret:
+                    detectors.Add(new SecretDetector(builtIn));
+                    break;
                 default:
-                    // Custom is produced by user-defined rules, not by a built-in detector. Secrets are skipped until
-                    // their detector is registered here.
+                    // Custom is produced by user-defined rules, not by a built-in detector.
                     break;
             }
         }

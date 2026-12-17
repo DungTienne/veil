@@ -23,6 +23,7 @@ public sealed class BuiltInDetectorsTests
         FindingKind.SocialInsurance,
         FindingKind.DriverLicense,
         FindingKind.DateOfBirth,
+        FindingKind.Secret,
     ];
 
     [Fact]
@@ -48,19 +49,18 @@ public sealed class BuiltInDetectorsTests
             detector => Assert.IsType<BankAccountDetector>(detector),
             detector => Assert.IsType<SocialInsuranceDetector>(detector),
             detector => Assert.IsType<DriverLicenseDetector>(detector),
-            detector => Assert.IsType<DateOfBirthDetector>(detector));
+            detector => Assert.IsType<DateOfBirthDetector>(detector),
+            detector => Assert.IsType<SecretDetector>(detector));
     }
 
     [Fact]
-    public void Create_RuleOfAKindWithoutADetectorYet_IsIgnoredWithoutError()
+    public void Create_DefaultProfile_ReturnsADetectorForEveryBuiltInKind()
     {
         var rules = Veil.Core.Profiles.DefaultProfile.Create("Default").Rules;
 
         var detectors = BuiltInDetectors.Create(rules);
 
-        // Secrets are added by a later batch.
         Assert.Equal(_builtInKinds.Length, detectors.Count);
-        Assert.Empty(BuiltInDetectors.Create([DetectionTestData.Rule(FindingKind.Secret)]));
     }
 
     [Theory]
@@ -75,6 +75,7 @@ public sealed class BuiltInDetectorsTests
     [InlineData(FindingKind.SocialInsurance)]
     [InlineData(FindingKind.DriverLicense)]
     [InlineData(FindingKind.DateOfBirth)]
+    [InlineData(FindingKind.Secret)]
     public void Create_NewKindDisabled_IsSkipped(FindingKind kind)
     {
         Assert.Empty(BuiltInDetectors.Create([DetectionTestData.Rule(kind, enabled: false)]));

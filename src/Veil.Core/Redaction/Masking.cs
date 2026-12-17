@@ -7,7 +7,7 @@ internal static class Masking
 {
     private const char MaskChar = '*';
     private const int YearDigits = 4;
-    private const int UnknownSecretPrefix = 4;
+    private const int UnknownSecretPrefix = 0;
 
     // Below this many letters/digits at least half must be masked; the usual 3 + 3 phone rule would show most of a short number.
     private const int ShortLength = 10;
@@ -59,8 +59,9 @@ internal static class Masking
         }
     }
 
-    // Counts the letters and digits of the known prefix of a secret (the part that says what kind of key it is), or the
-    // first 4 when the prefix is not known. Separators in the prefix are not counted because Apply only counts letters/digits.
+    // Counts the letters and digits of the known prefix of a secret (the part that says what kind of key it is). A secret without a
+    // known prefix (a password or an OTP after a label) keeps nothing: any visible character would give away part of it. Separators
+    // in the prefix are not counted because Apply only counts letters/digits.
     private static int SecretPrefixLength(string value)
     {
         int prefix = SecretPrefixes.LengthOf(value);

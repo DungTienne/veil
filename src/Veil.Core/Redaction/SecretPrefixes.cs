@@ -9,7 +9,7 @@ internal static class SecretPrefixes
     // Longer prefixes first, so "sk-ant-" is found before "sk-".
     private static readonly string[] _prefixes =
     [
-        "AKIA", "ASIA", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "AIza", "sk-ant-", "sk-", "sk_live_", "rk_live_", "eyJ",
+        "AKIA", "ASIA", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "AIza", "sk-ant-", "sk-proj-", "sk-", "sk_live_", "rk_live_", "sk_test_", "rk_test_", "eyJ",
     ];
 
     /// <summary>Finds the known prefix at the start of a secret.</summary>
