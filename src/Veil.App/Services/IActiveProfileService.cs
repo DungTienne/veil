@@ -60,7 +60,7 @@ public interface IActiveProfileService
     /// <param name="ct">Cancels the operation.</param>
     Task<ProfileOperationResult> UpdateAsync(Func<Profile, Profile> change, ProfileChangeOrigin origin, string? profileName, CancellationToken ct = default);
 
-    /// <summary>Creates a profile like the default one (four built-in kinds on, no custom rules, no exceptions) and makes it current.</summary>
+    /// <summary>Creates a profile like the default one (every built-in kind on, no custom rules, no exceptions) and makes it current.</summary>
     /// <param name="name">The new name; must not be used by another profile.</param>
     /// <param name="ct">Cancels the operation.</param>
     Task<ProfileOperationResult> CreateAsync(string name, CancellationToken ct = default);
