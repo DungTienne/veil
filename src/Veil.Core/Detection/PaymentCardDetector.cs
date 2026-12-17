@@ -11,8 +11,8 @@ namespace Veil.Core.Detection;
 /// </summary>
 public sealed partial class PaymentCardDetector : IDetector
 {
-    private const int MinDigits = 13;
-    private const int MaxDigits = 19;
+    private const int MinDigits = PaymentCardNumber.MinDigits;
+    private const int MaxDigits = PaymentCardNumber.MaxDigits;
 
     // Contiguous 13-19 digits, or at least three groups that use the same single space or dash. A candidate that is too long
     // (a card followed by a CVV or a date) is trimmed to its longest valid group prefix by TryFindCard.
@@ -34,13 +34,6 @@ public sealed partial class PaymentCardDetector : IDetector
         }
 
         _rule = rule;
-    }
-
-    private enum CardCheck
-    {
-        Reject,
-        Valid,
-        NeedsKeyword,
     }
 
     /// <inheritdoc />
@@ -117,7 +110,7 @@ public sealed partial class PaymentCardDetector : IDetector
 
             if (count >= MinDigits)
             {
-                CardCheck check = Classify(digits[..count]);
+                CardCheck check = PaymentCardNumber.Classify(digits[..count]);
                 if (check != CardCheck.Reject)
                 {
                     best = check;
@@ -127,58 +120,5 @@ public sealed partial class PaymentCardDetector : IDetector
         }
 
         return best;
-    }
-
-    private static CardCheck Classify(ReadOnlySpan<char> digits)
-    {
-        if (!HasKnownPrefix(digits, out bool isNapas))
-        {
-            return CardCheck.Reject;
-        }
-
-        if (Luhn.IsValid(digits))
-        {
-            return CardCheck.Valid;
-        }
-
-        return isNapas ? CardCheck.NeedsKeyword : CardCheck.Reject;
-    }
-
-    // Card network prefixes and lengths: Visa 4 (13/16/19), Mastercard 51-55 and 2221-2720 (16), Amex 34/37 (15),
-    // JCB 3528-3589 (16-19), UnionPay 62 (16-19), Napas 9704 (16/19).
-    private static bool HasKnownPrefix(ReadOnlySpan<char> digits, out bool isNapas)
-    {
-        isNapas = false;
-        int length = digits.Length;
-        int prefix2 = ((digits[0] - '0') * 10) + (digits[1] - '0');
-        int prefix4 = (prefix2 * 100) + ((digits[2] - '0') * 10) + (digits[3] - '0');
-
-        if (digits[0] == '4')
-        {
-            return length is 13 or 16 or 19;
-        }
-
-        if (length == 16 && (prefix2 is >= 51 and <= 55 || prefix4 is >= 2221 and <= 2720))
-        {
-            return true;
-        }
-
-        if (length == 15 && prefix2 is 34 or 37)
-        {
-            return true;
-        }
-
-        if (length is >= 16 and <= 19 && (prefix4 is >= 3528 and <= 3589 || prefix2 == 62))
-        {
-            return true;
-        }
-
-        if (prefix4 == 9704 && length is 16 or 19)
-        {
-            isNapas = true;
-            return true;
-        }
-
-        return false;
     }
 }

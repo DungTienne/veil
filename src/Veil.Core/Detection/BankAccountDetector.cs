@@ -6,7 +6,8 @@ namespace Veil.Core.Detection;
 /// <summary>
 /// Finds bank account numbers: 6-19 digits written contiguously or in groups separated by the same single dot, dash or
 /// space. A bank account has no structure of its own, so it is reported only when an account keyword or a bank name stands
-/// in the text just before it or in the column header (High). Without a keyword a number is never reported.
+/// in the text just before it or in the column header (High). Without a keyword a number is never reported. A number that is a valid payment card (network prefix, length and Luhn checksum)
+/// is a card, not an account, and is left to <see cref="PaymentCardDetector"/>.
 /// </summary>
 public sealed partial class BankAccountDetector : IDetector
 {
@@ -48,7 +49,7 @@ public sealed partial class BankAccountDetector : IDetector
         List<Finding>? findings = null;
         foreach (ValueMatch match in AccountPattern().EnumerateMatches(text))
         {
-            if (!HasValidDigitCount(text.AsSpan(match.Index, match.Length)))
+            if (!IsAccountCandidate(text.AsSpan(match.Index, match.Length)))
             {
                 continue;
             }
@@ -75,17 +76,26 @@ public sealed partial class BankAccountDetector : IDetector
         return findings ?? [];
     }
 
-    private static bool HasValidDigitCount(ReadOnlySpan<char> value)
+    // The digit count must fit an account, and a number that is a valid payment card (network prefix, length, Luhn) is a card, not an account.
+    private static bool IsAccountCandidate(ReadOnlySpan<char> value)
     {
-        int digits = 0;
+        Span<char> digits = stackalloc char[MaxDigits];
+        int count = 0;
         foreach (char ch in value)
         {
-            if (char.IsAsciiDigit(ch))
+            if (!char.IsAsciiDigit(ch))
             {
-                digits++;
+                continue;
             }
+
+            if (count == MaxDigits)
+            {
+                return false;
+            }
+
+            digits[count++] = ch;
         }
 
-        return digits is >= MinDigits and <= MaxDigits;
+        return count >= MinDigits && !PaymentCardNumber.IsValid(digits[..count]);
     }
 }

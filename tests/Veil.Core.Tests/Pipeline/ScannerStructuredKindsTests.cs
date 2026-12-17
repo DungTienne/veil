@@ -32,6 +32,23 @@ public sealed class ScannerStructuredKindsTests
         Assert.Equal(findings.OrderBy(finding => finding.Start), findings);
     }
 
+    [Theory]
+    [InlineData("Vietcombank, thẻ 5555 5555 5555 4444", "5555 5555 5555 4444")]
+    [InlineData("STK 4111111111111111", "4111111111111111")]
+    public void Scan_ValidCardNumberWithBankKeyword_IsACardNotABankAccount(string text, string number)
+    {
+        var finding = Assert.Single(Scan(text));
+
+        Assert.Equal((FindingKind.PaymentCard, number), (finding.Kind, finding.Value));
+    }
+
+    [Fact]
+    public void Scan_AccountNumberAfterBankKeyword_StaysABankAccount()
+    {
+        var finding = Assert.Single(Scan("Vietcombank, STK 0011004123456"));
+
+        Assert.Equal((FindingKind.BankAccount, "0011004123456"), (finding.Kind, finding.Value));
+    }
     [Fact]
     public void Scan_TwelveDigitsAfterTaxKeyword_IsATaxCodeNotACitizenId()
     {

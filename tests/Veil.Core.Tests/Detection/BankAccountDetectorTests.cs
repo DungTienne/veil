@@ -69,6 +69,30 @@ public sealed class BankAccountDetectorTests
         Assert.Empty(Detect(text));
     }
 
+    [Theory]
+    [InlineData("STK 5555555555554444")] // Mastercard, Luhn valid
+    [InlineData("Vietcombank, thẻ 5555 5555 5555 4444")]
+    [InlineData("STK 4111-1111-1111-1111")] // Visa with dashes
+    [InlineData("STK 378282246310005")] // Amex
+    [InlineData("STK 4222222222222")] // Visa, 13 digits
+    [InlineData("STK 9704000000000018")] // Napas, Luhn valid
+    public void Detect_ValidPaymentCardNumber_ReturnsNothing(string text)
+    {
+        Assert.Empty(Detect(text));
+    }
+
+    [Theory]
+    [InlineData("STK 5555555555554445", "5555555555554445")] // Mastercard prefix, Luhn fails
+    [InlineData("STK 9704000000000019", "9704000000000019")] // Napas, Luhn fails: needs a card keyword to be a card
+    [InlineData("STK 1234567890123456", "1234567890123456")] // No card network prefix
+    [InlineData("STK 4111111111111112", "4111111111111112")] // Visa prefix, Luhn fails
+    [InlineData("Vietcombank 0011004123456", "0011004123456")]
+    public void Detect_NumberThatIsNotAValidCard_StaysABankAccount(string text, string number)
+    {
+        var finding = Assert.Single(Detect(text));
+
+        Assert.Equal(number, finding.Value);
+    }
     [Fact]
     public void Detect_MoneyAfterAccountKeyword_IsReported()
     {
