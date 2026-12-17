@@ -579,7 +579,8 @@ public sealed class SettingsViewModelTests : IDisposable
             TimeProvider.System,
             NullLogger<SettingsViewModel>.Instance);
 
-        Assert.Equal("Phiên bản 0.1.0 · Windows x64", page.VersionText);
+        Version version = typeof(SettingsViewModel).Assembly.GetName().Version!;
+        Assert.Equal($"Phiên bản {version.ToString(3)} · Windows x64", page.VersionText);
         page.Dispose();
     }
 

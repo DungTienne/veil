@@ -35,6 +35,8 @@ public sealed class SettingsViewModelRegistrationTests : IDisposable
         using SettingsViewModel first = provider.GetRequiredService<SettingsViewModel>();
 
         Assert.Equal(Environment.ProcessorCount, first.CpuCount);
-        Assert.StartsWith("Phiên bản 0.1.0", first.VersionText, StringComparison.Ordinal);
+        // The real assembly version, so the test does not break on every release.
+        Version version = typeof(SettingsViewModel).Assembly.GetName().Version!;
+        Assert.StartsWith($"Phiên bản {version.ToString(3)}", first.VersionText, StringComparison.Ordinal);
     }
 }
