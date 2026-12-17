@@ -8,6 +8,7 @@
 <script src="shell.js"></script>
 <style>
   .page { max-width: 1120px; }
+  .group-title { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-5) 0 var(--space-2); }
   .profile-bar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); }
   .method { min-width: 260px; }
   .rule-editor { padding: var(--space-5) var(--space-6); border-top: 1px solid var(--stroke); background: var(--bg-layer); }
@@ -48,6 +49,7 @@
     </div>
 
     <div class="section-title"><h2>Tự nhận diện</h2></div>
+    <div class="group-title"><h3>Liên hệ</h3><span class="caption">2 loại</span></div>
     <div class="card">
       <div class="setting-row">
         <div class="icon-box"><span class="kind phone" style="padding:0 6px"><i data-icon="phone" data-size="16"></i></span></div>
@@ -61,6 +63,10 @@
         <div class="select method"><span class="row"><i data-icon="key" data-size="16"></i>Mã giả nhất quán [EMAIL_001]</span><i data-icon="chevron_down" data-size="16"></i></div>
         <span class="toggle on"></span>
       </div>
+    </div>
+
+    <div class="group-title"><h3>Giấy tờ tùy thân</h3><span class="caption">7 loại</span></div>
+    <div class="card">
       <div class="setting-row">
         <div class="icon-box"><span class="kind id" style="padding:0 6px"><i data-icon="contact_card" data-size="16"></i></span></div>
         <div class="text"><div>Căn cước công dân (12 số)</div><div class="caption">Kiểm tra mã tỉnh, mã giới tính/thế kỷ, năm sinh để giảm nhầm</div></div>
@@ -71,6 +77,86 @@
         <div class="icon-box"><span class="kind id" style="padding:0 6px"><i data-icon="contact_card" data-size="16"></i></span></div>
         <div class="text"><div>Chứng minh nhân dân (9 số)</div><div class="caption">Dễ nhầm với mã đơn, số tiền. Chỉ tính là tin cậy cao khi có từ khóa "CMND", "số CM" gần đó</div></div>
         <div class="select method"><span class="row"><i data-icon="eye_off" data-size="16"></i>Che toàn bộ *********</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind id" style="padding:0 6px"><i data-icon="book_globe" data-size="16"></i></span></div>
+        <div class="text"><div>Hộ chiếu</div><div class="caption">1 chữ + 7 số (Việt Nam). Có từ khóa "hộ chiếu", "passport" thì nhận cả hộ chiếu nước ngoài</div></div>
+        <div class="select method"><span class="row"><i data-icon="eye_off" data-size="16"></i>Che toàn bộ ********</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind id" style="padding:0 6px"><i data-icon="person_board" data-size="16"></i></span></div>
+        <div class="text"><div>Giấy phép lái xe (GPLX)</div><div class="caption">12 số hoặc số mẫu cũ, chỉ khi có từ khóa như GPLX, bằng lái gần đó hoặc ở tiêu đề cột</div></div>
+        <div class="select method"><span class="row"><i data-icon="eye_off" data-size="16"></i>Che toàn bộ ************</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind id" style="padding:0 6px"><i data-icon="receipt" data-size="16"></i></span></div>
+        <div class="text"><div>Mã số thuế (MST)</div><div class="caption">10 số, 10 số-3 số (chi nhánh) hoặc 12 số, có kiểm tra số kiểm tra. Có từ khóa MST thì tin cậy cao</div></div>
+        <div class="select method"><span class="row"><i data-icon="eye_off" data-size="16"></i>Che toàn bộ **********</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind id" style="padding:0 6px"><i data-icon="shield_person" data-size="16"></i></span></div>
+        <div class="text"><div>Số sổ BHXH</div><div class="caption">10 số, chỉ khi có từ khóa BHXH, bảo hiểm xã hội gần đó hoặc ở tiêu đề cột</div></div>
+        <div class="select method"><span class="row"><i data-icon="eye_off" data-size="16"></i>Che toàn bộ **********</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind id" style="padding:0 6px"><i data-icon="heart_pulse" data-size="16"></i></span></div>
+        <div class="text"><div>Mã thẻ BHYT</div><div class="caption">Mẫu 15 ký tự (2 chữ + 13 số), hoặc 10 số khi có từ khóa BHYT gần đó</div></div>
+        <div class="select method"><span class="row"><i data-icon="eye_off" data-size="16"></i>Che toàn bộ ***************</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+    </div>
+
+    <div class="group-title"><h3>Tài chính</h3><span class="caption">2 loại</span></div>
+    <div class="card">
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind finance" style="padding:0 6px"><i data-icon="building_bank" data-size="16"></i></span></div>
+        <div class="text"><div>Số tài khoản ngân hàng</div><div class="caption">6-19 số, chỉ khi có từ khóa như STK, số tài khoản, tên ngân hàng gần đó hoặc ở tiêu đề cột</div></div>
+        <div class="select method"><span class="row"><i data-icon="key" data-size="16"></i>Mã giả nhất quán [STK_001]</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind finance" style="padding:0 6px"><i data-icon="payment" data-size="16"></i></span></div>
+        <div class="text"><div>Số thẻ thanh toán</div><div class="caption">13-19 số của thẻ Visa, Mastercard, JCB, Amex, UnionPay, Napas; kiểm tra Luhn để giảm nhầm</div></div>
+        <div class="select method"><span class="row"><i data-icon="key" data-size="16"></i>Mã giả nhất quán [THẺ_001]</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+    </div>
+
+    <div class="group-title"><h3>Khác</h3><span class="caption">5 loại</span></div>
+    <div class="card">
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind other" style="padding:0 6px"><i data-icon="calendar" data-size="16"></i></span></div>
+        <div class="text"><div>Ngày sinh</div><div class="caption">Chỉ khi có từ khóa ngày sinh, DOB, NS gần đó hoặc ở tiêu đề cột; cả ô Excel kiểu ngày</div></div>
+        <div class="select method"><span class="row"><i data-icon="eye_off" data-size="16"></i>Che toàn bộ ********</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind other" style="padding:0 6px"><i data-icon="vehicle_car" data-size="16"></i></span></div>
+        <div class="text"><div>Biển số xe</div><div class="caption">Dạng đầy đủ như 30A-123.45, 59X1-123.45. Dạng liền 30A12345 cần từ khóa "biển số"</div></div>
+        <div class="select method"><span class="row"><i data-icon="eye_off" data-size="16"></i>Che toàn bộ *********</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind other" style="padding:0 6px"><i data-icon="globe" data-size="16"></i></span></div>
+        <div class="text"><div>Địa chỉ IP</div><div class="caption">IPv4 (kể cả /24) và IPv6. Dạng ngắn như 1.2.3.4 chỉ nhận khi có từ khóa như ip, server</div></div>
+        <div class="select method"><span class="row"><i data-icon="key" data-size="16"></i>Mã giả nhất quán [IP_001]</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind other" style="padding:0 6px"><i data-icon="router" data-size="16"></i></span></div>
+        <div class="text"><div>Địa chỉ MAC</div><div class="caption">6 cặp ký tự hex ngăn bằng : hoặc -, hoặc dạng xxxx.xxxx.xxxx</div></div>
+        <div class="select method"><span class="row"><i data-icon="key" data-size="16"></i>Mã giả nhất quán [MAC_001]</span><i data-icon="chevron_down" data-size="16"></i></div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><span class="kind other" style="padding:0 6px"><i data-icon="key" data-size="16"></i></span></div>
+        <div class="text"><div>Khóa, token, mật khẩu</div><div class="caption">Khóa API (AKIA, ghp_, sk-...), JWT, Bearer, khóa riêng PEM, giá trị sau nhãn mật khẩu/OTP, mật khẩu trong chuỗi kết nối</div></div>
+        <div class="select method"><span class="row"><i data-icon="tag" data-size="16"></i>Thay nhãn [BÍ_MẬT]</span><i data-icon="chevron_down" data-size="16"></i></div>
         <span class="toggle on"></span>
       </div>
     </div>

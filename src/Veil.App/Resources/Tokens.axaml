@@ -51,6 +51,10 @@
       <SolidColorBrush x:Key="VeilKindIdBgBrush">#F8E9DF</SolidColorBrush>
       <SolidColorBrush x:Key="VeilKindCustomBrush">#5B4A8B</SolidColorBrush>
       <SolidColorBrush x:Key="VeilKindCustomBgBrush">#ECE8F5</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindFinanceBrush">#0E6B6B</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindFinanceBgBrush">#E1F2F1</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindOtherBrush">#9A2F5A</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindOtherBgBrush">#F7E4EC</SolidColorBrush>
 
       <BoxShadows x:Key="VeilShadowFlyout">0 8 16 0 #24000000</BoxShadows>
       <BoxShadows x:Key="VeilShadowCard">0 2 4 0 #0A000000</BoxShadows>
@@ -104,6 +108,10 @@
       <SolidColorBrush x:Key="VeilKindIdBgBrush">#21F0A867</SolidColorBrush>
       <SolidColorBrush x:Key="VeilKindCustomBrush">#BBA8F0</SolidColorBrush>
       <SolidColorBrush x:Key="VeilKindCustomBgBrush">#21BBA8F0</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindFinanceBrush">#6FD1CC</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindFinanceBgBrush">#216FD1CC</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindOtherBrush">#F09BBE</SolidColorBrush>
+      <SolidColorBrush x:Key="VeilKindOtherBgBrush">#21F09BBE</SolidColorBrush>
 
       <BoxShadows x:Key="VeilShadowFlyout">0 8 16 0 #5C000000</BoxShadows>
       <BoxShadows x:Key="VeilShadowCard">0 0 0 0 #00000000</BoxShadows>

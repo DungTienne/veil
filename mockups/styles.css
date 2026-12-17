@@ -47,6 +47,8 @@
   --kind-email: #1E5A99;   --kind-email-bg: #E4EEF8;
   --kind-id: #8A3B12;      --kind-id-bg: #F8E9DF;
   --kind-custom: #5B4A8B;  --kind-custom-bg: #ECE8F5;
+  --kind-finance: #0E6B6B; --kind-finance-bg: #E1F2F1;
+  --kind-other: #9A2F5A;   --kind-other-bg: #F7E4EC;
 
   /* Type ramp (Fluent): size/line-height */
   --font-text: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
@@ -91,6 +93,8 @@
     --kind-email: #8DBDF0; --kind-email-bg: rgba(141, 189, 240, 0.13);
     --kind-id: #F0A867; --kind-id-bg: rgba(240, 168, 103, 0.13);
     --kind-custom: #BBA8F0; --kind-custom-bg: rgba(187, 168, 240, 0.13);
+    --kind-finance: #6FD1CC; --kind-finance-bg: rgba(111, 209, 204, 0.13);
+    --kind-other: #F09BBE; --kind-other-bg: rgba(240, 155, 190, 0.13);
     --shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.36);
     --shadow-card: none;
   }
@@ -114,6 +118,8 @@
   --kind-email: #8DBDF0; --kind-email-bg: rgba(141, 189, 240, 0.13);
   --kind-id: #F0A867; --kind-id-bg: rgba(240, 168, 103, 0.13);
   --kind-custom: #BBA8F0; --kind-custom-bg: rgba(187, 168, 240, 0.13);
+  --kind-finance: #6FD1CC; --kind-finance-bg: rgba(111, 209, 204, 0.13);
+  --kind-other: #F09BBE; --kind-other-bg: rgba(240, 155, 190, 0.13);
   --shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.36);
   --shadow-card: none;
 }
@@ -216,6 +222,8 @@ a:hover { text-decoration: underline; }
 .kind.email { color: var(--kind-email); background: var(--kind-email-bg); }
 .kind.id { color: var(--kind-id); background: var(--kind-id-bg); }
 .kind.custom { color: var(--kind-custom); background: var(--kind-custom-bg); }
+.kind.finance { color: var(--kind-finance); background: var(--kind-finance-bg); }
+.kind.other { color: var(--kind-other); background: var(--kind-other-bg); }
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-caption); white-space: nowrap; }
 .status.ok { color: var(--success); } .status.warn { color: var(--caution); } .status.err { color: var(--critical); } .status.info { color: var(--info); }
 .conf { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-caption); color: var(--text-2); }

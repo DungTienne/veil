@@ -122,6 +122,14 @@
     <Setter Property="Background" Value="{DynamicResource VeilKindCustomBgBrush}" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilKindCustomBrush}" />
   </Style>
+  <Style Selector="Border.kind.finance">
+    <Setter Property="Background" Value="{DynamicResource VeilKindFinanceBgBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilKindFinanceBrush}" />
+  </Style>
+  <Style Selector="Border.kind.other">
+    <Setter Property="Background" Value="{DynamicResource VeilKindOtherBgBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilKindOtherBrush}" />
+  </Style>
 
   <!-- InfoBar: tinted background with a full 1px stroke (never a one-sided bar). -->
   <Style Selector="Border.infobar">
