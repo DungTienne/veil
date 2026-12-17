@@ -13,7 +13,7 @@
 1. **Việc tiếp ngay sau #22 (2026-12-17):**
    - Người dùng thử các loại mới trên **file thật** (Word/Excel có STK, thẻ, MST, ngày sinh, biển số, IP...): xem có nhận nhầm tràn lan không, chỉnh từ khóa/ngoại lệ nếu cần; thử cột Excel kiểu ngày với tiêu đề "Ngày sinh"; thử màn Quy tắc 4 nhóm và màu chip Tài chính/Khác ở theme sáng và tối;
    - thử **nút đóng InfoBar** "Đã thêm N loại dữ liệu mới..." ở màn Làm sạch file (smoke test headless chưa bấm được), cùng với nút "Mở Quy tắc";
-   - quyết định **ra bản v0.2.0** (thêm tính năng, SemVer minor) theo quy trình ADR-016: Claude đề xuất số phiên bản + nháp CHANGELOG từ `[Unreleased]`, người dùng duyệt, rồi sửa `<Version>`, commit `chore(release)`, tag, push.
+   - **v0.2.0 đã push tag (2026-12-17)**: xem tab Actions của workflow `release.yml`; thành công thì tải thử `Veil-0.2.0-win-x64.exe` trong Release nháp rồi bấm Publish; lỗi thì báo Claude sửa, xóa và tạo lại tag như v0.1.0.
 2. Người dùng thử tay trên app thật (smoke test headless không làm được):
    - **màn Xuất**: hộp chọn "Thư mục khác…", "Lưu báo cáo" (hộp lưu), file còn sót → InfoBar + hộp "Xem", nhiều thư mục đích → menu "Mở thư mục", trạng thái đang xuất + Hủy với lô lớn;
    - **màn Làm sạch file**: kéo thả file/thư mục, đổi bộ quy tắc khi đã có kết quả;
@@ -329,3 +329,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-14 | #21 Quy trình phát hành tự động (Plan mode, 3 quyết định + ADR-016; workflow GitHub Actions + CHANGELOG; thử cục bộ các bước) | Workflow chưa chạy thật | Push + tag `v0.1.0` khi người dùng đồng ý |
 | 2026-12-14 | Ra bản v0.1.0: push + tag; workflow lần 1 lỗi test (race xóa thư mục tạm khi đang lưu settings) → sửa harness Export/Settings, tạo lại tag → lần 2 thành công; người dùng publish Release | **v0.1.0 đã phát hành** | Người dùng thử tay bản phát hành; chọn hướng sau MVP (đề xuất cải tiến, chức năng "Sau", Phase 2, ký số) |
 | 2026-12-17 | #22 Mở rộng loại dữ liệu xong (Plan mode, 16 quyết định + ADR-017; 6 đợt sub-agent Sonnet, commit từng đợt; sửa số thẻ vs STK và tối ưu nhẹ sau kiểm chứng; smoke test headless; ghi tài liệu) | Chưa phát hành; người dùng thử các loại mới trên file thật + nút đóng InfoBar | Quyết định ra bản v0.2.0 (ADR-016); thử tay; F12 để sau |
+| 2026-12-17 | Ra bản v0.2.0 (ADR-016): CHANGELOG `[0.2.0]` (bỏ mục Sửa theo người dùng), `<Version>` 0.2.0, README; sửa 2 test Cài đặt so cứng "0.1.0" (đọc phiên bản từ assembly); push commit + tag `v0.2.0` | Chờ workflow tạo Release nháp | Người dùng tải thử exe rồi Publish; thử các loại mới trên file thật |
