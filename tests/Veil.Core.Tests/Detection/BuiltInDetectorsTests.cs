@@ -7,7 +7,19 @@ namespace Veil.Core.Tests.Detection;
 public sealed class BuiltInDetectorsTests
 {
     private static readonly FindingKind[] _builtInKinds =
-        [FindingKind.Phone, FindingKind.Email, FindingKind.CitizenId, FindingKind.LegacyId];
+    [
+        FindingKind.Phone,
+        FindingKind.Email,
+        FindingKind.CitizenId,
+        FindingKind.LegacyId,
+        FindingKind.PaymentCard,
+        FindingKind.TaxCode,
+        FindingKind.Passport,
+        FindingKind.HealthInsurance,
+        FindingKind.LicensePlate,
+        FindingKind.IpAddress,
+        FindingKind.MacAddress,
+    ];
 
     [Fact]
     public void Create_AllRulesEnabled_ReturnsOneDetectorPerKind()
@@ -21,7 +33,14 @@ public sealed class BuiltInDetectorsTests
             detector => Assert.IsType<PhoneDetector>(detector),
             detector => Assert.IsType<EmailDetector>(detector),
             detector => Assert.IsType<CitizenIdDetector>(detector),
-            detector => Assert.IsType<LegacyIdDetector>(detector));
+            detector => Assert.IsType<LegacyIdDetector>(detector),
+            detector => Assert.IsType<PaymentCardDetector>(detector),
+            detector => Assert.IsType<TaxCodeDetector>(detector),
+            detector => Assert.IsType<PassportDetector>(detector),
+            detector => Assert.IsType<HealthInsuranceDetector>(detector),
+            detector => Assert.IsType<LicensePlateDetector>(detector),
+            detector => Assert.IsType<IpAddressDetector>(detector),
+            detector => Assert.IsType<MacAddressDetector>(detector));
     }
 
     [Fact]
@@ -31,7 +50,22 @@ public sealed class BuiltInDetectorsTests
 
         var detectors = BuiltInDetectors.Create(rules);
 
-        Assert.Equal(4, detectors.Count);
+        // Bank accounts, social insurance, driver licenses, dates of birth and secrets are added by later batches.
+        Assert.Equal(_builtInKinds.Length, detectors.Count);
+    }
+
+    [Theory]
+    [InlineData(FindingKind.PaymentCard)]
+    [InlineData(FindingKind.TaxCode)]
+    [InlineData(FindingKind.Passport)]
+    [InlineData(FindingKind.HealthInsurance)]
+    [InlineData(FindingKind.LicensePlate)]
+    [InlineData(FindingKind.IpAddress)]
+    [InlineData(FindingKind.MacAddress)]
+    public void Create_NewKindDisabled_IsSkipped(FindingKind kind)
+    {
+        Assert.Empty(BuiltInDetectors.Create([DetectionTestData.Rule(kind, enabled: false)]));
+        Assert.Single(BuiltInDetectors.Create([DetectionTestData.Rule(kind)]));
     }
 
     [Fact]

@@ -34,9 +34,31 @@ public static class BuiltInDetectors
                 case FindingKind.LegacyId:
                     detectors.Add(new LegacyIdDetector(builtIn));
                     break;
+                case FindingKind.PaymentCard:
+                    detectors.Add(new PaymentCardDetector(builtIn));
+                    break;
+                case FindingKind.TaxCode:
+                    detectors.Add(new TaxCodeDetector(builtIn));
+                    break;
+                case FindingKind.Passport:
+                    detectors.Add(new PassportDetector(builtIn));
+                    break;
+                case FindingKind.HealthInsurance:
+                    detectors.Add(new HealthInsuranceDetector(builtIn));
+                    break;
+                case FindingKind.LicensePlate:
+                    detectors.Add(new LicensePlateDetector(builtIn));
+                    break;
+                case FindingKind.IpAddress:
+                    detectors.Add(new IpAddressDetector(builtIn));
+                    break;
+                case FindingKind.MacAddress:
+                    detectors.Add(new MacAddressDetector(builtIn));
+                    break;
                 default:
                     // Custom is produced by user-defined rules, not by a built-in detector. The kinds added later
-                    // (cards, tax codes, ...) are skipped until their detectors are registered here.
+                    // (bank accounts, social insurance, driver licenses, dates of birth, secrets) are skipped until
+                    // their detectors are registered here.
                     break;
             }
         }
