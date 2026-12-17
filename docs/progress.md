@@ -46,6 +46,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 19 | Màn Cài đặt | F10, F20, NFR | Đã xong | `docs/plans/19-man-cai-dat.md` | `ISettingsService` dùng chung; `VEIL_DATA_DIR` (ADR-014) |
 | 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test bằng agent-desktop **chỉ phần bị ảnh hưởng bởi đóng gói** (khởi động, font/icon nhúng, đọc/ghi file từ bản portable) | NFR | Đã xong | `docs/plans/20-hieu-nang-dong-goi.md` | ADR-005, ADR-015; đạt NFR không cần tối ưu; exe 73,9 MB |
 | 21 | Quy trình phát hành tự động: GitHub Actions (tag `v*` → test toàn bộ → Release nháp), CHANGELOG | - | Đã xong | `docs/plans/21-quy-trinh-phat-hanh.md` | ADR-016; v0.1.0 đã phát hành |
+| 22 | Mở rộng loại dữ liệu tự nhận diện: STK, thẻ, MST, hộ chiếu, BHXH, BHYT, GPLX, ngày sinh (cả ô ngày Excel), biển số, IP, MAC, bí mật kỹ thuật; gom nhóm giao diện; tự nâng cấp bộ quy tắc cũ | F11, F02, F04, F07 | Đang làm | `docs/plans/22-mo-rong-loai-du-lieu.md` | 11 quyết định (2026-12-17); 6 đợt |
 
 ## Đã xong
 ### 2026-12-11 - #1 Khởi tạo solution
