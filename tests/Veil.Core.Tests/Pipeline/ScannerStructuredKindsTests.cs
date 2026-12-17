@@ -89,6 +89,61 @@ public sealed class ScannerStructuredKindsTests
         Assert.Equal(FindingKind.HealthInsurance, finding.Kind);
     }
 
+    [Theory]
+    [InlineData("STK: 0912345678", FindingKind.BankAccount)]
+    [InlineData("Số tài khoản 079201234567", FindingKind.BankAccount)]
+    [InlineData("Vietcombank 0011004123456", FindingKind.BankAccount)]
+    [InlineData("SĐT 0912345678", FindingKind.Phone)]
+    [InlineData("BHXH: 0912345678", FindingKind.SocialInsurance)]
+    [InlineData("GPLX: 079201234567", FindingKind.DriverLicense)]
+    [InlineData("CCCD: 079201234567", FindingKind.CitizenId)]
+    [InlineData("Bằng lái: 0912345678", FindingKind.DriverLicense)]
+    public void Scan_DigitsThatSeveralKindsCouldOwn_GoToTheKindWhoseKeywordIsNearby(string text, FindingKind expected)
+    {
+        var finding = Assert.Single(Scan(text));
+
+        Assert.Equal(expected, finding.Kind);
+        Assert.Equal(Confidence.High, finding.Confidence);
+    }
+
+    [Theory]
+    [InlineData("0912345678", "Số tài khoản", FindingKind.BankAccount)]
+    [InlineData("0912345678", "Mã BHXH", FindingKind.SocialInsurance)]
+    [InlineData("079201234567", "Số GPLX", FindingKind.DriverLicense)]
+    [InlineData("05/03/1990", "Ngày sinh", FindingKind.DateOfBirth)]
+    public void Scan_KeywordInColumnHeader_ReportsTheKind(string text, string header, FindingKind expected)
+    {
+        var finding = Assert.Single(Scan(text, context: header));
+
+        Assert.Equal(expected, finding.Kind);
+        Assert.Equal(FindingEvidence.Format | FindingEvidence.ColumnHeader, finding.Evidence & (FindingEvidence.Format | FindingEvidence.ColumnHeader));
+    }
+
+    [Theory]
+    [InlineData("Ngày sinh: 05/03/1990")]
+    [InlineData("DOB 1990-03-05")]
+    [InlineData("Sinh ngày 05 tháng 3 năm 1990")]
+    [InlineData("Năm sinh: 1990")]
+    public void Scan_DateOfBirthWithKeyword_IsReported(string text)
+    {
+        var finding = Assert.Single(Scan(text));
+
+        Assert.Equal(FindingKind.DateOfBirth, finding.Kind);
+        Assert.Equal(Confidence.High, finding.Confidence);
+    }
+
+    [Theory]
+    [InlineData("Ngày ký: 05/03/2024")]
+    [InlineData("Ngày 05 tháng 3 năm 1990")]
+    [InlineData("Tổng 1.234.567 đồng")]
+    [InlineData("tổng tiền 1.234.567.890 đồng")]
+    [InlineData("Mã số 0912345679123")]
+    [InlineData("Năm 1990")]
+    public void Scan_KeywordRequiredKindsWithoutKeyword_AreNotReported(string text)
+    {
+        Assert.DoesNotContain(Scan(text), finding => finding.Kind is FindingKind.BankAccount or FindingKind.SocialInsurance or FindingKind.DriverLicense or FindingKind.DateOfBirth);
+    }
+
     [Fact]
     public void Scan_PlainNumbersAndDates_AreNotReportedAsNewKinds()
     {

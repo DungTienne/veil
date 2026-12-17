@@ -19,6 +19,10 @@ public sealed class BuiltInDetectorsTests
         FindingKind.LicensePlate,
         FindingKind.IpAddress,
         FindingKind.MacAddress,
+        FindingKind.BankAccount,
+        FindingKind.SocialInsurance,
+        FindingKind.DriverLicense,
+        FindingKind.DateOfBirth,
     ];
 
     [Fact]
@@ -40,18 +44,23 @@ public sealed class BuiltInDetectorsTests
             detector => Assert.IsType<HealthInsuranceDetector>(detector),
             detector => Assert.IsType<LicensePlateDetector>(detector),
             detector => Assert.IsType<IpAddressDetector>(detector),
-            detector => Assert.IsType<MacAddressDetector>(detector));
+            detector => Assert.IsType<MacAddressDetector>(detector),
+            detector => Assert.IsType<BankAccountDetector>(detector),
+            detector => Assert.IsType<SocialInsuranceDetector>(detector),
+            detector => Assert.IsType<DriverLicenseDetector>(detector),
+            detector => Assert.IsType<DateOfBirthDetector>(detector));
     }
 
     [Fact]
-    public void Create_RulesOfKindsWithoutADetectorYet_AreIgnoredWithoutError()
+    public void Create_RuleOfAKindWithoutADetectorYet_IsIgnoredWithoutError()
     {
         var rules = Veil.Core.Profiles.DefaultProfile.Create("Default").Rules;
 
         var detectors = BuiltInDetectors.Create(rules);
 
-        // Bank accounts, social insurance, driver licenses, dates of birth and secrets are added by later batches.
+        // Secrets are added by a later batch.
         Assert.Equal(_builtInKinds.Length, detectors.Count);
+        Assert.Empty(BuiltInDetectors.Create([DetectionTestData.Rule(FindingKind.Secret)]));
     }
 
     [Theory]
@@ -62,6 +71,10 @@ public sealed class BuiltInDetectorsTests
     [InlineData(FindingKind.LicensePlate)]
     [InlineData(FindingKind.IpAddress)]
     [InlineData(FindingKind.MacAddress)]
+    [InlineData(FindingKind.BankAccount)]
+    [InlineData(FindingKind.SocialInsurance)]
+    [InlineData(FindingKind.DriverLicense)]
+    [InlineData(FindingKind.DateOfBirth)]
     public void Create_NewKindDisabled_IsSkipped(FindingKind kind)
     {
         Assert.Empty(BuiltInDetectors.Create([DetectionTestData.Rule(kind, enabled: false)]));
@@ -129,6 +142,16 @@ public sealed class BuiltInDetectorsTests
         // Born 2025 is in the future for a clock set to 2010.
         Assert.Empty(detectors[0].Detect(DetectionTestData.Segment("079325000001")));
         Assert.Single(detectors[0].Detect(DetectionTestData.Segment("079305000001")));
+    }
+
+    [Fact]
+    public void Create_TimeProvider_IsPassedToDateOfBirthDetector()
+    {
+        var clock = new DetectionTestData.FixedTimeProvider(new DateTimeOffset(2010, 1, 1, 0, 0, 0, TimeSpan.Zero));
+        var detectors = BuiltInDetectors.Create([DetectionTestData.Rule(FindingKind.DateOfBirth)], clock);
+
+        Assert.Empty(detectors[0].Detect(DetectionTestData.Segment("Ngày sinh: 05/03/2015")));
+        Assert.Single(detectors[0].Detect(DetectionTestData.Segment("Ngày sinh: 05/03/2005")));
     }
 
     [Fact]

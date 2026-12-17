@@ -2,6 +2,7 @@ using System.Globalization;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
+using Veil.Core.Detection;
 using Veil.Core.Model;
 
 namespace Veil.Core.Documents.Xlsx;
@@ -21,6 +22,8 @@ internal sealed class WorksheetReader
     private readonly List<TextSegment> _ready = [];
     private readonly List<FormulaLiteral> _literals = [];
     private List<DeferredDisplay>? _displays;
+    private string? _lastDateHeader;
+    private bool _lastDateHeaderMatches;
 
     /// <summary>Creates a reader for a sheet of an open workbook.</summary>
     /// <param name="workbook">The open workbook (shared strings and styles are taken from it).</param>
@@ -231,7 +234,13 @@ internal sealed class WorksheetReader
         }
 
         // A shared or array formula member has no text of its own: the kind is None for every formula cell.
-        CellTextKind kind = CellContent.TryRead(cell, _workbook.SharedStrings, _workbook.DateStyles, out string text, out _);
+        CellTextKind kind = CellContent.TryRead(cell, _workbook.SharedStrings, _workbook.DateStyles, out string text, out _, formatDates: false);
+        if (kind == CellTextKind.Date)
+        {
+            // A date is scanned only under a birth date header. It counts as neither text nor number for the header guess.
+            return ReadDateCell(cell, reference, row, column);
+        }
+
         if (kind == CellTextKind.None || string.IsNullOrWhiteSpace(text))
         {
             return column + 1;
@@ -252,6 +261,30 @@ internal sealed class WorksheetReader
             text,
             _headerRow.GetContext(row, column)));
         return column + 1;
+    }
+
+    private int ReadDateCell(Cell cell, string? reference, int row, int column)
+    {
+        string? context = _headerRow.GetContext(row, column);
+        if (context is not null && IsBirthDateHeader(context) && CellContent.TryFormatDate(cell, _workbook.DateStyles, out string text))
+        {
+            reference ??= CellReferences.Build(column, row);
+            _pending.Add(new PendingSegment(CreateLocation(XlsxPart.Cell, reference, index: 0), text, context));
+        }
+
+        return column + 1;
+    }
+
+    // The same header is asked for every date cell of its column, so the last answer is reused.
+    private bool IsBirthDateHeader(string header)
+    {
+        if (!ReferenceEquals(header, _lastDateHeader))
+        {
+            _lastDateHeader = header;
+            _lastDateHeaderMatches = DateOfBirthDetector.IsBirthDateHeader(header);
+        }
+
+        return _lastDateHeaderMatches;
     }
 
     // Moves the pending segments to _ready. With attachRow, the value cells that sit under a header become the Row
@@ -364,7 +397,7 @@ internal sealed class WorksheetReader
             ct.ThrowIfCancellationRequested();
             var cell = (Cell)reader.LoadCurrentElement()!;
             if (cell.CellReference?.Value is { } reference && wanted.Contains(reference)
-                && CellContent.TryRead(cell, _workbook.SharedStrings, _workbook.DateStyles, out string text, out _) != CellTextKind.None)
+                && CellContent.TryRead(cell, _workbook.SharedStrings, _workbook.DateStyles, out string text, out _, formatDates: false) is not (CellTextKind.None or CellTextKind.Date))
             {
                 texts[reference] = text;
             }

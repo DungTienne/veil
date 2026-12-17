@@ -9,7 +9,7 @@ namespace Veil.Core.Documents.Xlsx;
 /// <summary>
 /// Rewrites one worksheet part as a stream: the source part is read element by element and written to the output part with
 /// the approved edits applied. Only one row of cells is in memory at a time. Besides the edits, every formula cell loses its
-/// stored result (so no old value survives in it), and edited numeric cells become inline strings.
+/// stored result (so no old value survives in it), and edited numeric and date cells become inline strings.
 /// </summary>
 internal sealed class WorksheetWriter
 {
@@ -176,12 +176,13 @@ internal sealed class WorksheetWriter
             return column + 1;
         }
 
-        CellTextKind kind = CellContent.TryRead(cell, _workbook.SharedStrings, _workbook.DateStyles, out string text, out int sharedIndex);
+        CellTextKind kind = CellContent.TryRead(cell, _workbook.SharedStrings, _workbook.DateStyles, out string text, out int sharedIndex, formatDates: false);
         bool edited = false;
-        if (kind != CellTextKind.None && _edits is not null && !string.IsNullOrWhiteSpace(text))
+        if (kind != CellTextKind.None && _edits is not null && (kind == CellTextKind.Date || !string.IsNullOrWhiteSpace(text)))
         {
             reference ??= CellReferences.Build(column, row);
-            if (_edits.TryGet(XlsxPart.Cell, reference, 0, out EditGroup? group))
+            if (_edits.TryGet(XlsxPart.Cell, reference, 0, out EditGroup? group)
+                && (kind != CellTextKind.Date || CellContent.TryFormatDate(cell, _workbook.DateStyles, out text)))
             {
                 ResolvedEdit[] resolved = group.Resolve(text.Length);
                 group.Consumed = true;
@@ -222,6 +223,7 @@ internal sealed class WorksheetWriter
                 cell.CellValue!.Text = newText;
                 break;
             case CellTextKind.Number:
+            case CellTextKind.Date:
                 // Text no longer fits a numeric cell (a phone number replaced by a label); the style stays.
                 cell.CellValue!.Remove();
                 cell.DataType = CellValues.InlineString;

@@ -53,6 +53,9 @@ internal sealed class XlsxTestFileBuilder
     /// <summary>When set, the <c>definedName</c> elements (inside a <c>definedNames</c> element) of the workbook.</summary>
     public string? DefinedNamesXml { get; set; }
 
+    /// <summary>When true the workbook counts dates from 1904 (<c>workbookPr date1904</c>), like old Excel for Mac files.</summary>
+    public bool Date1904 { get; set; }
+
     /// <summary>When true the pivot cache has two grouped fields (group items, discrete and range properties).</summary>
     public bool PivotFieldGroups { get; set; }
 
@@ -279,7 +282,7 @@ internal sealed class XlsxTestFileBuilder
                 : $"<pivotCaches><pivotCache cacheId=\"1\" r:id=\"{workbookPart.GetIdOfPart(cachePart)}\"/></pivotCaches>";
             Feed(
                 workbookPart,
-                $"{XmlHeader}<workbook xmlns=\"{MainNamespace}\" xmlns:r=\"{RelationshipsNamespace}\"><sheets>{sheetEntries}</sheets>{externalReferences}{(DefinedNamesXml is null ? string.Empty : $"<definedNames>{DefinedNamesXml}</definedNames>")}<calcPr calcId=\"191029\"/>{pivotCaches}</workbook>");
+                $"{XmlHeader}<workbook xmlns=\"{MainNamespace}\" xmlns:r=\"{RelationshipsNamespace}\">{(Date1904 ? "<workbookPr date1904=\"1\"/>" : string.Empty)}<sheets>{sheetEntries}</sheets>{externalReferences}{(DefinedNamesXml is null ? string.Empty : $"<definedNames>{DefinedNamesXml}</definedNames>")}<calcPr calcId=\"191029\"/>{pivotCaches}</workbook>");
         }
 
         return path;

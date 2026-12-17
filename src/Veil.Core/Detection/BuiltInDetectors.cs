@@ -55,10 +55,21 @@ public static class BuiltInDetectors
                 case FindingKind.MacAddress:
                     detectors.Add(new MacAddressDetector(builtIn));
                     break;
+                case FindingKind.BankAccount:
+                    detectors.Add(new BankAccountDetector(builtIn));
+                    break;
+                case FindingKind.SocialInsurance:
+                    detectors.Add(new SocialInsuranceDetector(builtIn));
+                    break;
+                case FindingKind.DriverLicense:
+                    detectors.Add(new DriverLicenseDetector(builtIn));
+                    break;
+                case FindingKind.DateOfBirth:
+                    detectors.Add(new DateOfBirthDetector(builtIn, timeProvider));
+                    break;
                 default:
-                    // Custom is produced by user-defined rules, not by a built-in detector. The kinds added later
-                    // (bank accounts, social insurance, driver licenses, dates of birth, secrets) are skipped until
-                    // their detectors are registered here.
+                    // Custom is produced by user-defined rules, not by a built-in detector. Secrets are skipped until
+                    // their detector is registered here.
                     break;
             }
         }

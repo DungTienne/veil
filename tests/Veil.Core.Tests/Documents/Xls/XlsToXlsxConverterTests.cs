@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Veil.Core.Documents;
 using Veil.Core.Documents.Xls;
 using Veil.Core.Documents.Xlsx;
@@ -128,6 +129,25 @@ public sealed class XlsToXlsxConverterTests : XlsTestBase
         DateStyles dateStyles = DateStyles.Load(document.WorkbookPart!);
         Assert.True(dateStyles.IsDate(uint.Parse((string)CellElement(sheet, "E2").Attribute("s")!, CultureInfo.InvariantCulture)));
         Assert.False(dateStyles.IsDate(uint.Parse((string)CellElement(sheet, "J2").Attribute("s")!, CultureInfo.InvariantCulture)));
+    }
+
+    [Fact]
+    public void Convert_BasicFixture_DateCellReadsAsACalendarDateInTheXlsxReader()
+    {
+        // The .xls date cell (a header of a birth column would make the scan read it) keeps a date number format and
+        // its serial, so the xlsx cell reader gives the day it shows in Excel.
+        byte[] xlsx = ConvertFixture("basic.xls");
+        XDocument sheet = SheetXml(xlsx, Customers);
+        using var stream = new MemoryStream(xlsx);
+        using var document = SpreadsheetDocument.Open(stream, false);
+        DateStyles dateStyles = DateStyles.Load(document.WorkbookPart!);
+        var cell = new Cell(CellElement(sheet, "E2").ToString());
+
+        CellTextKind kind = CellContent.TryRead(cell, null!, dateStyles, out string text, out _);
+
+        Assert.Equal(CellTextKind.Date, kind);
+        Assert.Equal("18/05/2024", text);
+        Assert.False(dateStyles.Date1904);
     }
 
     [Fact]

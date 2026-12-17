@@ -141,6 +141,11 @@ internal sealed class ContextKeywords
             : Model.FindingEvidence.None;
     }
 
+    /// <summary>Checks a text (for example a column header) for a keyword.</summary>
+    /// <param name="text">The text to search.</param>
+    /// <returns><see langword="true"/> when the text contains a keyword as a whole word.</returns>
+    public bool IsMatch(string text) => ContainsKeyword(TextNormalizer.Fold(text));
+
     private bool ContainsKeyword(string foldedText)
     {
         foreach (string keyword in _foldedKeywords)

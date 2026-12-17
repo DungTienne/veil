@@ -5,27 +5,32 @@ namespace Veil.Core.Documents.Xlsx;
 
 /// <summary>
 /// Tells which cell styles (<c>cellXfs</c> entries) show their number as a date or time. Such cells hold a serial
-/// number that is not personal data, so they are skipped.
+/// number that is not personal data, so they are skipped unless the column looks like a birth date (see <see cref="CellContent"/>).
 /// </summary>
 internal sealed class DateStyles
 {
     private readonly bool[] _isDate;
 
-    private DateStyles(bool[] isDate)
+    private DateStyles(bool[] isDate, bool date1904)
     {
         _isDate = isDate;
+        Date1904 = date1904;
     }
+
+    /// <summary>True when the workbook counts days from 1904-01-01 (<c>workbookPr date1904</c>) instead of 1900.</summary>
+    public bool Date1904 { get; }
 
     /// <summary>Builds the table from the workbook styles; a workbook without styles has no date style.</summary>
     public static DateStyles Load(WorkbookPart workbookPart)
     {
         ArgumentNullException.ThrowIfNull(workbookPart);
 
+        bool date1904 = workbookPart.Workbook?.WorkbookProperties?.Date1904?.Value ?? false;
         Stylesheet? stylesheet = workbookPart.WorkbookStylesPart?.Stylesheet;
         CellFormats? cellFormats = stylesheet?.CellFormats;
         if (stylesheet is null || cellFormats is null)
         {
-            return new DateStyles([]);
+            return new DateStyles([], date1904);
         }
 
         var customDateIds = new HashSet<uint>();
@@ -47,7 +52,7 @@ internal sealed class DateStyles
             isDate.Add(IsBuiltInDateFormat(id) || customDateIds.Contains(id));
         }
 
-        return new DateStyles([.. isDate]);
+        return new DateStyles([.. isDate], date1904);
     }
 
     /// <summary>True when the style index shows its number as a date or time.</summary>

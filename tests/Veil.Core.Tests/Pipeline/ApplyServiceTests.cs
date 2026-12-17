@@ -170,6 +170,32 @@ public sealed partial class ApplyServiceTests : IDisposable
 
     // ---- the batch ----
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ExportAsync_BirthDateCellInXlsx_IsCleanedAndPassesTheCheckAfterwardsAsync(bool fake)
+    {
+        var builder = new XlsxTestFileBuilder();
+        XlsxTestFileBuilder.SheetSpec sheet = builder.AddSheet("Sheet 1");
+        sheet.AddRow(1, builder.Shared("A1", "Name"), builder.Shared("B1", "Ngày sinh"), builder.Shared("C1", "Ngày ký"));
+        sheet.AddRow(2, builder.Shared("A2", "An"), XlsxTestFileBuilder.Number("B2", "32874", XlsxTestFileBuilder.StyleDateBuiltIn), XlsxTestFileBuilder.Number("C2", "35065", XlsxTestFileBuilder.StyleDateBuiltIn));
+        string path = builder.Save(PathOf(@"in\people.xlsx"));
+        ScanJob job = await ScanAsync([path], fake ? FakeProfile() : null);
+
+        ExportResult result = await CreateService().ExportAsync(ApproveAll(job, Options()), null, Token);
+
+        FileExportResult file = Assert.Single(result.Files);
+        Assert.Equal(FileExportStatus.Exported, file.Status);
+        Assert.Equal(1, file.ReplacementsByKind[FindingKind.DateOfBirth]);
+        Assert.Equal(VerificationStatus.Clean, file.Verification.Status);
+        Assert.Empty(file.Verification.Remaining);
+
+        // The birth date is gone from the output, the other date column is the same number as before.
+        string sheetXml = Entry(file.OutputPath!, "xl/worksheets/sheet1.xml");
+        Assert.DoesNotContain("32874", sheetXml, StringComparison.Ordinal);
+        Assert.Contains("35065", sheetXml, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task ExportAsync_DocxXlsxAndXlsInOneBatch_WritesCleanCopiesInTheSubfolderAsync()
     {
