@@ -94,7 +94,7 @@ public sealed class RulesViewModelCustomRuleTests
         await harness.ViewModel.UndoNoticeCommand.ExecuteAsync(null);
         await harness.ViewModel.UndoNoticeCommand.ExecuteAsync(null);
 
-        Assert.Equal(["c1", "c2", "c3"], harness.Stored.Rules.Skip(4).Select(rule => rule.Id));
+        Assert.Equal(["c1", "c2", "c3"], harness.Stored.Rules.Skip(FindingKinds.BuiltInOrder.Count).Select(rule => rule.Id));
     }
 
     [Fact]

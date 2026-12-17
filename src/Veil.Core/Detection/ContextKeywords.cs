@@ -39,6 +39,80 @@ internal sealed class ContextKeywords
         "cmnd", "chứng minh", "cmt", "số cm",
     ]);
 
+    /// <summary>Keywords that suggest a payment card number.</summary>
+    public static ContextKeywords PaymentCard { get; } = new(
+    [
+        "số thẻ", "thẻ", "card", "visa", "mastercard", "atm", "napas",
+    ]);
+
+    /// <summary>Keywords (and common bank names) that suggest a bank account number.</summary>
+    public static ContextKeywords BankAccount { get; } = new(
+    [
+        "stk", "số tài khoản", "tài khoản", "tk", "account", "a/c", "số tk",
+        "vietcombank", "vcb", "techcombank", "tcb", "bidv", "vietinbank", "agribank", "mbbank", "mb bank", "acb", "tpbank",
+        "vpbank", "sacombank", "hdbank", "vib", "shb", "ocb", "msb", "seabank", "eximbank", "lpbank", "shinhan",
+    ]);
+
+    /// <summary>Keywords that suggest a tax code.</summary>
+    public static ContextKeywords TaxCode { get; } = new(
+    [
+        "mst", "mã số thuế", "mã số doanh nghiệp", "tax code",
+    ]);
+
+    /// <summary>Keywords that suggest a passport number.</summary>
+    public static ContextKeywords Passport { get; } = new(
+    [
+        "hộ chiếu", "passport", "số hc",
+    ]);
+
+    /// <summary>Keywords that suggest a social insurance number.</summary>
+    public static ContextKeywords SocialInsurance { get; } = new(
+    [
+        "bhxh", "bảo hiểm xã hội", "sổ bhxh", "mã số bhxh",
+    ]);
+
+    /// <summary>Keywords that suggest a health insurance number.</summary>
+    public static ContextKeywords HealthInsurance { get; } = new(
+    [
+        "bhyt", "bảo hiểm y tế", "thẻ bhyt",
+    ]);
+
+    /// <summary>Keywords that suggest a driver license number.</summary>
+    public static ContextKeywords DriverLicense { get; } = new(
+    [
+        "gplx", "giấy phép lái xe", "bằng lái", "driver license", "driver licence", "driving licence",
+    ]);
+
+    /// <summary>Keywords that suggest a date of birth.</summary>
+    public static ContextKeywords DateOfBirth { get; } = new(
+    [
+        "ngày sinh", "sinh ngày", "ngày tháng năm sinh", "ns", "dob", "date of birth", "birthday",
+    ]);
+
+    /// <summary>Keywords that suggest a birth year written alone (accepted only for a bare year).</summary>
+    public static ContextKeywords BirthYear { get; } = new(
+    [
+        "năm sinh",
+    ]);
+
+    /// <summary>Keywords that suggest a vehicle license plate.</summary>
+    public static ContextKeywords LicensePlate { get; } = new(
+    [
+        "biển số", "bks", "bsx", "biển kiểm soát",
+    ]);
+
+    /// <summary>Keywords that suggest an IP address.</summary>
+    public static ContextKeywords IpAddress { get; } = new(
+    [
+        "ip", "địa chỉ ip", "server", "host", "máy chủ", "gateway",
+    ]);
+
+    /// <summary>Keywords that suggest a MAC address.</summary>
+    public static ContextKeywords MacAddress { get; } = new(
+    [
+        "mac",
+    ]);
+
     /// <summary>Checks the text just before a match and the segment context for a keyword.</summary>
     /// <param name="segment">The segment that contains the match.</param>
     /// <param name="matchStart">Start offset of the match in <see cref="Model.TextSegment.Text"/>.</param>

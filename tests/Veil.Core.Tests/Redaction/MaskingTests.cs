@@ -50,6 +50,38 @@ public sealed class MaskingTests
     [InlineData(FindingKind.Custom, "---", "---")]
     [InlineData(FindingKind.Phone, "12", "**")]
     [InlineData(FindingKind.CitizenId, "1", "*")]
+    [InlineData(FindingKind.BankAccount, "0071000123456", "*********3456")]
+    [InlineData(FindingKind.BankAccount, "123456", "***456")] // 6 digits: only half may stay
+    [InlineData(FindingKind.PaymentCard, "4111 1111 1111 1111", "**** **** **** 1111")]
+    [InlineData(FindingKind.PaymentCard, "378282246310005", "***********0005")]
+    [InlineData(FindingKind.DateOfBirth, "05/03/1990", "**/**/1990")]
+    [InlineData(FindingKind.DateOfBirth, "05.03.1990", "**.**.1990")]
+    [InlineData(FindingKind.DateOfBirth, "1990-03-05", "1990-**-**")]
+    [InlineData(FindingKind.DateOfBirth, "5/3/1990", "*/*/*990")] // 6 digits: only half may stay
+    [InlineData(FindingKind.DateOfBirth, "ngày 05 tháng 3 năm 1990", "ngày ** tháng * năm 1990")]
+    [InlineData(FindingKind.DateOfBirth, "1990", "****")] // A bare year has nothing else to hide
+    [InlineData(FindingKind.DateOfBirth, "no digits", "** ***its")] // No year to keep: the last 3 stay like any other kind
+    [InlineData(FindingKind.LicensePlate, "30A-123.45", "30*-***.**")]
+    [InlineData(FindingKind.LicensePlate, "59X1-123.45", "59**-***.**")]
+    [InlineData(FindingKind.LicensePlate, "29LD-12345", "29**-*****")]
+    [InlineData(FindingKind.Secret, "AKIAIOSFODNN7EXAMPLE", "AKIA****************")]
+    [InlineData(FindingKind.Secret, "ghp_abcdefghijklmnopqrstuvwxyz0123456789", "ghp_************************************")]
+    [InlineData(FindingKind.Secret, "github_pat_11ABCDEFG0abcdefgh", "github_pat_******************")]
+    [InlineData(FindingKind.Secret, "sk-ant-abc123def456ghi789", "sk-ant-******************")]
+    [InlineData(FindingKind.Secret, "sk-abcdefghijklmnopqrstuvwxyz", "sk-**************************")]
+    [InlineData(FindingKind.Secret, "xoxb-1234567890-abcdefghij", "xoxb-**********-**********")]
+    [InlineData(FindingKind.Secret, "eyJhbGciOiJIUzI1NiJ9.e30.abc", "eyJ*****************.***.***")]
+    [InlineData(FindingKind.Secret, "Bearer abcdefghijklmnop12", "Bearer ******************")]
+    [InlineData(FindingKind.Secret, "hunter2secret", "hunt*********")] // No known prefix: the first 4
+    [InlineData(FindingKind.Secret, "abc12", "ab***")] // Short: only half may stay
+    [InlineData(FindingKind.TaxCode, "0101248141", "*******141")]
+    [InlineData(FindingKind.TaxCode, "0101248141-001", "**********-001")]
+    [InlineData(FindingKind.Passport, "B1234567", "*****567")]
+    [InlineData(FindingKind.SocialInsurance, "7912345678", "*******678")]
+    [InlineData(FindingKind.HealthInsurance, "DN4791234567890", "************890")]
+    [InlineData(FindingKind.DriverLicense, "012345678901", "*********901")]
+    [InlineData(FindingKind.IpAddress, "192.168.1.10", "***.***.1.10")]
+    [InlineData(FindingKind.MacAddress, "AA:BB:CC:DD:EE:FF", "**:**:**:**:*E:FF")]
     public void MaskPartial_ByKind_KeepsTheAgreedCharacters(FindingKind kind, string value, string expected)
     {
         Assert.Equal(expected, Masking.MaskPartial(kind, value));
@@ -60,6 +92,15 @@ public sealed class MaskingTests
     [InlineData(FindingKind.Email, "nguyen@gmail.com")]
     [InlineData(FindingKind.CitizenId, "079095123789")]
     [InlineData(FindingKind.Custom, "Khách hàng A-12")]
+    [InlineData(FindingKind.BankAccount, "0071 0001 23456")]
+    [InlineData(FindingKind.PaymentCard, "4111-1111-1111-1111")]
+    [InlineData(FindingKind.DateOfBirth, "ngày 05 tháng 3 năm 1990")]
+    [InlineData(FindingKind.DateOfBirth, "05/03/1990")]
+    [InlineData(FindingKind.LicensePlate, "30A-123.45")]
+    [InlineData(FindingKind.Secret, "Bearer abcdefghijklmnop12")]
+    [InlineData(FindingKind.TaxCode, "0101248141-001")]
+    [InlineData(FindingKind.IpAddress, "10.0.0.1/24")]
+    [InlineData(FindingKind.MacAddress, "aa-bb-cc-dd-ee-ff")]
     public void MaskPartial_AnyValue_KeepsLengthAndSeparators(FindingKind kind, string value)
     {
         string masked = Masking.MaskPartial(kind, value);
@@ -72,5 +113,21 @@ public sealed class MaskingTests
                 Assert.Equal(value[i], masked[i]);
             }
         }
+    }
+
+    [Theory]
+    [InlineData(FindingKind.BankAccount, "12345")]
+    [InlineData(FindingKind.DateOfBirth, "1/1/1990")]
+    [InlineData(FindingKind.LicensePlate, "30A-1234")]
+    [InlineData(FindingKind.Secret, "abcdefg")]
+    [InlineData(FindingKind.TaxCode, "123456")]
+    [InlineData(FindingKind.Passport, "B123456")]
+    public void MaskPartial_ShortValueOfNewKind_HidesAtLeastHalfOfTheCharacters(FindingKind kind, string value)
+    {
+        string masked = Masking.MaskPartial(kind, value);
+
+        int hidden = masked.Count(ch => ch == '*');
+        int total = value.Count(char.IsLetterOrDigit);
+        Assert.True(hidden * 2 >= total, $"{hidden} of {total} hidden");
     }
 }

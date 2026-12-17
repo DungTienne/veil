@@ -5,8 +5,10 @@ namespace Veil.Core.Pipeline;
 /// <summary>
 /// Turns the findings of one segment into findings that do not overlap. The longer span wins: a span inside another is
 /// dropped, and two spans that overlap only in part become one span covering both (so no character is left unredacted)
-/// that keeps the kind, rule and confidence of the longer one. On an exact tie, High confidence wins, then the rule that
-/// comes first in the profile.
+/// that keeps the kind, rule and confidence of the longer one. On an exact tie (same start and same length) the span with
+/// a context keyword or column header wins (a 12-digit number after "MST" is a tax code, not a citizen ID), then High
+/// confidence, then the rule that comes first in the profile. When both or neither have a keyword the keyword is no reason
+/// to prefer either.
 /// </summary>
 internal static class OverlapResolver
 {
@@ -86,6 +88,12 @@ internal static class OverlapResolver
             return candidate.Length > other.Length;
         }
 
+        bool candidateHasKeyword = HasKeyword(candidate);
+        if (candidateHasKeyword != HasKeyword(other))
+        {
+            return candidateHasKeyword;
+        }
+
         if (candidate.Confidence != other.Confidence)
         {
             return candidate.Confidence > other.Confidence;
@@ -93,6 +101,9 @@ internal static class OverlapResolver
 
         return OrderOf(candidate, ruleOrder) < OrderOf(other, ruleOrder);
     }
+
+    private static bool HasKeyword(Finding finding) =>
+        (finding.Evidence & (FindingEvidence.ContextKeyword | FindingEvidence.ColumnHeader)) != 0;
 
     private static int OrderOf(Finding finding, IReadOnlyDictionary<string, int> ruleOrder) =>
         finding.RuleId is not null && ruleOrder.TryGetValue(finding.RuleId, out int order) ? order : int.MaxValue;

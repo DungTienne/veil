@@ -77,7 +77,10 @@ public sealed partial class ProfileStore : IDisposable
     /// <returns>
     /// The profile, or <see cref="ProfileErrorCode.NotFound"/>. When no usable profile has that name but a damaged
     /// file with the matching file name exists, its error (<see cref="ProfileErrorCode.Corrupted"/> or
-    /// <see cref="ProfileErrorCode.NewerVersion"/>) is returned instead.
+    /// <see cref="ProfileErrorCode.NewerVersion"/>) is returned instead. A profile that lacks built-in rules of kinds added
+    /// by a newer version of the app gets them (see <see cref="BuiltInRuleUpgrade"/>) and is written back once, so
+    /// <see cref="ProfileLoadResult.AddedBuiltInKinds"/> is non-zero on the first load only. Failing to write it back does not
+    /// fail the load.
     /// </returns>
     public async Task<ProfileLoadResult> LoadAsync(string name, CancellationToken cancellationToken = default)
     {
@@ -87,7 +90,19 @@ public sealed partial class ProfileStore : IDisposable
         try
         {
             var entries = await ReadEntriesAsync(cancellationToken).ConfigureAwait(false);
-            return Find(entries, name);
+            var entry = FindEntry(entries, name);
+            if (entry is null)
+            {
+                return Find(entries, name);
+            }
+
+            var (upgraded, added) = BuiltInRuleUpgrade.AddMissing(entry.Profile!);
+            if (added > 0)
+            {
+                await TrySaveUpgradedAsync(entry.Path, upgraded, cancellationToken).ConfigureAwait(false);
+            }
+
+            return ProfileLoadResult.Success(upgraded, added);
         }
         finally
         {
@@ -190,14 +205,17 @@ public sealed partial class ProfileStore : IDisposable
         try
         {
             var entries = await ReadEntriesAsync(cancellationToken).ConfigureAwait(false);
-            var name = imported!.Name.Trim();
+            var (upgradedImport, added) = BuiltInRuleUpgrade.AddMissing(imported!);
+            imported = upgradedImport;
+            var name = imported.Name.Trim();
             var uniqueName = name;
             for (var number = 2; FindEntry(entries, uniqueName) is not null; number++)
             {
                 uniqueName = $"{name} ({number})";
             }
 
-            return await SaveCoreAsync(imported with { Name = uniqueName }, previousName: null, entries, cancellationToken).ConfigureAwait(false);
+            var saved = await SaveCoreAsync(imported with { Name = uniqueName }, previousName: null, entries, cancellationToken).ConfigureAwait(false);
+            return saved.IsSuccess ? saved with { AddedBuiltInKinds = added } : saved;
         }
         finally
         {
@@ -413,6 +431,20 @@ public sealed partial class ProfileStore : IDisposable
         return ProfileOperationResult.Success(name);
     }
 
+    // The upgrade is also applied in memory, so a profile in a read-only folder still works; it is simply upgraded again next time.
+    private async Task TrySaveUpgradedAsync(string path, Profile upgraded, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await WriteProfileAsync(path, upgraded, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            var fileName = Path.GetFileName(path);
+            LogUpgradeNotSaved(fileName);
+        }
+    }
+
     private async Task WriteDefaultAsync(List<Entry> entries, bool replaceCorruptedFile, CancellationToken cancellationToken)
     {
         var existing = FindEntry(entries, _defaultProfileName);
@@ -463,6 +495,9 @@ public sealed partial class ProfileStore : IDisposable
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Import of {FileName} rejected ({Error})")]
     private partial void LogImportRejected(string fileName, ProfileErrorCode error);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Profile file {FileName} was upgraded in memory but could not be written back")]
+    private partial void LogUpgradeNotSaved(string fileName);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Saved profile file {FileName}")]
     private partial void LogSaved(string fileName);

@@ -14,6 +14,18 @@ internal static class DefaultLabels
         FindingKind.Email => "EMAIL",
         FindingKind.CitizenId => "CCCD",
         FindingKind.LegacyId => "CMND",
+        FindingKind.BankAccount => "STK",
+        FindingKind.PaymentCard => "THẺ",
+        FindingKind.TaxCode => "MST",
+        FindingKind.Passport => "HỘ_CHIẾU",
+        FindingKind.SocialInsurance => "BHXH",
+        FindingKind.HealthInsurance => "BHYT",
+        FindingKind.DriverLicense => "GPLX",
+        FindingKind.DateOfBirth => "NGÀY_SINH",
+        FindingKind.LicensePlate => "BIỂN_SỐ",
+        FindingKind.IpAddress => "IP",
+        FindingKind.MacAddress => "MAC",
+        FindingKind.Secret => "BÍ_MẬT",
         _ => "DỮ_LIỆU",
     };
 

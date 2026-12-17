@@ -105,7 +105,7 @@ public sealed class ActiveProfileServiceTests : IDisposable
         await context.Service.InitializeAsync(Token);
 
         Assert.Equal(DefaultName, context.Service.Current.Name);
-        Assert.Equal(4, context.Service.Current.Rules.Count);
+        Assert.Equal(FindingKinds.BuiltInOrder.Count, context.Service.Current.Rules.Count);
     }
 
     [Fact]
@@ -471,7 +471,7 @@ public sealed class ActiveProfileServiceTests : IDisposable
         ProfileOperationResult result = await context.Service.RestoreDefaultAsync(Token);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(4, context.Service.Current.Rules.Count);
+        Assert.Equal(FindingKinds.BuiltInOrder.Count, context.Service.Current.Rules.Count);
         Assert.Empty(context.Service.Current.Allowlist);
         Assert.Equal(ProfileChangeReason.Edited, Assert.Single(context.Changes).Reason);
     }

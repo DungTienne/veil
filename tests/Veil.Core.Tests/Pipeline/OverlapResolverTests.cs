@@ -216,4 +216,67 @@ public sealed class OverlapResolverTests
         Assert.Throws<ArgumentNullException>(() => OverlapResolver.Resolve(Text, null!, order));
         Assert.Throws<ArgumentNullException>(() => OverlapResolver.Resolve(Text, [], null!));
     }
+
+    [Theory]
+    [InlineData(FindingEvidence.ContextKeyword)]
+    [InlineData(FindingEvidence.ColumnHeader)]
+    [InlineData(FindingEvidence.Format | FindingEvidence.ContextKeyword)]
+    public void Resolve_ExactTieWhereOnlyOneHasAKeyword_KeywordWins(FindingEvidence keywordEvidence)
+    {
+        var plain = PipelineTestData.Finding(2, 5, "r1", FindingKind.CitizenId) with { Evidence = FindingEvidence.Format };
+        var withKeyword = PipelineTestData.Finding(2, 5, "r2", FindingKind.TaxCode) with { Evidence = keywordEvidence };
+
+        Assert.Same(withKeyword, Assert.Single(Resolve(plain, withKeyword)));
+        Assert.Same(withKeyword, Assert.Single(Resolve(withKeyword, plain)));
+    }
+
+    [Fact]
+    public void Resolve_ExactTieWhereTheKeywordFindingIsOnlyMedium_KeywordStillBeatsHighConfidence()
+    {
+        var high = PipelineTestData.Finding(2, 5, "r1", confidence: Confidence.High) with { Evidence = FindingEvidence.Format };
+        var mediumWithKeyword = PipelineTestData.Finding(2, 5, "r3", confidence: Confidence.Medium) with { Evidence = FindingEvidence.ContextKeyword };
+
+        Assert.Same(mediumWithKeyword, Assert.Single(Resolve(high, mediumWithKeyword)));
+    }
+
+    [Fact]
+    public void Resolve_ExactTieWhereBothHaveAKeyword_FallsBackToConfidenceThenRuleOrder()
+    {
+        var mediumEarly = PipelineTestData.Finding(2, 5, "r1", confidence: Confidence.Medium) with { Evidence = FindingEvidence.ContextKeyword };
+        var highLate = PipelineTestData.Finding(2, 5, "r3", confidence: Confidence.High) with { Evidence = FindingEvidence.ColumnHeader };
+        var highEarly = PipelineTestData.Finding(2, 5, "r2", confidence: Confidence.High) with { Evidence = FindingEvidence.ContextKeyword };
+
+        Assert.Same(highLate, Assert.Single(Resolve(mediumEarly, highLate)));
+        Assert.Same(highEarly, Assert.Single(Resolve(highLate, highEarly)));
+    }
+
+    [Fact]
+    public void Resolve_ExactTieWhereNeitherHasAKeyword_KeepsTheOldRules()
+    {
+        var medium = PipelineTestData.Finding(2, 5, "r1", confidence: Confidence.Medium) with { Evidence = FindingEvidence.Format };
+        var high = PipelineTestData.Finding(2, 5, "r2", confidence: Confidence.High) with { Evidence = FindingEvidence.Format | FindingEvidence.CustomRule };
+
+        Assert.Same(high, Assert.Single(Resolve(medium, high)));
+    }
+
+    [Fact]
+    public void Resolve_KeywordDoesNotBeatALongerSpan()
+    {
+        var longPlain = PipelineTestData.Finding(2, 8, "r2") with { Evidence = FindingEvidence.Format };
+        var shortWithKeyword = PipelineTestData.Finding(2, 5, "r1") with { Evidence = FindingEvidence.ContextKeyword };
+
+        Assert.Same(longPlain, Assert.Single(Resolve(shortWithKeyword, longPlain)));
+    }
+
+    [Fact]
+    public void Resolve_PartialOverlapOfDifferentLengths_StillUsesTheLongerSpanEvenWithoutKeyword()
+    {
+        var shorter = PipelineTestData.Finding(0, 6, "r1", FindingKind.Phone) with { Evidence = FindingEvidence.ContextKeyword };
+        var longer = PipelineTestData.Finding(4, 10, "r2", FindingKind.Email) with { Evidence = FindingEvidence.Format };
+
+        var merged = Assert.Single(Resolve(shorter, longer));
+
+        Assert.Equal(FindingKind.Email, merged.Kind);
+        Assert.Equal((0, 14), (merged.Start, merged.Length));
+    }
 }

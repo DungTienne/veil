@@ -35,7 +35,8 @@ public static class BuiltInDetectors
                     detectors.Add(new LegacyIdDetector(builtIn));
                     break;
                 default:
-                    // Custom is produced by user-defined rules, not by a built-in detector.
+                    // Custom is produced by user-defined rules, not by a built-in detector. The kinds added later
+                    // (cards, tax codes, ...) are skipped until their detectors are registered here.
                     break;
             }
         }

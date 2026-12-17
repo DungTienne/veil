@@ -188,4 +188,115 @@ public sealed class AllowlistTests
     {
         Assert.False(Create().ContainsValue("0912345678"));
     }
+
+    [Theory]
+    [InlineData(FindingKind.BankAccount, "0071000123456")]
+    [InlineData(FindingKind.BankAccount, "0071 0001 23456")]
+    [InlineData(FindingKind.PaymentCard, "0071-0001-23456")]
+    [InlineData(FindingKind.TaxCode, "0071000123456")]
+    public void IsAllowed_NumericKinds_CompareByDigits(FindingKind kind, string foundValue)
+    {
+        var allowlist = Create("0071000123456");
+
+        Assert.True(allowlist.IsAllowed(Finding(kind, foundValue)));
+    }
+
+    [Fact]
+    public void IsAllowed_BankAccountEntry_DoesNotApplyThePhoneCountryCodeRule()
+    {
+        // As a phone number 84912345678 equals 0912345678, but an account number is only its digits.
+        var allowlist = Create("84912345678");
+
+        Assert.True(allowlist.IsAllowed(Finding(FindingKind.BankAccount, "84912345678")));
+        Assert.False(allowlist.IsAllowed(Finding(FindingKind.BankAccount, "0912345678")));
+        Assert.True(allowlist.IsAllowed(Finding(FindingKind.Phone, "0912345678")));
+    }
+
+    [Theory]
+    [InlineData(FindingKind.Passport, "B1234567")]
+    [InlineData(FindingKind.Passport, "b 1234567")]
+    [InlineData(FindingKind.LicensePlate, "30A-123.45")]
+    [InlineData(FindingKind.LicensePlate, "30a12345")]
+    public void IsAllowed_CodeKinds_IgnoreCaseAndSeparators(FindingKind kind, string foundValue)
+    {
+        var allowlist = Create("B1234567", "30A-123.45");
+
+        Assert.True(allowlist.IsAllowed(Finding(kind, foundValue)));
+    }
+
+    [Fact]
+    public void IsAllowed_CodeEntry_DoesNotAllowADifferentCode()
+    {
+        var allowlist = Create("30A-123.45");
+
+        Assert.False(allowlist.IsAllowed(Finding(FindingKind.LicensePlate, "30A-123.46")));
+    }
+
+    [Theory]
+    [InlineData("05/03/1990")]
+    [InlineData("5-3-1990")]
+    [InlineData("1990-03-05")]
+    [InlineData("ngày 05 tháng 3 năm 1990")]
+    public void IsAllowed_DateOfBirth_ComparesByCalendarDate(string foundValue)
+    {
+        var allowlist = Create("05.03.1990");
+
+        Assert.True(allowlist.IsAllowed(Finding(FindingKind.DateOfBirth, foundValue)));
+        Assert.False(allowlist.IsAllowed(Finding(FindingKind.DateOfBirth, "06/03/1990")));
+    }
+
+    [Theory]
+    [InlineData("AA-BB-CC-DD-EE-FF")]
+    [InlineData("aa:bb:cc:dd:ee:ff")]
+    [InlineData("AABB.CCDD.EEFF")]
+    public void IsAllowed_MacAddress_IgnoresSeparatorsAndCase(string foundValue)
+    {
+        var allowlist = Create("aa:bb:cc:dd:ee:ff");
+
+        Assert.True(allowlist.IsAllowed(Finding(FindingKind.MacAddress, foundValue)));
+        Assert.False(allowlist.IsAllowed(Finding(FindingKind.MacAddress, "aa:bb:cc:dd:ee:00")));
+    }
+
+    [Fact]
+    public void IsAllowed_Secret_IsExactAndCaseSensitive()
+    {
+        var allowlist = Create("ghp_ExampleToken");
+
+        Assert.True(allowlist.IsAllowed(Finding(FindingKind.Secret, " ghp_ExampleToken ")));
+        Assert.False(allowlist.IsAllowed(Finding(FindingKind.Secret, "ghp_exampletoken")));
+    }
+
+    [Fact]
+    public void IsAllowed_IpAddress_IgnoresCase()
+    {
+        var allowlist = Create("2001:DB8::1", "10.0.0.1");
+
+        Assert.True(allowlist.IsAllowed(Finding(FindingKind.IpAddress, "2001:db8::1")));
+        Assert.True(allowlist.IsAllowed(Finding(FindingKind.IpAddress, "10.0.0.1")));
+        Assert.False(allowlist.IsAllowed(Finding(FindingKind.IpAddress, "10.0.0.2")));
+    }
+
+    [Fact]
+    public void IsAllowed_EmptyAllowlist_AllowsNothingOfTheNewKinds()
+    {
+        var allowlist = Create();
+
+        foreach (var kind in FindingKinds.BuiltInOrder)
+        {
+            Assert.False(allowlist.IsAllowed(Finding(kind, "05/03/1990")));
+        }
+    }
+
+    [Theory]
+    [InlineData("0071 0001 23456", true)]
+    [InlineData("05/03/1990", true)]
+    [InlineData("AA:BB:CC:DD:EE:FF", true)]
+    [InlineData("1990-03-06", false)]
+    [InlineData("hello", false)]
+    public void ContainsValue_OtherSpellings_AreFoundByTheirKeys(string value, bool expected)
+    {
+        var allowlist = Create("00710001 23456", "5.3.1990", "aa-bb-cc-dd-ee-ff");
+
+        Assert.Equal(expected, allowlist.ContainsValue(value));
+    }
 }

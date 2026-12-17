@@ -25,6 +25,16 @@ public sealed class BuiltInDetectorsTests
     }
 
     [Fact]
+    public void Create_RulesOfKindsWithoutADetectorYet_AreIgnoredWithoutError()
+    {
+        var rules = Veil.Core.Profiles.DefaultProfile.Create("Default").Rules;
+
+        var detectors = BuiltInDetectors.Create(rules);
+
+        Assert.Equal(4, detectors.Count);
+    }
+
+    [Fact]
     public void Create_DisabledRule_IsSkipped()
     {
         Rule[] rules =

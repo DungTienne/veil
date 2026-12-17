@@ -24,7 +24,8 @@ public sealed class ProfileStoreTests : ProfileFolderTestBase
     private static Profile CreateProfile(string name, string keyword = "alpha") => new(
         name,
         [
-            new BuiltInRule("builtin.phone", "Phone", true, new RedactionOptions(RedactionMethod.Pseudonym, "SĐT"), FindingKind.Phone),
+            // Every built-in kind is present, so loading the profile does not upgrade it; the keyword rule is always the last one.
+            .. DefaultProfile.Create(name).Rules,
             new KeywordRule("k", "Keywords", true, new RedactionOptions(RedactionMethod.MaskAll), [keyword], false, true),
         ],
         [new AllowlistEntry("1900 1234", "Hotline")]);
@@ -236,7 +237,7 @@ public sealed class ProfileStoreTests : ProfileFolderTestBase
 
         Assert.True(result.IsSuccess);
         Assert.Equal(["A.json"], FileNames(ProfilesFolder));
-        var keyword = Assert.IsType<KeywordRule>((await _store.LoadAsync("A", Token)).Profile!.Rules[1]);
+        var keyword = Assert.IsType<KeywordRule>((await _store.LoadAsync("A", Token)).Profile!.Rules[^1]);
         Assert.Equal(["new"], keyword.Values);
     }
 
@@ -288,7 +289,7 @@ public sealed class ProfileStoreTests : ProfileFolderTestBase
         var result = await _store.SaveAsync(CreateProfile(name, "other"), null, Token);
 
         Assert.Equal(ProfileErrorCode.NameTaken, result.Error);
-        var keyword = Assert.IsType<KeywordRule>((await _store.LoadAsync("A", Token)).Profile!.Rules[1]);
+        var keyword = Assert.IsType<KeywordRule>((await _store.LoadAsync("A", Token)).Profile!.Rules[^1]);
         Assert.Equal(["original"], keyword.Values);
     }
 
@@ -335,7 +336,7 @@ public sealed class ProfileStoreTests : ProfileFolderTestBase
         Assert.Equal(["report*", "report:", "report?"], (await _store.ListAsync(Token)).Names);
         foreach (var (name, keyword) in new[] { ("report?", "first"), ("report*", "second"), ("report:", "third") })
         {
-            var rule = Assert.IsType<KeywordRule>((await _store.LoadAsync(name, Token)).Profile!.Rules[1]);
+            var rule = Assert.IsType<KeywordRule>((await _store.LoadAsync(name, Token)).Profile!.Rules[^1]);
             Assert.Equal([keyword], rule.Values);
         }
     }
@@ -704,6 +705,146 @@ public sealed class ProfileStoreTests : ProfileFolderTestBase
 
         Assert.DoesNotContain(FileNames(ProfilesFolder), file => file.StartsWith("~veil-", StringComparison.Ordinal));
         Assert.DoesNotContain(FileNames(Root), file => file.StartsWith("~veil-", StringComparison.Ordinal));
+    }
+
+    // A profile as version 0.1.0 wrote it: the four original built-in rules (phone switched off) and one custom rule.
+    private static Profile Version010(string name) => new(
+        name,
+        [
+            new BuiltInRule("builtin.phone", "Phone", false, new RedactionOptions(RedactionMethod.Remove), FindingKind.Phone),
+            new BuiltInRule("builtin.email", "Email", true, new RedactionOptions(RedactionMethod.Pseudonym, "EMAIL"), FindingKind.Email),
+            new BuiltInRule("builtin.citizen-id", "CitizenId", true, new RedactionOptions(RedactionMethod.MaskAll), FindingKind.CitizenId),
+            new BuiltInRule("builtin.legacy-id", "LegacyId", true, new RedactionOptions(RedactionMethod.MaskAll), FindingKind.LegacyId),
+            new KeywordRule("k", "Keywords", true, new RedactionOptions(RedactionMethod.MaskAll), ["alpha"], false, true),
+        ],
+        []);
+
+    private string WriteVersion010(string name) =>
+        WriteFile(name + ".json", JsonSerializer.Serialize(Version010(name), ProfileJsonContext.Default.Profile));
+
+    [Fact]
+    public async Task LoadAsync_ProfileFromVersion010_AddsTheNewKindsAndReportsTheCountAsync()
+    {
+        WriteVersion010("Old");
+
+        var loaded = await _store.LoadAsync("Old", Token);
+
+        Assert.True(loaded.IsSuccess);
+        Assert.Equal(12, loaded.AddedBuiltInKinds);
+        Assert.Equal(FindingKinds.BuiltInOrder, loaded.Profile!.Rules.OfType<BuiltInRule>().Select(rule => rule.Kind));
+        Assert.Equal("k", loaded.Profile.Rules[^1].Id);
+        Assert.All(loaded.Profile.Rules.OfType<BuiltInRule>().Where(rule => rule.Kind != FindingKind.Phone), rule => Assert.True(rule.Enabled));
+
+        // The user's own choices are kept: phone stays off and keeps its method.
+        var phone = loaded.Profile.Rules.OfType<BuiltInRule>().First(rule => rule.Kind == FindingKind.Phone);
+        Assert.False(phone.Enabled);
+        Assert.Equal(RedactionMethod.Remove, phone.Redaction.Method);
+    }
+
+    [Fact]
+    public async Task LoadAsync_ProfileFromVersion010_WritesTheUpgradeBackAndReportsItOnlyOnceAsync()
+    {
+        var path = WriteVersion010("Old");
+
+        var first = await _store.LoadAsync("Old", Token);
+        var savedAfterFirst = ReadSha256(path);
+        var second = await _store.LoadAsync("Old", Token);
+
+        Assert.Equal(12, first.AddedBuiltInKinds);
+        Assert.Equal(0, second.AddedBuiltInKinds);
+        Assert.Equal(16, second.Profile!.Rules.OfType<BuiltInRule>().Count());
+        Assert.Equal(savedAfterFirst, ReadSha256(path));
+        Assert.Equal(["Old.json"], FileNames(ProfilesFolder));
+        Assert.Equal(1, _logger.Entries.Count(entry => entry.Message.StartsWith("Saved profile file", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task LoadAsync_UpToDateProfile_DoesNotRewriteTheFileAsync()
+    {
+        await SaveNewAsync("Full");
+        var path = Path.Combine(ProfilesFolder, "Full.json");
+        var before = ReadSha256(path);
+        var savedBefore = _logger.Entries.Count(entry => entry.Message.StartsWith("Saved profile file", StringComparison.Ordinal));
+
+        var loaded = await _store.LoadAsync("Full", Token);
+
+        Assert.Equal(0, loaded.AddedBuiltInKinds);
+        Assert.Equal(before, ReadSha256(path));
+        Assert.Equal(savedBefore, _logger.Entries.Count(entry => entry.Message.StartsWith("Saved profile file", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task LoadAsync_UpgradeCannotBeWritten_StillReturnsTheUpgradedProfileAsync()
+    {
+        var path = WriteVersion010("Old");
+        File.SetAttributes(path, FileAttributes.ReadOnly);
+        try
+        {
+            var loaded = await _store.LoadAsync("Old", Token);
+
+            Assert.True(loaded.IsSuccess);
+            Assert.Equal(12, loaded.AddedBuiltInKinds);
+            Assert.Equal(16, loaded.Profile!.Rules.OfType<BuiltInRule>().Count());
+            Assert.Contains(_logger.Entries, entry => entry.Level == LogLevel.Warning && entry.Message.Contains("could not be written back", StringComparison.Ordinal));
+            Assert.DoesNotContain(FileNames(ProfilesFolder), file => file.StartsWith("~veil-", StringComparison.Ordinal));
+        }
+        finally
+        {
+            File.SetAttributes(path, FileAttributes.Normal);
+        }
+    }
+
+    [Fact]
+    public async Task ListAsync_ProfileFromVersion010_DoesNotRewriteTheFileAsync()
+    {
+        var path = WriteVersion010("Old");
+        var before = ReadSha256(path);
+
+        await _store.ListAsync(Token);
+        await _store.EnsureDefaultAsync(Token);
+
+        Assert.Equal(before, ReadSha256(path));
+    }
+
+    [Fact]
+    public async Task ExportAsync_ProfileFromVersion010_WritesTheFileAsItIsAsync()
+    {
+        WriteVersion010("Old");
+        var destination = Path.Combine(Root, "export.json");
+
+        await _store.ExportAsync("Old", destination, Token);
+
+        var exported = JsonSerializer.Deserialize(File.ReadAllText(destination), ProfileJsonContext.Default.Profile);
+        Assert.Equal(5, exported!.Rules.Count);
+    }
+
+    [Fact]
+    public async Task ImportAsync_ProfileFromVersion010_SavesTheUpgradedProfileAndReportsTheCountAsync()
+    {
+        var source = Path.Combine(Root, "old.json");
+        File.WriteAllText(source, JsonSerializer.Serialize(Version010("Imported"), ProfileJsonContext.Default.Profile));
+        var sourceHash = ReadSha256(source);
+
+        var imported = await _store.ImportAsync(source, Token);
+
+        Assert.True(imported.IsSuccess);
+        Assert.Equal(12, imported.AddedBuiltInKinds);
+        Assert.Equal(sourceHash, ReadSha256(source));
+        var loaded = await _store.LoadAsync("Imported", Token);
+        Assert.Equal(0, loaded.AddedBuiltInKinds);
+        Assert.Equal(16, loaded.Profile!.Rules.OfType<BuiltInRule>().Count());
+    }
+
+    [Fact]
+    public async Task ImportAsync_UpToDateProfile_ReportsNothingAddedAsync()
+    {
+        var source = Path.Combine(Root, "full.json");
+        File.WriteAllText(source, JsonSerializer.Serialize(CreateProfile("Full"), ProfileJsonContext.Default.Profile));
+
+        var imported = await _store.ImportAsync(source, Token);
+
+        Assert.True(imported.IsSuccess);
+        Assert.Equal(0, imported.AddedBuiltInKinds);
     }
 
     [Fact]
