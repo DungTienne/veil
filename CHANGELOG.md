@@ -4,6 +4,8 @@ Mọi thay đổi đáng chú ý của Veil được ghi ở đây. Định dạ
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
 ### Thêm
 - **12 loại dữ liệu tự nhận diện mới** (tổng 16): số tài khoản ngân hàng, số thẻ (đúng Luhn), mã số thuế, hộ chiếu, số BHXH, mã thẻ BHYT, giấy phép lái xe, ngày sinh, biển số xe, địa chỉ IP, địa chỉ MAC và **bí mật kỹ thuật** (khóa API, token, JWT, khóa riêng, mật khẩu/OTP sau nhãn, chuỗi kết nối có mật khẩu). Loại dễ nhầm với số thường (STK, BHXH, GPLX, ngày sinh) chỉ được báo khi có từ khóa như "STK", "ngày sinh" gần đó hoặc ở tiêu đề cột.
 - **Ô ngày trong Excel** ở cột có tiêu đề "Ngày sinh" / "Năm sinh" được quét và che; ô ngày ở các cột khác không bị đụng.
@@ -16,9 +18,6 @@ Mọi thay đổi đáng chú ý của Veil được ghi ở đây. Định dạ
 - Thẻ bộ quy tắc (màn Làm sạch file) và dòng tóm tắt (màn Dán văn bản) **gom theo nhóm**, ví dụ "Liên hệ, Tài chính → mã giả · Giấy tờ → che toàn bộ · Khác → nhiều cách".
 - Khi hai loại bắt đúng cùng một đoạn (vd. 12 số sau "MST"), loại có từ khóa gần đó được ưu tiên.
 - Quét chậm hơn đôi chút vì có thêm 12 loại (đã tối ưu nhẹ); vẫn nhanh: file Excel 30 sheet × 30.000 dòng quét trong khoảng 4 giây, file Word 150.000 đoạn dưới 1 giây.
-
-### Sửa
-- Số thẻ hợp lệ không còn bị báo nhầm là số tài khoản khi đứng cạnh tên ngân hàng.
 
 ## [0.1.0] - 2026-12-14
 

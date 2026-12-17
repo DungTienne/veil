@@ -1,10 +1,10 @@
 # Veil
 
-Phát hiện và che dữ liệu cá nhân (số điện thoại, email, CCCD/CMND và quy tắc bạn tự đặt) trong file **Word** và **Excel**, **chạy hoàn toàn offline** trên Windows.
+Phát hiện và che dữ liệu cá nhân (16 loại có sẵn: số điện thoại, email, CCCD/CMND, hộ chiếu, mã số thuế, BHXH/BHYT, GPLX, số tài khoản, số thẻ, ngày sinh, biển số xe, IP/MAC, khóa API và mật khẩu; cộng quy tắc bạn tự đặt) trong file **Word** và **Excel**, **chạy hoàn toàn offline** trên Windows.
 
 Dùng trước khi gửi file cho đối tác hoặc đưa vào công cụ AI. Làm tay bằng Find/Replace thì chậm, dễ sót và dễ làm hỏng định dạng. Veil quét cả file, cho bạn duyệt từng kết quả, rồi xuất ra **bản sạch mới, giữ nguyên định dạng**.
 
-> Trạng thái: **MVP 0.1.0 đang hoàn thiện** (đóng gói portable, đo hiệu năng). Giao diện tiếng Việt.
+> Trạng thái: **phiên bản 0.2.0**. Giao diện tiếng Việt.
 
 ## Nguyên tắc
 
