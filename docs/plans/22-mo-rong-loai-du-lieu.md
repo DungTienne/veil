@@ -36,6 +36,13 @@ cũ vẫn dùng được. Lưu plan vào `docs/plans/22-mo-rong-loai-du-lieu.md`
     - chuỗi kết nối hoặc URL có mật khẩu.
 11. Ngày sinh nhận các dạng: số (`dd/mm/yyyy`, `d-m-yyyy`, `dd.mm.yyyy`, `yyyy-mm-dd`), chữ (`ngày 05 tháng 3 năm 1990`) và chỉ năm (khi có từ khóa "năm sinh").
 
+### Quyết định phát sinh khi triển khai (2026-12-17)
+12. Tóm tắt bộ quy tắc (thẻ ở màn Làm sạch file, dòng ở Dán văn bản) **theo nhóm**: mỗi nhóm một dòng "Tên nhóm (số loại bật) → cách xử lý", khác nhau thì "nhiều cách"; dòng chữ gộp các nhóm cùng cách: "Liên hệ, Tài chính → mã giả · Giấy tờ → che toàn bộ · Khác → nhiều cách".
+13. Màu chip: Tài chính xanh ngọc `#0E6B6B` (tối `#6FD1CC`), Khác hồng đất `#9A2F5A` (tối `#F09BBE`); nền nhạt cùng tông như các token cũ.
+14. Che một phần bí mật không có tiền tố (mật khẩu/OTP sau nhãn) → che hết; khóa có tiền tố vẫn giữ tiền tố.
+15. (từ smoke test) Số thẻ hợp lệ (đầu số thẻ + Luhn, 13-19 số) không bị báo là STK dù có từ khóa ngân hàng: detector STK bỏ qua dãy đó.
+16. (từ đo hiệu năng) Tối ưu nhẹ: lọc nhanh trước regex cho Bí mật, MAC, BHYT; giữ ngưỡng test hiệu năng; ghi số đo mới (so với bản trước #22 cùng phiên) vào requirements §6.
+
 ## Đặc tả nhận diện từng loại (đưa vào requirements F02/F11)
 | Loại (`FindingKind`) | Nhóm | Định dạng | Tin cậy | Từ khóa (không dấu, nguyên từ) |
 |---|---|---|---|---|
@@ -148,3 +155,32 @@ cũ vẫn dùng được. Lưu plan vào `docs/plans/22-mo-rong-loai-du-lieu.md`
   - màn Quy tắc hiện 4 mục / 16 loại;
   - Dán văn bản có mẫu đủ loại → chip đúng nhóm màu;
   - Làm sạch → Duyệt (ô lọc Tài chính/Khác) → Xuất.
+
+## 6. Kết quả / điểm lệch (2026-12-17)
+Đã làm đủ 6 đợt, tuần tự bằng sub-agent Sonnet, commit từng đợt. 16 loại có sẵn, bộ quy tắc cũ tự nâng cấp, giao diện gom 4 nhóm.
+
+**Điểm lệch so với bảng đặc tả (đã chốt trong lúc làm, ghi vào requirements F02):**
+- **Số thẻ:** cùng **một** dấu ngăn suốt dãy (một dấu cách hoặc một dấu gạch); nhóm số thừa ở cuối (vd. CVV) bị cắt về dãy dài nhất còn hợp lệ; Napas `9704` sai Luhn chỉ báo khi có từ khóa. Số thẻ hợp lệ không bao giờ bị báo là STK dù có từ khóa ngân hàng (QĐ 15, `PaymentCardNumber` dùng chung).
+- **STK:** nhóm chấm/gạch cần ≥ 2 nhóm, nhóm dấu cách cần ≥ 3 nhóm (hai số đứng cạnh nhau hay gặp hơn một STK viết cách). "tài khoản 1.234.567 đồng" vẫn bị báo (có từ khóa) - dương tính giả đã biết; số tiền không từ khóa thì không.
+- **MST:** mã chi nhánh `-000` bị loại. Có từ khóa: 10 số, `10-3`, 12 số → Cao. Không từ khóa: chỉ `10-3` có số kiểm tra đúng → Trung bình. 12 số sau từ khóa MST được báo là MST (từ khóa thắng CCCD).
+- **Hộ chiếu:** không từ khóa chỉ nhận mẫu VN chữ B/C/N + 7 số (Trung bình); mã như `HD2024001` cần từ khóa.
+- **BHYT:** thẻ cũ 15 ký tự cho phép một dấu cách giữa các phần; thẻ mới 10 số chỉ khi có từ khóa BHYT.
+- **Biển số:** `12A 2024` (dấu cách + 4 số) cần từ khóa; dạng có gạch và dạng `ddd.dd`/5 số không cần; `59-X1 123.45` chỉ nhận khi seri là chữ + số hoặc hai chữ; dạng liền cần từ khóa.
+- **MAC:** giá trị toàn chữ số thập phân cần từ khóa ở mọi dạng; MAC dính liền thêm nhóm hex bị loại. **IPv4:** `/nn` không hợp lệ bị cắt; cả 4 phần một chữ số cần từ khóa. **IPv6:** cần `::` hoặc ≥ 5 nhóm, kèm chữ hex hoặc `::`.
+- **Ngày sinh:** phần được báo bắt đầu từ **số ngày** (chữ "ngày" nằm ngoài); chỉ năm chỉ khi có "năm sinh"; ngày phải có thật, năm ≥ 1900, không ở tương lai. Một từ khóa phủ được nhiều ngày trong 30 ký tự ("Ngày sinh 05/03/1990, ngày vào làm 12/05/2020" có thể báo ngày thứ hai) - hạn chế đã biết.
+- **Ô ngày Excel:** chỉ phát khi tiêu đề cột khớp từ khóa ngày sinh/năm sinh; `dd/MM/yyyy`; tính hệ 1904; seri < 1 (giờ) và 60 bỏ qua; đoán dòng tiêu đề giữ nguyên; ô bị sửa thành ô chữ, ô không sửa giữ ô số; quy tắc "Theo cột 'Ngày sinh'" nay cũng phủ ô ngày. **.xls** đi qua converter, kiểm bằng test converter đọc một ô ngày (chưa có fixture .xls chứa ngày sinh).
+- **Bí mật:** thêm tiền tố `sk-proj-`, `sk_test_`/`rk_test_`; `sk-` và Bearer cần có chữ số hoặc chữ hoa; nhãn chỉ-khoảng-trắng (mật khẩu, mk, password, passwd, pwd, otp, mã otp, mã pin) chỉ nhận giá trị trông giống bí mật (ASCII, có số/ký hiệu hoặc lẫn hoa thường); nhãn chung (pass, pin, secret, token, api key, client secret, access token) bắt buộc `:`/`=`; `DB_PASSWORD=` khớp; giá trị giữ chỗ và từ tiếng Việt bị bỏ; giá trị trong nháy được chứa khoảng trắng (plan chỉ nói tới khoảng trắng đầu); tối thiểu 4 ký tự. Hạn chế: dòng thân base64 của PEM đứng riêng không báo; mật khẩu không nháy chứa khoảng trắng bị cắt; "Mã OTP của bạn là 123456" không khớp.
+- **Trùng khít:** đoạn có từ khóa/tiêu đề cột thắng trước tin cậy và thứ tự quy tắc (QĐ 9, cài ở `OverlapResolver`).
+- **Che một phần:** theo QĐ 8, thêm: MST, hộ chiếu, BHXH, BHYT, GPLX, IP, MAC giữ 3 ký tự chữ/số cuối; bí mật không tiền tố (mật khẩu/OTP) **che hết** (QĐ 14, plan ban đầu giữ tiền tố).
+- **Nâng cấp bộ cũ:** `BuiltInRuleUpgrade.AddMissing` đặt quy tắc mới sau quy tắc có sẵn cuối cùng; ghi lại nguyên tử, lỗi ghi chỉ log (nạp vẫn thành công); nhập file cũng nâng cấp. App hiện InfoBar một lần ở màn Làm sạch file; nhập file thì thông báo ở màn Quy tắc.
+- **Tóm tắt theo nhóm** (QĐ 12) và **màu chip** (QĐ 13: Tài chính `#0E6B6B`/`#E1F2F1`, tương phản 5,45:1, tối `#6FD1CC`; Khác `#9A2F5A`/`#F7E4EC`, 5,90:1, tối `#F09BBE`). Ô "CCCD/CMND" đổi thành "Giấy tờ" ở màn Duyệt và số đếm.
+- **IP/MAC tách 2 loại** (QĐ 1) nên bộ mặc định có 16 quy tắc, nhóm Khác có 5 loại.
+
+**Hiệu năng (QĐ 16, đo 2026-12-17 trên máy nhiễu hơn lúc đo #20):**
+- Micro-benchmark 150k đoạn tiếng Việt giả lập, cả 16 detector: 721 ms → **507 ms** sau tối ưu nhẹ (`TextNormalizer.TryFold` bảng gập dấu, `ContextKeywords` lọc `SearchValues` trước, lọc nhanh trước regex cho MAC, BHYT, IP, Bí mật, ngày sinh).
+- Test hiệu năng sau tối ưu (Release, `VEIL_PERF=1`): 6/6 đạt trong ngưỡng không đổi - xlsx 30 × 30k quét 4,34 giây (lặp 2,42), xuất + kiểm chứng 9,41 giây, WS 453 MB; docx 150k quét 0,58 giây (lặp 0,43), xuất + kiểm chứng 1,46 giây; xls 65.536 × 4 quét 1,35 giây (lặp 1,15), xuất + kiểm chứng 2,56 giây. Màn Duyệt 100k nạp ≈ 1 giây (đạt 3 trong 4 lần chạy, lần đầu 1,05 giây).
+- Ngưỡng giữ nguyên theo QĐ 16. Nợ: đo lại trên máy rảnh để chốt mốc mới; `Secret` vẫn là detector nặng nhất.
+
+**Smoke test headless** (`agent-desktop`, `VEIL_DATA_DIR` tạm, `%APPDATA%\Veil` không đụng): bộ v0.1.0 nâng cấp lên 16 quy tắc + InfoBar một lần (không hiện lại sau khi khởi động lại); màn Quy tắc 4 mục / 16 hàng; Dán văn bản thay đủ 16 loại; xlsx + docx → quét → ô lọc/duyệt → xuất "0 phát hiện còn sót"; ô ngày sinh bị che, ô ngày khác không đụng; hash file gốc không đổi; log không chứa giá trị. **Chưa kiểm:** bấm nút đóng InfoBar, chọn file/kéo thả.
+
+**Commit:** `a0e51f5` (plan), `fbbc99c` (Core nền), `76c562a` (tên loại mới ở báo cáo/tóm tắt), `c6485b2` (detector có cấu trúc), `aab8106` (detector cần từ khóa + ô ngày Excel), `f59aa4b` (Bí mật), `0946c64` (token/icon/mockup), `cc9223b` (App theo nhóm), `98cb586` (sửa số thẻ vs STK), `0bb4dde` (tối ưu nhẹ). Tài liệu: commit `docs: record extended data kinds (#22)` (requirements, architecture, ADR-017, ui-design, CHANGELOG, progress, plan này).

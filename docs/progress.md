@@ -7,10 +7,14 @@
 | 2. Kiến trúc & tech stack | Đã chốt (2026-12-11) | Đã cài skills cho stack trong `.claude/skills/` |
 | 3. Conventions | Đã chốt (2026-12-11) | |
 | 4. Giao diện mẫu | Đã chốt (2026-12-11) | Ghi chú khi code: icon file từ svgl.app, form quy tắc dạng modal (`ui-design.md` mục 7) |
-| 5. Code | Đang làm | **Backlog MVP #1-#20 (+ #12a) xong** (2026-12-14): đủ các màn hình, đạt NFR hiệu năng, có bản portable `Veil.exe`; repo GitHub `DungTienne/veil` (MIT). **Đã phát hành v0.1.0** (2026-12-14, GitHub Release qua workflow tự động). Còn: người dùng thử tay, chọn hướng sau MVP |
+| 5. Code | Đang làm | **Backlog MVP #1-#20 (+ #12a) xong** (2026-12-14): đủ các màn hình, đạt NFR hiệu năng, có bản portable `Veil.exe`; repo GitHub `DungTienne/veil` (MIT). **Đã phát hành v0.1.0** (2026-12-14, GitHub Release qua workflow tự động). **#22 mở rộng loại dữ liệu (F11) xong** (2026-12-17, chưa phát hành): 16 loại tự nhận diện, gom nhóm giao diện, bộ quy tắc cũ tự nâng cấp (ADR-017). Còn: người dùng thử tay, quyết định ra bản v0.2.0, chọn hướng tiếp |
 
 ## Bước tiếp theo
-1. Người dùng thử tay trên app thật (smoke test headless không làm được):
+1. **Việc tiếp ngay sau #22 (2026-12-17):**
+   - Người dùng thử các loại mới trên **file thật** (Word/Excel có STK, thẻ, MST, ngày sinh, biển số, IP...): xem có nhận nhầm tràn lan không, chỉnh từ khóa/ngoại lệ nếu cần; thử cột Excel kiểu ngày với tiêu đề "Ngày sinh"; thử màn Quy tắc 4 nhóm và màu chip Tài chính/Khác ở theme sáng và tối;
+   - thử **nút đóng InfoBar** "Đã thêm N loại dữ liệu mới..." ở màn Làm sạch file (smoke test headless chưa bấm được), cùng với nút "Mở Quy tắc";
+   - quyết định **ra bản v0.2.0** (thêm tính năng, SemVer minor) theo quy trình ADR-016: Claude đề xuất số phiên bản + nháp CHANGELOG từ `[Unreleased]`, người dùng duyệt, rồi sửa `<Version>`, commit `chore(release)`, tag, push.
+2. Người dùng thử tay trên app thật (smoke test headless không làm được):
    - **màn Xuất**: hộp chọn "Thư mục khác…", "Lưu báo cáo" (hộp lưu), file còn sót → InfoBar + hộp "Xem", nhiều thư mục đích → menu "Mở thư mục", trạng thái đang xuất + Hủy với lô lớn;
    - **màn Làm sạch file**: kéo thả file/thư mục, đổi bộ quy tắc khi đã có kết quả;
    - **màn Duyệt**: ComboBox "Cách xử lý", chọn nhiều bằng Ctrl/Shift → BulkBar, ComboBox file/sheet, theme sáng;
@@ -18,8 +22,8 @@
    - **màn Cài đặt**: đổi Chế độ màu ngay khi đang chạy (Sáng/Tối), "Thư mục khác…" + "Đổi…" (hộp chọn thư mục, Hủy), Hủy hộp Khôi phục mặc định, "Mở thư mục nhật ký";
    - **màn Dán văn bản**: Sao chép nhiều lần (bản sửa thử lại khi clipboard bận, nợ #8 - chưa tái hiện được lỗi thật).
    - **bản portable** `publish\Veil.exe` chép sang máy/thư mục khác (cả máy không quyền admin, Windows 10): khởi động lần đầu, SmartScreen, kéo thả, mở file/thư mục kết quả.
-2. Quyết định đề xuất cải tiến từ #20 (mục Đề xuất cải tiến): "Gần đây" thêm lại nhiều file liên tiếp; tăng tốc xuất xlsx.
-3. Quyết định bước sau MVP: làm tiếp chức năng "Sau" (F11, F17, F15…) / Phase 2, ký số exe.
+3. Quyết định đề xuất cải tiến từ #20 (mục Đề xuất cải tiến): "Gần đây" thêm lại nhiều file liên tiếp; tăng tốc xuất xlsx.
+4. Quyết định bước sau MVP: làm tiếp chức năng "Sau" (F12 họ tên/địa chỉ, F17, F15…) / Phase 2, ký số exe. (F11 đã xong ở #22.)
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
 | # | Phần việc | Chức năng | Trạng thái | Plan | Ghi chú |
@@ -46,7 +50,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 19 | Màn Cài đặt | F10, F20, NFR | Đã xong | `docs/plans/19-man-cai-dat.md` | `ISettingsService` dùng chung; `VEIL_DATA_DIR` (ADR-014) |
 | 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test bằng agent-desktop **chỉ phần bị ảnh hưởng bởi đóng gói** (khởi động, font/icon nhúng, đọc/ghi file từ bản portable) | NFR | Đã xong | `docs/plans/20-hieu-nang-dong-goi.md` | ADR-005, ADR-015; đạt NFR không cần tối ưu; exe 73,9 MB |
 | 21 | Quy trình phát hành tự động: GitHub Actions (tag `v*` → test toàn bộ → Release nháp), CHANGELOG | - | Đã xong | `docs/plans/21-quy-trinh-phat-hanh.md` | ADR-016; v0.1.0 đã phát hành |
-| 22 | Mở rộng loại dữ liệu tự nhận diện: STK, thẻ, MST, hộ chiếu, BHXH, BHYT, GPLX, ngày sinh (cả ô ngày Excel), biển số, IP, MAC, bí mật kỹ thuật; gom nhóm giao diện; tự nâng cấp bộ quy tắc cũ | F11, F02, F04, F07 | Đang làm | `docs/plans/22-mo-rong-loai-du-lieu.md` | 11 quyết định (2026-12-17); 6 đợt |
+| 22 | Mở rộng loại dữ liệu tự nhận diện: STK, thẻ, MST, hộ chiếu, BHXH, BHYT, GPLX, ngày sinh (cả ô ngày Excel), biển số, IP, MAC, bí mật kỹ thuật; gom nhóm giao diện; tự nâng cấp bộ quy tắc cũ | F11, F02, F04, F07 | Đã xong | `docs/plans/22-mo-rong-loai-du-lieu.md` | 16 quyết định (2026-12-17), 6 đợt, 9 commit; ADR-017; 16 loại, đạt NFR sau tối ưu nhẹ |
 
 ## Đã xong
 ### 2026-12-11 - #1 Khởi tạo solution
@@ -264,6 +268,29 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
   - #17 dùng `BuildExportRequest`.
   - Quản lý danh sách ngoại lệ ở #18.
   - Ghi chú "comment sẽ bị gỡ" (nợ #13) chuyển sang #17 vì tùy chọn metadata nằm ở màn Xuất.
+
+### 2026-12-17 - #22 Mở rộng loại dữ liệu tự nhận diện (F11)
+- Đã làm (6 đợt sub-agent Sonnet tuần tự, commit từng đợt `fbbc99c`, `76c562a`, `c6485b2`, `aab8106`, `f59aa4b`, `0946c64`, `cc9223b`, `98cb586`, `0bb4dde`; plan `a0e51f5`):
+  - **Core nền:** `FindingKind` thêm 12 loại (16 loại có sẵn), `FindingCategory` + `FindingKinds` (`CategoryOf`, `BuiltInOrder`, `IsNumeric`); `ValueKey`/`Allowlist` so theo loại; `ContextKeywords` thêm 12 tập từ khóa; `Luhn`, `TaxCodeChecksum`, `VietnamDate`; `Masking` che một phần theo loại, `DefaultLabels`, `FakeValueGenerator` theo loại, `SecretPrefixes`; `DefaultProfile` 16 quy tắc; `BuiltInRuleUpgrade.AddMissing` trong `ProfileStore` (nạp + nhập); `OverlapResolver` ưu tiên từ khóa khi trùng khít.
+  - **Detector:** `PaymentCard` (Luhn, đầu số mạng thẻ), `TaxCode`, `Passport`, `HealthInsurance`, `LicensePlate`, `IpAddress` (IPv4/IPv6), `MacAddress`, `BankAccount`, `SocialInsurance`, `DriverLicense`, `DateOfBirth` (số/chữ/chỉ năm), `Secret` (khóa API có tiền tố, JWT/Bearer/PEM, mật khẩu/OTP sau nhãn, chuỗi kết nối/URL); `PaymentCardNumber` dùng chung để STK bỏ số thẻ hợp lệ.
+  - **Ô ngày Excel:** `CellTextKind.Date` trong `CellContent`; `WorksheetReader` chỉ phát đoạn khi tiêu đề cột là ngày sinh/năm sinh, `WorksheetWriter` ghi ô bị sửa thành ô chữ; .xls đi qua converter nên có sẵn.
+  - **App:** token `--kind-finance`/`--kind-other` + 12 icon loại + 4 icon nhóm (mockup `rules.html`, `review.html`, `clean-files.html`, `paste-text.html`, `styles.css`, `icons.js` cập nhật trước khi code); `KindChip` theo nhóm; màn Quy tắc 4 mục; ô lọc màn Duyệt thêm Tài chính, Khác; `ProfileSummaryFormatter` + thẻ bộ quy tắc theo nhóm; số đếm Làm sạch file; `IActiveProfileService.PendingUpgrade` + InfoBar nâng cấp một lần; chuỗi mới trong `Strings.resx`.
+  - **Sau kiểm chứng:** số thẻ hợp lệ không bị báo là STK (`98cb586`); lọc nhanh trước regex cho Bí mật, MAC, BHYT, IP, ngày sinh (`0bb4dde`).
+- Quyết định (người dùng chọn 2026-12-17; plan 22 mục 1 và "Quyết định phát sinh"): thêm cả 4 loại đề xuất (bí mật, BHYT, GPLX, IP/MAC - IP và MAC tách 2 loại); bắt buộc từ khóa cho STK/BHXH/GPLX/ngày sinh; bộ cũ tự thêm loại mới bật sẵn, báo một lần; giao diện gom 4 nhóm + 2 màu chip mới (ADR-017); cách xử lý mặc định theo nhóm; ô Excel ngày quét theo tiêu đề cột ngày sinh; MST có từ khóa hoặc dạng `-NNN`; che một phần theo loại, bí mật không tiền tố che hết; trùng khít thì loại có từ khóa thắng; số thẻ hợp lệ thắng STK; tóm tắt bộ quy tắc theo nhóm; tối ưu nhẹ và giữ ngưỡng test hiệu năng.
+- Kiểm tra:
+  - Mỗi đợt: build 0 warning, format sạch, test phần liên quan pass (Core Detection/Redaction/Profiles/Pipeline/Documents.Xlsx/Xls; App Rules, Review, CleanFiles, PasteText, Export, Services).
+  - **Hiệu năng** (2026-12-17, máy nhiễu hơn lúc đo #20; số đầy đủ ở requirements §6): micro-benchmark 150k đoạn × 16 detector 721 → 507 ms sau tối ưu; test hiệu năng 6/6 đạt trong ngưỡng giữ nguyên (xlsx 30 × 30k quét 4,34 giây, xuất + kiểm chứng 9,41 giây, WS 453 MB; docx 150k quét 0,58 giây; xls 65.536 × 4 quét 1,35 giây); màn Duyệt 100k nạp ≈ 1 giây (đạt ngưỡng 3 / 4 lần, lần đầu 1,05 giây).
+  - **Smoke test headless** (agent-desktop, `VEIL_DATA_DIR` tạm, `%APPDATA%\Veil` không đụng): bộ v0.1.0 nâng cấp lên 16 quy tắc + InfoBar một lần (không hiện lại sau khi khởi động lại); màn Quy tắc 4 mục / 16 hàng; Dán văn bản thay đủ 16 loại; quét xlsx + docx → ô lọc/duyệt → xuất "0 phát hiện còn sót"; ô ngày ở cột ngày sinh bị che, ô ngày khác không đụng; hash file gốc không đổi; log không chứa giá trị.
+- Tài liệu đã cập nhật: requirements (F01, F02, F03, F04, F05, F07, F08, F11, §6, §7), architecture (§2, §3, §4, §6, §9), decisions (ADR-017), ui-design (§2, §4, §6), CHANGELOG `[Unreleased]`, plan 22 (mục 6).
+- Còn dở / nợ:
+  - Nút đóng InfoBar "Đã thêm N loại dữ liệu mới..." chưa bấm thử (headless không điều khiển được); chọn file/kéo thả vẫn chưa thử trên app thật.
+  - Chưa có fixture `.xls` chứa ô ngày sinh thật; đường .xls chỉ được kiểm bằng test converter đọc một ô ngày.
+  - Ngưỡng test hiệu năng giữ nguyên nhưng đo trên máy nhiễu: cần đo lại trên máy rảnh để chốt mốc mới (quét xlsx/docx chậm hơn #20, màn Duyệt sát ngưỡng 1 giây).
+  - `Secret` vẫn là detector nặng nhất (cùng MAC); nếu cần nhanh hơn thì tối ưu tiếp ở đó.
+  - Một từ khóa ngày sinh phủ nhiều ngày trong 30 ký tự: "Ngày sinh 05/03/1990, ngày vào làm 12/05/2020" có thể báo cả ngày thứ hai.
+  - Dương tính giả đã biết: "tài khoản 1.234.567 đồng" bị báo là STK (số tiền không có từ khóa thì không).
+  - Hạn chế Secret: dòng thân base64 của khóa PEM đứng riêng không được báo; mật khẩu không nháy chứa khoảng trắng bị cắt ở khoảng trắng đầu; "Mã OTP của bạn là 123456" không khớp.
+  - F12 (họ tên, địa chỉ) vẫn để sau.
 ## Nhật ký phiên
 | Ngày | Đã làm | Đang dở | Bước tiếp theo |
 |---|---|---|---|
@@ -301,3 +328,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-14 | Sửa ToggleSwitch theme Sáng + mở app phóng to; #20 xong (Plan mode, 4 quyết định + ADR-015; đo hiệu năng đạt NFR, bỏ đợt tối ưu; đóng gói R2R + nén; smoke test bản portable); repo GitHub `veil`, README, LICENSE MIT, push | Backlog MVP xong; người dùng thử tay + bản portable | Quyết định phát hành / phần việc sau MVP |
 | 2026-12-14 | #21 Quy trình phát hành tự động (Plan mode, 3 quyết định + ADR-016; workflow GitHub Actions + CHANGELOG; thử cục bộ các bước) | Workflow chưa chạy thật | Push + tag `v0.1.0` khi người dùng đồng ý |
 | 2026-12-14 | Ra bản v0.1.0: push + tag; workflow lần 1 lỗi test (race xóa thư mục tạm khi đang lưu settings) → sửa harness Export/Settings, tạo lại tag → lần 2 thành công; người dùng publish Release | **v0.1.0 đã phát hành** | Người dùng thử tay bản phát hành; chọn hướng sau MVP (đề xuất cải tiến, chức năng "Sau", Phase 2, ký số) |
+| 2026-12-17 | #22 Mở rộng loại dữ liệu xong (Plan mode, 16 quyết định + ADR-017; 6 đợt sub-agent Sonnet, commit từng đợt; sửa số thẻ vs STK và tối ưu nhẹ sau kiểm chứng; smoke test headless; ghi tài liệu) | Chưa phát hành; người dùng thử các loại mới trên file thật + nút đóng InfoBar | Quyết định ra bản v0.2.0 (ADR-016); thử tay; F12 để sau |

@@ -18,6 +18,10 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 | ADR-011 | Chỉnh chữ ký interface Core và data model (DocumentSource, Stream output, Finding bất biến, Rule đa hình) | Đã chấp nhận | 2026-12-11 |
 | ADR-012 | Ghi log ra file bằng Serilog | Đã chấp nhận | 2026-12-11 |
 | ADR-013 | Thêm project test `tests/Veil.App.Tests` cho ViewModel | Đã chấp nhận | 2026-12-11 |
+| ADR-014 | Biến môi trường `VEIL_DATA_DIR` đổi thư mục dữ liệu | Đã chấp nhận | 2026-12-14 |
+| ADR-015 | ReadyToRun + nén cho bản single-file, thuộc tính exe | Đã chấp nhận | 2026-12-14 |
+| ADR-016 | Phát hành tự động bằng GitHub Actions + CHANGELOG | Đã chấp nhận | 2026-12-14 |
+| ADR-017 | Nhóm loại dữ liệu + 2 màu chip mới, tự nâng cấp bộ quy tắc cũ, từ khóa thắng khi trùng khít | Đã chấp nhận | 2026-12-17 |
 
 ---
 
@@ -171,3 +175,24 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
   - Chưa ký số exe.
 - **Lý do:** Người dùng chọn 2026-12-14 (tự động, chưa ký số, có CHANGELOG, chạy toàn bộ test chỉ khi phát hành, Release nháp, Claude chuẩn bị + người dùng duyệt).
 - **Hệ quả:** Quy tắc "không bao giờ chạy toàn bộ test" vẫn áp cho Claude/sub-agent; CI là ngoại lệ duy nhất (conventions §6). Không có CI cho push `main`. Cập nhật architecture §3, conventions, CLAUDE.md, README.
+
+## ADR-017: Nhóm loại dữ liệu + 2 màu chip mới, tự nâng cấp bộ quy tắc cũ, từ khóa thắng khi trùng khít
+- **Ngày:** 2026-12-17
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Phần việc #22 (plan `docs/plans/22-mo-rong-loai-du-lieu.md`). v0.1.0 chỉ có 4 loại tự nhận diện; #22 thêm 12 loại (STK, số thẻ, MST, hộ chiếu, BHXH, BHYT, GPLX, ngày sinh, biển số, IP, MAC, bí mật kỹ thuật), thành 16. Ba hệ quả buộc phải chốt: (1) giao diện chỉ có 4 màu chip (SĐT, Email, Giấy tờ, Quy tắc riêng) và 16 loại thì danh sách quá dài; thêm màu là đổi design tokens (đã chốt giai đoạn 4); (2) bộ quy tắc đã lưu trên máy (kể cả "Mặc định" từ v0.1.0) chưa có các loại mới; (3) nhiều loại trùng khuôn số (12 số: CCCD/GPLX/MST; 10 số: SĐT/BHXH/STK) nên hai detector có thể bắt cùng đúng một đoạn, mà luật cũ (Cao thắng, rồi thứ tự quy tắc) không phân biệt được loại có từ khóa với loại đoán theo hình dạng.
+- **Các phương án:**
+  1. Giao diện: (a) 16 chip/ô lọc riêng, mỗi loại một màu; (b) **gom theo 4 nhóm** (Liên hệ, Giấy tờ, Tài chính, Khác) + giữ nhóm Quy tắc riêng; (c) chỉ giữ 4 nhóm cũ, nhét loại mới vào "Giấy tờ".
+  2. Màu cho 2 nhóm mới: dùng lại màu cũ (khó phân biệt) hay thêm 2 token (xanh ngọc, hồng đất).
+  3. Bộ quy tắc cũ: (a) để nguyên, người dùng tự bật ở màn Quy tắc; (b) tự thêm loại mới nhưng tắt; (c) **tự thêm, bật sẵn**, báo một lần.
+  4. Trùng khít một đoạn: (a) giữ luật cũ; (b) **loại có từ khóa/tiêu đề cột thắng**, nếu cả hai hoặc không bên nào có thì giữ luật cũ.
+- **Quyết định:**
+  1. **Nhóm loại dữ liệu.** `FindingCategory` (Contact, Identity, Finance, Other, Custom) và `FindingKinds` (`CategoryOf`, `BuiltInOrder`, `IsNumeric`) là nguồn duy nhất; màn Quy tắc (4 mục: Liên hệ 2, Giấy tờ tùy thân 7, Tài chính 2, Khác 5), ô lọc màn Duyệt (Tất cả, SĐT, Email, Giấy tờ, Tài chính, Khác, Quy tắc riêng, Tin cậy TB), tóm tắt bộ quy tắc, chip và số đếm đều theo nhóm. Mỗi loại vẫn có icon riêng.
+  2. **Hai token màu mới** trong design tokens: `--kind-finance` xanh ngọc `#0E6B6B` (nền `#E1F2F1`, tương phản 5,45:1; tối `#6FD1CC`, nền 13%) và `--kind-other` hồng đất `#9A2F5A` (nền `#F7E4EC`, 5,90:1; tối `#F09BBE`, nền 13%). Vẫn giữ quy tắc: chip luôn kèm icon + chữ, không chỉ dùng màu.
+  3. **Tự nâng cấp bộ quy tắc cũ.** `BuiltInRuleUpgrade.AddMissing` chạy khi nạp bộ (ghi lại nguyên tử một lần; lỗi ghi chỉ log) và khi nhập file: thêm quy tắc còn thiếu, bật sẵn, cách xử lý mặc định theo nhóm, đặt sau quy tắc có sẵn cuối cùng; không đổi/dời quy tắc đang có, quy tắc đã có (kể cả đang tắt) được giữ nguyên. Báo một lần bằng InfoBar ở màn Làm sạch file (nhập file thì thông báo ở màn Quy tắc).
+  4. **Từ khóa thắng khi trùng khít.** `OverlapResolver`: hai đoạn trùng đúng vị trí và độ dài thì đoạn có `FindingEvidence.ContextKeyword/ColumnHeader` thắng trước khi so tin cậy và thứ tự quy tắc. Đoạn dài hơn vẫn thắng trước tiên như cũ.
+- **Lý do:** Người dùng chọn 2026-12-17 (plan 22, các quyết định 4, 3, 9, 13). Gom nhóm giữ giao diện gọn mà vẫn mở rộng được; mỗi nhóm một màu nên người dùng nhận ra lớp dữ liệu ngay (SĐT/email/giấy tờ/tài chính/khác) kể cả khi loại cụ thể mới thêm sau. Bật sẵn vì mục tiêu của Veil là không để lọt dữ liệu: bộ cũ mà tắt loại mới thì người dùng không nhận được giá trị của bản nâng cấp mà không biết; bật sẵn có phát hiện nhầm thì đã có màn Duyệt và ngoại lệ để chỉnh. Từ khóa thắng vì một số 12 chữ đứng sau "MST" là MST chứ không phải CCCD, trong khi hình dạng không phân biệt được.
+- **Hệ quả:**
+  - Đổi design tokens (`mockups/styles.css`, `Tokens.axaml`), danh sách icon (Fluent, tải từ repo chính thức) và mockup `rules.html`, `review.html`, `clean-files.html`, `paste-text.html`; ghi ở `ui-design.md` §2, §4, §6.
+  - Người dùng bộ cũ thấy thêm 12 quy tắc bật sẵn ngay sau khi cập nhật (cũng có thể thêm cả phát hiện mới ở file cũ, kể cả nhận nhầm đã biết ở requirements F02); giảm bằng cách loại không có cấu trúc riêng luôn cần từ khóa. Muốn tắt: màn Quy tắc.
+  - Loại mới đi qua cùng đường cắm thêm `IDetector`/`IRedactionStrategy` (không đổi kiến trúc); `ValueKey`, `Allowlist`, `Masking`, `FakeValueGenerator`, `DefaultLabels` có nhánh theo loại.
+  - Phát hiện loại `Secret` là detector nặng nhất; 16 detector tốn khoảng 3 lần 4 detector cũ (số đo ở requirements §6), đã tối ưu nhẹ và vẫn đạt NFR.

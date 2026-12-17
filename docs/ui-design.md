@@ -65,12 +65,13 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 | --stroke | #E5E5E5 | #383838 | Viền 1px |
 | --text-1 / -2 / -3 | #1A1A1A / #5D5D5D / #8A8A8A | #FFFFFF / #C8C8C8 / #9A9A9A | Chữ chính / phụ / mờ |
 | --success / --caution / --critical / --info | #0F7B0F / #9D5D00 / #C42B1C / #005FB8 | #6CCB5F / #FCE100 / #FF99A4 / #60CDFF | Trạng thái (luôn kèm icon + chữ) |
-| --kind-phone / email / id / custom | xanh lá / xanh dương / nâu cam / tím (xem css) | bản sáng hơn | Chip loại dữ liệu (luôn kèm icon + chữ) |
+| --kind-phone / email / id / custom | xanh lá / xanh dương / nâu cam / tím (xem css) | bản sáng hơn | Chip loại dữ liệu (luôn kèm icon + chữ). `--kind-id` là nhóm Giấy tờ |
+| --kind-finance / --kind-other (thêm 2026-12-17, ADR-017) | #0E6B6B (nền #E1F2F1, tương phản 5,45:1) / #9A2F5A (nền #F7E4EC, 5,90:1) - xanh ngọc / hồng đất | #6FD1CC / #F09BBE (nền 13%) | Chip nhóm Tài chính (STK, số thẻ) và Khác (ngày sinh, biển số, IP, MAC, bí mật) |
 | Font | **Be Vietnam Pro** (SIL OFL, nhúng trong app - file ở `mockups/fonts/`), 400/600 (500/700 dự phòng); mono: Cascadia Mono / Consolas | | Chữ; giá trị phát hiện dùng mono. Người dùng chọn 2026-12-11 thay Segoe UI Variable |
 | Thang chữ | 12/16 · 14/20 · 18/24 · 20/28 · 28/36 | | Caption · Body · Body large · Subtitle · Title |
 | Bo góc | 4px control · 8px card/dialog | | |
 | Khoảng cách | 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 | | Lưới 4px |
-| Icon | Fluent UI System Icons, 20px (nav 24px), Regular; Filled cho mục đang chọn | | `mockups/icons.js` |
+| Icon | Fluent UI System Icons, 20px (nav 24px), Regular; Filled cho mục đang chọn | | `mockups/icons.js`. Icon loại dữ liệu (plan 22, tải từ repo Fluent chính thức): `payment` (số thẻ), `building_bank` (STK), `receipt` (MST), `book_globe` (hộ chiếu), `person_board` (GPLX), `shield_person` (BHXH), `heart_pulse` (BHYT), `calendar` (ngày sinh), `vehicle_car` (biển số), `globe` (IP), `router` (MAC), `key` (bí mật); icon nhóm: `person` (Liên hệ), `contact_card` (Giấy tờ), `building_bank` (Tài chính), `more_horizontal` (Khác) |
 
 ## 3. Layout & điều hướng
 - Title bar 48px (logo + "Veil", nút cửa sổ), nền Mica liền với thanh điều hướng.
@@ -82,7 +83,7 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 | Component | Mô tả | Xuất hiện ở |
 |---|---|---|
 | Stepper | 4 bước Chọn file → Quét → Duyệt → Xuất; bước xong: tròn accent + dấu tích | Làm sạch, Duyệt, Xuất |
-| KindChip | Chip loại dữ liệu: icon + nhãn + màu riêng | Làm sạch, Duyệt, Quy tắc |
+| KindChip | Chip loại dữ liệu: icon + nhãn + màu **theo nhóm** (`FindingKinds.CategoryOf`): SĐT xanh lá, Email xanh dương, Giấy tờ nâu cam, Tài chính xanh ngọc, Khác hồng đất, Quy tắc riêng tím. Icon riêng từng loại; chip tóm tắt (số đếm, thẻ bộ quy tắc) dùng icon nhóm. Có cờ `IsFinance`/`IsOther` | Làm sạch, Duyệt, Quy tắc, Dán văn bản, Xuất |
 | ConfidenceBars | 3 vạch + chữ Cao/Trung bình/Thấp (thấp màu caution) | Duyệt |
 | FileRow | Icon loại file (xlsx xanh lá, docx xanh dương) + tên + đường dẫn/kích thước | Làm sạch, Duyệt, Xuất |
 | StatusText | Icon + chữ: Đã quét / Đang chờ / Lỗi / Ngoại lệ | Làm sạch, Duyệt, Xuất |
@@ -149,6 +150,10 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 | Cài đặt | Caption "Mặc định xóa thông tin ẩn" ghi 5 mục chọn được (tác giả, công ty, comment, thuộc tính tùy chỉnh, sheet ẩn) + "Chọn chi tiết ở màn Xuất"; công tắc này là công tắc tổng | Lịch sử sửa, ảnh xem trước luôn bị xóa (plan 13) | 2026-12-14 |
 | Cài đặt | Dòng phiên bản "Phiên bản 0.1.0 · Windows x64" (bỏ "(MVP)"); thêm nút "Khôi phục cài đặt mặc định" cuối trang và InfoBar lỗi lưu | Người dùng chọn (plan 19) | 2026-12-14 |
 | Cài đặt | "Giấy phép mã nguồn mở" mở hộp modal 2 khung (rộng tối đa 1040 px): danh sách thư viện (trái) + bản quyền và toàn văn giấy phép giữ nguyên xuống dòng gốc, font mono, cuộn được (phải), nút "Đóng" | Người dùng chọn (plan 19); rộng hơn ở plan 20 cho vừa dòng 80 ký tự | 2026-12-14 |
+| Quy tắc | Loại có sẵn chia 4 mục có tiêu đề + số loại: Liên hệ (2), Giấy tờ tùy thân (7), Tài chính (2), Khác (5); mỗi hàng có icon loại, tiêu đề, chú thích, công tắc, cách xử lý | 16 loại có sẵn (ADR-017); người dùng chọn (plan 22) | 2026-12-17 |
+| Duyệt kết quả | Ô tóm tắt: Tất cả, SĐT, Email, **Giấy tờ** (trước "CCCD/CMND"), Tài chính, Khác, Quy tắc riêng, Tin cậy TB; chip trong bảng theo màu nhóm | Gom theo nhóm (ADR-017); người dùng chọn (plan 22) | 2026-12-17 |
+| Làm sạch file / Dán văn bản | Thẻ bộ quy tắc và dòng tóm tắt gom theo nhóm: "Liên hệ (2) → Mã giả", "Giấy tờ (7) → Che toàn bộ", "Khác (5) → Nhiều cách"; dòng chữ gộp nhóm cùng cách; "Đã phát hiện" thêm ô Tài chính, Khác | 16 loại làm thẻ dài 15 dòng; người dùng chọn (plan 22) | 2026-12-17 |
+| Làm sạch file | InfoBar thông tin ngay dưới tiêu đề và mô tả màn: "Đã thêm N loại dữ liệu mới vào bộ quy tắc "X" (bật sẵn). Xem ở màn Quy tắc." + nút "Mở Quy tắc" + nút đóng; hiện một lần sau khi bộ cũ được nâng cấp. Nhập bộ cũ thì thông báo "Đã nhập bộ quy tắc "X" và thêm N loại dữ liệu mới (bật sẵn)." hiện ở màn Quy tắc | Mockup không có; người dùng chọn (plan 22) | 2026-12-17 |
 
 ## 7. Ghi chú người dùng khi chốt (2026-12-11) - áp dụng khi code
 - **Icon loại file (Word/Excel):** tải SVG từ **svgl.app** (thư viện logo thương hiệu) thay cho ô icon tô màu tự vẽ trong mockup. svgl.app không có icon giao diện → icon giao diện vẫn dùng Fluent UI System Icons. Lưu ý: logo Word/Excel là nhãn hiệu Microsoft - dùng cá nhân được; khi thương mại hóa cần xem lại hướng dẫn thương hiệu.

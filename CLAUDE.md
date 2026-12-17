@@ -1,6 +1,6 @@
 # Veil (repo GitHub: `veil` - https://github.com/DungTienne/veil; thư mục local vẫn là `clean-private-data`)
 
-Desktop app chạy offline giúp phát hiện và xóa/che dữ liệu cá nhân nhạy cảm (SĐT, email, CCCD/CMND, quy tắc tự đặt) trong file Word/Excel. Phase 2: so sánh khác biệt 2 file.
+Desktop app chạy offline giúp phát hiện và xóa/che dữ liệu cá nhân nhạy cảm (16 loại có sẵn: SĐT, email, CCCD/CMND, hộ chiếu, STK, số thẻ, MST, ngày sinh, biển số, IP/MAC, khóa/mật khẩu...; cộng quy tắc tự đặt) trong file Word/Excel. Phase 2: so sánh khác biệt 2 file.
 
 > Dự án được quản lý theo quy trình **project-lifecycle**. Tài liệu trong `docs/` là nguồn sự thật. Mỗi phiên mới không nhớ gì về phiên trước, nên hãy đọc tài liệu trước khi làm.
 

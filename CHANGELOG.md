@@ -4,6 +4,22 @@ Mọi thay đổi đáng chú ý của Veil được ghi ở đây. Định dạ
 
 ## [Unreleased]
 
+### Thêm
+- **12 loại dữ liệu tự nhận diện mới** (tổng 16): số tài khoản ngân hàng, số thẻ (đúng Luhn), mã số thuế, hộ chiếu, số BHXH, mã thẻ BHYT, giấy phép lái xe, ngày sinh, biển số xe, địa chỉ IP, địa chỉ MAC và **bí mật kỹ thuật** (khóa API, token, JWT, khóa riêng, mật khẩu/OTP sau nhãn, chuỗi kết nối có mật khẩu). Loại dễ nhầm với số thường (STK, BHXH, GPLX, ngày sinh) chỉ được báo khi có từ khóa như "STK", "ngày sinh" gần đó hoặc ở tiêu đề cột.
+- **Ô ngày trong Excel** ở cột có tiêu đề "Ngày sinh" / "Năm sinh" được quét và che; ô ngày ở các cột khác không bị đụng.
+- Các loại mới có **cách xử lý mặc định theo nhóm**: STK, số thẻ, IP, MAC → mã giả; MST, hộ chiếu, BHXH, BHYT, GPLX, ngày sinh, biển số → che toàn bộ; bí mật → thay bằng `[BÍ_MẬT]`. Che một phần giữ phần hợp lý theo loại (4 số cuối thẻ/STK, năm sinh, mã tỉnh biển số, tiền tố khóa API). Dữ liệu giả cùng định dạng cho từng loại (số thẻ hợp lệ, IP dải tài liệu...).
+- **Màn Quy tắc chia 4 nhóm**: Liên hệ, Giấy tờ tùy thân, Tài chính, Khác. Màn Duyệt thêm ô lọc **Tài chính** và **Khác**; hai nhóm mới có màu chip riêng và mỗi loại có icon riêng.
+- Bộ quy tắc đã lưu từ bản trước **tự được thêm các loại mới, bật sẵn** (không đổi quy tắc có sẵn của bạn). Veil báo một lần ở màn Làm sạch file, kèm nút "Mở Quy tắc".
+
+### Thay đổi
+- Ô "CCCD/CMND" ở màn Duyệt và các số đếm đổi thành **"Giấy tờ"** (gồm cả hộ chiếu, MST, BHXH, BHYT, GPLX).
+- Thẻ bộ quy tắc (màn Làm sạch file) và dòng tóm tắt (màn Dán văn bản) **gom theo nhóm**, ví dụ "Liên hệ, Tài chính → mã giả · Giấy tờ → che toàn bộ · Khác → nhiều cách".
+- Khi hai loại bắt đúng cùng một đoạn (vd. 12 số sau "MST"), loại có từ khóa gần đó được ưu tiên.
+- Quét chậm hơn đôi chút vì có thêm 12 loại (đã tối ưu nhẹ); vẫn nhanh: file Excel 30 sheet × 30.000 dòng quét trong khoảng 4 giây, file Word 150.000 đoạn dưới 1 giây.
+
+### Sửa
+- Số thẻ hợp lệ không còn bị báo nhầm là số tài khoản khi đứng cạnh tên ngân hàng.
+
 ## [0.1.0] - 2026-12-14
 
 Bản đầu tiên (MVP).
