@@ -132,6 +132,54 @@
     <value>CMND</value>
     <comment>Data kind name.</comment>
   </data>
+  <data name="Kind_BankAccount_Name" xml:space="preserve">
+    <value>STK</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_PaymentCard_Name" xml:space="preserve">
+    <value>số thẻ</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_TaxCode_Name" xml:space="preserve">
+    <value>MST</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_Passport_Name" xml:space="preserve">
+    <value>hộ chiếu</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_SocialInsurance_Name" xml:space="preserve">
+    <value>BHXH</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_HealthInsurance_Name" xml:space="preserve">
+    <value>BHYT</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_DriverLicense_Name" xml:space="preserve">
+    <value>GPLX</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_DateOfBirth_Name" xml:space="preserve">
+    <value>ngày sinh</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_LicensePlate_Name" xml:space="preserve">
+    <value>biển số</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_IpAddress_Name" xml:space="preserve">
+    <value>IP</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_MacAddress_Name" xml:space="preserve">
+    <value>MAC</value>
+    <comment>Data kind name.</comment>
+  </data>
+  <data name="Kind_Secret_Name" xml:space="preserve">
+    <value>bí mật</value>
+    <comment>Data kind name.</comment>
+  </data>
   <data name="Kind_Custom_Name" xml:space="preserve">
     <value>Quy tắc riêng</value>
     <comment>Fallback name of a custom rule.</comment>

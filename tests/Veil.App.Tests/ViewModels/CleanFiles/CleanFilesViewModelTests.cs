@@ -28,8 +28,8 @@ public sealed class CleanFilesViewModelTests : IDisposable
         Assert.Equal(["Mặc định"], ViewModel.Profiles);
         Assert.Equal("Mặc định", ViewModel.SelectedProfileName);
         Assert.Equal("Mặc định", ViewModel.ProfileName);
-        Assert.Equal(["SĐT", "Email", "CCCD/CMND"], ViewModel.ProfileLines.Select(line => line.Kind.Text));
-        Assert.Equal(["Mã giả", "Mã giả", "Che toàn bộ"], ViewModel.ProfileLines.Select(line => line.MethodText));
+        Assert.Equal(ProfileSummaryFormatterTests.DefaultLines, ViewModel.ProfileLines.Select(line => line.Kind.Text));
+        Assert.Equal(ProfileSummaryFormatterTests.DefaultMethods, ViewModel.ProfileLines.Select(line => line.MethodText));
         Assert.Equal(0, ViewModel.CustomRuleCount);
         Assert.False(ViewModel.HasCustomRules);
         Assert.True(ViewModel.IsEmpty);

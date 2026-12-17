@@ -99,6 +99,18 @@ internal static class ProfileSummaryFormatter
         FindingKind.Email => Strings.Kind_Email_Name,
         FindingKind.CitizenId => Strings.Kind_CitizenId_Name,
         FindingKind.LegacyId => Strings.Kind_LegacyId_Name,
+        FindingKind.BankAccount => Strings.Kind_BankAccount_Name,
+        FindingKind.PaymentCard => Strings.Kind_PaymentCard_Name,
+        FindingKind.TaxCode => Strings.Kind_TaxCode_Name,
+        FindingKind.Passport => Strings.Kind_Passport_Name,
+        FindingKind.SocialInsurance => Strings.Kind_SocialInsurance_Name,
+        FindingKind.HealthInsurance => Strings.Kind_HealthInsurance_Name,
+        FindingKind.DriverLicense => Strings.Kind_DriverLicense_Name,
+        FindingKind.DateOfBirth => Strings.Kind_DateOfBirth_Name,
+        FindingKind.LicensePlate => Strings.Kind_LicensePlate_Name,
+        FindingKind.IpAddress => Strings.Kind_IpAddress_Name,
+        FindingKind.MacAddress => Strings.Kind_MacAddress_Name,
+        FindingKind.Secret => Strings.Kind_Secret_Name,
         _ => Strings.Kind_Custom_Name,
     };
 

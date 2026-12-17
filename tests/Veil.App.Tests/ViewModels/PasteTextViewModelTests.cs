@@ -313,7 +313,7 @@ public sealed class PasteTextViewModelTests
         var viewModel = PasteTextTestData.CreateViewModel();
 
         Assert.Equal("Test", viewModel.ProfileName);
-        Assert.Equal("SĐT, email → mã giả · CCCD, CMND → che toàn bộ", viewModel.ProfileSummary);
+        Assert.Equal(ProfileSummaryFormatterTests.DefaultSummary, viewModel.ProfileSummary);
     }
 
     [Fact]
