@@ -12,8 +12,14 @@ public enum ReviewTileKind
     /// <summary>Email addresses.</summary>
     Email,
 
-    /// <summary>Citizen and legacy identity numbers.</summary>
+    /// <summary>Identity documents: citizen id, legacy id, passport, tax code, insurance numbers, driver license.</summary>
     Id,
+
+    /// <summary>Bank accounts and payment cards.</summary>
+    Finance,
+
+    /// <summary>Birth dates, license plates, IP and MAC addresses and secrets.</summary>
+    Other,
 
     /// <summary>Values of custom rules.</summary>
     Custom,

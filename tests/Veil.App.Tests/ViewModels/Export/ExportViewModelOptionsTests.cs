@@ -304,7 +304,7 @@ public sealed class ExportViewModelOptionsTests : IDisposable
 
         Assert.Equal(places.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")), export.TotalOccurrenceCountText);
         Assert.Equal(values.ToString(System.Globalization.CultureInfo.InvariantCulture), export.TotalValueCountText);
-        Assert.Equal(["SĐT", "Email", "CCCD/CMND", "Quy tắc riêng"], export.SummaryLines.Select(line => line.Chip.Text));
+        Assert.Equal(["SĐT", "Email", "Giấy tờ", "Quy tắc riêng"], export.SummaryLines.Select(line => line.Chip.Text));
         Assert.Equal(values, export.SummaryLines.Sum(line => line.ValueCount));
         Assert.Equal(places, export.SummaryLines.Sum(line => line.OccurrenceCount));
     }

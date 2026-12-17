@@ -56,6 +56,35 @@
                    TextWrapping="Wrap" />
       </StackPanel>
 
+      <!-- A profile of an older version got the new built-in kinds (switched on); shown once until it is closed or the rules are opened. -->
+      <Border Classes="infobar info" Margin="0,0,0,16" IsVisible="{Binding HasUpgradeNotice}">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+          <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center"
+                         Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" />
+          <TextBlock Grid.Column="1"
+                     Classes="Body"
+                     VerticalAlignment="Center"
+                     TextWrapping="Wrap"
+                     Text="{Binding UpgradeNoticeText}"
+                     AutomationProperties.LiveSetting="Polite" />
+          <Button Grid.Column="2"
+                  Classes="btn"
+                  Margin="12,0,0,0"
+                  Command="{Binding OpenUpgradedRulesCommand}"
+                  AutomationProperties.Name="{x:Static res:Strings.CleanFiles_ProfileUpgraded_Open_Button}">
+            <TextBlock Text="{x:Static res:Strings.CleanFiles_ProfileUpgraded_Open_Button}" VerticalAlignment="Center" />
+          </Button>
+          <Button Grid.Column="3"
+                  Classes="btn subtle icon-only"
+                  Margin="4,0,0,0"
+                  Command="{Binding DismissUpgradeNoticeCommand}"
+                  ToolTip.Tip="{x:Static res:Strings.CleanFiles_Notice_Dismiss_Label}"
+                  AutomationProperties.Name="{x:Static res:Strings.CleanFiles_Notice_Dismiss_Label}">
+            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+          </Button>
+        </Grid>
+      </Border>
+
       <!-- Stepper: Chọn file > Quét > Duyệt > Xuất. A finished step shows a check mark instead of its number. -->
       <StackPanel Classes="stepper"
                   Margin="0,0,0,24"
@@ -526,6 +555,8 @@
                                   Classes.phone="{Binding Kind.IsPhone}"
                                   Classes.email="{Binding Kind.IsEmail}"
                                   Classes.id="{Binding Kind.IsId}"
+                                  Classes.finance="{Binding Kind.IsFinance}"
+                                  Classes.other="{Binding Kind.IsOther}"
                                   Classes.custom="{Binding Kind.IsCustom}">
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                               <controls:Icon Width="16" Height="16"
@@ -613,6 +644,28 @@
                         </StackPanel>
                       </Border>
                       <TextBlock Grid.Column="1" Classes="BodyStrong num" VerticalAlignment="Center" Text="{Binding IdCountText}" />
+                    </Grid>
+                  </Border>
+                  <Border Classes="kind-line">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Grid.Column="0" Classes="kind finance">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.building_bank.regular}" />
+                          <TextBlock Classes="Caption Strong" Text="{x:Static res:Strings.CleanFiles_Detected_Finance_Name}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Grid.Column="1" Classes="BodyStrong num" VerticalAlignment="Center" Text="{Binding FinanceCountText}" />
+                    </Grid>
+                  </Border>
+                  <Border Classes="kind-line">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Grid.Column="0" Classes="kind other">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.more_horizontal.regular}" />
+                          <TextBlock Classes="Caption Strong" Text="{x:Static res:Strings.CleanFiles_Detected_Other_Name}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Grid.Column="1" Classes="BodyStrong num" VerticalAlignment="Center" Text="{Binding OtherCountText}" />
                     </Grid>
                   </Border>
                   <Border Classes="kind-line">

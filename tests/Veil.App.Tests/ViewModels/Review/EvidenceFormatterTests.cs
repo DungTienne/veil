@@ -28,6 +28,39 @@ public sealed class EvidenceFormatterTests
     public void Reasons_FormatOfOtherKinds_NamesTheKind(FindingKind kind, string expected) =>
         Assert.Equal([expected], EvidenceFormatter.Reasons(kind, FindingEvidence.Format, "x", null));
 
+    [Theory]
+    [InlineData(FindingKind.PaymentCard, "Đúng định dạng số thẻ (đầu số mạng thẻ, kiểm tra Luhn)")]
+    [InlineData(FindingKind.BankAccount, "Dãy 6-19 số, có thể là số tài khoản")]
+    [InlineData(FindingKind.TaxCode, "Đúng định dạng MST (10 số, 10 số-3 số hoặc 12 số)")]
+    [InlineData(FindingKind.Passport, "Đúng định dạng số hộ chiếu")]
+    [InlineData(FindingKind.SocialInsurance, "Dãy 10 số, có thể là số sổ BHXH")]
+    [InlineData(FindingKind.HealthInsurance, "Đúng định dạng mã thẻ BHYT")]
+    [InlineData(FindingKind.DriverLicense, "Dãy số có thể là số GPLX (12 số hoặc mẫu cũ)")]
+    [InlineData(FindingKind.DateOfBirth, "Ngày hợp lệ (năm từ 1900 đến nay)")]
+    [InlineData(FindingKind.LicensePlate, "Đúng định dạng biển số xe")]
+    [InlineData(FindingKind.IpAddress, "Đúng định dạng địa chỉ IP")]
+    [InlineData(FindingKind.MacAddress, "Đúng định dạng địa chỉ MAC")]
+    [InlineData(FindingKind.Secret, "Đúng dạng khóa API, token, khóa riêng hoặc giá trị sau nhãn mật khẩu")]
+    public void Reasons_FormatOfTheNewKinds_NamesTheKind(FindingKind kind, string expected) =>
+        Assert.Equal([expected], EvidenceFormatter.Reasons(kind, FindingEvidence.Format, "x", null));
+
+    [Theory]
+    [MemberData(nameof(BuiltInKinds))]
+    public void Reasons_EveryBuiltInKind_HasItsOwnFormatText(FindingKind kind)
+    {
+        string text = Assert.Single(EvidenceFormatter.Reasons(kind, FindingEvidence.Format, "0912345678", null));
+
+        Assert.NotEqual("Đúng định dạng", text);
+    }
+
+    public static TheoryData<FindingKind> BuiltInKinds => [.. FindingKinds.BuiltInOrder];
+
+    [Fact]
+    public void Reasons_KindThatNeedsAKeyword_ListsTheKeywordNextToTheFormat() =>
+        Assert.Equal(
+            ["Dãy 6-19 số, có thể là số tài khoản", "Có từ khóa ngữ cảnh gần giá trị"],
+            EvidenceFormatter.Reasons(FindingKind.BankAccount, FindingEvidence.Format | FindingEvidence.ContextKeyword, "0123456789", null));
+
     [Fact]
     public void Reasons_AllFlags_ListsEveryReasonInAFixedOrder()
     {

@@ -307,6 +307,8 @@
                                   Classes.phone="{Binding Chip.IsPhone}"
                                   Classes.email="{Binding Chip.IsEmail}"
                                   Classes.id="{Binding Chip.IsId}"
+                                  Classes.finance="{Binding Chip.IsFinance}"
+                                  Classes.other="{Binding Chip.IsOther}"
                                   Classes.custom="{Binding Chip.IsCustom}">
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                               <controls:Icon Width="16" Height="16"
@@ -790,6 +792,8 @@
                                   Classes.phone="{Binding Chip.IsPhone}"
                                   Classes.email="{Binding Chip.IsEmail}"
                                   Classes.id="{Binding Chip.IsId}"
+                                  Classes.finance="{Binding Chip.IsFinance}"
+                                  Classes.other="{Binding Chip.IsOther}"
                                   Classes.custom="{Binding Chip.IsCustom}">
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                               <controls:Icon Width="16" Height="16"

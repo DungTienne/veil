@@ -22,9 +22,7 @@ public sealed class RulesViewModelProfileTests
 
         Assert.Equal(Strings.Profile_Default_Name, viewModel.SelectedProfileName);
         Assert.Equal(["Gửi AI", Strings.Profile_Default_Name], viewModel.Profiles);
-        Assert.Equal(
-            [FindingKind.Phone, FindingKind.Email, FindingKind.CitizenId, FindingKind.LegacyId],
-            viewModel.BuiltInRules.Select(row => row.Kind));
+        Assert.Equal(FindingKinds.BuiltInOrder, viewModel.BuiltInRules.Select(row => row.Kind));
         Assert.Empty(viewModel.CustomRules);
         Assert.True(viewModel.HasNoCustomRules);
         Assert.True(viewModel.IsDefaultProfile);
@@ -204,6 +202,20 @@ public sealed class RulesViewModelProfileTests
         Assert.Equal(RulesNoticeKind.Info, harness.ViewModel.NoticeKind);
         Assert.Contains("Quy tắc (2)", harness.ViewModel.NoticeText, StringComparison.Ordinal);
         Assert.False(harness.ViewModel.CanUndoNotice);
+    }
+
+    [Fact]
+    public async Task ImportProfile_FileFromAnOlderVersion_SaysHowManyKindsWereAddedAsync()
+    {
+        var harness = new RulesHarness();
+        harness.Pickers.ProfileOpenPath = @"C:\bo\cu.json";
+        harness.Profiles.ImportedName = "Bộ cũ";
+        harness.Profiles.ImportAddedKinds = 12;
+
+        await harness.ViewModel.ImportProfileCommand.ExecuteAsync(null);
+
+        Assert.Equal(RulesNoticeKind.Info, harness.ViewModel.NoticeKind);
+        Assert.Equal("Đã nhập bộ quy tắc \"Bộ cũ\" và thêm 12 loại dữ liệu mới (bật sẵn).", harness.ViewModel.NoticeText);
     }
 
     [Fact]

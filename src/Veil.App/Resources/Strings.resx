@@ -112,6 +112,14 @@
     <value>Chưa bật quy tắc nào</value>
     <comment>Profile summary when no rule is enabled.</comment>
   </data>
+  <data name="Profile_Summary_Mixed_Text" xml:space="preserve">
+    <value>nhiều cách</value>
+    <comment>Profile summary: the kinds of a category use different methods.</comment>
+  </data>
+  <data name="Profile_Summary_Category_Format" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>Profile card: category name and the number of its kinds that are on, for example &quot;Liên hệ (2)&quot;.</comment>
+  </data>
   <data name="Common_ListSeparator_Text" xml:space="preserve">
     <value>, </value>
     <comment>Separator between items of an inline list.</comment>
@@ -183,6 +191,22 @@
   <data name="Kind_Custom_Name" xml:space="preserve">
     <value>Quy tắc riêng</value>
     <comment>Fallback name of a custom rule.</comment>
+  </data>
+  <data name="Category_Contact_Name" xml:space="preserve">
+    <value>Liên hệ</value>
+    <comment>Name of the category: phone and email.</comment>
+  </data>
+  <data name="Category_Identity_Name" xml:space="preserve">
+    <value>Giấy tờ</value>
+    <comment>Name of the category: identity documents.</comment>
+  </data>
+  <data name="Category_Finance_Name" xml:space="preserve">
+    <value>Tài chính</value>
+    <comment>Name of the category: bank accounts and cards.</comment>
+  </data>
+  <data name="Category_Other_Name" xml:space="preserve">
+    <value>Khác</value>
+    <comment>Name of the category: birth date, plate, IP, MAC, secrets.</comment>
   </data>
   <data name="PasteText_Profile_Label" xml:space="preserve">
     <value>Bộ quy tắc đang dùng</value>
@@ -951,9 +975,17 @@
   <data name="CleanFiles_Detected_Email_Name" xml:space="preserve">
     <value>Email</value>
   </data>
+  <data name="CleanFiles_Detected_Finance_Name" xml:space="preserve">
+    <value>Tài chính</value>
+    <comment>Findings card: bank accounts and payment cards counted together.</comment>
+  </data>
+  <data name="CleanFiles_Detected_Other_Name" xml:space="preserve">
+    <value>Khác</value>
+    <comment>Findings card: birth dates, plates, IP, MAC and secrets counted together.</comment>
+  </data>
   <data name="CleanFiles_Detected_Id_Name" xml:space="preserve">
-    <value>CCCD/CMND</value>
-    <comment>Findings card: citizen and legacy identity numbers counted together.</comment>
+    <value>Giấy tờ</value>
+    <comment>Findings card: identity documents counted together.</comment>
   </data>
   <data name="CleanFiles_Privacy_Text" xml:space="preserve">
     <value>Mọi xử lý diễn ra trên máy này. Veil không gửi nội dung file đi đâu cả.</value>
@@ -1395,6 +1427,54 @@
     <value>Đúng định dạng CMND (9 số)</value>
     <comment>Why a value was found.</comment>
   </data>
+  <data name="Review_Reason_Format_PaymentCard_Text" xml:space="preserve">
+    <value>Đúng định dạng số thẻ (đầu số mạng thẻ, kiểm tra Luhn)</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
+  <data name="Review_Reason_Format_BankAccount_Text" xml:space="preserve">
+    <value>Dãy 6-19 số, có thể là số tài khoản</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
+  <data name="Review_Reason_Format_TaxCode_Text" xml:space="preserve">
+    <value>Đúng định dạng MST (10 số, 10 số-3 số hoặc 12 số)</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
+  <data name="Review_Reason_Format_Passport_Text" xml:space="preserve">
+    <value>Đúng định dạng số hộ chiếu</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
+  <data name="Review_Reason_Format_SocialInsurance_Text" xml:space="preserve">
+    <value>Dãy 10 số, có thể là số sổ BHXH</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
+  <data name="Review_Reason_Format_HealthInsurance_Text" xml:space="preserve">
+    <value>Đúng định dạng mã thẻ BHYT</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
+  <data name="Review_Reason_Format_DriverLicense_Text" xml:space="preserve">
+    <value>Dãy số có thể là số GPLX (12 số hoặc mẫu cũ)</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
+  <data name="Review_Reason_Format_DateOfBirth_Text" xml:space="preserve">
+    <value>Ngày hợp lệ (năm từ 1900 đến nay)</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
+  <data name="Review_Reason_Format_LicensePlate_Text" xml:space="preserve">
+    <value>Đúng định dạng biển số xe</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
+  <data name="Review_Reason_Format_IpAddress_Text" xml:space="preserve">
+    <value>Đúng định dạng địa chỉ IP</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
+  <data name="Review_Reason_Format_MacAddress_Text" xml:space="preserve">
+    <value>Đúng định dạng địa chỉ MAC</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
+  <data name="Review_Reason_Format_Secret_Text" xml:space="preserve">
+    <value>Đúng dạng khóa API, token, khóa riêng hoặc giá trị sau nhãn mật khẩu</value>
+    <comment>Reason line of the detail pane.</comment>
+  </data>
   <data name="Review_Reason_Format_Other_Text" xml:space="preserve">
     <value>Đúng định dạng</value>
     <comment>Why a value was found.</comment>
@@ -1508,7 +1588,15 @@
     <comment>Summary tile caption.</comment>
   </data>
   <data name="Review_Tile_Id_Text" xml:space="preserve">
-    <value>CCCD/CMND</value>
+    <value>Giấy tờ</value>
+    <comment>Summary tile caption.</comment>
+  </data>
+  <data name="Review_Tile_Finance_Text" xml:space="preserve">
+    <value>Tài chính</value>
+    <comment>Summary tile caption.</comment>
+  </data>
+  <data name="Review_Tile_Other_Text" xml:space="preserve">
+    <value>Khác</value>
     <comment>Summary tile caption.</comment>
   </data>
   <data name="Review_Tile_Custom_Text" xml:space="preserve">
@@ -2311,6 +2399,14 @@
     <value>Quét lại</value>
     <comment>Info bar button: scan all files again with the profile in use.</comment>
   </data>
+  <data name="CleanFiles_ProfileUpgraded_Message_Format" xml:space="preserve">
+    <value>Đã thêm {1} loại dữ liệu mới vào bộ quy tắc &quot;{0}&quot; (bật sẵn). Xem ở màn Quy tắc.</value>
+    <comment>Info bar after a profile of an older version got the new built-in kinds. {0} is the profile name, {1} the number of added kinds.</comment>
+  </data>
+  <data name="CleanFiles_ProfileUpgraded_Open_Button" xml:space="preserve">
+    <value>Mở Quy tắc</value>
+    <comment>Info bar button: goes to the rules page.</comment>
+  </data>
   <data name="FilePicker_Profile_Open_Title" xml:space="preserve">
     <value>Chọn file bộ quy tắc</value>
     <comment>Title of the open dialog of a profile file.</comment>
@@ -2403,6 +2499,10 @@
     <value>Đã nhập bộ quy tắc &quot;{0}&quot;.</value>
     <comment>Info bar after an import: {0} = name the profile was saved under.</comment>
   </data>
+  <data name="Rules_Notice_ImportedUpgraded_Format" xml:space="preserve">
+    <value>Đã nhập bộ quy tắc &quot;{0}&quot; và thêm {1} loại dữ liệu mới (bật sẵn).</value>
+    <comment>Info bar after importing a profile of an older version. {0} is the profile name, {1} the number of added kinds.</comment>
+  </data>
   <data name="Rules_Notice_Exported_Format" xml:space="preserve">
     <value>Đã xuất bộ quy tắc ra file {0}.</value>
     <comment>Info bar after an export: {0} = file name.</comment>
@@ -2458,6 +2558,102 @@
   <data name="Rules_BuiltIn_LegacyId_Caption_Text" xml:space="preserve">
     <value>Dễ nhầm với mã đơn, số tiền. Chỉ tính là tin cậy cao khi có từ khóa &quot;CMND&quot;, &quot;số CM&quot; gần đó</value>
     <comment>Caption of the legacy id row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_Passport_Title_Text" xml:space="preserve">
+    <value>Hộ chiếu</value>
+    <comment>Title of the Passport row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_Passport_Caption_Text" xml:space="preserve">
+    <value>1 chữ + 7 số (Việt Nam). Có từ khóa &quot;hộ chiếu&quot;, &quot;passport&quot; thì nhận cả hộ chiếu nước ngoài</value>
+    <comment>Caption of the Passport row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_DriverLicense_Title_Text" xml:space="preserve">
+    <value>Giấy phép lái xe (GPLX)</value>
+    <comment>Title of the DriverLicense row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_DriverLicense_Caption_Text" xml:space="preserve">
+    <value>12 số hoặc số mẫu cũ, chỉ khi có từ khóa như GPLX, bằng lái gần đó hoặc ở tiêu đề cột</value>
+    <comment>Caption of the DriverLicense row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_TaxCode_Title_Text" xml:space="preserve">
+    <value>Mã số thuế (MST)</value>
+    <comment>Title of the TaxCode row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_TaxCode_Caption_Text" xml:space="preserve">
+    <value>10 số, 10 số-3 số (chi nhánh) hoặc 12 số. Có từ khóa MST thì tin cậy cao</value>
+    <comment>Caption of the TaxCode row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_SocialInsurance_Title_Text" xml:space="preserve">
+    <value>Số sổ BHXH</value>
+    <comment>Title of the SocialInsurance row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_SocialInsurance_Caption_Text" xml:space="preserve">
+    <value>10 số, chỉ khi có từ khóa BHXH, bảo hiểm xã hội gần đó hoặc ở tiêu đề cột</value>
+    <comment>Caption of the SocialInsurance row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_HealthInsurance_Title_Text" xml:space="preserve">
+    <value>Mã thẻ BHYT</value>
+    <comment>Title of the HealthInsurance row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_HealthInsurance_Caption_Text" xml:space="preserve">
+    <value>Mẫu 15 ký tự (2 chữ + 13 số), hoặc 10 số khi có từ khóa BHYT gần đó</value>
+    <comment>Caption of the HealthInsurance row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_BankAccount_Title_Text" xml:space="preserve">
+    <value>Số tài khoản ngân hàng</value>
+    <comment>Title of the BankAccount row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_BankAccount_Caption_Text" xml:space="preserve">
+    <value>6-19 số, chỉ khi có từ khóa như STK, số tài khoản, tên ngân hàng gần đó hoặc ở tiêu đề cột</value>
+    <comment>Caption of the BankAccount row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_PaymentCard_Title_Text" xml:space="preserve">
+    <value>Số thẻ thanh toán</value>
+    <comment>Title of the PaymentCard row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_PaymentCard_Caption_Text" xml:space="preserve">
+    <value>13-19 số của thẻ Visa, Mastercard, JCB, Amex, UnionPay, Napas; kiểm tra Luhn để giảm nhầm</value>
+    <comment>Caption of the PaymentCard row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_DateOfBirth_Title_Text" xml:space="preserve">
+    <value>Ngày sinh</value>
+    <comment>Title of the DateOfBirth row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_DateOfBirth_Caption_Text" xml:space="preserve">
+    <value>Chỉ khi có từ khóa ngày sinh, DOB, NS gần đó hoặc ở tiêu đề cột; cả ô Excel kiểu ngày</value>
+    <comment>Caption of the DateOfBirth row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_LicensePlate_Title_Text" xml:space="preserve">
+    <value>Biển số xe</value>
+    <comment>Title of the LicensePlate row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_LicensePlate_Caption_Text" xml:space="preserve">
+    <value>Dạng đầy đủ như 30A-123.45, 59X1-123.45. Dạng liền 30A12345 cần từ khóa &quot;biển số&quot;</value>
+    <comment>Caption of the LicensePlate row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_IpAddress_Title_Text" xml:space="preserve">
+    <value>Địa chỉ IP</value>
+    <comment>Title of the IpAddress row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_IpAddress_Caption_Text" xml:space="preserve">
+    <value>IPv4 (kể cả /24) và IPv6. Dạng ngắn như 1.2.3.4 chỉ nhận khi có từ khóa như ip, server</value>
+    <comment>Caption of the IpAddress row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_MacAddress_Title_Text" xml:space="preserve">
+    <value>Địa chỉ MAC</value>
+    <comment>Title of the MacAddress row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_MacAddress_Caption_Text" xml:space="preserve">
+    <value>6 cặp ký tự hex ngăn bằng : hoặc -, hoặc dạng xxxx.xxxx.xxxx</value>
+    <comment>Caption of the MacAddress row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_Secret_Title_Text" xml:space="preserve">
+    <value>Khóa, token, mật khẩu</value>
+    <comment>Title of the Secret row.</comment>
+  </data>
+  <data name="Rules_BuiltIn_Secret_Caption_Text" xml:space="preserve">
+    <value>Khóa API (AKIA, ghp_, sk-...), JWT, Bearer, khóa riêng PEM, giá trị sau nhãn mật khẩu/OTP, mật khẩu trong chuỗi kết nối</value>
+    <comment>Caption of the Secret row.</comment>
   </data>
   <data name="Rules_Method_Remove_Name" xml:space="preserve">
     <value>Xóa nội dung</value>
@@ -2638,6 +2834,26 @@
   <data name="Rules_BuiltIn_Title_Text" xml:space="preserve">
     <value>Tự nhận diện</value>
     <comment>Section title: the kinds of data found by the built-in detectors.</comment>
+  </data>
+  <data name="Rules_Group_Contact_Title_Text" xml:space="preserve">
+    <value>Liên hệ</value>
+    <comment>Heading of the built-in kinds group: phone and email.</comment>
+  </data>
+  <data name="Rules_Group_Identity_Title_Text" xml:space="preserve">
+    <value>Giấy tờ tùy thân</value>
+    <comment>Heading of the built-in kinds group: identity documents.</comment>
+  </data>
+  <data name="Rules_Group_Finance_Title_Text" xml:space="preserve">
+    <value>Tài chính</value>
+    <comment>Heading of the built-in kinds group: bank accounts and cards.</comment>
+  </data>
+  <data name="Rules_Group_Other_Title_Text" xml:space="preserve">
+    <value>Khác</value>
+    <comment>Heading of the built-in kinds group: birth date, plate, IP, MAC, secrets.</comment>
+  </data>
+  <data name="Rules_Group_Count_Format" xml:space="preserve">
+    <value>{0} loại</value>
+    <comment>Count of the kinds in a group, for example &quot;7 loại&quot;.</comment>
   </data>
   <data name="Rules_Toggle_Format" xml:space="preserve">
     <value>Bật {0}</value>

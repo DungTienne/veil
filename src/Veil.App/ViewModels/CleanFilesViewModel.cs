@@ -36,6 +36,7 @@ namespace Veil.App.ViewModels;
 public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 {
     // Parsed once: the strings come from resources, which do not change while the app runs.
+    private static readonly CompositeFormat _upgradedFormat = CompositeFormat.Parse(Strings.CleanFiles_ProfileUpgraded_Message_Format);
     private static readonly CompositeFormat _batchTitleFormat = CompositeFormat.Parse(Strings.CleanFiles_Batch_Title_Format);
     private static readonly CompositeFormat _parallelFormat = CompositeFormat.Parse(Strings.CleanFiles_Batch_Parallel_Format);
     private static readonly CompositeFormat _progressFilesFormat = CompositeFormat.Parse(Strings.CleanFiles_Progress_Files_Format);
@@ -175,8 +176,10 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         Profiles = activeProfile.Names;
         RefreshSummary();
 
+        ShowUpgradeNotice();
         activeProfile.CurrentChanged += OnActiveProfileChanged;
         activeProfile.NamesChanged += OnActiveProfileNamesChanged;
+        activeProfile.PendingUpgradeChanged += OnPendingUpgradeChanged;
     }
 
     /// <summary>Gets the files of the list, in the order they were added.</summary>
@@ -205,6 +208,17 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RescanCommand))]
     public partial bool IsProfileStale { get; private set; }
+
+    /// <summary>
+    /// Gets the text of the bar that says a profile got new built-in kinds (it was written by an older version), or null when
+    /// there is nothing to say.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUpgradeNotice))]
+    public partial string? UpgradeNoticeText { get; private set; }
+
+    /// <summary>Gets a value indicating whether the bar about the new built-in kinds is shown.</summary>
+    public bool HasUpgradeNotice => UpgradeNoticeText is not null;
 
     /// <summary>Gets one line per enabled built-in kind of the profile in use, with what happens to it.</summary>
     [ObservableProperty]
@@ -304,9 +318,17 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string EmailCountText { get; private set; } = "0";
 
-    /// <summary>Gets the number of citizen and legacy ids found, as text.</summary>
+    /// <summary>Gets the number of identity documents found (citizen id, passport, tax code and so on), as text.</summary>
     [ObservableProperty]
     public partial string IdCountText { get; private set; } = "0";
+
+    /// <summary>Gets the number of bank accounts and payment cards found, as text.</summary>
+    [ObservableProperty]
+    public partial string FinanceCountText { get; private set; } = "0";
+
+    /// <summary>Gets the number of birth dates, plates, IP and MAC addresses and secrets found, as text.</summary>
+    [ObservableProperty]
+    public partial string OtherCountText { get; private set; } = "0";
 
     /// <summary>Gets the number of values found by custom rules, as text.</summary>
     [ObservableProperty]
@@ -696,6 +718,24 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
 
     [RelayCommand]
     private void OpenRules() => _navigation.NavigateTo(NavKey.Rules);
+
+    // The bar about the new kinds is told once: closing it, or going to see the kinds, ends it.
+    [RelayCommand]
+    private void OpenUpgradedRules()
+    {
+        _activeProfile.DismissUpgrade();
+        _navigation.NavigateTo(NavKey.Rules);
+    }
+
+    [RelayCommand]
+    private void DismissUpgradeNotice() => _activeProfile.DismissUpgrade();
+
+    private void OnPendingUpgradeChanged(object? sender, EventArgs e) => ShowUpgradeNotice();
+
+    private void ShowUpgradeNotice() =>
+        UpgradeNoticeText = _activeProfile.PendingUpgrade is { } notice
+            ? string.Format(CultureInfo.CurrentCulture, _upgradedFormat, notice.ProfileName, notice.AddedKinds)
+            : null;
 
     // The "rules changed" bar: scans every file again with the profile in use, like a confirmed change of profile.
     [RelayCommand(CanExecute = nameof(IsProfileStale))]
@@ -1346,6 +1386,8 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         int phone = 0;
         int email = 0;
         int id = 0;
+        int finance = 0;
+        int other = 0;
         int custom = 0;
         int inProgressFindings = 0;
         long bytes = 0;
@@ -1363,10 +1405,34 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
                     done++;
                     if (file.Result is { } result)
                     {
-                        phone += result.CountsByKind.GetValueOrDefault(FindingKind.Phone);
-                        email += result.CountsByKind.GetValueOrDefault(FindingKind.Email);
-                        id += result.CountsByKind.GetValueOrDefault(FindingKind.CitizenId) + result.CountsByKind.GetValueOrDefault(FindingKind.LegacyId);
-                        custom += result.CountsByKind.GetValueOrDefault(FindingKind.Custom);
+                        foreach ((FindingKind kind, int count) in result.CountsByKind)
+                        {
+                            switch (kind)
+                            {
+                                case FindingKind.Phone:
+                                    phone += count;
+                                    continue;
+                                case FindingKind.Email:
+                                    email += count;
+                                    continue;
+                            }
+
+                            switch (FindingKinds.CategoryOf(kind))
+                            {
+                                case FindingCategory.Identity:
+                                    id += count;
+                                    break;
+                                case FindingCategory.Finance:
+                                    finance += count;
+                                    break;
+                                case FindingCategory.Other:
+                                    other += count;
+                                    break;
+                                default:
+                                    custom += count;
+                                    break;
+                            }
+                        }
                     }
 
                     break;
@@ -1403,8 +1469,10 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         PhoneCountText = FileSizeFormatter.FormatCount(phone);
         EmailCountText = FileSizeFormatter.FormatCount(email);
         IdCountText = FileSizeFormatter.FormatCount(id);
+        FinanceCountText = FileSizeFormatter.FormatCount(finance);
+        OtherCountText = FileSizeFormatter.FormatCount(other);
         CustomCountText = FileSizeFormatter.FormatCount(custom);
-        TotalFindingsText = FileSizeFormatter.FormatCount(phone + email + id + custom + inProgressFindings);
+        TotalFindingsText = FileSizeFormatter.FormatCount(phone + email + id + finance + other + custom + inProgressFindings);
         HasReviewHint = IsScanning && scanned > 0 && !_reviewHintDismissed;
         CanReview = scanned > 0;
         ActiveReview?.UpdateScannedFiles(ScannedResults);
@@ -1510,6 +1578,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     {
         _activeProfile.CurrentChanged -= OnActiveProfileChanged;
         _activeProfile.NamesChanged -= OnActiveProfileNamesChanged;
+        _activeProfile.PendingUpgradeChanged -= OnPendingUpgradeChanged;
         _stopRequested = true;
         _pageCancellation.Cancel();
         _pause.Resume();

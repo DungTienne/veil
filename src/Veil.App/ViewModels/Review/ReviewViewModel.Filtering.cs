@@ -108,6 +108,8 @@ public sealed partial class ReviewViewModel
         int phone = 0;
         int email = 0;
         int id = 0;
+        int finance = 0;
+        int other = 0;
         int custom = 0;
         int medium = 0;
         foreach (ValueGroupViewModel group in _allGroups)
@@ -120,11 +122,23 @@ public sealed partial class ReviewViewModel
                 case FindingKind.Email:
                     email++;
                     break;
-                case FindingKind.CitizenId or FindingKind.LegacyId:
-                    id++;
-                    break;
                 default:
-                    custom++;
+                    switch (group.KindChip.Category)
+                    {
+                        case FindingCategory.Identity:
+                            id++;
+                            break;
+                        case FindingCategory.Finance:
+                            finance++;
+                            break;
+                        case FindingCategory.Other:
+                            other++;
+                            break;
+                        default:
+                            custom++;
+                            break;
+                    }
+
                     break;
             }
 
@@ -139,7 +153,9 @@ public sealed partial class ReviewViewModel
             new(ReviewTileKind.All, Strings.Review_Tile_All_Text, "document_search", _allGroups.Length),
             new(ReviewTileKind.Phone, Strings.Review_Tile_Phone_Text, "phone", phone),
             new(ReviewTileKind.Email, Strings.Review_Tile_Email_Text, "mail", email),
-            new(ReviewTileKind.Id, Strings.Review_Tile_Id_Text, "contact_card", id),
+            new(ReviewTileKind.Id, Strings.Review_Tile_Id_Text, KindChip.IconOf(FindingCategory.Identity), id),
+            new(ReviewTileKind.Finance, Strings.Review_Tile_Finance_Text, KindChip.IconOf(FindingCategory.Finance), finance),
+            new(ReviewTileKind.Other, Strings.Review_Tile_Other_Text, KindChip.IconOf(FindingCategory.Other), other),
             new(ReviewTileKind.Custom, Strings.Review_Tile_Custom_Text, "tag", custom),
             new(ReviewTileKind.MediumConfidence, Strings.Review_Tile_Medium_Text, "warning", medium),
         ];
@@ -168,6 +184,9 @@ public sealed partial class ReviewViewModel
         string query = _appliedSearch;
         string? queryDigits = query.Length > 0 ? DigitsOf(query) : null;
 
+        // The key of a phone number has the country code 84 written as 0; the keys of the other numbers are their digits as they are.
+        string? phoneDigits = queryDigits is null ? null : ToPhoneKey(queryDigits);
+
         var rows = new List<ValueGroupViewModel>();
         foreach (ValueGroupViewModel group in _allGroups)
         {
@@ -186,7 +205,7 @@ public sealed partial class ReviewViewModel
                 continue;
             }
 
-            if (query.Length > 0 && !MatchesSearch(group, query, queryDigits))
+            if (query.Length > 0 && !MatchesSearch(group, query, queryDigits, phoneDigits))
             {
                 continue;
             }
@@ -206,6 +225,8 @@ public sealed partial class ReviewViewModel
         ReviewTileKind.Phone => group.KindChip.Kind == FindingKind.Phone,
         ReviewTileKind.Email => group.KindChip.Kind == FindingKind.Email,
         ReviewTileKind.Id => group.KindChip.IsId,
+        ReviewTileKind.Finance => group.KindChip.IsFinance,
+        ReviewTileKind.Other => group.KindChip.IsOther,
         ReviewTileKind.Custom => group.KindChip.Kind == FindingKind.Custom,
         _ => !group.IsHighConfidence,
     };
@@ -219,7 +240,7 @@ public sealed partial class ReviewViewModel
 
     // The query is found in any spelling, without regard to case. For numbers it is also compared by digits, so that
     // "0912345678" finds "0912 345 678" and "+84 912 345 678".
-    private static bool MatchesSearch(ValueGroupViewModel group, string query, string? queryDigits)
+    private static bool MatchesSearch(ValueGroupViewModel group, string query, string? queryDigits, string? phoneDigits)
     {
         if (group.RawValue.Contains(query, StringComparison.OrdinalIgnoreCase))
         {
@@ -234,9 +255,10 @@ public sealed partial class ReviewViewModel
             }
         }
 
+        // The key of a number is its digits (a phone number with 84 turned into 0), so a query of digits finds it in any spelling.
         return queryDigits is not null
-            && group.KindChip.Kind is FindingKind.Phone or FindingKind.CitizenId or FindingKind.LegacyId
-            && group.Key.Key.Contains(queryDigits, StringComparison.Ordinal);
+            && FindingKinds.IsNumeric(group.KindChip.Kind)
+            && group.Key.Key.Contains(group.KindChip.Kind == FindingKind.Phone ? phoneDigits! : queryDigits, StringComparison.Ordinal);
     }
 
     // The digits of a query that looks like a number (only digits and the usual separators), in the form of the value key:
@@ -261,9 +283,11 @@ public sealed partial class ReviewViewModel
             return null;
         }
 
-        string text = digits.ToString();
-        return text.Length is 11 or 12 && text.StartsWith("84", StringComparison.Ordinal) ? "0" + text[2..] : text;
+        return digits.ToString();
     }
+
+    private static string ToPhoneKey(string digits) =>
+        digits.Length is 11 or 12 && digits.StartsWith("84", StringComparison.Ordinal) ? "0" + digits[2..] : digits;
 
     // Rows that left the table are no longer selected, so the bulk bar never acts on rows the user cannot see.
     private void KeepSelectionInTable(List<ValueGroupViewModel> rows)

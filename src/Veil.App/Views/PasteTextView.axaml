@@ -222,6 +222,8 @@
                               Classes.phone="{Binding IsPhone}"
                               Classes.email="{Binding IsEmail}"
                               Classes.id="{Binding IsId}"
+                              Classes.finance="{Binding IsFinance}"
+                              Classes.other="{Binding IsOther}"
                               Classes.custom="{Binding IsCustom}"
                               AutomationProperties.Name="{Binding Text}">
                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">

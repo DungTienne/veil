@@ -64,9 +64,9 @@ public sealed class ReviewViewModelLoadTests : IDisposable
         ReviewViewModel review = await LoadAsync();
 
         Assert.Equal(
-            [("Tất cả giá trị", 6), ("SĐT", 2), ("Email", 1), ("CCCD/CMND", 2), ("Quy tắc riêng", 1), ("Tin cậy trung bình", 2)],
+            [("Tất cả giá trị", 6), ("SĐT", 2), ("Email", 1), ("Giấy tờ", 2), ("Tài chính", 0), ("Khác", 0), ("Quy tắc riêng", 1), ("Tin cậy trung bình", 2)],
             review.Tiles.Select(tile => (tile.Label, tile.Count)));
-        Assert.Equal([true, false, false, false, false, false], review.Tiles.Select(tile => tile.IsActive));
+        Assert.Equal([true, false, false, false, false, false, false, false], review.Tiles.Select(tile => tile.IsActive));
     }
 
     [Fact]

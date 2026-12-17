@@ -23,6 +23,22 @@ internal sealed class FakeActiveProfileService : IActiveProfileService
 
     public event EventHandler? NamesChanged;
 
+    public event EventHandler? PendingUpgradeChanged;
+
+    public ProfileUpgradeNotice? PendingUpgrade { get; private set; }
+
+    /// <summary>Gets or sets how many kinds the next import reports as added by the upgrade.</summary>
+    public int ImportAddedKinds { get; set; }
+
+    /// <summary>Sets or clears the upgrade notice and raises the event, like the real service does after an upgrading load.</summary>
+    public void SetPendingUpgrade(ProfileUpgradeNotice? notice)
+    {
+        PendingUpgrade = notice;
+        PendingUpgradeChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void DismissUpgrade() => SetPendingUpgrade(null);
+
     public Profile Current { get; private set; }
 
     public IReadOnlyList<string> Names => [.. _byName.Keys.Order(StringComparer.OrdinalIgnoreCase)];
@@ -150,7 +166,7 @@ internal sealed class FakeActiveProfileService : IActiveProfileService
     public Task<ProfileOperationResult> ImportAsync(string path, CancellationToken ct = default)
     {
         Operations.Add("Import:" + path);
-        return Operate(() => Add(DefaultProfile.Create(ImportedName)));
+        return Operate(() => Add(DefaultProfile.Create(ImportedName)), ImportAddedKinds);
     }
 
     public Task<ProfileOperationResult> ExportAsync(string path, CancellationToken ct = default)
@@ -178,6 +194,6 @@ internal sealed class FakeActiveProfileService : IActiveProfileService
         return profile.Name;
     }
 
-    private Task<ProfileOperationResult> Operate(Func<string> run) =>
-        Task.FromResult(OperationError is { } error ? new ProfileOperationResult(null, error) : new ProfileOperationResult(run(), null));
+    private Task<ProfileOperationResult> Operate(Func<string> run, int addedKinds = 0) =>
+        Task.FromResult(OperationError is { } error ? new ProfileOperationResult(null, error) : new ProfileOperationResult(run(), null, addedKinds));
 }

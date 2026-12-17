@@ -552,8 +552,8 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
         {
             foreach (Finding finding in item.Approved)
             {
-                // The two kinds of identity number are one line, as everywhere else.
-                FindingKind kind = finding.Kind == FindingKind.LegacyId ? FindingKind.CitizenId : finding.Kind;
+                // Kinds of one category are one line (identity documents, finance, other), as everywhere else.
+                FindingKind kind = KindChip.BucketOf(finding.Kind);
                 ValueGroupKey key = ValueGroupKey.For(finding);
                 if (!valuesByKind.TryGetValue(kind, out HashSet<ValueGroupKey>? values))
                 {
@@ -568,22 +568,30 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
             }
         }
 
-        FindingKind[] order = [FindingKind.Phone, FindingKind.Email, FindingKind.CitizenId, FindingKind.Custom];
+        FindingKind[] order =
+        [
+            FindingKind.Phone,
+            FindingKind.Email,
+            KindChip.RepresentativeOf(FindingCategory.Identity),
+            KindChip.RepresentativeOf(FindingCategory.Finance),
+            KindChip.RepresentativeOf(FindingCategory.Other),
+            FindingKind.Custom,
+        ];
         SummaryLines =
         [
             .. order
                 .Where(valuesByKind.ContainsKey)
-                .Select(kind => new ExportKindSummary(new KindChip(kind, SummaryKindName(kind)), valuesByKind[kind].Count, occurrencesByKind[kind])),
+                .Select(kind => new ExportKindSummary(KindChip.ForBucket(kind, SummaryKindName(kind)), valuesByKind[kind].Count, occurrencesByKind[kind])),
         ];
         TotalValueCountText = FileSizeFormatter.FormatCount(allValues.Count);
         TotalOccurrenceCountText = FileSizeFormatter.FormatCount(occurrences);
         OnPropertyChanged(nameof(HasSummaryLines));
     }
 
-    private static string SummaryKindName(FindingKind kind) => kind switch
+    private static string SummaryKindName(FindingKind bucket) => bucket switch
     {
-        FindingKind.CitizenId => Strings.CleanFiles_Detected_Id_Name,
-        _ => Capitalize(ProfileSummaryFormatter.KindName(kind)),
+        FindingKind.Phone or FindingKind.Email or FindingKind.Custom => Capitalize(ProfileSummaryFormatter.KindName(bucket)),
+        _ => ProfileSummaryFormatter.CategoryName(FindingKinds.CategoryOf(bucket)),
     };
 
     private string RemainingKindName(Finding finding)

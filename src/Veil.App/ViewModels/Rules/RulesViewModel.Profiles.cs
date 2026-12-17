@@ -64,7 +64,11 @@ public sealed partial class RulesViewModel
         ProfileOperationResult? result = await RunProfileOperationAsync("Import", () => _profiles.ImportAsync(path));
         if (result is { IsSuccess: true, Name: { } savedName })
         {
-            ShowNotice(RulesNoticeKind.Info, string.Format(CultureInfo.CurrentCulture, _importedFormat, savedName));
+            ShowNotice(
+                RulesNoticeKind.Info,
+                result.AddedBuiltInKinds > 0
+                    ? string.Format(CultureInfo.CurrentCulture, _importedUpgradedFormat, savedName, result.AddedBuiltInKinds)
+                    : string.Format(CultureInfo.CurrentCulture, _importedFormat, savedName));
         }
     }
 

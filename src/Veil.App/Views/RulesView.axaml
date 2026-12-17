@@ -114,53 +114,70 @@
       </Border>
 
       <!-- ================= Built-in kinds ================= -->
-      <TextBlock Classes="BodyLarge Strong" Margin="0,32,0,12"
+      <TextBlock Classes="BodyLarge Strong" Margin="0,32,0,0"
                  Text="{x:Static res:Strings.Rules_BuiltIn_Title_Text}"
                  AutomationProperties.HeadingLevel="2" />
-      <Border Classes="card" ClipToBounds="True">
-        <ItemsControl ItemsSource="{Binding BuiltInRules}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="rvm:BuiltInRuleRowViewModel">
-              <Border Classes="setting-row" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,0,0,1">
-                <Grid ColumnDefinitions="Auto,16,*,16,Auto,16,Auto">
-                  <Border Grid.Column="0" Classes="kind"
-                          Classes.phone="{Binding Chip.IsPhone}"
-                          Classes.email="{Binding Chip.IsEmail}"
-                          Classes.id="{Binding Chip.IsId}"
-                          Padding="6,0"
-                          VerticalAlignment="Center"
-                          AutomationProperties.Name="{Binding Chip.Text}">
-                    <controls:Icon Width="16" Height="16"
-                                   Data="{Binding Chip.IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
-                  </Border>
-                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Classes="Body" Text="{Binding Title}" />
-                    <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding Caption}" />
-                  </StackPanel>
-                  <ComboBox Grid.Column="4" MinWidth="260" VerticalAlignment="Center"
-                            ItemsSource="{Binding Methods}"
-                            SelectedItem="{Binding SelectedMethod}"
-                            AutomationProperties.Name="{Binding Title, StringFormat={x:Static res:Strings.Rules_Method_Format}}">
-                    <ComboBox.ItemTemplate>
-                      <DataTemplate x:DataType="rvm:RedactionMethodOption">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                          <controls:Icon Width="16" Height="16" VerticalAlignment="Center"
-                                         Data="{Binding IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
-                          <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
-                        </StackPanel>
-                      </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                  </ComboBox>
-                  <ToggleSwitch Grid.Column="6" VerticalAlignment="Center"
-                                OnContent="" OffContent=""
-                                IsChecked="{Binding IsEnabled}"
-                                AutomationProperties.Name="{Binding Title, StringFormat={x:Static res:Strings.Rules_Toggle_Format}}" />
-                </Grid>
+      <ItemsControl ItemsSource="{Binding BuiltInGroups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="rvm:BuiltInRuleGroupViewModel">
+            <StackPanel>
+              <!-- Section heading: the kinds are grouped as in the review tiles (contact, identity, finance, other). -->
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,16,0,8">
+                <TextBlock Classes="BodyStrong" VerticalAlignment="Center"
+                           Text="{Binding Title}"
+                           AutomationProperties.HeadingLevel="3" />
+                <TextBlock Classes="Caption Secondary" VerticalAlignment="Center" Text="{Binding CountText}" />
+              </StackPanel>
+              <Border Classes="card" ClipToBounds="True">
+                <ItemsControl ItemsSource="{Binding Rows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="rvm:BuiltInRuleRowViewModel">
+                      <Border Classes="setting-row" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="Auto,16,*,16,Auto,16,Auto">
+                          <Border Grid.Column="0" Classes="kind"
+                                  Classes.phone="{Binding Chip.IsPhone}"
+                                  Classes.email="{Binding Chip.IsEmail}"
+                                  Classes.id="{Binding Chip.IsId}"
+                                  Classes.finance="{Binding Chip.IsFinance}"
+                                  Classes.other="{Binding Chip.IsOther}"
+                                  Padding="6,0"
+                                  VerticalAlignment="Center"
+                                  AutomationProperties.Name="{Binding Chip.Text}">
+                            <controls:Icon Width="16" Height="16"
+                                           Data="{Binding Chip.IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                          </Border>
+                          <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Classes="Body" Text="{Binding Title}" />
+                            <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding Caption}" />
+                          </StackPanel>
+                          <ComboBox Grid.Column="4" MinWidth="260" VerticalAlignment="Center"
+                                    ItemsSource="{Binding Methods}"
+                                    SelectedItem="{Binding SelectedMethod}"
+                                    AutomationProperties.Name="{Binding Title, StringFormat={x:Static res:Strings.Rules_Method_Format}}">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate x:DataType="rvm:RedactionMethodOption">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                  <controls:Icon Width="16" Height="16" VerticalAlignment="Center"
+                                                 Data="{Binding IconName, Converter={x:Static conv:IconGeometryConverter.Instance}, ConverterParameter=regular}" />
+                                  <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                                </StackPanel>
+                              </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                          <ToggleSwitch Grid.Column="6" VerticalAlignment="Center"
+                                        OnContent="" OffContent=""
+                                        IsChecked="{Binding IsEnabled}"
+                                        AutomationProperties.Name="{Binding Title, StringFormat={x:Static res:Strings.Rules_Toggle_Format}}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
               </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </Border>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
 
       <!-- ================= Custom rules ================= -->
       <Grid Margin="0,32,0,12" ColumnDefinitions="*,Auto">

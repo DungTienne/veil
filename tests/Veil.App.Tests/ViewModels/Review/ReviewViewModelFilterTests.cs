@@ -40,9 +40,11 @@ public sealed class ReviewViewModelFilterTests : IDisposable
 
     [Theory]
     [InlineData(3, new[] { "001095012345", "025631478" })]
-    [InlineData(4, new[] { "Minh Phát" })]
-    [InlineData(5, new[] { "025631478", "0987654321" })]
-    public async Task SelectTile_IdCustomAndMedium_FilterTheirValuesAsync(int tileIndex, string[] expected)
+    [InlineData(4, new string[0])]
+    [InlineData(5, new string[0])]
+    [InlineData(6, new[] { "Minh Phát" })]
+    [InlineData(7, new[] { "025631478", "0987654321" })]
+    public async Task SelectTile_IdFinanceOtherCustomAndMedium_FilterTheirValuesAsync(int tileIndex, string[] expected)
     {
         ReviewViewModel review = await LoadAsync();
 

@@ -434,7 +434,7 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     private List<KindChip> BuildChips(TextCleanResult result)
     {
         var chips = new List<KindChip>();
-        foreach (FindingKind kind in new[] { FindingKind.Phone, FindingKind.Email, FindingKind.CitizenId, FindingKind.LegacyId })
+        foreach (FindingKind kind in FindingKinds.BuiltInOrder)
         {
             if (result.CountsByKind.TryGetValue(kind, out int count) && count > 0)
             {

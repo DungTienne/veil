@@ -65,6 +65,18 @@ internal static class EvidenceFormatter
         FindingKind.Email => Strings.Review_Reason_Format_Email_Text,
         FindingKind.CitizenId => Strings.Review_Reason_Format_CitizenId_Text,
         FindingKind.LegacyId => Strings.Review_Reason_Format_LegacyId_Text,
+        FindingKind.PaymentCard => Strings.Review_Reason_Format_PaymentCard_Text,
+        FindingKind.BankAccount => Strings.Review_Reason_Format_BankAccount_Text,
+        FindingKind.TaxCode => Strings.Review_Reason_Format_TaxCode_Text,
+        FindingKind.Passport => Strings.Review_Reason_Format_Passport_Text,
+        FindingKind.SocialInsurance => Strings.Review_Reason_Format_SocialInsurance_Text,
+        FindingKind.HealthInsurance => Strings.Review_Reason_Format_HealthInsurance_Text,
+        FindingKind.DriverLicense => Strings.Review_Reason_Format_DriverLicense_Text,
+        FindingKind.DateOfBirth => Strings.Review_Reason_Format_DateOfBirth_Text,
+        FindingKind.LicensePlate => Strings.Review_Reason_Format_LicensePlate_Text,
+        FindingKind.IpAddress => Strings.Review_Reason_Format_IpAddress_Text,
+        FindingKind.MacAddress => Strings.Review_Reason_Format_MacAddress_Text,
+        FindingKind.Secret => Strings.Review_Reason_Format_Secret_Text,
         _ => Strings.Review_Reason_Format_Other_Text,
     };
 

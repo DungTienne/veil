@@ -373,6 +373,28 @@ public sealed class CleanFilesViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Scan_Workbook_CountsKindsByCategoryAsync()
+    {
+        await _harness.StartAsync();
+        string path = Path.Combine(_harness.FilesFolder, "tong.xlsx");
+        MiniWorkbook.Create(
+            path,
+            ("Tháng 1", ["Gọi 0912345601 nhé", "CCCD 079201234567", "Mã số thuế 0100109106"]),
+            ("Tháng 2", ["STK 0123456789012 tại Vietcombank", "Thẻ 4111 1111 1111 1111", "Server IP 192.168.1.10", "Biển số 30A-123.45"]));
+
+        await ViewModel.AddPathsAsync([path]);
+        await _harness.WaitForScanAsync();
+
+        Assert.Equal("1", ViewModel.PhoneCountText);
+        Assert.Equal("0", ViewModel.EmailCountText);
+        Assert.Equal("2", ViewModel.IdCountText);
+        Assert.Equal("2", ViewModel.FinanceCountText);
+        Assert.Equal("2", ViewModel.OtherCountText);
+        Assert.Equal("0", ViewModel.CustomCountText);
+        Assert.Equal("7", ViewModel.TotalFindingsText);
+    }
+
+    [Fact]
     public async Task Scan_ProfileWithBrokenRule_ShowsARuleWarningWithTheRuleNameAsync()
     {
         Profile broken = DefaultProfile.Create("Hỏng") with

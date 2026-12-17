@@ -34,6 +34,7 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
 
     private volatile Profile _current;
     private volatile IReadOnlyList<string> _names;
+    private volatile ProfileUpgradeNotice? _pendingUpgrade;
 
     /// <summary>Initializes the service; call <see cref="InitializeAsync"/> to read the profiles.</summary>
     /// <param name="profiles">Keeps the profile files.</param>
@@ -76,6 +77,12 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
     public event EventHandler? NamesChanged;
 
     /// <inheritdoc />
+    public event EventHandler? PendingUpgradeChanged;
+
+    /// <inheritdoc />
+    public ProfileUpgradeNotice? PendingUpgrade => _pendingUpgrade;
+
+    /// <inheritdoc />
     public Profile Current => _current;
 
     /// <inheritdoc />
@@ -83,6 +90,9 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
 
     /// <inheritdoc />
     public Task InitializeAsync(CancellationToken ct = default) => _initialization.Value.WaitAsync(ct);
+
+    /// <inheritdoc />
+    public void DismissUpgrade() => SetPendingUpgrade(null);
 
     /// <inheritdoc />
     public Task<ProfileOperationResult> SelectAsync(string name, CancellationToken ct = default)
@@ -98,6 +108,7 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
 
             if (!string.Equals(profile.Name, _current.Name, StringComparison.OrdinalIgnoreCase))
             {
+                NoteUpgrade(loaded);
                 await ActivateAsync(profile, ProfileChangeReason.Selected, ProfileChangeOrigin.Editor);
             }
 
@@ -239,7 +250,9 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
             Profile? next = null;
             if (_names.Count > 0)
             {
-                next = (await _profiles.LoadAsync(_names[0], ct)).Profile;
+                ProfileLoadResult nextLoaded = await _profiles.LoadAsync(_names[0], ct);
+                NoteUpgrade(nextLoaded);
+                next = nextLoaded.Profile;
             }
 
             await ActivateAsync(next ?? DefaultProfile.Create(Strings.Profile_Default_Name), ProfileChangeReason.Selected, ProfileChangeOrigin.Editor);
@@ -266,7 +279,7 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
 
             await RefreshNamesAsync(ct);
             await ActivateAsync(loaded.Profile, ProfileChangeReason.Selected, ProfileChangeOrigin.Editor);
-            return Success(loaded.Profile.Name);
+            return new ProfileOperationResult(loaded.Profile.Name, null, imported.AddedBuiltInKinds);
         }, ct);
     }
 
@@ -350,7 +363,9 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
                 ?? (names.Count > 0 ? names[0] : null);
             if (wanted is not null)
             {
-                profile = (await _profiles.LoadAsync(wanted)).Profile;
+                ProfileLoadResult loaded = await _profiles.LoadAsync(wanted);
+                profile = loaded.Profile;
+                NoteUpgrade(loaded);
             }
         }
         catch (Exception exception)
@@ -363,6 +378,26 @@ public sealed partial class ActiveProfileService : IActiveProfileService, IDispo
         _names = names.Contains(profile.Name, StringComparer.OrdinalIgnoreCase) ? names : [profile.Name, .. names];
         RaiseNamesChanged();
         RaiseCurrentChanged(profile, ProfileChangeReason.Selected, ProfileChangeOrigin.Editor);
+    }
+
+    // A profile that was upgraded on load is announced once; the store has written it back, so the next load adds nothing.
+    private void NoteUpgrade(ProfileLoadResult loaded)
+    {
+        if (loaded is { Profile: { } profile, AddedBuiltInKinds: > 0 })
+        {
+            SetPendingUpgrade(new ProfileUpgradeNotice(profile.Name, loaded.AddedBuiltInKinds));
+        }
+    }
+
+    private void SetPendingUpgrade(ProfileUpgradeNotice? notice)
+    {
+        if (_pendingUpgrade == notice)
+        {
+            return;
+        }
+
+        _pendingUpgrade = notice;
+        OnUiThread(() => PendingUpgradeChanged?.Invoke(this, EventArgs.Empty));
     }
 
     // Makes the profile current, remembers it for the next start, and tells the listeners.

@@ -16,6 +16,16 @@ public interface IActiveProfileService
     /// <summary>Occurs when the list of profile names changes (created, renamed, deleted, imported, or read the first time).</summary>
     event EventHandler? NamesChanged;
 
+    /// <summary>Occurs when <see cref="PendingUpgrade"/> is set or cleared.</summary>
+    event EventHandler? PendingUpgradeChanged;
+
+    /// <summary>
+    /// Gets the notice that the profile in use or one just chosen got new built-in kinds, until the user has seen it
+    /// (<see cref="DismissUpgrade"/>); null when there is nothing to tell. A profile is upgraded and written back once, so
+    /// the notice is made once per profile file. An import reports its upgrade in the operation result instead.
+    /// </summary>
+    ProfileUpgradeNotice? PendingUpgrade { get; }
+
     /// <summary>Gets the profile in use. Until <see cref="InitializeAsync"/> is done it is the built-in default profile.</summary>
     Profile Current { get; }
 
@@ -28,6 +38,9 @@ public interface IActiveProfileService
     /// </summary>
     /// <param name="ct">Cancels the wait of this caller (the work itself goes on).</param>
     Task InitializeAsync(CancellationToken ct = default);
+
+    /// <summary>Clears <see cref="PendingUpgrade"/> once the user has seen or dismissed it.</summary>
+    void DismissUpgrade();
 
     /// <summary>Makes another profile current and remembers it as the last used one.</summary>
     /// <param name="name">The profile name (case-insensitive).</param>
@@ -65,7 +78,10 @@ public interface IActiveProfileService
     /// <param name="ct">Cancels the operation.</param>
     Task<ProfileOperationResult> DeleteAsync(CancellationToken ct = default);
 
-    /// <summary>Imports a profile file and makes it current; a name that is used gets a number: "Name (2)".</summary>
+    /// <summary>
+    /// Imports a profile file and makes it current; a name that is used gets a number: "Name (2)". The result tells how many
+    /// built-in kinds were added because the file came from an older version.
+    /// </summary>
     /// <param name="path">The profile JSON file; it is only read.</param>
     /// <param name="ct">Cancels the operation.</param>
     Task<ProfileOperationResult> ImportAsync(string path, CancellationToken ct = default);

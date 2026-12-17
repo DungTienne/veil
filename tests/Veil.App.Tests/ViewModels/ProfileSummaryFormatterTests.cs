@@ -7,14 +7,11 @@ namespace Veil.App.Tests.ViewModels;
 
 public sealed class ProfileSummaryFormatterTests
 {
-    internal const string DefaultSummary =
-        "SĐT, email, STK, số thẻ, IP, MAC → mã giả · CCCD, CMND, hộ chiếu, GPLX, MST, BHXH, BHYT, ngày sinh, biển số → che toàn bộ · bí mật → thay bằng nhãn";
+    internal const string DefaultSummary = "Liên hệ, Tài chính → mã giả · Giấy tờ → che toàn bộ · Khác → nhiều cách";
 
-    internal static readonly string[] DefaultLines =
-        ["SĐT", "Email", "CCCD/CMND", "Hộ chiếu", "GPLX", "MST", "BHXH", "BHYT", "STK", "Số thẻ", "Ngày sinh", "Biển số", "IP", "MAC", "Bí mật"];
+    internal static readonly string[] DefaultLines = ["Liên hệ (2)", "Giấy tờ (7)", "Tài chính (2)", "Khác (5)"];
 
-    internal static readonly string[] DefaultMethods =
-        ["Mã giả", "Mã giả", "Che toàn bộ", "Che toàn bộ", "Che toàn bộ", "Che toàn bộ", "Che toàn bộ", "Che toàn bộ", "Mã giả", "Mã giả", "Che toàn bộ", "Che toàn bộ", "Mã giả", "Mã giả", "Thay bằng nhãn"];
+    internal static readonly string[] DefaultMethods = ["Mã giả", "Che toàn bộ", "Mã giả", "Nhiều cách"];
 
     // The four kinds of v0.1.0: enough to test grouping and merging without the long default list.
     private static Rule[] ClassicRules() =>
@@ -25,8 +22,11 @@ public sealed class ProfileSummaryFormatterTests
         }),
     ];
 
+    private static BuiltInRule Rule(FindingKind kind, RedactionMethod method, bool enabled = true) =>
+        new($"builtin.{kind}", kind.ToString(), enabled, new RedactionOptions(method), kind);
+
     [Fact]
-    public void Format_DefaultProfile_GroupsKindsByMethod()
+    public void Format_DefaultProfile_GroupsCategoriesByMethod()
     {
         var summary = ProfileSummaryFormatter.Format(DefaultProfile.Create("Mặc định"));
 
@@ -34,12 +34,37 @@ public sealed class ProfileSummaryFormatterTests
     }
 
     [Fact]
+    public void Format_CategoryWithOneMethod_ShowsIt()
+    {
+        var profile = new Profile("x", [.. ClassicRules()], []);
+
+        Assert.Equal("Liên hệ → mã giả · Giấy tờ → che toàn bộ", ProfileSummaryFormatter.Format(profile));
+    }
+
+    [Fact]
+    public void Format_CategoryWithDifferentMethods_SaysManyWays()
+    {
+        Rule[] rules =
+        [
+            Rule(FindingKind.Phone, RedactionMethod.Pseudonym),
+            Rule(FindingKind.Email, RedactionMethod.Remove),
+        ];
+
+        Assert.Equal("Liên hệ → nhiều cách", ProfileSummaryFormatter.Format(new Profile("x", rules, [])));
+    }
+
+    [Fact]
     public void Format_DisabledRules_AreLeftOut()
     {
-        var rules = ClassicRules().Select(rule => rule is BuiltInRule { Kind: FindingKind.LegacyId } ? rule with { Enabled = false } : rule);
-        var profile = new Profile("x", [.. rules], []);
+        // The legacy id is off, so the identity category shows the method of the citizen id alone.
+        Rule[] rules =
+        [
+            Rule(FindingKind.CitizenId, RedactionMethod.MaskAll),
+            Rule(FindingKind.LegacyId, RedactionMethod.Remove, enabled: false),
+            Rule(FindingKind.Phone, RedactionMethod.Pseudonym),
+        ];
 
-        Assert.Equal("SĐT, email → mã giả · CCCD → che toàn bộ", ProfileSummaryFormatter.Format(profile));
+        Assert.Equal("Liên hệ → mã giả · Giấy tờ → che toàn bộ", ProfileSummaryFormatter.Format(new Profile("x", rules, [])));
     }
 
     [Fact]
@@ -53,23 +78,38 @@ public sealed class ProfileSummaryFormatterTests
         ];
         var profile = new Profile("x", [.. ClassicRules(), .. custom], []);
 
-        Assert.Equal("SĐT, email → mã giả · CCCD, CMND → che toàn bộ · 2 quy tắc riêng", ProfileSummaryFormatter.Format(profile));
+        Assert.Equal("Liên hệ → mã giả · Giấy tờ → che toàn bộ · 2 quy tắc riêng", ProfileSummaryFormatter.Format(profile));
     }
 
     [Fact]
-    public void Format_MethodsAreGroupedInOrderOfFirstRule()
+    public void Format_CategoriesWithTheSameText_AreMergedInOrderOfFirstAppearance()
     {
         Rule[] rules =
         [
-            new BuiltInRule("builtin.email", "Email", true, new RedactionOptions(RedactionMethod.Remove), FindingKind.Email),
-            new BuiltInRule("builtin.phone", "Phone", true, new RedactionOptions(RedactionMethod.MaskPartial), FindingKind.Phone),
-            new BuiltInRule("builtin.citizen-id", "CitizenId", true, new RedactionOptions(RedactionMethod.Remove), FindingKind.CitizenId),
-            new BuiltInRule("builtin.legacy-id", "LegacyId", true, new RedactionOptions(RedactionMethod.Fake), FindingKind.LegacyId),
+            Rule(FindingKind.Phone, RedactionMethod.Remove),
+            Rule(FindingKind.CitizenId, RedactionMethod.MaskAll),
+            Rule(FindingKind.BankAccount, RedactionMethod.Remove),
+            Rule(FindingKind.DateOfBirth, RedactionMethod.MaskAll),
+            Rule(FindingKind.Secret, RedactionMethod.Label),
         ];
 
         Assert.Equal(
-            "email, CCCD → xóa · SĐT → che một phần · CMND → dữ liệu giả",
+            "Liên hệ, Tài chính → xóa · Giấy tờ → che toàn bộ · Khác → nhiều cách",
             ProfileSummaryFormatter.Format(new Profile("x", rules, [])));
+    }
+
+    [Fact]
+    public void Format_ManyWaysInTwoCategories_AreMerged()
+    {
+        Rule[] rules =
+        [
+            Rule(FindingKind.Phone, RedactionMethod.Remove),
+            Rule(FindingKind.Email, RedactionMethod.Fake),
+            Rule(FindingKind.BankAccount, RedactionMethod.Remove),
+            Rule(FindingKind.PaymentCard, RedactionMethod.MaskPartial),
+        ];
+
+        Assert.Equal("Liên hệ, Tài chính → nhiều cách", ProfileSummaryFormatter.Format(new Profile("x", rules, [])));
     }
 
     [Fact]
@@ -81,39 +121,42 @@ public sealed class ProfileSummaryFormatterTests
     }
 
     [Fact]
-    public void Describe_DefaultProfile_MergesTheIdsIntoOneLine()
+    public void Describe_DefaultProfile_HasOneLinePerCategory()
     {
         ProfileCardInfo card = ProfileSummaryFormatter.Describe(DefaultProfile.Create("Mặc định"));
 
         Assert.Equal(DefaultLines, card.Kinds.Select(line => line.Kind.Text));
         Assert.Equal(DefaultMethods, card.Kinds.Select(line => line.MethodText));
-        Assert.Equal(FindingKinds.BuiltInOrder.Where(kind => kind != FindingKind.LegacyId), card.Kinds.Select(line => line.Kind.Kind));
+        Assert.Equal(
+            [FindingCategory.Contact, FindingCategory.Identity, FindingCategory.Finance, FindingCategory.Other],
+            card.Kinds.Select(line => line.Kind.Category));
+        Assert.Equal(["person", "contact_card", "building_bank", "more_horizontal"], card.Kinds.Select(line => line.Kind.IconName));
         Assert.Equal(0, card.CustomRuleCount);
     }
 
     [Fact]
-    public void Describe_IdsWithDifferentMethods_AreSeparateLines()
+    public void Describe_CategoryWithDifferentMethods_SaysManyWays()
     {
         Rule[] rules =
         [
-            new BuiltInRule("builtin.citizen-id", "CitizenId", true, new RedactionOptions(RedactionMethod.MaskAll), FindingKind.CitizenId),
-            new BuiltInRule("builtin.legacy-id", "LegacyId", true, new RedactionOptions(RedactionMethod.Remove), FindingKind.LegacyId),
+            Rule(FindingKind.CitizenId, RedactionMethod.MaskAll),
+            Rule(FindingKind.LegacyId, RedactionMethod.Remove),
         ];
 
         ProfileCardInfo card = ProfileSummaryFormatter.Describe(new Profile("x", rules, []));
 
-        Assert.Equal(["CCCD", "CMND"], card.Kinds.Select(line => line.Kind.Text));
-        Assert.Equal(["Che toàn bộ", "Xóa"], card.Kinds.Select(line => line.MethodText));
+        Assert.Equal(["Giấy tờ (2)"], card.Kinds.Select(line => line.Kind.Text));
+        Assert.Equal(["Nhiều cách"], card.Kinds.Select(line => line.MethodText));
     }
 
     [Fact]
-    public void Describe_OneIdEnabled_KeepsItsOwnName()
+    public void Describe_CountsOnlyTheEnabledKindsOfACategory()
     {
         var rules = ClassicRules().Select(rule => rule is BuiltInRule { Kind: FindingKind.LegacyId } ? rule with { Enabled = false } : rule);
 
         ProfileCardInfo card = ProfileSummaryFormatter.Describe(new Profile("x", [.. rules], []));
 
-        Assert.Equal(["SĐT", "Email", "CCCD"], card.Kinds.Select(line => line.Kind.Text));
+        Assert.Equal(["Liên hệ (2)", "Giấy tờ (1)"], card.Kinds.Select(line => line.Kind.Text));
     }
 
     [Fact]
@@ -128,7 +171,7 @@ public sealed class ProfileSummaryFormatterTests
 
         ProfileCardInfo card = ProfileSummaryFormatter.Describe(new Profile("x", [.. builtIn, .. custom], []));
 
-        Assert.Equal(["SĐT", "CCCD/CMND"], card.Kinds.Select(line => line.Kind.Text));
+        Assert.Equal(["Liên hệ (1)", "Giấy tờ (2)"], card.Kinds.Select(line => line.Kind.Text));
         Assert.Equal(1, card.CustomRuleCount);
         Assert.Equal("1 quy tắc riêng", ProfileSummaryFormatter.CustomRulesText(card.CustomRuleCount));
     }

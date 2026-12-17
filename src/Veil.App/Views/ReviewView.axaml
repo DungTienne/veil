@@ -100,12 +100,14 @@
                       Classes.phone="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.Phone}}"
                       Classes.email="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.Email}}"
                       Classes.id="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.Id}}"
+                      Classes.finance="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.Finance}}"
+                      Classes.other="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.Other}}"
                       Classes.custom="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.Custom}}"
                       Classes.plain="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static rvm:ReviewTileKind.All}}"
                       VerticalAlignment="Center">
                 <Border.Styles>
                   <!-- The medium confidence tile is a bare caution icon too. -->
-                  <Style Selector="Border.kind:not(.phone):not(.email):not(.id):not(.custom):not(.plain)">
+                  <Style Selector="Border.kind:not(.phone):not(.email):not(.id):not(.finance):not(.other):not(.custom):not(.plain)">
                     <Setter Property="Background" Value="Transparent" />
                     <Setter Property="Padding" Value="2,0" />
                     <Setter Property="TextElement.Foreground" Value="{DynamicResource VeilCautionBrush}" />
@@ -447,6 +449,8 @@
                           Classes.phone="{Binding KindChip.IsPhone}"
                           Classes.email="{Binding KindChip.IsEmail}"
                           Classes.id="{Binding KindChip.IsId}"
+                          Classes.finance="{Binding KindChip.IsFinance}"
+                          Classes.other="{Binding KindChip.IsOther}"
                           Classes.custom="{Binding KindChip.IsCustom}"
                           ToolTip.Tip="{Binding KindChip.Text}">
                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -547,6 +551,8 @@
                       Classes.phone="{Binding SelectedGroup.KindChip.IsPhone}"
                       Classes.email="{Binding SelectedGroup.KindChip.IsEmail}"
                       Classes.id="{Binding SelectedGroup.KindChip.IsId}"
+                      Classes.finance="{Binding SelectedGroup.KindChip.IsFinance}"
+                      Classes.other="{Binding SelectedGroup.KindChip.IsOther}"
                       Classes.custom="{Binding SelectedGroup.KindChip.IsCustom}">
                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                   <controls:Icon Width="16" Height="16"

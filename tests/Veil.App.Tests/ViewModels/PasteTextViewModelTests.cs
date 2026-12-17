@@ -33,6 +33,20 @@ public sealed class PasteTextViewModelTests
     }
 
     [Fact]
+    public async Task InputText_NewKinds_GetChipsInTheOrderOfTheKindsAndTheColorOfTheirCategoryAsync()
+    {
+        var viewModel = PasteTextTestData.CreateViewModel();
+
+        await viewModel.TypeAsync("STK 0123456789012 tại Vietcombank. Khách hàng thanh toán bằng một thẻ khác, số thẻ 4111 1111 1111 1111. Cấu hình máy chủ IP 192.168.1.10 xong, mật khẩu: Abc12345xyz, MST 0100109106.");
+
+        Assert.Equal(["1 MST", "1 STK", "1 số thẻ", "1 IP", "1 bí mật"], viewModel.KindChips.Select(chip => chip.Text));
+        Assert.Equal(
+            [FindingCategory.Identity, FindingCategory.Finance, FindingCategory.Finance, FindingCategory.Other, FindingCategory.Other],
+            viewModel.KindChips.Select(chip => chip.Category));
+        Assert.Equal(["receipt", "building_bank", "payment", "globe", "key"], viewModel.KindChips.Select(chip => chip.IconName));
+    }
+
+    [Fact]
     public void NewViewModel_HasNoOutputAndCopyIsDisabled()
     {
         var viewModel = PasteTextTestData.CreateViewModel();

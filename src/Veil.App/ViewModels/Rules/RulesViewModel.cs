@@ -19,11 +19,14 @@ namespace Veil.App.ViewModels.Rules;
 /// </summary>
 public sealed partial class RulesViewModel : ViewModelBase, IRuleRowOwner, IDisposable
 {
-    private static readonly FindingKind[] _builtInOrder = [FindingKind.Phone, FindingKind.Email, FindingKind.CitizenId, FindingKind.LegacyId];
+    private static readonly Dictionary<FindingKind, int> _builtInIndex = FindingKinds.BuiltInOrder
+        .Select((kind, index) => (kind, index))
+        .ToDictionary(item => item.kind, item => item.index);
 
     // Parsed once: the strings come from resources, which do not change while the app runs.
     private static readonly CompositeFormat _deleteProfileFormat = CompositeFormat.Parse(Strings.Rules_DeleteProfile_Message_Format);
     private static readonly CompositeFormat _importedFormat = CompositeFormat.Parse(Strings.Rules_Notice_Imported_Format);
+    private static readonly CompositeFormat _importedUpgradedFormat = CompositeFormat.Parse(Strings.Rules_Notice_ImportedUpgraded_Format);
     private static readonly CompositeFormat _exportedFormat = CompositeFormat.Parse(Strings.Rules_Notice_Exported_Format);
     private static readonly CompositeFormat _ruleDeletedFormat = CompositeFormat.Parse(Strings.Rules_Notice_RuleDeleted_Format);
     private static readonly CompositeFormat _allowlistRemovedFormat = CompositeFormat.Parse(Strings.Rules_Notice_AllowlistRemoved_Format);
@@ -95,8 +98,11 @@ public sealed partial class RulesViewModel : ViewModelBase, IRuleRowOwner, IDisp
     [NotifyCanExecuteChangedFor(nameof(RestoreDefaultCommand))]
     public partial bool IsDefaultProfile { get; private set; }
 
-    /// <summary>Gets the rows of the built-in kinds: phone, email, citizen id, legacy id.</summary>
+    /// <summary>Gets the rows of all built-in kinds in display order (the sections of <see cref="BuiltInGroups"/> hold the same rows).</summary>
     public ObservableCollection<BuiltInRuleRowViewModel> BuiltInRules { get; } = [];
+
+    /// <summary>Gets the built-in kinds in sections: contact, identity documents, finance, other. A section without a rule is left out.</summary>
+    public ObservableCollection<BuiltInRuleGroupViewModel> BuiltInGroups { get; } = [];
 
     /// <summary>Gets the rows of the custom rules, in the order of the profile.</summary>
     public ObservableCollection<CustomRuleRowViewModel> CustomRules { get; } = [];
@@ -280,10 +286,10 @@ public sealed partial class RulesViewModel : ViewModelBase, IRuleRowOwner, IDisp
         [
             .. profile.Rules
                 .OfType<BuiltInRule>()
-                .Where(rule => _builtInOrder.Contains(rule.Kind))
+                .Where(rule => _builtInIndex.ContainsKey(rule.Kind))
                 .GroupBy(rule => rule.Kind)
                 .Select(group => group.First())
-                .OrderBy(rule => Array.IndexOf(_builtInOrder, rule.Kind)),
+                .OrderBy(rule => _builtInIndex[rule.Kind]),
         ];
 
         if (BuiltInRules.Select(row => row.RuleId).SequenceEqual(rules.Select(rule => rule.Id)))
@@ -297,9 +303,15 @@ public sealed partial class RulesViewModel : ViewModelBase, IRuleRowOwner, IDisp
         }
 
         BuiltInRules.Clear();
+        BuiltInGroups.Clear();
         foreach (BuiltInRule rule in rules)
         {
             BuiltInRules.Add(new BuiltInRuleRowViewModel(rule, this));
+        }
+
+        foreach (IGrouping<FindingCategory, BuiltInRuleRowViewModel> section in BuiltInRules.GroupBy(row => FindingKinds.CategoryOf(row.Kind)).OrderBy(group => group.Key))
+        {
+            BuiltInGroups.Add(new BuiltInRuleGroupViewModel(section.Key, [.. section]));
         }
     }
 

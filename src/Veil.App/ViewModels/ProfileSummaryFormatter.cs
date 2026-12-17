@@ -5,38 +5,44 @@ using Veil.Core.Model;
 
 namespace Veil.App.ViewModels;
 
-/// <summary>Describes what a profile does in one line, for example "SĐT, email → mã giả · CCCD → che toàn bộ".</summary>
+/// <summary>Describes what a profile does in one line, for example "Liên hệ, Tài chính → mã giả · Giấy tờ → che toàn bộ".</summary>
 internal static class ProfileSummaryFormatter
 {
     // Parsed once: the strings come from resources, which do not change while the app runs.
     private static readonly CompositeFormat _groupFormat = CompositeFormat.Parse(Strings.Profile_Summary_Group_Format);
     private static readonly CompositeFormat _customRulesFormat = CompositeFormat.Parse(Strings.Profile_Summary_CustomRules_Format);
+    private static readonly CompositeFormat _categoryFormat = CompositeFormat.Parse(Strings.Profile_Summary_Category_Format);
+
+    private static readonly FindingCategory[] _categoryOrder =
+    [
+        FindingCategory.Contact,
+        FindingCategory.Identity,
+        FindingCategory.Finance,
+        FindingCategory.Other,
+    ];
 
     /// <summary>Builds the summary from the enabled rules of a profile.</summary>
     /// <param name="profile">The profile to describe.</param>
-    /// <returns>Built-in kinds grouped by redaction method (in rule order), then the number of custom rules.</returns>
+    /// <returns>
+    /// One part per group of categories that are handled alike, for example "Liên hệ, Tài chính → mã giả · Giấy tờ → che toàn bộ":
+    /// a category shows the method its enabled kinds share, or "nhiều cách" when they differ. Then the number of custom rules.
+    /// </returns>
     public static string Format(Profile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
 
-        var groups = new List<(RedactionMethod Method, List<string> Names)>();
-        var customCount = 0;
-        foreach (Rule rule in profile.Rules.Where(rule => rule.Enabled))
+        // Categories with the same text are merged into the part of the first one.
+        var groups = new List<(string Method, List<string> Names)>();
+        foreach (CategoryLine line in CategoryLines(profile))
         {
-            if (rule is not BuiltInRule builtIn)
-            {
-                customCount++;
-                continue;
-            }
-
-            var group = groups.FindIndex(existing => existing.Method == rule.Redaction.Method);
+            var group = groups.FindIndex(existing => existing.Method == line.MethodText);
             if (group < 0)
             {
-                groups.Add((rule.Redaction.Method, []));
+                groups.Add((line.MethodText, []));
                 group = groups.Count - 1;
             }
 
-            groups[group].Names.Add(KindName(builtIn.Kind));
+            groups[group].Names.Add(CategoryName(line.Category));
         }
 
         var parts = groups
@@ -44,9 +50,10 @@ internal static class ProfileSummaryFormatter
                 CultureInfo.CurrentCulture,
                 _groupFormat,
                 string.Join(Strings.Common_ListSeparator_Text, group.Names),
-                MethodName(group.Method)))
+                group.Method))
             .ToList();
 
+        int customCount = profile.Rules.Count(rule => rule.Enabled && rule is not BuiltInRule);
         if (customCount > 0)
         {
             parts.Add(string.Format(CultureInfo.CurrentCulture, _customRulesFormat, customCount));
@@ -55,36 +62,38 @@ internal static class ProfileSummaryFormatter
         return parts.Count == 0 ? Strings.Profile_Summary_None_Text : string.Join(Strings.Profile_Summary_Separator_Text, parts);
     }
 
-    /// <summary>Builds the lines of the profile card: each enabled built-in kind with what happens to it, and the custom rule count.</summary>
+    /// <summary>Builds the lines of the profile card: each category with enabled kinds and what happens to them, and the custom rule count.</summary>
     /// <param name="profile">The profile to describe.</param>
     /// <returns>
-    /// The lines in rule order (the method text starts with a capital letter). Citizen and legacy ids share one line when
-    /// both are enabled with the same method.
+    /// One line per category that has enabled kinds, for example "Liên hệ (2)" with "Mã giả" (the method text starts with a capital
+    /// letter; "Nhiều cách" when the kinds of the category use different methods).
     /// </returns>
     public static ProfileCardInfo Describe(Profile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
 
-        var enabledBuiltIns = profile.Rules.Where(rule => rule.Enabled).OfType<BuiltInRule>().ToList();
-        var citizen = enabledBuiltIns.FirstOrDefault(rule => rule.Kind == FindingKind.CitizenId);
-        var legacy = enabledBuiltIns.FirstOrDefault(rule => rule.Kind == FindingKind.LegacyId);
-        bool mergeIds = citizen is not null && legacy is not null && citizen.Redaction.Method == legacy.Redaction.Method;
-
-        var lines = new List<ProfileKindLine>();
-        foreach (BuiltInRule rule in enabledBuiltIns)
-        {
-            if (mergeIds && rule.Kind == FindingKind.LegacyId)
-            {
-                continue;
-            }
-
-            string name = mergeIds && rule.Kind == FindingKind.CitizenId ? Strings.CleanFiles_Detected_Id_Name : Capitalize(KindName(rule.Kind));
-            lines.Add(new ProfileKindLine(new KindChip(rule.Kind, name), Capitalize(MethodName(rule.Redaction.Method))));
-        }
+        var lines = CategoryLines(profile)
+            .Select(line => new ProfileKindLine(
+                KindChip.ForCategory(
+                    line.Category,
+                    string.Format(CultureInfo.CurrentCulture, _categoryFormat, CategoryName(line.Category), line.KindCount)),
+                Capitalize(line.MethodText)))
+            .ToList();
 
         int customCount = profile.Rules.Count(rule => rule.Enabled && rule is not BuiltInRule);
         return new ProfileCardInfo(lines, customCount);
     }
+
+    /// <summary>Gets the localized name of a category of built-in kinds, for example "Giấy tờ".</summary>
+    /// <param name="category">The category.</param>
+    internal static string CategoryName(FindingCategory category) => category switch
+    {
+        FindingCategory.Contact => Strings.Category_Contact_Name,
+        FindingCategory.Identity => Strings.Category_Identity_Name,
+        FindingCategory.Finance => Strings.Category_Finance_Name,
+        FindingCategory.Other => Strings.Category_Other_Name,
+        _ => Strings.Kind_Custom_Name,
+    };
 
     /// <summary>Gets the localized text "N custom rules".</summary>
     /// <param name="count">The number of custom rules.</param>
@@ -114,6 +123,23 @@ internal static class ProfileSummaryFormatter
         _ => Strings.Kind_Custom_Name,
     };
 
+    // The built-in categories that have an enabled rule, in display order, each with the method its kinds share.
+    private static IEnumerable<CategoryLine> CategoryLines(Profile profile)
+    {
+        var enabled = profile.Rules.Where(rule => rule.Enabled).OfType<BuiltInRule>().ToList();
+        foreach (FindingCategory category in _categoryOrder)
+        {
+            var rules = enabled.Where(rule => FindingKinds.CategoryOf(rule.Kind) == category).ToList();
+            if (rules.Count == 0)
+            {
+                continue;
+            }
+
+            bool sameMethod = rules.TrueForAll(rule => rule.Redaction.Method == rules[0].Redaction.Method);
+            yield return new CategoryLine(category, rules.Count, sameMethod ? MethodName(rules[0].Redaction.Method) : Strings.Profile_Summary_Mixed_Text);
+        }
+    }
+
     private static string Capitalize(string text) =>
         text.Length == 0 ? text : string.Concat(char.ToUpper(text[0], CultureInfo.CurrentCulture).ToString(), text.AsSpan(1));
 
@@ -127,4 +153,6 @@ internal static class ProfileSummaryFormatter
         RedactionMethod.Fake => Strings.Profile_Method_Fake_Text,
         _ => throw new ArgumentOutOfRangeException(nameof(method), method, "Unknown redaction method."),
     };
+
+    private readonly record struct CategoryLine(FindingCategory Category, int KindCount, string MethodText);
 }
