@@ -63,17 +63,13 @@ public sealed partial class DateOfBirthDetector : IDetector
         List<Finding>? findings = null;
         foreach (ValueMatch match in DatePattern().EnumerateMatches(text))
         {
+            // The keyword check is the cheaper of the two and rejects most candidates.
             ReadOnlySpan<char> value = text.AsSpan(match.Index, match.Length);
-            if (!VietnamDate.TryParse(value, _timeProvider, out _, out _, out _))
-            {
-                continue;
-            }
-
             bool yearOnly = match.Length == MinLength;
             FindingEvidence keyword = yearOnly
                 ? ContextKeywords.BirthYear.Match(segment, match.Index)
                 : DateKeyword(segment, match.Index);
-            if (keyword == FindingEvidence.None)
+            if (keyword == FindingEvidence.None || !VietnamDate.TryParse(value, _timeProvider, out _, out _, out _))
             {
                 continue;
             }

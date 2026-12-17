@@ -26,6 +26,7 @@ public sealed partial class SecretDetector : IDetector
     private const int MinLength = 5;
     private const int MinValueLength = 4;
     private const int MinBearerTokenLength = 16;
+    private const int FoldTableLength = 0x2000;
     private const int MinPemBodyLine = 16;
 
     // Cheap pre-filters: most segments contain none of these, and then nothing else is done (no allocation).
@@ -36,6 +37,8 @@ public sealed partial class SecretDetector : IDetector
     private static readonly SearchValues<string> _wordAnchors = SearchValues.Create(
         ["pass", "pwd", "otp", "pin", "secret", "token", "api", "mk", "khau", "khẩu", "bearer"],
         StringComparison.OrdinalIgnoreCase);
+
+    private static readonly char[] _foldTable = BuildFoldTable();
 
     // Values that say "there is no secret here". Compared ignoring case, after diacritics are folded.
     private static readonly FrozenSet<string> _placeholderWords = new[]
@@ -107,7 +110,7 @@ public sealed partial class SecretDetector : IDetector
         bool hasToken = span.IndexOfAny(_tokenAnchors) >= 0;
 
         // Loose combining marks mean text that is not composed: "mật khẩu" may then contain none of the anchors.
-        bool hasWord = span.IndexOfAny(_wordAnchors) >= 0 || span.IndexOfAnyInRange('\u0300', '\u036F') >= 0;
+        bool hasWord = HasLabelAnchor(span) || span.IndexOfAnyInRange('\u0300', '\u036F') >= 0;
         if (!hasToken && !hasWord)
         {
             return [];
@@ -128,6 +131,27 @@ public sealed partial class SecretDetector : IDetector
         return candidates is null ? [] : ToFindings(segment, candidates);
     }
 
+    // A label and the word "bearer" are whole words, so an anchor in the middle of a word ("bypass", "compass", "capital") is no reason to look further.
+    private static bool HasLabelAnchor(ReadOnlySpan<char> span)
+    {
+        int offset = 0;
+        while (true)
+        {
+            int hit = span[offset..].IndexOfAny(_wordAnchors);
+            if (hit < 0)
+            {
+                return false;
+            }
+
+            int position = offset + hit;
+            if (position == 0 || !char.IsLetterOrDigit(span[position - 1]))
+            {
+                return true;
+            }
+
+            offset = position + 1;
+        }
+    }
     private List<Finding> ToFindings(TextSegment segment, List<Candidate> candidates)
     {
         // Longest first at the same start, then keep what does not overlap what was kept. A value found twice (for example a JWT after
@@ -562,31 +586,49 @@ public sealed partial class SecretDetector : IDetector
     private static string FoldKeepingLength(string text) =>
         string.Create(text.Length, text, static (buffer, source) =>
         {
-            Span<char> decomposed = stackalloc char[8];
             for (int i = 0; i < source.Length; i++)
             {
                 char ch = source[i];
-                if (ch < '\u0080')
-                {
-                    buffer[i] = char.ToLowerInvariant(ch);
-                    continue;
-                }
-
-                if (ch is 'đ' or 'Đ')
-                {
-                    buffer[i] = 'd';
-                    continue;
-                }
-
-                buffer[i] = char.IsSurrogate(ch)
-                    ? ch
-                    : (new ReadOnlySpan<char>(in ch).TryNormalize(decomposed, out int written, NormalizationForm.FormD) && written > 0
-                        && !IsMark(decomposed[0])
-                        ? char.ToLowerInvariant(decomposed[0])
-                        : char.ToLowerInvariant(ch));
+                buffer[i] = ch < FoldTableLength ? _foldTable[ch] : FoldChar(ch);
             }
         });
 
+    // Folding a char needs a Unicode normalization; the chars of Latin text (up to U+1FFF, which includes all Vietnamese letters) are
+    // folded once into a table.
+    private static char[] BuildFoldTable()
+    {
+        var table = new char[FoldTableLength];
+        for (int i = 0; i < table.Length; i++)
+        {
+            table[i] = FoldChar((char)i);
+        }
+
+        return table;
+    }
+
+    private static char FoldChar(char ch)
+    {
+        if (ch < '\u0080')
+        {
+            return char.ToLowerInvariant(ch);
+        }
+
+        if (ch is 'đ' or 'Đ')
+        {
+            return 'd';
+        }
+
+        if (char.IsSurrogate(ch))
+        {
+            return ch;
+        }
+
+        Span<char> decomposed = stackalloc char[8];
+        return new ReadOnlySpan<char>(in ch).TryNormalize(decomposed, out int written, NormalizationForm.FormD) && written > 0
+            && !IsMark(decomposed[0])
+            ? char.ToLowerInvariant(decomposed[0])
+            : char.ToLowerInvariant(ch);
+    }
     private static bool IsMark(char ch) =>
         System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) == System.Globalization.UnicodeCategory.NonSpacingMark;
 

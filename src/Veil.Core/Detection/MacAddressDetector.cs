@@ -38,7 +38,7 @@ public sealed partial class MacAddressDetector : IDetector
     {
         ArgumentNullException.ThrowIfNull(segment);
         string text = segment.Text;
-        if (text.Length < CiscoFormLength || text.AsSpan().IndexOfAny(':', '-', '.') < 0)
+        if (text.Length < CiscoFormLength || !HasEnoughSeparators(text))
         {
             return [];
         }
@@ -69,6 +69,12 @@ public sealed partial class MacAddressDetector : IDetector
         return findings ?? [];
     }
 
+    // A MAC address has five of the same separator (':' or '-') or two dots; most text has less, and then no regex is run.
+    private static bool HasEnoughSeparators(string text)
+    {
+        ReadOnlySpan<char> span = text;
+        return span.Count(':') >= 5 || span.Count('-') >= 5 || span.Count('.') >= 2;
+    }
     private static bool IsDecimalOnly(ReadOnlySpan<char> value)
     {
         foreach (char ch in value)

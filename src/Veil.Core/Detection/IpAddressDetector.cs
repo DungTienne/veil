@@ -53,8 +53,9 @@ public sealed partial class IpAddressDetector : IDetector
         ArgumentNullException.ThrowIfNull(segment);
         string text = segment.Text;
         ReadOnlySpan<char> span = text;
-        bool mayHaveIpv6 = span.Contains(':');
-        bool mayHaveIpv4 = span.Contains('.') && span.IndexOfAnyInRange('0', '9') >= 0;
+        // An IPv4 address has three dots and an IPv6 address at least two colons; most text has fewer, and then no regex is run.
+        bool mayHaveIpv6 = span.Count(':') >= 2;
+        bool mayHaveIpv4 = span.Count('.') >= 3 && span.IndexOfAnyInRange('0', '9') >= 0;
         if (!mayHaveIpv4 && !mayHaveIpv6)
         {
             return [];

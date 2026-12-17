@@ -38,7 +38,7 @@ public sealed partial class HealthInsuranceDetector : IDetector
     {
         ArgumentNullException.ThrowIfNull(segment);
         string text = segment.Text;
-        if (text.Length < NewCardLength || text.AsSpan().IndexOfAnyInRange('0', '9') < 0)
+        if (text.Length < NewCardLength || !HasDigitRun(text))
         {
             return [];
         }
@@ -67,5 +67,34 @@ public sealed partial class HealthInsuranceDetector : IDetector
         }
 
         return findings ?? [];
+    }
+
+    // Both card forms contain a run of at least ten digits (the old one has twelve), so text without one is skipped before the regex.
+    private static bool HasDigitRun(string text)
+    {
+        ReadOnlySpan<char> span = text;
+        int position = 0;
+        while (span.Length - position >= NewCardLength)
+        {
+            int digit = span[position..].IndexOfAnyInRange('0', '9');
+            if (digit < 0)
+            {
+                return false;
+            }
+
+            position += digit;
+            int start = position;
+            while (position < span.Length && char.IsAsciiDigit(span[position]))
+            {
+                position++;
+            }
+
+            if (position - start >= NewCardLength)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

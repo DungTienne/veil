@@ -1,3 +1,5 @@
+using System.Buffers;
+
 namespace Veil.Core.Detection;
 
 /// <summary>
@@ -9,7 +11,10 @@ internal sealed class ContextKeywords
     // Characters before the match that are searched for a keyword. Wider windows start catching unrelated words.
     private const int WindowLength = 30;
 
+    private const int StackLimit = 256;
+
     private readonly string[] _foldedKeywords;
+    private readonly SearchValues<string> _anyKeyword;
 
     private ContextKeywords(string[] keywords)
     {
@@ -19,6 +24,8 @@ internal sealed class ContextKeywords
         {
             _foldedKeywords[i] = TextNormalizer.Fold(keywords[i]);
         }
+
+        _anyKeyword = SearchValues.Create(_foldedKeywords, StringComparison.Ordinal);
     }
 
     /// <summary>Keywords that suggest a phone number.</summary>
@@ -131,12 +138,12 @@ internal sealed class ContextKeywords
     {
         int end = Math.Clamp(matchStart, 0, segment.Text.Length);
         int start = Math.Max(0, end - WindowLength);
-        if (end > start && ContainsKeyword(TextNormalizer.Fold(segment.Text.AsSpan(start, end - start))))
+        if (end > start && ContainsKeyword(segment.Text.AsSpan(start, end - start)))
         {
             return Model.FindingEvidence.ContextKeyword;
         }
 
-        return !string.IsNullOrEmpty(segment.Context) && ContainsKeyword(TextNormalizer.Fold(segment.Context))
+        return !string.IsNullOrEmpty(segment.Context) && ContainsKeyword(segment.Context)
             ? Model.FindingEvidence.ColumnHeader
             : Model.FindingEvidence.None;
     }
@@ -144,21 +151,48 @@ internal sealed class ContextKeywords
     /// <summary>Checks a text (for example a column header) for a keyword.</summary>
     /// <param name="text">The text to search.</param>
     /// <returns><see langword="true"/> when the text contains a keyword as a whole word.</returns>
-    public bool IsMatch(string text) => ContainsKeyword(TextNormalizer.Fold(text));
+    public bool IsMatch(string text) => ContainsKeyword(text);
 
-    private bool ContainsKeyword(string foldedText)
+    // Folds the text (without allocating when it is short and made of ordinary letters) and looks for a whole-word keyword.
+    private bool ContainsKeyword(ReadOnlySpan<char> text)
     {
+        if (text.IsEmpty)
+        {
+            return false;
+        }
+
+        if (text.Length <= StackLimit)
+        {
+            Span<char> buffer = stackalloc char[text.Length];
+            if (TextNormalizer.TryFold(text, buffer, out int length))
+            {
+                return ContainsFoldedKeyword(buffer[..length]);
+            }
+        }
+
+        return ContainsFoldedKeyword(TextNormalizer.Fold(text));
+    }
+
+    private bool ContainsFoldedKeyword(ReadOnlySpan<char> foldedText)
+    {
+        // Most text has no keyword at all: one pass tells.
+        if (foldedText.IndexOfAny(_anyKeyword) < 0)
+        {
+            return false;
+        }
+
         foreach (string keyword in _foldedKeywords)
         {
             int from = 0;
             while (from < foldedText.Length)
             {
-                int index = foldedText.IndexOf(keyword, from, StringComparison.Ordinal);
+                int index = foldedText[from..].IndexOf(keyword, StringComparison.Ordinal);
                 if (index < 0)
                 {
                     break;
                 }
 
+                index += from;
                 int after = index + keyword.Length;
                 bool startsWord = index == 0 || !char.IsLetterOrDigit(foldedText[index - 1]);
                 bool endsWord = after >= foldedText.Length || !char.IsLetterOrDigit(foldedText[after]);
