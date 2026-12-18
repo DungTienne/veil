@@ -92,7 +92,9 @@ veil/                              # repo GitHub DungTienne/veil (thư mục loc
 ├── Directory.Build.props          # cấu hình chung: net10.0, Nullable, TreatWarningsAsErrors...
 ├── Directory.Packages.props       # phiên bản package tập trung
 ├── publish.ps1                    # đóng gói portable → publish\Veil.exe (ADR-015; publish/ nằm trong .gitignore)
-├── README.md, LICENSE             # giới thiệu repo; giấy phép MIT
+├── README.md, README.en.md        # giới thiệu repo (tiếng Việt, tiếng Anh; sửa một bản thì sửa cả bản kia)
+├── LICENSE                        # giấy phép MIT
+├── docs/assets/                   # logo, ảnh chụp và GIF dùng trong README (chỉ dữ liệu giả)
 ├── CHANGELOG.md                   # thay đổi theo phiên bản (Keep a Changelog, tiếng Việt; ADR-016)
 ├── .github/workflows/release.yml  # tag v* → kiểm tra + toàn bộ test + publish → Release nháp (ADR-016)
 ├── src/
