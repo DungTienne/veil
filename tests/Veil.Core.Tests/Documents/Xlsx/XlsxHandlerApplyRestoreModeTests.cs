@@ -181,6 +181,48 @@ public sealed class XlsxHandlerApplyRestoreModeTests : XlsxApplyTestBase
     }
 
     [Fact]
+    public async Task ApplyAsync_RestoreWritesANumberBack_AsksForACalculationAndKeepsTheRestAsync()
+    {
+        var builder = new XlsxTestFileBuilder();
+        XlsxTestFileBuilder.SheetSpec data = builder.AddSheet("Data");
+        data.AddRow(1, builder.Shared("A1", "[STK_001]"), XlsxTestFileBuilder.Formula("B1", "LEN(A1)", "9", cachedIsText: false), XlsxTestFileBuilder.Formula("C1", "\"ab\"&\"cd\"", "abcd"));
+        DocumentSource source = Save(builder);
+        List<TextSegment> segments = await ExtractAsync(source);
+        TextSegment cell = Find(segments, XlsxPart.Cell, "[STK_001]");
+
+        (DocumentSource output, _) = await ApplyAsync(
+            source,
+            [new TextEdit(cell.Location, 0, cell.Text.Length, "912345678") { RestoredCell = new OriginalCell(OriginalCellKind.Number, "912345678") }],
+            restore: _mode);
+
+        XDocument sheet = SheetXml(output.FilePath!, "Data");
+        Assert.Equal("912345678", CellElement(sheet, "A1").Element(Main + "v")!.Value);
+
+        // The formula that depends on the restored cell is calculated again when Excel opens the file; the results stay, and so does the chain.
+        Assert.Equal("1", (string?)XDocument.Parse(PackageText(output.FilePath!)["xl/workbook.xml"]).Descendants(Main + "calcPr").Single().Attribute("fullCalcOnLoad"));
+        Assert.Equal("9", CellElement(sheet, "B1").Element(Main + "v")!.Value);
+        Assert.Equal("abcd", CellElement(sheet, "C1").Element(Main + "v")!.Value);
+        Assert.Contains(EntryNames(output.FilePath!), name => name.Contains("calcChain", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task ApplyAsync_RestoreWritesADateAsText_DoesNotAskForACalculationAsync()
+    {
+        var builder = new XlsxTestFileBuilder();
+        builder.AddSheet("Data").AddRow(1, builder.Shared("A1", "[NGÀY_SINH_001]", XlsxTestFileBuilder.StyleBold));
+        DocumentSource source = Save(builder);
+        List<TextSegment> segments = await ExtractAsync(source);
+        TextSegment cell = Find(segments, XlsxPart.Cell, "[NGÀY");
+
+        (DocumentSource output, _) = await ApplyAsync(
+            source,
+            [new TextEdit(cell.Location, 0, cell.Text.Length, "15/06/2000") { RestoredCell = new OriginalCell(OriginalCellKind.Date, "36692.75") }],
+            restore: _mode);
+
+        Assert.Null(XDocument.Parse(PackageText(output.FilePath!)["xl/workbook.xml"]).Descendants(Main + "calcPr").Single().Attribute("fullCalcOnLoad"));
+    }
+
+    [Fact]
     public async Task ApplyAsync_Export_StillCleansEverythingAsync()
     {
         DocumentSource source = Save(FullSample());

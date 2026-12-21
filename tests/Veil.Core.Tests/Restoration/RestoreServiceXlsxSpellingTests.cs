@@ -115,6 +115,9 @@ public sealed class RestoreServiceXlsxSpellingTests : RestoreTestBase
         Assert.Equal(NumberPhone, Assert.Single(bold.Elements()).Value);
         Assert.Equal(StyleOf(XlsxTestFileBuilder.StyleBold), (string?)bold.Attribute("s"));
         Assert.Contains($"Gọi {TextPhone} sau 5h", await TextsAsync(result.Files[0].OutputPath!));
+
+        // Cells went back to numbers, so Excel is asked to calculate the formulas that may depend on them.
+        Assert.Equal("1", (string?)ReadPart(result.Files[0].OutputPath!, "xl/workbook.xml").Descendants(Main + "calcPr").Single().Attribute("fullCalcOnLoad"));
     }
 
     [Fact]
