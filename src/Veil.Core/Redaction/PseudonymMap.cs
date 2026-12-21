@@ -1,5 +1,7 @@
+using System.Diagnostics.CodeAnalysis;
 using Veil.Core.Detection;
 using Veil.Core.Model;
+using Veil.Core.Restoration;
 
 namespace Veil.Core.Redaction;
 
@@ -23,6 +25,7 @@ public sealed class PseudonymMap
     private readonly Dictionary<string, int> _counters = new(StringComparer.Ordinal);
     private readonly Dictionary<(FindingKind Kind, string Key), string> _fakes = [];
     private readonly HashSet<string> _generated = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, RecoveryEntry> _recovery = new(StringComparer.Ordinal);
 
     /// <summary>Creates an empty map.</summary>
     /// <param name="random">Source of randomness for fake values; tests pass a seeded instance. Defaults to a new randomly seeded one.</param>
@@ -54,7 +57,23 @@ public sealed class PseudonymMap
         string pseudonym = $"[{label}_{number:D3}]";
         _pseudonyms[key] = pseudonym;
         _generated.Add(pseudonym);
+
+        // The first finding of a value fixes how it is spelled again when the pseudonym is restored (plan 24, ADR-019).
+        _recovery[pseudonym] = new RecoveryEntry(finding.Value, finding.Cell);
         return pseudonym;
+    }
+
+    /// <summary>
+    /// Gets what a pseudonym of this map replaced: the original text of the first finding that got it, and the cell value when
+    /// that finding covered a whole numeric or date cell of a workbook.
+    /// </summary>
+    /// <param name="pseudonym">The pseudonym as returned by <see cref="GetPseudonym"/>, with brackets.</param>
+    /// <param name="entry">The entry when the pseudonym was made by this map.</param>
+    /// <returns><see langword="true"/> when this map made the pseudonym.</returns>
+    public bool TryGetRecoveryEntry(string pseudonym, [NotNullWhen(true)] out RecoveryEntry? entry)
+    {
+        ArgumentNullException.ThrowIfNull(pseudonym);
+        return _recovery.TryGetValue(pseudonym, out entry);
     }
 
     /// <summary>

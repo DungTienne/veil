@@ -256,10 +256,14 @@ internal sealed class WorksheetReader
         }
 
         reference ??= CellReferences.Build(column, row);
+
+        // A number is scanned as the text stored in the file, so the raw value is that text.
+        OriginalCell? original = kind == CellTextKind.Number ? new OriginalCell(OriginalCellKind.Number, text) : null;
         _pending.Add(new PendingSegment(
             CreateLocation(XlsxPart.Cell, reference, index: 0),
             text,
-            _headerRow.GetContext(row, column)));
+            _headerRow.GetContext(row, column),
+            original));
         return column + 1;
     }
 
@@ -269,7 +273,10 @@ internal sealed class WorksheetReader
         if (context is not null && IsBirthDateHeader(context) && CellContent.TryFormatDate(cell, _workbook.DateStyles, out string text))
         {
             reference ??= CellReferences.Build(column, row);
-            _pending.Add(new PendingSegment(CreateLocation(XlsxPart.Cell, reference, index: 0), text, context));
+
+            // The serial is read from the cell again: the segment text is the formatted date, which cannot be written back as it was.
+            var original = new OriginalCell(OriginalCellKind.Date, cell.CellValue!.Text);
+            _pending.Add(new PendingSegment(CreateLocation(XlsxPart.Cell, reference, index: 0), text, context, original));
         }
 
         return column + 1;
@@ -310,7 +317,7 @@ internal sealed class WorksheetReader
 
         foreach (PendingSegment pending in _pending)
         {
-            _ready.Add(new TextSegment(pending.Location, pending.Text, pending.Context, rowCells));
+            _ready.Add(new TextSegment(pending.Location, pending.Text, pending.Context, rowCells) { Cell = pending.Cell });
         }
 
         _pending.Clear();
@@ -409,7 +416,7 @@ internal sealed class WorksheetReader
     private XlsxLocation CreateLocation(XlsxPart part, string? cellReference, int index) =>
         new(_workbook.DocumentId, _sheet.Index, _sheet.Name, part, cellReference, index);
 
-    private readonly record struct PendingSegment(XlsxLocation Location, string Text, string? Context);
+    private readonly record struct PendingSegment(XlsxLocation Location, string Text, string? Context, OriginalCell? Cell = null);
 
     private readonly record struct DeferredDisplay(string Reference, string CellReference, int Index, string Text);
 }

@@ -12,6 +12,12 @@ namespace Veil.Core.Model;
 /// </param>
 public sealed record TextSegment(Location Location, string Text, string? Context = null, IReadOnlyList<RowCell>? Row = null)
 {
+    /// <summary>
+    /// For a spreadsheet cell whose value is a number or a date: how the cell stored it (the raw value of the file), so a
+    /// finding that covers the whole cell can remember it for a later restore (plan 24). Null for every other segment.
+    /// </summary>
+    public OriginalCell? Cell { get; init; }
+
     /// <summary>Two segments are equal when all their members are equal; the rows are compared cell by cell.</summary>
     /// <param name="other">The segment to compare with.</param>
     public bool Equals(TextSegment? other) =>
@@ -19,6 +25,7 @@ public sealed record TextSegment(Location Location, string Text, string? Context
         && EqualityComparer<Location>.Default.Equals(Location, other.Location)
         && string.Equals(Text, other.Text, StringComparison.Ordinal)
         && string.Equals(Context, other.Context, StringComparison.Ordinal)
+        && EqualityComparer<OriginalCell>.Default.Equals(Cell, other.Cell)
         && (ReferenceEquals(Row, other.Row) || (Row is not null && other.Row is not null && Row.SequenceEqual(other.Row)));
 
     /// <inheritdoc />

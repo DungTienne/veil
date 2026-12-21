@@ -31,6 +31,13 @@ public sealed record Finding(
     /// </summary>
     public FindingContext? Context { get; init; }
 
+    /// <summary>
+    /// Set by <c>Scanner</c> when the finding covers the whole text of a spreadsheet cell that held a number or a date:
+    /// how the cell stored it, so a restore can write the same kind of value back (plan 24). Null otherwise. Not printed
+    /// by <see cref="ToString"/>.
+    /// </summary>
+    public OriginalCell? Cell { get; init; }
+
     // Overrides the synthesized printing so that Value and Context never leak through logs or debugger output.
     private bool PrintMembers(StringBuilder builder)
     {

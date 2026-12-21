@@ -86,7 +86,11 @@ public sealed class Scanner
         foreach (Finding resolvedFinding in resolved)
         {
             // The context is cut once, after overlaps are gone, so only the findings that stay pay for it.
-            Finding finding = resolvedFinding with { Context = FindingContextBuilder.Create(segment.Text, resolvedFinding.Start, resolvedFinding.Length) };
+            // A numeric or date cell is remembered only by a finding that covers all of it (a part of the number cannot be restored as a number).
+            OriginalCell? cell = segment.Cell is not null && resolvedFinding.Start == 0 && resolvedFinding.Length == segment.Text.Length
+                ? segment.Cell
+                : null;
+            Finding finding = resolvedFinding with { Context = FindingContextBuilder.Create(segment.Text, resolvedFinding.Start, resolvedFinding.Length), Cell = cell };
             if (_allowlist.IsAllowed(finding))
             {
                 (allowed ??= []).Add(finding);

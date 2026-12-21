@@ -1,5 +1,6 @@
 using Veil.Core.Model;
 using Veil.Core.Redaction;
+using Veil.Core.Restoration;
 using Xunit;
 
 namespace Veil.Core.Tests.Redaction;
@@ -251,5 +252,70 @@ public sealed class PseudonymMapTests
 
         Assert.DoesNotContain("0912345678", text);
         Assert.DoesNotContain("0387654321", text);
+    }
+
+    [Fact]
+    public void TryGetRecoveryEntry_ValueSeenTwiceWithDifferentSpelling_KeepsTheFirstSpelling()
+    {
+        var map = new PseudonymMap();
+
+        string pseudonym = map.GetPseudonym("SĐT", Phone("0912 345 678"));
+        map.GetPseudonym("SĐT", Phone("+84912345678"));
+        map.GetPseudonym("SĐT", Phone("912345678"));
+
+        Assert.True(map.TryGetRecoveryEntry(pseudonym, out RecoveryEntry? entry));
+        Assert.Equal("0912 345 678", entry.Original);
+        Assert.Null(entry.Cell);
+    }
+
+    [Fact]
+    public void TryGetRecoveryEntry_EveryPseudonym_HasItsOwnEntry()
+    {
+        var map = new PseudonymMap();
+
+        string phone = map.GetPseudonym("SĐT", Phone("0912345678"));
+        string email = map.GetPseudonym("EMAIL", Email("a@example.com"));
+
+        Assert.True(map.TryGetRecoveryEntry(phone, out RecoveryEntry? phoneEntry));
+        Assert.True(map.TryGetRecoveryEntry(email, out RecoveryEntry? emailEntry));
+        Assert.Equal("0912345678", phoneEntry.Original);
+        Assert.Equal("a@example.com", emailEntry.Original);
+    }
+
+    [Fact]
+    public void TryGetRecoveryEntry_FindingFromAWholeNumericCell_RemembersTheCell()
+    {
+        var map = new PseudonymMap();
+        var cell = new OriginalCell(OriginalCellKind.Number, "912345678");
+
+        string pseudonym = map.GetPseudonym("SĐT", Phone("912345678") with { Cell = cell });
+
+        Assert.True(map.TryGetRecoveryEntry(pseudonym, out RecoveryEntry? entry));
+        Assert.Equal(cell, entry.Cell);
+    }
+
+    [Fact]
+    public void TryGetRecoveryEntry_FirstSpellingWasText_IgnoresACellOfALaterFinding()
+    {
+        var map = new PseudonymMap();
+
+        string pseudonym = map.GetPseudonym("SĐT", Phone("0912345678"));
+        map.GetPseudonym("SĐT", Phone("912345678") with { Cell = new OriginalCell(OriginalCellKind.Number, "912345678") });
+
+        Assert.True(map.TryGetRecoveryEntry(pseudonym, out RecoveryEntry? entry));
+        Assert.Equal("0912345678", entry.Original);
+        Assert.Null(entry.Cell);
+    }
+
+    [Fact]
+    public void TryGetRecoveryEntry_UnknownPseudonymOrFakeValue_ReturnsFalse()
+    {
+        var map = new PseudonymMap(new Random(1));
+        map.GetPseudonym("SĐT", Phone("0912345678"));
+        string fake = map.GetFake(Phone("0387654321"));
+
+        Assert.False(map.TryGetRecoveryEntry("[SĐT_002]", out _));
+        Assert.False(map.TryGetRecoveryEntry(fake, out _));
+        Assert.Throws<ArgumentNullException>(() => map.TryGetRecoveryEntry(null!, out _));
     }
 }
