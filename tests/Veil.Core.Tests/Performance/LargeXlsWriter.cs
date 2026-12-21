@@ -87,6 +87,41 @@ internal static class LargeXlsWriter
             cells[r, 3] = Intern(r == 0 ? "Mã hồ sơ" : $"HS-{n:D7}");
         }
 
+        Save(path, cells, unique, rows);
+        return (rows * Columns, sensitive);
+    }
+
+    /// <summary>Writes a file whose cells hold the given texts (at most four columns), so that a test can put its own text in an .xls.</summary>
+    /// <param name="path">Where the file goes.</param>
+    /// <param name="rows">The texts of each row; a missing cell is an empty text.</param>
+    public static void WriteTexts(string path, IReadOnlyList<string[]> rows)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(rows.Count, LargeFileFactory.XlsRows);
+
+        var indexes = new Dictionary<string, int>(StringComparer.Ordinal);
+        var unique = new List<string>();
+        var cells = new int[rows.Count, Columns];
+        for (int r = 0; r < rows.Count; r++)
+        {
+            for (int c = 0; c < Columns; c++)
+            {
+                string text = c < rows[r].Length ? rows[r][c] : string.Empty;
+                if (!indexes.TryGetValue(text, out int index))
+                {
+                    index = unique.Count;
+                    indexes.Add(text, index);
+                    unique.Add(text);
+                }
+
+                cells[r, c] = index;
+            }
+        }
+
+        Save(path, cells, unique, rows.Count);
+    }
+
+    private static void Save(string path, int[,] cells, List<string> unique, int rows)
+    {
         byte[] sheet = BuildSheet(cells, rows);
         byte[] globalsWithoutOffset = BuildGlobals(unique, rows * Columns, sheetOffset: 0);
         byte[] globals = BuildGlobals(unique, rows * Columns, (uint)globalsWithoutOffset.Length);
@@ -97,7 +132,6 @@ internal static class LargeXlsWriter
 
         byte[] file = CompoundFileTestBuilder.CreateWithStreams(512, interleave: false, new CompoundFileTestBuilder.StreamSpec("Workbook", workbook));
         File.WriteAllBytes(path, file);
-        return (rows * Columns, sensitive);
     }
 
     private static byte[] BuildGlobals(List<string> strings, int totalReferences, uint sheetOffset)

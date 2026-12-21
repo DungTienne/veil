@@ -11,6 +11,7 @@ using Veil.Core.Documents.Xlsx;
 using Veil.Core.Metadata;
 using Veil.Core.Pipeline;
 using Veil.Core.Profiles;
+using Veil.Core.Restoration;
 
 namespace Veil.App.Services;
 
@@ -51,6 +52,11 @@ internal static class ServiceCollectionExtensions
             provider.GetRequiredService<MetadataCleaner>(),
             provider.GetService<ILogger<ApplyService>>(),
             random: null,
+            provider.GetRequiredService<TimeProvider>()));
+
+        services.AddSingleton(provider => new RestoreService(
+            provider.GetServices<IDocumentHandler>(),
+            provider.GetService<ILogger<RestoreService>>(),
             provider.GetRequiredService<TimeProvider>()));
 
         services.AddSingleton(provider => new SettingsStore(
