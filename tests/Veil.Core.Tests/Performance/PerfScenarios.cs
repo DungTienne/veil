@@ -230,7 +230,8 @@ internal static class PerfScenarios
             "_cleaned",
             MetadataOptions.Default,
             Verify: false,
-            AppSettings.Default.EffectiveParallelFiles(Environment.ProcessorCount)) { EnableRecovery = true };
+            AppSettings.Default.EffectiveParallelFiles(Environment.ProcessorCount))
+        { EnableRecovery = true };
         var request = new ExportRequest(job, [.. job.Files.Select(file => new FileExportItem(file, file.Findings))], options);
 
         (ExportResult export, _) = await PerfMeter.RunAsync(
