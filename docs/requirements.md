@@ -38,10 +38,10 @@
 | F13 | So sánh khác biệt 2 file | Sau (Phase 2) | Người dùng nêu |
 | F14 | So sánh "trước - sau làm sạch" để kiểm chứng | Sau (Phase 2) | (đề xuất - đã xác nhận 2026-12-11) |
 | F15 | Hỗ trợ thêm định dạng: csv, txt, pptx, pdf (text), ảnh/PDF scan (OCR) | Sau | (đề xuất - đã xác nhận 2026-12-11) |
-| F16 | Pseudonymize có thể khôi phục (file mapping mã hóa bằng mật khẩu) | Sau | 2026-12-11: người dùng ưu tiên giữ file gốc nguyên vẹn; khôi phục để sau |
+| F16 | Pseudonymize có thể khôi phục (file mapping mã hóa bằng mật khẩu) | Đang làm (#24) | 2026-12-11: để sau. 2026-12-21: người dùng kéo vào làm (plan 24, ADR-019): khôi phục file AI đã sửa, giữ thay đổi của AI; chi tiết ở F16 + F19 |
 | F17 | Chế độ dòng lệnh (CLI) để tích hợp script/tự động | Sau | (đề xuất - đã xác nhận 2026-12-11) |
 | F18 | Dán văn bản → làm sạch → copy vào AI (không cần file) | MVP | Xác nhận 2026-12-11 |
-| F19 | Khôi phục câu trả lời AI: thay `[SĐT_001]` về giá trị gốc dựa trên mapping của phiên | Sau (gắn với F16) | 2026-12-11: để sau |
+| F19 | Khôi phục câu trả lời AI: thay `[SĐT_001]` về giá trị gốc dựa trên mapping của phiên | Đang làm (#24) | 2026-12-11: để sau. 2026-12-21: làm cùng F16 (plan 24) |
 | F20 | Kiểm chứng sau khi xuất: tự quét lại file đã làm sạch bằng cùng bộ quy tắc, báo số phát hiện còn sót (mục tiêu 0) | MVP | Bổ sung sau khi chốt, người dùng đồng ý 2026-12-11 (ADR-008) |
 
 ### Chi tiết chức năng
@@ -275,6 +275,20 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 - Giá trị nằm trong danh sách ngoại lệ được giữ nguyên và được nêu riêng (vd. "1900 6868 nằm trong danh sách ngoại lệ").
 - Văn bản xử lý theo từng dòng, giữ nguyên kiểu xuống dòng.
 
+#### F16 + F19 - Khôi phục dữ liệu đã che (người dùng chọn 2026-12-21, plan 24, ADR-019)
+- Bối cảnh: người dùng gửi file/văn bản đã làm sạch cho AI, AI sửa rồi trả về. Veil đưa giá trị gốc trở lại, **giữ nguyên mọi thay đổi của AI** (nội dung, định dạng, bố cục) vì chỉ thay chữ của mã.
+- Chỉ khôi phục **mã giả** (`[SĐT_001]`). Màn Xuất có công tắc "Cho phép khôi phục": bật thì lần xuất đó mọi quy tắc dùng mã giả, và Veil lưu **một file khóa `.veilkey` cho cả lô** vào thư mục dữ liệu app.
+- File khóa **bắt buộc mật khẩu** (nhập 2 lần lúc đặt). Mật khẩu được lưu bằng Windows DPAPI trên tài khoản hiện tại nên không phải nhập lại; Cài đặt có "Quên mật khẩu đã lưu". Khóa nhập từ máy khác thì hỏi mật khẩu.
+- Khóa giữ đến khi người dùng xóa tay. Màn Khôi phục liệt kê khóa (ngày tạo, số mã, tên file nguồn khi đã mở khóa), có Nhập khóa, Xuất khóa, Xóa (hỏi lại).
+- Màn **Khôi phục**: chọn một hoặc nhiều file AI trả về (docx, xlsx, xls) hoặc dán văn bản; Veil gợi ý khóa **khớp nhất** (chứa nhiều mã có trong file nhất), người dùng chọn được khóa khác. Kết quả ghi ra file mới cạnh file AI trả về, hậu tố `_restored`, không ghi đè; không sửa metadata của file AI.
+- So khớp: mã đúng nguyên văn tự thay. Mã viết lệch nhẹ (bỏ/thêm ngoặc, đổi hoa/thường, bỏ dấu, thêm khoảng trắng, `-` thay `_`) vào danh sách **Cần xem lại** (ngữ cảnh, vị trí, giá trị đề xuất có thể ẩn), Chấp nhận/Bỏ qua từng mục hoặc "Chấp nhận tất cả". Chỉ tìm các nhãn có trong khóa.
+- Một mã ứng nhiều cách viết của cùng giá trị (`0912 345 678` và `+84912345678`) → trả về **cách viết gặp đầu tiên** lúc xuất.
+- Excel: ô gốc là số/ngày và cả ô chỉ còn đúng một mã → trả về **kiểu gốc** (số/ngày, giữ định dạng ô AI đặt); mã nằm giữa chữ → thay dạng chữ.
+- Báo cáo: số đã khôi phục, cần duyệt, **mã AI làm mất** (có trong khóa, không có trong file), **mã lạ** (dạng mã nhưng không có trong khóa). Báo cáo chỉ hiện mã, không hiện giá trị; log chỉ ghi số đếm.
+- F19 ở màn Dán văn bản: "Khôi phục câu trả lời của AI" dùng mã của phiên đang mở (chỉ trong RAM tới khi đóng app hoặc "Bắt đầu lại"); mã viết lệch duyệt tại chỗ.
+- Nút **"Copy lời dặn cho AI"** ở màn Xuất (sau khi xuất) và Dán văn bản: nhắc AI giữ nguyên từng mã, không dịch, không đổi hoa/thường hay bỏ dấu, không thêm/bớt ngoặc và khoảng trắng, không gộp, không xóa.
+- Hiệu năng (đề xuất): khôi phục file 1 triệu ô cùng cỡ thời gian xuất (< 20 giây).
+
 #### F09 - Xử lý hàng loạt & song song (đề xuất - đã xác nhận 2026-12-11)
 - Quy mô thực tế (xác nhận 2026-12-11): **tới 20-30 sheet/file, mỗi sheet vài nghìn tới vài chục nghìn dòng** (~ tới 1 triệu ô/file).
 - Hệ quả (đề xuất - đã xác nhận 2026-12-11):
@@ -332,7 +346,7 @@ Luồng chính (đề xuất - đã xác nhận 2026-12-11):
 - **Cài đặt:** máy nhân viên **bị khóa quyền admin** → phải có bản **portable / cài cho user hiện tại không cần admin**.
 - **File .xls:** xuất ra `.xlsx` (xác nhận 2026-12-11).
 - **Offline:** (đề xuất - đã xác nhận 2026-12-11) **Không gửi dữ liệu ra ngoài máy**, không telemetry chứa nội dung file. Đây là điểm bán hàng chính và phù hợp quy định bảo vệ dữ liệu cá nhân.
-- **Không lưu nội dung nhạy cảm**: log/cache/lịch sử không chứa giá trị gốc. (đề xuất - đã xác nhận 2026-12-11)
+- **Không lưu nội dung nhạy cảm**: log/cache/lịch sử không chứa giá trị gốc. (đề xuất - đã xác nhận 2026-12-11). Ngoại lệ duy nhất (2026-12-21, ADR-019): file khóa khôi phục `.veilkey`, chỉ tạo khi người dùng bật "Cho phép khôi phục", mã hóa bằng mật khẩu.
 - **Quy mô:** tới 20-30 sheet × vài chục nghìn dòng mỗi file; nhiều file mỗi lần.
 - **Đo được (plan 20, 2026-12-14, Release, máy 16 nhân):** xlsx 30 sheet × 30.000 dòng (~1 triệu ô, 129k phát hiện) quét 2,4-3,9 giây, RAM đỉnh 330-800 MB; xuất + kiểm chứng 9,5-15,5 giây; docx 150k đoạn quét < 0,6 giây; xls 65.536 dòng quét < 2,2 giây; màn Duyệt nạp 100k phát hiện 0,6 giây, mỗi thao tác < 100 ms. Đạt tiêu chí < 1 phút, < 2 GB.
 - **Đo lại sau khi thêm 12 loại (plan 22, 2026-12-17, Release, cùng máy nhưng nhiễu và chậm hơn lúc đo #20; số #20 ở trên giữ nguyên để so):**
@@ -349,7 +363,7 @@ Luồng chính (đề xuất - đã xác nhận 2026-12-11):
 - **Thương mại sau này:** chưa làm license/auto-update trong MVP, nhưng không chọn thứ cản trở (vd. thư viện có license cấm dùng thương mại).
 
 ## 7. Ngoài phạm vi
-- MVP không xử lý: ảnh, PDF, OCR, nhận diện họ tên/địa chỉ bằng AI (F12), khôi phục (F16/F19), CLI (F17), macOS, license, đồng bộ cloud, tài khoản người dùng, so sánh file (Phase 2).
+- MVP không xử lý: ảnh, PDF, OCR, nhận diện họ tên/địa chỉ bằng AI (F12), CLI (F17), macOS, license, đồng bộ cloud, tài khoản người dùng, so sánh file (Phase 2).
 
 ## 8. Phase 2 - So sánh 2 file (F13, F14) - ý tưởng (đề xuất - đã xác nhận 2026-12-11)
 - **docx**: so sánh theo đoạn và theo từ, hiển thị 2 cột song song hoặc gộp (thêm xanh / xóa đỏ); tùy chọn bỏ qua khác biệt khoảng trắng, hoa/thường, định dạng.

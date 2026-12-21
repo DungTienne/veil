@@ -278,6 +278,24 @@ a:hover { text-decoration: underline; }
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 mark.hit { background: var(--accent-subtle); color: var(--accent-text); font-weight: 600; border-radius: 2px; padding: 0 2px; box-shadow: inset 0 -2px 0 var(--accent); }
 
+/* ---------- Badge, radio, pseudonym code ---------- */
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: var(--radius-control); font-size: var(--fs-caption); font-weight: 600; white-space: nowrap; background: var(--accent-subtle); color: var(--accent-text); }
+.badge.neutral { background: var(--bg-subtle-hover); color: var(--text-2); font-weight: 400; }
+.radio { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--text-2); display: inline-grid; place-items: center; flex: none; }
+.radio.on { border-color: var(--accent); }
+.radio.on::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.code { background: var(--accent-subtle); color: var(--accent-text); border-radius: 3px; padding: 1px 4px; font-family: var(--font-mono); font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+/* ---------- Dialog & flyout ---------- */
+.dialog-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgba(0, 0, 0, 0.32); }
+.dialog { width: 480px; max-width: calc(100vw - 48px); background: var(--bg-card); border: 1px solid var(--stroke); border-radius: var(--radius-overlay); box-shadow: var(--shadow-flyout); }
+.dialog-body { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+.dialog-foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-4) var(--space-6); background: var(--bg-layer); border-top: 1px solid var(--stroke); border-radius: 0 0 var(--radius-overlay) var(--radius-overlay); }
+.has-pop { position: relative; display: inline-block; }
+.pop { display: none; position: absolute; right: 0; top: calc(100% + 6px); width: 420px; z-index: 20; padding: var(--space-4); background: var(--bg-card); border: 1px solid var(--stroke); border-radius: var(--radius-overlay); box-shadow: var(--shadow-flyout); white-space: normal; text-align: left; }
+.has-pop:hover .pop, .has-pop:focus-within .pop { display: block; }
+.prompt-box { background: var(--bg-subtle); border: 1px solid var(--stroke); border-radius: var(--radius-control); padding: var(--space-3) var(--space-4); font-size: 13px; line-height: 20px; color: var(--text-1); }
+
 /* ---------- Mockup-only helpers ---------- */
 [hidden] { display: none !important; }
 .mock-switch { position: fixed; right: 156px; top: 8px; z-index: 50; display: flex; gap: 4px; background: var(--bg-card); border: 1px solid var(--stroke); border-radius: var(--radius-overlay); padding: 4px; box-shadow: var(--shadow-flyout); font-size: var(--fs-caption); }

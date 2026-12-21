@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Veil - Khôi phục</title>
+<link rel="stylesheet" href="styles.css">
+<script src="icons.js"></script>
+<script src="shell.js"></script>
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 400px; gap: var(--space-6); align-items: start; }
+  .mock-states { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); flex-wrap: wrap; }
+  .mock-states .segmented { flex-wrap: wrap; }
+
+  /* mockup state switch: one body class per state */
+  body.s-empty [data-state]:not([data-state~="empty"]),
+  body.s-idle [data-state]:not([data-state~="idle"]),
+  body.s-file [data-state]:not([data-state~="file"]),
+  body.s-locked [data-state]:not([data-state~="locked"]),
+  body.s-text [data-state]:not([data-state~="text"]),
+  body.s-review [data-state]:not([data-state~="review"]),
+  body.s-done [data-state]:not([data-state~="done"]) { display: none !important; }
+
+  /* hide restored values (eye toggle) */
+  .val .m { display: none; }
+  body.hide-vals .val .v { display: none; }
+  body.hide-vals .val .m { display: inline; }
+  .when-hidden { display: none; }
+  body.hide-vals .when-hidden { display: inline-flex; }
+  body.hide-vals .when-shown { display: none; }
+
+  /* empty state */
+  .empty-card { padding: var(--space-10) var(--space-6); display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+  .empty-card .big { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-subtle); color: var(--accent-text); }
+  .empty-card p { max-width: 560px; }
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-top: var(--space-4); }
+  .how .card-pad { display: flex; gap: var(--space-3); align-items: flex-start; }
+  .how .num { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--stroke-strong); display: grid; place-items: center; font-size: var(--fs-caption); font-weight: 600; flex: none; }
+
+  /* input */
+  .dropzone { border: 1px dashed var(--stroke-strong); border-radius: var(--radius-overlay); padding: var(--space-10) var(--space-6); display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; background: var(--bg-card); }
+  .dropzone .big { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-subtle); color: var(--accent-text); }
+  .mode-bar { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .card-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--stroke); }
+  .out-row { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-top: 1px solid var(--stroke); }
+  .path { font-family: var(--font-mono); font-size: 13px; }
+
+  /* key panel */
+  .key { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--stroke); cursor: pointer; }
+  .card-head + .key { border-top: 0; }
+  .key:hover { background: var(--bg-card-hover); }
+  .key.sel { background: var(--selection); }
+  .key .radio { margin-top: 2px; }
+  .key .title { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+  .key .acts { display: flex; flex: none; }
+  .key .src { display: none; margin-top: var(--space-2); }
+  .key.sel .src { display: block; }
+  .key.locked-key.sel .src { display: none; }
+  .prompt { padding: var(--space-3) var(--space-4) var(--space-4) 52px; background: var(--selection); display: flex; flex-direction: column; gap: var(--space-2); }
+  .key-foot { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--stroke); }
+  .key-note { display: flex; gap: var(--space-2); align-items: flex-start; color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); padding: var(--space-3) var(--space-4) var(--space-4); border-top: 1px solid var(--stroke); }
+
+  /* text mode */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .editor { display: flex; flex-direction: column; min-height: 340px; }
+  .editor-head h3 { white-space: nowrap; }
+  .editor-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--stroke); }
+  .editor-body { flex: 1; padding: var(--space-4) var(--space-5); font-size: 14px; line-height: 26px; white-space: pre-wrap; outline: none; }
+  .editor-foot { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--stroke); flex-wrap: wrap; }
+  .tok { font-family: var(--font-mono); font-size: 13px; font-weight: 600; padding: 1px 4px; border-radius: 3px; white-space: nowrap; }
+  .tok.ok { background: var(--accent-subtle); color: var(--accent-text); }
+  .tok.fz { border: 1px dashed var(--caution); color: var(--caution); }
+  .tok.unk { border: 1px dotted var(--text-2); color: var(--text-2); }
+  .legend { display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; }
+
+  /* review list */
+  .rv-item { display: grid; grid-template-columns: 1fr auto; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-top: 1px solid var(--stroke); align-items: start; }
+  .card-head + .rv-item { border-top: 0; }
+  .rv-ctx { margin: var(--space-2) 0; padding: var(--space-2) var(--space-3); background: var(--bg-subtle); border-radius: var(--radius-control); font-size: 13px; line-height: 20px; }
+  .rv-ctx .hit { font-family: var(--font-mono); }
+  .rv-side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); min-width: 190px; }
+  .rv-item .st { display: none; }
+  .rv-item[data-s="pending"] .st-pending, .rv-item[data-s="ok"] .st-ok, .rv-item[data-s="skip"] .st-skip { display: inline-flex; }
+  .rv-item[data-s="ok"] .seg-ok, .rv-item[data-s="skip"] .seg-skip { background: var(--bg-card); color: var(--text-1); font-weight: 600; box-shadow: 0 0 0 1px var(--stroke-control); }
+  .rv-item[data-s="skip"] .rv-prop { opacity: .6; }
+  .rv-foot { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-top: 1px solid var(--stroke); }
+
+  /* result */
+  .result-hero { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-5) var(--space-6); }
+  .result-hero .big { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--success-bg); color: var(--success); flex: none; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--stroke); }
+  .kpis > div { padding: var(--space-4) var(--space-6); }
+  .kpis > div + div { border-left: 1px solid var(--stroke); }
+  .kpis b { display: block; font-size: var(--fs-subtitle); line-height: var(--lh-subtitle); font-weight: 600; }
+  .code-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+  .code-list .code { background: var(--bg-subtle-hover); color: var(--text-1); }
+  .code-list .code.unk { background: transparent; border: 1px dotted var(--text-2); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+</style>
+</head>
+<body data-page="restore" class="s-file">
+<div class="app" id="app">
+<main class="content">
+  <div class="page">
+    <div class="page-header">
+      <div class="grow">
+        <h1>Khôi phục</h1>
+        <p>Đưa các giá trị đã che (như <span class="code">[SĐT_001]</span>) trở lại trong file hoặc văn bản mà AI gửi về. File của AI không bị sửa: kết quả ghi thành file mới có hậu tố <b>_restored</b> cạnh file đó. Mọi xử lý diễn ra trên máy này.</p>
+      </div>
+    </div>
+
+    <div class="mock-states">
+      <span class="caption">Chỉ có trong mockup · trạng thái:</span>
+      <div class="segmented" id="states">
+        <span data-s="empty" onclick="setState('empty')">Chưa có khóa</span>
+        <span data-s="idle" onclick="setState('idle')">Chọn file</span>
+        <span data-s="file" class="on" onclick="setState('file')">Đã chọn file</span>
+        <span data-s="locked" onclick="setState('locked')">Khóa cần mật khẩu</span>
+        <span data-s="text" onclick="setState('text')">Văn bản</span>
+        <span data-s="review" onclick="setState('review')">Cần xem lại</span>
+        <span data-s="done" onclick="setState('done')">Kết quả</span>
+      </div>
+    </div>
+
+    <!-- ================= EMPTY: no key ================= -->
+    <div data-state="empty">
+      <div class="card empty-card">
+        <div class="big"><i data-icon="key" data-size="24"></i></div>
+        <h2>Chưa có khóa khôi phục</h2>
+        <p class="muted">Khóa chỉ được tạo khi bạn bật <b>"Cho phép khôi phục"</b> ở bước Xuất của màn Làm sạch file. File đã làm sạch trước đó không có khóa nên không thể khôi phục, vì Veil không giữ lại giá trị gốc.</p>
+        <div class="row mt-3">
+          <a class="btn accent" href="clean-files.html"><i data-icon="broom"></i>Làm sạch file</a>
+          <button class="btn"><i data-icon="arrow_upload"></i>Nhập khóa (.veilkey)</button>
+        </div>
+        <span class="caption">Đã có file khóa từ máy khác? Nhập vào đây và mở bằng mật khẩu đã đặt lúc xuất.</span>
+      </div>
+      <div class="section-title"><h2>Cách hoạt động</h2></div>
+      <div class="how">
+        <div class="card card-pad"><span class="num">1</span><div><b>Bật khi xuất</b><div class="caption mt-2">Ở bước Xuất, bật "Cho phép khôi phục" và đặt mật khẩu. Veil lưu một khóa mã hóa trong thư mục dữ liệu của app.</div></div></div>
+        <div class="card card-pad"><span class="num">2</span><div><b>Gửi AI kèm lời dặn</b><div class="caption mt-2">Gửi file đã làm sạch cho AI, kèm đoạn lời dặn "giữ nguyên các mã" (có nút Copy sẵn).</div></div></div>
+        <div class="card card-pad"><span class="num">3</span><div><b>Kéo file AI trả về vào đây</b><div class="caption mt-2">Veil thay mã bằng giá trị gốc, giữ nguyên định dạng mà AI đã sửa, rồi ghi ra file mới.</div></div></div>
+      </div>
+      <div class="infobar info mt-4">
+        <i data-icon="shield_checkmark" data-variant="filled"></i>
+        <div class="grow">Khóa được mã hóa bằng mật khẩu và chỉ nằm trên máy này. Đừng gửi file .veilkey cho AI hay người khác.</div>
+      </div>
+    </div>
+
+    <!-- ================= MAIN LAYOUT ================= -->
+    <div class="layout" data-state="idle file locked text review done">
+      <div>
+
+        <!-- mode switch -->
+        <div class="mode-bar" data-state="idle file locked text">
+          <div class="segmented">
+            <span data-mode="file" class="on" onclick="setState('idle')"><i data-icon="document_multiple" data-size="16"></i>File</span>
+            <span data-mode="text" onclick="setState('text')"><i data-icon="text_t" data-size="16"></i>Văn bản</span>
+          </div>
+          <span class="caption" data-state="idle file locked">Chọn file mà AI trả về (.docx, .xlsx, .xls).</span>
+          <span class="caption" data-state="text">Dán câu trả lời của AI để thay các mã bằng giá trị gốc.</span>
+        </div>
+
+        <!-- IDLE: drop zone -->
+        <div data-state="idle">
+          <div class="dropzone">
+            <div class="big"><i data-icon="arrow_upload" data-size="24"></i></div>
+            <h2>Kéo thả file AI trả về vào đây</h2>
+            <p class="muted">Hỗ trợ .docx, .xlsx, .xls · chọn một hoặc nhiều file</p>
+            <div class="row mt-2">
+              <button class="btn accent" onclick="setState('file')"><i data-icon="document_multiple"></i>Chọn file</button>
+            </div>
+          </div>
+          <div class="privacy caption row mt-3"><i data-icon="shield_checkmark" data-size="16"></i>File gốc của AI không bị sửa. File .xls sẽ được ghi ra thành .xlsx.</div>
+        </div>
+
+        <!-- FILE / LOCKED: file chosen -->
+        <div data-state="file locked">
+          <div class="card">
+            <div class="card-head">
+              <div class="grow"><h3>2 file từ AI</h3><div class="caption" data-state="file">Đã tìm thấy 2.933 mã: 2.931 có trong khóa đã chọn, 2 không có trong khóa</div><div class="caption" data-state="locked">Đã tìm thấy 2.933 mã. Chưa so khớp được vì khóa đang chọn chưa mở</div></div>
+              <button class="btn subtle" onclick="setState('idle')"><i data-icon="add"></i>Đổi file</button>
+            </div>
+            <table class="table">
+              <thead><tr><th>File</th><th class="num">Mã tìm thấy</th><th>Khóa đã chọn</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="file-cell"><span class="file-ico xlsx"><i data-icon="document_table"></i></span><div><div>DS_KhachHang_Q3_2026_AI.xlsx</div><div class="caption path">D:\BaoCao\2026\Q3\AI · 84 MB</div></div></div></td>
+                  <td class="num">2.876</td>
+                  <td><span class="status ok" data-state="file"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Khớp 2.874 mã</span><span class="status warn" data-state="locked"><i data-icon="key" data-variant="filled" data-size="16"></i>Cần mở khóa</span></td>
+                  <td class="num"><button class="btn subtle icon-only" title="Bỏ khỏi danh sách"><i data-icon="dismiss" data-size="16"></i></button></td>
+                </tr>
+                <tr>
+                  <td><div class="file-cell"><span class="file-ico docx"><i data-icon="document_text"></i></span><div><div>HopDong_DaiLy_MienBac_AI.docx</div><div class="caption path">D:\BaoCao\2026\Q3\AI · 2,3 MB</div></div></div></td>
+                  <td class="num">57</td>
+                  <td><span class="status ok" data-state="file"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Khớp 57 mã</span><span class="status warn" data-state="locked"><i data-icon="key" data-variant="filled" data-size="16"></i>Cần mở khóa</span></td>
+                  <td class="num"><button class="btn subtle icon-only" title="Bỏ khỏi danh sách"><i data-icon="dismiss" data-size="16"></i></button></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="out-row">
+              <i data-icon="folder_open" data-size="24"></i>
+              <div class="grow"><div>Lưu cạnh file của AI</div><div class="caption">Ví dụ: DS_KhachHang_Q3_2026_AI<b>_restored</b>.xlsx · không bao giờ ghi đè file có sẵn</div></div>
+              <div class="input" style="width:160px"><input value="_restored"></div>
+            </div>
+          </div>
+
+          <div class="infobar warn mt-4" data-state="locked">
+            <i data-icon="key" data-variant="filled"></i>
+            <div class="grow"><b>Khóa "Lô 02/12/2026 16:20" được nhập từ máy khác nên cần mật khẩu.</b> Nhập mật khẩu ở khung "Khóa khôi phục" bên phải để tiếp tục.</div>
+          </div>
+          <div class="infobar info mt-4" data-state="file">
+            <i data-icon="info" data-variant="filled"></i>
+            <div class="grow">Veil gợi ý khóa <b>"Lô 21/12/2026 14:32"</b> vì khóa này chứa nhiều mã có trong file nhất. Chọn sai khóa sẽ thay nhầm giá trị, hãy kiểm tra trước khi khôi phục.</div>
+          </div>
+
+          <div class="row mt-4">
+            <span class="caption grow">Mã viết đúng được thay tự động. Mã bị AI viết lệch sẽ đưa vào danh sách để bạn xem lại.</span>
+            <button class="btn accent lg" data-state="file" onclick="setState('review')"><i data-icon="arrow_counterclockwise"></i>Khôi phục 2 file</button>
+            <button class="btn accent lg" data-state="locked" disabled><i data-icon="key"></i>Nhập mật khẩu để khôi phục</button>
+          </div>
+        </div>
+
+        <!-- TEXT -->
+        <div data-state="text">
+          <div class="split">
+            <div class="card editor">
+              <div class="editor-head"><i data-icon="document_text"></i><h3 class="grow">Câu trả lời của AI</h3><button class="btn subtle"><i data-icon="clipboard_paste"></i>Dán</button><button class="btn subtle icon-only" title="Xóa"><i data-icon="delete"></i></button></div>
+              <div class="editor-body" contenteditable="true">Tóm tắt kế hoạch gọi lại khách tuần này:
+
+1. Chị Hà: gọi <span class="tok ok">[SĐT_001]</span> sáng thứ Ba, nhắc xác nhận email <span class="tok ok">[EMAIL_001]</span> và hồ sơ của <span class="tok ok">[KHACH_HANG_A]</span>.
+2. Anh Quân (kế toán): liên hệ qua <span class="tok fz">SDT_002</span> hoặc gửi thư tới <span class="tok fz">[ Email_002 ]</span> trước thứ Năm.
+3. Khách mới để lại số <span class="tok unk">[SĐT_099]</span>, cần kiểm tra thêm.</div>
+              <div class="editor-foot">
+                <div class="legend caption grow">
+                  <span><span class="tok ok">[SĐT_001]</span> mã đúng</span>
+                  <span><span class="tok fz">SDT_002</span> viết lệch</span>
+                  <span><span class="tok unk">[SĐT_099]</span> mã lạ</span>
+                </div>
+              </div>
+            </div>
+            <div class="card editor">
+              <div class="editor-head">
+                <i data-icon="arrow_counterclockwise"></i><h3 class="grow">Đã khôi phục</h3>
+                <button class="btn subtle icon-only" title="Ẩn/hiện giá trị đã khôi phục" aria-label="Ẩn hoặc hiện giá trị" onclick="document.body.classList.toggle('hide-vals')"><span class="when-shown"><i data-icon="eye_off"></i></span><span class="when-hidden"><i data-icon="eye"></i></span></button>
+                <button class="btn accent" title="Sao chép kết quả"><i data-icon="copy"></i>Sao chép</button>
+              </div>
+              <div class="editor-body">Tóm tắt kế hoạch gọi lại khách tuần này:
+
+1. Chị Hà: gọi <mark class="hit val"><span class="v">0912 345 678</span><span class="m">091•••678</span></mark> sáng thứ Ba, nhắc xác nhận email <mark class="hit val"><span class="v">nguyen.thu.ha@gmail.com</span><span class="m">ngu•••@gmail.com</span></mark> và hồ sơ của <mark class="hit val"><span class="v">Công ty TNHH Minh Phát</span><span class="m">Công ty ••• Phát</span></mark>.
+2. Anh Quân (kế toán): liên hệ qua <span class="tok fz">SDT_002</span> hoặc gửi thư tới <span class="tok fz">[ Email_002 ]</span> trước thứ Năm.
+3. Khách mới để lại số <span class="tok unk">[SĐT_099]</span>, cần kiểm tra thêm.</div>
+              <div class="editor-foot">
+                <span class="status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Đã thay 3 mã</span>
+                <span class="status warn"><i data-icon="warning" data-variant="filled" data-size="16"></i>2 mã cần xem lại</span>
+                <span class="status info"><i data-icon="question_circle" data-variant="filled" data-size="16"></i>1 mã lạ, giữ nguyên</span>
+              </div>
+            </div>
+          </div>
+          <div class="infobar warn mt-4">
+            <i data-icon="warning" data-variant="filled"></i>
+            <div class="grow">Kết quả chứa dữ liệu thật. Đừng dán lại vào AI hay chia sẻ ra ngoài. Văn bản chỉ nằm trong bộ nhớ, không được lưu.</div>
+          </div>
+
+          <div class="section-title"><h2>Cần xem lại</h2></div>
+          <div class="card rv-list">
+            <div class="card-head">
+              <div class="grow"><h3>2 mã viết lệch</h3><div class="caption"><span data-c="pending">2</span> chưa duyệt · <span data-c="ok">0</span> sẽ thay · <span data-c="skip">0</span> giữ nguyên</div></div>
+              <button class="btn" onclick="acceptAll(this)"><i data-icon="checkmark"></i>Chấp nhận tất cả</button>
+            </div>
+            <div class="rv-item" data-s="pending">
+              <div>
+                <div class="row"><span class="tok fz">SDT_002</span><i data-icon="arrow_right" data-size="16"></i><span class="code">[SĐT_002]</span><span class="badge neutral">Thiếu ngoặc và dấu</span></div>
+                <div class="rv-ctx">…liên hệ qua <mark class="hit">SDT_002</mark> hoặc gửi thư tới…</div>
+                <div class="rv-prop">Đề xuất thay bằng <b class="val"><span class="v">+84 987 654 321</span><span class="m">+84 987 ••• 321</span></b></div>
+              </div>
+              <div class="rv-side">
+                <span class="st st-pending status warn"><i data-icon="clock" data-size="16"></i>Chưa duyệt</span>
+                <span class="st st-ok status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Sẽ thay</span>
+                <span class="st st-skip status"><i data-icon="dismiss" data-size="16"></i>Giữ nguyên</span>
+                <div class="segmented"><span class="seg-ok" onclick="rv(this,'ok')"><i data-icon="checkmark" data-size="16"></i>Chấp nhận</span><span class="seg-skip" onclick="rv(this,'skip')">Bỏ qua</span></div>
+              </div>
+            </div>
+            <div class="rv-item" data-s="pending">
+              <div>
+                <div class="row"><span class="tok fz">[ Email_002 ]</span><i data-icon="arrow_right" data-size="16"></i><span class="code">[EMAIL_002]</span><span class="badge neutral">Thừa khoảng trắng, khác hoa/thường</span></div>
+                <div class="rv-ctx">…hoặc gửi thư tới <mark class="hit">[ Email_002 ]</mark> trước thứ Năm.</div>
+                <div class="rv-prop">Đề xuất thay bằng <b class="val"><span class="v">ketoan@minhphat.com.vn</span><span class="m">ket•••@minhphat.com.vn</span></b></div>
+              </div>
+              <div class="rv-side">
+                <span class="st st-pending status warn"><i data-icon="clock" data-size="16"></i>Chưa duyệt</span>
+                <span class="st st-ok status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Sẽ thay</span>
+                <span class="st st-skip status"><i data-icon="dismiss" data-size="16"></i>Giữ nguyên</span>
+                <div class="segmented"><span class="seg-ok" onclick="rv(this,'ok')"><i data-icon="checkmark" data-size="16"></i>Chấp nhận</span><span class="seg-skip" onclick="rv(this,'skip')">Bỏ qua</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REVIEW (file) -->
+        <div data-state="review">
+          <div class="infobar success">
+            <i data-icon="checkmark_circle" data-variant="filled"></i>
+            <div class="grow"><b>Đã tự khôi phục 2.926 mã viết đúng</b> trong 2 file. Còn 5 mã bị AI viết lệch cần bạn xem lại. Mục chưa duyệt sẽ được giữ nguyên trong file.</div>
+          </div>
+          <div class="card mt-4 rv-list">
+            <div class="card-head">
+              <div class="grow"><h3>Cần xem lại · 5 mã</h3><div class="caption"><span data-c="pending">3</span> chưa duyệt · <span data-c="ok">1</span> sẽ thay · <span data-c="skip">1</span> giữ nguyên</div></div>
+              <button class="btn subtle" onclick="document.body.classList.toggle('hide-vals')"><span class="when-shown row"><i data-icon="eye_off"></i>Ẩn giá trị</span><span class="when-hidden row"><i data-icon="eye"></i>Hiện giá trị</span></button>
+              <button class="btn" onclick="acceptAll(this)"><i data-icon="checkmark"></i>Chấp nhận tất cả</button>
+            </div>
+
+            <div class="rv-item" data-s="pending">
+              <div>
+                <div class="row"><span class="tok fz">SDT_001</span><i data-icon="arrow_right" data-size="16"></i><span class="code">[SĐT_001]</span><span class="badge neutral">Thiếu ngoặc và dấu</span></div>
+                <div class="rv-ctx">…nhắc chị Hà, gọi lại <mark class="hit">SDT_001</mark> sau 9 giờ sáng…</div>
+                <div class="caption">DS_KhachHang_Q3_2026_AI.xlsx · sheet "KH_Q3" · ô D14</div>
+                <div class="rv-prop mt-2">Đề xuất thay bằng <b class="val"><span class="v">0912 345 678</span><span class="m">091•••678</span></b></div>
+              </div>
+              <div class="rv-side">
+                <span class="st st-pending status warn"><i data-icon="clock" data-size="16"></i>Chưa duyệt</span>
+                <span class="st st-ok status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Sẽ thay</span>
+                <span class="st st-skip status"><i data-icon="dismiss" data-size="16"></i>Giữ nguyên</span>
+                <div class="segmented"><span class="seg-ok" onclick="rv(this,'ok')"><i data-icon="checkmark" data-size="16"></i>Chấp nhận</span><span class="seg-skip" onclick="rv(this,'skip')">Bỏ qua</span></div>
+              </div>
+            </div>
+
+            <div class="rv-item" data-s="pending">
+              <div>
+                <div class="row"><span class="tok fz">[sđt_014]</span><i data-icon="arrow_right" data-size="16"></i><span class="code">[SĐT_014]</span><span class="badge neutral">Khác hoa/thường</span></div>
+                <div class="rv-ctx">…Bên B liên hệ qua số <mark class="hit">[sđt_014]</mark> khi cần gia hạn hợp đồng…</div>
+                <div class="caption">HopDong_DaiLy_MienBac_AI.docx · Điều 2, đoạn 3</div>
+                <div class="rv-prop mt-2">Đề xuất thay bằng <b class="val"><span class="v">0903 111 222</span><span class="m">090•••222</span></b></div>
+              </div>
+              <div class="rv-side">
+                <span class="st st-pending status warn"><i data-icon="clock" data-size="16"></i>Chưa duyệt</span>
+                <span class="st st-ok status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Sẽ thay</span>
+                <span class="st st-skip status"><i data-icon="dismiss" data-size="16"></i>Giữ nguyên</span>
+                <div class="segmented"><span class="seg-ok" onclick="rv(this,'ok')"><i data-icon="checkmark" data-size="16"></i>Chấp nhận</span><span class="seg-skip" onclick="rv(this,'skip')">Bỏ qua</span></div>
+              </div>
+            </div>
+
+            <div class="rv-item" data-s="pending">
+              <div>
+                <div class="row"><span class="tok fz">[ SĐT_002 ]</span><i data-icon="arrow_right" data-size="16"></i><span class="code">[SĐT_002]</span><span class="badge neutral">Thừa khoảng trắng</span></div>
+                <div class="rv-ctx">…đầu mối kế toán <mark class="hit">[ SĐT_002 ]</mark> (Anh Quân)…</div>
+                <div class="caption">DS_KhachHang_Q3_2026_AI.xlsx · sheet "KH_Q3" · ô F31</div>
+                <div class="rv-prop mt-2">Đề xuất thay bằng <b class="val"><span class="v">+84 987 654 321</span><span class="m">+84 987 ••• 321</span></b></div>
+              </div>
+              <div class="rv-side">
+                <span class="st st-pending status warn"><i data-icon="clock" data-size="16"></i>Chưa duyệt</span>
+                <span class="st st-ok status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Sẽ thay</span>
+                <span class="st st-skip status"><i data-icon="dismiss" data-size="16"></i>Giữ nguyên</span>
+                <div class="segmented"><span class="seg-ok" onclick="rv(this,'ok')"><i data-icon="checkmark" data-size="16"></i>Chấp nhận</span><span class="seg-skip" onclick="rv(this,'skip')">Bỏ qua</span></div>
+              </div>
+            </div>
+
+            <div class="rv-item" data-s="ok">
+              <div>
+                <div class="row"><span class="tok fz">[Email_007]</span><i data-icon="arrow_right" data-size="16"></i><span class="code">[EMAIL_007]</span><span class="badge neutral">Khác hoa/thường</span></div>
+                <div class="rv-ctx">…gửi hóa đơn về <mark class="hit">[Email_007]</mark> trước ngày 25…</div>
+                <div class="caption">DS_KhachHang_Q3_2026_AI.xlsx · sheet "KH_Q3" · ô H52</div>
+                <div class="rv-prop mt-2">Đề xuất thay bằng <b class="val"><span class="v">ketoan@minhphat.com.vn</span><span class="m">ket•••@minhphat.com.vn</span></b></div>
+              </div>
+              <div class="rv-side">
+                <span class="st st-pending status warn"><i data-icon="clock" data-size="16"></i>Chưa duyệt</span>
+                <span class="st st-ok status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Sẽ thay</span>
+                <span class="st st-skip status"><i data-icon="dismiss" data-size="16"></i>Giữ nguyên</span>
+                <div class="segmented"><span class="seg-ok" onclick="rv(this,'ok')"><i data-icon="checkmark" data-size="16"></i>Chấp nhận</span><span class="seg-skip" onclick="rv(this,'skip')">Bỏ qua</span></div>
+              </div>
+            </div>
+
+            <div class="rv-item" data-s="skip">
+              <div>
+                <div class="row"><span class="tok fz">[KHACH-HANG-A]</span><i data-icon="arrow_right" data-size="16"></i><span class="code">[KHACH_HANG_A]</span><span class="badge neutral">Đổi ký tự nối</span></div>
+                <div class="rv-ctx">…so sánh với <mark class="hit">[KHACH-HANG-A]</mark> và các đại lý khác…</div>
+                <div class="caption">DS_KhachHang_Q3_2026_AI.xlsx · sheet "TongHop" · ô B3</div>
+                <div class="rv-prop mt-2">Đề xuất thay bằng <b class="val"><span class="v">Công ty TNHH Minh Phát</span><span class="m">Công ty ••• Phát</span></b></div>
+              </div>
+              <div class="rv-side">
+                <span class="st st-pending status warn"><i data-icon="clock" data-size="16"></i>Chưa duyệt</span>
+                <span class="st st-ok status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Sẽ thay</span>
+                <span class="st st-skip status"><i data-icon="dismiss" data-size="16"></i>Giữ nguyên</span>
+                <div class="segmented"><span class="seg-ok" onclick="rv(this,'ok')"><i data-icon="checkmark" data-size="16"></i>Chấp nhận</span><span class="seg-skip" onclick="rv(this,'skip')">Bỏ qua</span></div>
+              </div>
+            </div>
+
+            <div class="rv-foot">
+              <span class="caption grow">Mục "Bỏ qua" và chưa duyệt giữ nguyên mã trong file. Mã chỉ có thể hoàn tác bằng cách chạy lại khôi phục từ file AI.</span>
+              <button class="btn" onclick="setState('file')"><i data-icon="arrow_left"></i>Quay lại</button>
+              <button class="btn accent" onclick="setState('done')"><i data-icon="arrow_counterclockwise"></i>Hoàn tất khôi phục</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DONE -->
+        <div data-state="done">
+          <div class="card">
+            <div class="result-hero">
+              <div class="big"><i data-icon="checkmark_circle" data-variant="filled" data-size="24"></i></div>
+              <div class="grow">
+                <h2>Đã khôi phục 2 file</h2>
+                <p class="muted">Giá trị gốc đã trở lại trong file mới. Định dạng mà AI đã sửa được giữ nguyên, file của AI không bị thay đổi.</p>
+              </div>
+              <button class="btn"><i data-icon="document_text"></i>Lưu báo cáo</button>
+              <button class="btn accent"><i data-icon="open"></i>Mở thư mục</button>
+            </div>
+            <div class="kpis">
+              <div><span class="caption">Đã khôi phục</span><b>2.930</b><span class="caption">12 ô số/ngày trả về đúng kiểu gốc</span></div>
+              <div><span class="caption">Cần duyệt</span><b>5</b><span class="caption">4 đã thay · 1 giữ nguyên</span></div>
+              <div><span class="caption">Mã AI làm mất</span><b>14</b><span class="caption">Có trong khóa, không thấy trong file</span></div>
+              <div><span class="caption">Mã lạ</span><b>2</b><span class="caption">Không có trong khóa, giữ nguyên</span></div>
+            </div>
+          </div>
+
+          <div class="infobar warn mt-4">
+            <i data-icon="warning" data-variant="filled"></i>
+            <div class="grow"><b>File _restored chứa dữ liệu thật.</b> Đừng gửi lại cho AI hay chia sẻ ra ngoài khi chưa cần.</div>
+          </div>
+
+          <div class="section-title"><h2>File kết quả</h2></div>
+          <div class="card">
+            <table class="table">
+              <thead><tr><th>File mới</th><th class="num">Đã khôi phục</th><th class="num">Cần duyệt</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="file-cell"><span class="file-ico xlsx"><i data-icon="document_table"></i></span><div><div>DS_KhachHang_Q3_2026_AI_restored.xlsx</div><div class="caption path">D:\BaoCao\2026\Q3\AI · 84 MB</div></div></div></td>
+                  <td class="num">2.873</td><td class="num">4</td>
+                  <td class="num"><div class="row" style="justify-content:flex-end"><button class="btn subtle"><i data-icon="open"></i>Mở file</button><button class="btn subtle"><i data-icon="folder_open"></i>Mở thư mục</button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="file-cell"><span class="file-ico docx"><i data-icon="document_text"></i></span><div><div>HopDong_DaiLy_MienBac_AI_restored.docx</div><div class="caption path">D:\BaoCao\2026\Q3\AI · 2,3 MB</div></div></div></td>
+                  <td class="num">57</td><td class="num">1</td>
+                  <td class="num"><div class="row" style="justify-content:flex-end"><button class="btn subtle"><i data-icon="open"></i>Mở file</button><button class="btn subtle"><i data-icon="folder_open"></i>Mở thư mục</button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="section-title"><h2>Cần chú ý</h2></div>
+          <div class="two">
+            <div class="card card-pad">
+              <div class="row"><i data-icon="warning" data-variant="filled" data-size="16" style="color:var(--caution)"></i><h3 class="grow">14 mã AI làm mất</h3></div>
+              <p class="caption mt-2">Các mã này có trong khóa nhưng không thấy trong file AI trả về. AI có thể đã xóa hoặc gộp dòng chứa chúng. Hãy kiểm tra lại nội dung tương ứng.</p>
+              <div class="code-list"><span class="code">[SĐT_033]</span><span class="code">[SĐT_034]</span><span class="code">[EMAIL_012]</span><span class="code">[EMAIL_013]</span><span class="code">[CCCD_005]</span><span class="code">[STK_021]</span><span class="badge neutral">+8 mã</span></div>
+            </div>
+            <div class="card card-pad">
+              <div class="row"><i data-icon="question_circle" data-variant="filled" data-size="16" style="color:var(--info)"></i><h3 class="grow">2 mã lạ</h3></div>
+              <p class="caption mt-2">Các mã này không có trong khóa đã chọn, có thể AI tự thêm hoặc thuộc khóa khác. Veil giữ nguyên, không đoán giá trị.</p>
+              <div class="code-list"><span class="code unk">[SĐT_099]</span><span class="code unk">[EMAIL_040]</span></div>
+              <div class="mt-3"><a href="#" onclick="setState('locked');return false">Thử với khóa khác</a></div>
+            </div>
+          </div>
+          <div class="row mt-4">
+            <span class="caption grow">Báo cáo và nhật ký chỉ ghi số lượng, không chứa giá trị gốc hay giá trị khôi phục.</span>
+            <button class="btn" onclick="setState('idle')"><i data-icon="add"></i>Khôi phục file khác</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ RECOVERY KEYS PANEL ============ -->
+      <aside>
+        <div class="card">
+          <div class="card-head">
+            <i data-icon="key"></i>
+            <div class="grow"><h3>Khóa khôi phục <span class="count-pill">3</span></h3><div class="caption">Lưu trong thư mục dữ liệu của Veil</div></div>
+            <button class="btn"><i data-icon="arrow_upload"></i>Nhập khóa</button>
+          </div>
+
+          <div class="key sel" data-k="1" onclick="pick(1)">
+            <span class="radio on"></span>
+            <div class="grow">
+              <div class="title"><b>Lô 21/12/2026 14:32</b><span class="badge" data-state="file text review done"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Khớp nhất</span></div>
+              <div class="caption">2.958 mã · 5 file</div>
+              <div class="caption" data-state="file text review done">Chứa 2.931 trên 2.933 mã tìm thấy trong file</div>
+              <div class="caption src">Nguồn: DS_KhachHang_Q3_2026.xlsx, HopDong_DaiLy_MienBac.docx, BaoCao_ThuHoiNo_T11.xlsx và 2 file khác</div>
+            </div>
+            <div class="acts">
+              <button class="btn subtle icon-only" title="Xuất khóa"><i data-icon="arrow_export_ltr" data-size="16"></i></button>
+              <button class="btn subtle icon-only" title="Xóa khóa" data-open="dlg-delete"><i data-icon="delete" data-size="16"></i></button>
+            </div>
+          </div>
+
+          <div class="key" data-k="2" onclick="pick(2)">
+            <span class="radio"></span>
+            <div class="grow">
+              <div class="title"><b>Lô 18/12/2026 09:05</b></div>
+              <div class="caption">412 mã · 2 file</div>
+              <div class="caption" data-state="file text review done">Chứa 412 trên 2.933 mã tìm thấy trong file</div>
+              <div class="caption src">Nguồn: NhanSu_HopDongLaoDong.xlsx, DanhBa_NhaCungCap_2019.xls</div>
+            </div>
+            <div class="acts">
+              <button class="btn subtle icon-only" title="Xuất khóa"><i data-icon="arrow_export_ltr" data-size="16"></i></button>
+              <button class="btn subtle icon-only" title="Xóa khóa" data-open="dlg-delete"><i data-icon="delete" data-size="16"></i></button>
+            </div>
+          </div>
+
+          <div class="key locked-key" data-k="3" onclick="pick(3)">
+            <span class="radio"></span>
+            <div class="grow">
+              <div class="title"><b>Lô 02/12/2026 16:20</b></div>
+              <div class="caption">87 mã · nhập từ máy khác</div>
+              <div class="mt-2"><span class="status warn"><i data-icon="key" data-variant="filled" data-size="16"></i>Cần mật khẩu</span></div>
+              <div class="caption mt-2">Tên file nguồn chỉ hiện sau khi mở khóa.</div>
+            </div>
+            <div class="acts">
+              <button class="btn subtle icon-only" title="Xuất khóa"><i data-icon="arrow_export_ltr" data-size="16"></i></button>
+              <button class="btn subtle icon-only" title="Xóa khóa" data-open="dlg-delete"><i data-icon="delete" data-size="16"></i></button>
+            </div>
+          </div>
+
+          <!-- inline password prompt for the locked key -->
+          <div class="prompt" data-state="locked">
+            <label class="caption" for="pw1">Mật khẩu của khóa "Lô 02/12/2026 16:20"</label>
+            <div class="input"><input id="pw1" type="password" value="matkhau-demo" aria-label="Mật khẩu"><button class="btn subtle icon-only" style="height:24px;width:24px" title="Hiện mật khẩu"><i data-icon="eye" data-size="16"></i></button></div>
+            <label class="row caption"><span class="checkbox on"><i data-icon="checkmark" data-size="16"></i></span>Nhớ mật khẩu này trên tài khoản Windows của máy này</label>
+            <div class="row mt-2"><button class="btn accent"><i data-icon="key"></i>Mở khóa</button><button class="btn subtle" onclick="setState('file')">Hủy</button></div>
+            <div class="caption">Mật khẩu do người tạo khóa đặt lúc xuất. Veil không thể lấy lại nếu quên.</div>
+          </div>
+
+          <div class="key-foot" data-state="idle file text review done">
+            <span class="status ok grow"><i data-icon="shield_checkmark" data-variant="filled" data-size="16"></i>Dùng mật khẩu đã lưu trên máy này</span>
+            <a class="caption" href="settings.html">Quản lý</a>
+          </div>
+          <div class="key-note"><i data-icon="info" data-size="16"></i><span>Khóa được mã hóa, giữ đến khi bạn xóa. Dùng "Xuất khóa" để mang sang máy khác. Đừng gửi file .veilkey cho AI.</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- delete confirmation -->
+<div class="dialog-backdrop" id="dlg-delete" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-delete-t">
+    <div class="dialog-body">
+      <h2 id="dlg-delete-t">Xóa khóa "Lô 21/12/2026 14:32"?</h2>
+      <p class="muted">Sau khi xóa, Veil không thể khôi phục giá trị gốc cho 5 file đã làm sạch trong lô này nữa, trừ khi bạn đã xuất khóa ra file. File đã làm sạch không bị ảnh hưởng.</p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" data-close>Hủy</button>
+      <button class="btn accent" data-close><i data-icon="delete"></i>Xóa khóa</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Mockup-only behavior: state switch, key selection, review accept/skip.
+  function setState(s) {
+    [...document.body.classList].filter(c => c.startsWith('s-')).forEach(c => document.body.classList.remove(c));
+    document.body.classList.add('s-' + s);
+    document.querySelectorAll('#states span').forEach(x => x.classList.toggle('on', x.dataset.s === s));
+    document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', (x.dataset.mode === 'text') === (s === 'text')));
+    selectKey(s === 'locked' ? 3 : 1);
+  }
+  // ?state=empty|idle|file|locked|text|review|done opens a given state directly
+  function selectKey(n) {
+    document.querySelectorAll('.key').forEach(k => {
+      const on = +k.dataset.k === n;
+      k.classList.toggle('sel', on);
+      k.querySelector('.radio').classList.toggle('on', on);
+    });
+  }
+  function pick(n) {
+    if (event.target.closest("button")) return;
+    if (n === 3) { setState('locked'); return; }
+    if (document.body.classList.contains('s-locked')) { setState('file'); }
+    selectKey(n);
+  }
+  function rv(btn, s) {
+    const it = btn.closest('.rv-item');
+    it.dataset.s = it.dataset.s === s ? 'pending' : s;
+    recount(it.closest('.rv-list'));
+  }
+  function acceptAll(btn) {
+    const list = btn.closest('.rv-list');
+    list.querySelectorAll('.rv-item').forEach(i => { i.dataset.s = 'ok'; });
+    recount(list);
+  }
+  function recount(list) {
+    ['pending', 'ok', 'skip'].forEach(k => {
+      list.querySelector('[data-c="' + k + '"]').textContent = list.querySelectorAll('.rv-item[data-s="' + k + '"]').length;
+    });
+  }
+  { const q = new URLSearchParams(location.search).get('state'); if (q) setState(q); }
+</script>
+</body>
+</html>

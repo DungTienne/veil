@@ -1,5 +1,5 @@
 /* Veil mockup shell: title bar + Store-like navigation rail + theme switcher.
-   Each page: <body data-page="clean|paste|rules|settings"> <div class="app" id="app"><main class="content">...</main></div> */
+   Each page: <body data-page="clean|paste|restore|rules|settings"> <div class="app" id="app"><main class="content">...</main></div> */
 (function () {
   const params = new URLSearchParams(location.search);
   const theme = params.get('theme');
@@ -10,9 +10,22 @@
   const nav = [
     { id: 'clean', href: 'clean-files.html', icon: 'broom', label: 'Làm sạch file' },
     { id: 'paste', href: 'paste-text.html', icon: 'clipboard_paste', label: 'Dán văn bản' },
+    { id: 'restore', href: 'restore.html', icon: 'arrow_counterclockwise', label: 'Khôi phục' },
     { id: 'rules', href: 'rules.html', icon: 'options', label: 'Quy tắc' },
     { id: 'compare', href: '#', icon: 'branch_compare', label: 'So sánh', disabled: true, hidden: true },
   ];
+
+  // Mockup-only dialog helper: [data-open="id"] opens a dialog; [data-close], Esc or a backdrop click closes it.
+  document.addEventListener('click', e => {
+    const o = e.target.closest('[data-open]');
+    if (o) { const d = document.getElementById(o.dataset.open); if (d) d.hidden = false; return; }
+    const c = e.target.closest('[data-close]');
+    if (c) { c.closest('.dialog-backdrop').hidden = true; return; }
+    if (e.target.classList && e.target.classList.contains('dialog-backdrop')) e.target.hidden = true;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.dialog-backdrop:not([hidden])').forEach(d => { d.hidden = true; });
+  });
 
   document.addEventListener('DOMContentLoaded', () => {
     const app = document.getElementById('app');

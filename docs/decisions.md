@@ -22,6 +22,8 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 | ADR-015 | ReadyToRun + nén cho bản single-file, thuộc tính exe | Đã chấp nhận | 2026-12-14 |
 | ADR-016 | Phát hành tự động bằng GitHub Actions + CHANGELOG | Đã chấp nhận | 2026-12-14 |
 | ADR-017 | Nhóm loại dữ liệu + 2 màu chip mới, tự nâng cấp bộ quy tắc cũ, từ khóa thắng khi trùng khít | Đã chấp nhận | 2026-12-17 |
+| ADR-018 | Áp quy tắc metadata của worksheet ngay trong lượt ghi xlsx | Đã chấp nhận | 2026-12-21 |
+| ADR-019 | Khôi phục mã giả (F16, F19): file khóa mã hóa, DPAPI, `Core/Restoration`, ghi lại ô số/ngày | Đã chấp nhận | 2026-12-21 |
 
 ---
 
@@ -213,3 +215,26 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
   - Bước ghi xlsx giờ biết một phần quy tắc metadata; hai nơi gắn với nhau qua `XlsxSheetCleanup`.
   - Gọi `CleanAsync` không kèm `shownByWriter` thì hành vi như cũ.
   - Hạn chế đã biết: `row`/`col`/`pageSetup` nằm sâu trong phần tử lạ ở cấp 1 (vd. `mc:AlternateContent`, `extLst`) không còn được dọn, vì đường cũ khớp tên ở mọi độ sâu còn đường mới thì không. Chưa gặp file thật nào như vậy.
+
+## ADR-019: Khôi phục mã giả (F16, F19): file khóa mã hóa, DPAPI, `Core/Restoration`, ghi lại ô số/ngày
+- **Ngày:** 2026-12-21
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Phần việc #24 (plan `docs/plans/24-khoi-phuc.md`). Người dùng gửi file đã làm sạch cho AI, AI sửa file (đổi nội dung, định dạng, bố cục) rồi trả về. Cần đưa giá trị gốc trở lại mà giữ nguyên mọi thay đổi của AI. F16 và F19 trước đây để "Sau"; `PseudonymMap` chỉ sống trong RAM nên không có gì để khôi phục sau khi đóng app. Điều này chạm NFR "không lưu giá trị gốc" (requirements §6) và kiến trúc đã chốt.
+- **Các phương án:**
+  - Lưu bảng mã: (a) không lưu, chỉ khôi phục trong phiên; (b) **file khóa riêng mã hóa bằng mật khẩu**; (c) nhúng bảng mã vào chính file sạch (bị gửi cho AI, AI hay làm rơi phần ẩn - loại).
+  - Cách khôi phục: (a) dựng lại file từ bản gốc + so khác biệt; (b) **mở file AI trả về bằng handler sẵn có, chỉ thay node chữ chứa mã** (đúng ADR-002).
+- **Quyết định:** người dùng chọn 2026-12-21.
+  1. Đưa F16 + F19 vào làm. Chỉ khôi phục **mã giả**; bật "Cho phép khôi phục" ở màn Xuất thì lần xuất đó mọi quy tắc dùng mã giả.
+  2. **Ngoại lệ có kiểm soát cho NFR "không lưu giá trị gốc":** chỉ khi người dùng bật, giá trị gốc được ghi vào **file khóa `.veilkey`** (một khóa cho cả lô) trong thư mục dữ liệu app (`%APPDATA%\Veil\keys\`, hoặc `%VEIL_DATA_DIR%\keys\`), giữ đến khi người dùng xóa; có Nhập/Xuất khóa. Không bao giờ ghi giá trị ra log.
+  3. File khóa: phần đầu chỉ có id, ngày tạo, số mã; phần còn lại (giá trị gốc, tên file nguồn) mã hóa **AES-GCM**, khóa dẫn xuất **PBKDF2-SHA256** từ mật khẩu (có sẵn trong .NET). Mật khẩu bắt buộc.
+  4. Mật khẩu nhập một lần, lưu bằng **Windows DPAPI** (phạm vi tài khoản Windows hiện tại) qua package `System.Security.Cryptography.ProtectedData` (Microsoft, MIT), bọc sau interface trong App để sau làm macOS. Cài đặt có "Quên mật khẩu đã lưu".
+  5. Thêm thư mục `src/Veil.Core/Restoration/` (khóa, mã hóa, kho khóa, bộ tìm mã, khôi phục văn bản/file).
+  6. Mở rộng `TextEdit` để handler xlsx **ghi lại ô số/ngày** khi cả ô chỉ còn đúng một mã có giá trị gốc là số/ngày (bổ sung ADR-011). `IDocumentHandler` giữ nguyên chữ ký.
+  7. Một mã ứng nhiều cách viết của cùng giá trị → khôi phục **cách viết gặp đầu tiên**. Mã bị AI viết lệch (ngoặc, hoa/thường, dấu, khoảng trắng) → khớp mềm, đưa vào danh sách duyệt tay.
+  8. Màn mới "Khôi phục" (`NavKey.Restore`, mockup `restore.html`); màn Dán văn bản thêm khôi phục câu trả lời bằng mã của phiên (F19).
+- **Lý do:** Chỉ thay node chữ nên định dạng, bố cục AI đổi được giữ nguyên, dùng lại toàn bộ handler và cơ chế tách run đã có. Mã giả dạng `[NHÃN_nnn]` dễ tìm chính xác, không nhầm với chữ thật như dữ liệu giả. Mã hóa + mật khẩu giữ được tinh thần NFR khi file khóa bị lộ; DPAPI tránh nhập lại mỗi lần.
+- **Hệ quả:**
+  - Máy người dùng có thể chứa giá trị gốc (đã mã hóa) lâu dài; mất mật khẩu thì khóa từ máy khác không mở được.
+  - Thêm 1 package (Windows-only), cần thay khi làm macOS.
+  - Mã đánh số theo lô nên `[SĐT_001]` có ở nhiều khóa; chọn sai khóa sẽ thay nhầm. Giảm bằng gợi ý "Khớp nhất" và cảnh báo trên màn.
+  - Đã cập nhật requirements (F16, F19, §6, §7), architecture (§1, §3, §4, §6, §7, §8), ui-design (§1, §3).

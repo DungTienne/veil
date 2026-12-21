@@ -10,6 +10,7 @@
 | 5. Code | Đang làm | **Backlog MVP #1-#20 (+ #12a) xong** (2026-12-14): đủ các màn hình, đạt NFR hiệu năng, có bản portable `Veil.exe`; repo GitHub `DungTienne/veil` (MIT). **Đã phát hành v0.1.0** (2026-12-14, GitHub Release qua workflow tự động). **#22 mở rộng loại dữ liệu (F11) xong** (2026-12-17, chưa phát hành): 16 loại tự nhận diện, gom nhóm giao diện, bộ quy tắc cũ tự nâng cấp (ADR-017). Còn: người dùng thử tay, quyết định ra bản v0.2.0, chọn hướng tiếp |
 
 ## Bước tiếp theo
+0. **#24 Khôi phục (plan 24):** đợt 0 (mockup) và đợt 1 (ADR-019, tài liệu) xong 2026-12-21. Tiếp theo: **đợt 2** - Core: `PseudonymMap` nhớ cách viết đầu tiên + kiểu ô gốc, `RecoveryKey`/`RecoveryKeyCipher`/`RecoveryKeyStore`, tùy chọn khôi phục trong `ApplyService`.
 1. **Việc tiếp ngay sau #22 (2026-12-17):**
    - Người dùng thử các loại mới trên **file thật** (Word/Excel có STK, thẻ, MST, ngày sinh, biển số, IP...): xem có nhận nhầm tràn lan không, chỉnh từ khóa/ngoại lệ nếu cần; thử cột Excel kiểu ngày với tiêu đề "Ngày sinh"; thử màn Quy tắc 4 nhóm và màu chip Tài chính/Khác ở theme sáng và tối;
    - thử **nút đóng InfoBar** "Đã thêm N loại dữ liệu mới..." ở màn Làm sạch file (smoke test headless chưa bấm được), cùng với nút "Mở Quy tắc";
@@ -52,6 +53,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 21 | Quy trình phát hành tự động: GitHub Actions (tag `v*` → test toàn bộ → Release nháp), CHANGELOG | - | Đã xong | `docs/plans/21-quy-trinh-phat-hanh.md` | ADR-016; v0.1.0 đã phát hành |
 | 22 | Mở rộng loại dữ liệu tự nhận diện: STK, thẻ, MST, hộ chiếu, BHXH, BHYT, GPLX, ngày sinh (cả ô ngày Excel), biển số, IP, MAC, bí mật kỹ thuật; gom nhóm giao diện; tự nâng cấp bộ quy tắc cũ | F11, F02, F04, F07 | Đã xong | `docs/plans/22-mo-rong-loai-du-lieu.md` | 16 quyết định (2026-12-17), 6 đợt, 9 commit; ADR-017; 16 loại, đạt NFR sau tối ưu nhẹ |
 | 23 | Tăng tốc xuất xlsx: kiểm chứng F20 song song theo sheet (`XlsxSheetReader`), áp quy tắc metadata của worksheet ngay trong lượt ghi | NFR, F10, F20 | Đã xong | `docs/plans/23-tang-toc-xuat-xlsx.md` | 3 quyết định (2026-12-21), 3 đợt; ADR-018; NFR xuất < 20 giây; file xuất giống hệt bản cũ |
+| 24 | Khôi phục dữ liệu đã che từ file/văn bản AI trả về: file khóa `.veilkey` mã hóa bằng mật khẩu (DPAPI lưu mật khẩu), màn Khôi phục, khớp mềm + duyệt tay, ô số/ngày Excel về kiểu gốc, F19 ở Dán văn bản, Copy lời dặn cho AI | F16, F19 | Đang làm (đợt 0-1 xong) | `docs/plans/24-khoi-phuc.md` | 13 quyết định (2026-12-21), 8 đợt; ADR-019; mockup `restore.html` đã duyệt |
 
 ## Đã xong
 ### 2026-12-11 - #1 Khởi tạo solution

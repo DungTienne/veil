@@ -51,6 +51,7 @@ Thương hiệu: **Veil**, logo B (chữ V dưới dải che), màu nhấn hổ 
 | Dán văn bản | `mockups/paste-text.html` | F18 | Nhóm 2 - đã duyệt |
 | Quy tắc & bộ quy tắc | `mockups/rules.html` | F02, F03, F04, F07, F08 | Nhóm 2 - đã duyệt |
 | Cài đặt | `mockups/settings.html` | phi chức năng, F20 bật/tắt | Nhóm 2 - đã duyệt |
+| Khôi phục | `mockups/restore.html` | F16, F19 | Đã duyệt (plan 24, 2026-12-21) |
 | Thương hiệu | `mockups/brand/index.html`, `brand/logo-b.svg` | - | Đã chọn |
 
 ## 2. Design tokens
@@ -75,7 +76,7 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 
 ## 3. Layout & điều hướng
 - Title bar 48px (logo + "Veil", nút cửa sổ), nền Mica liền với thanh điều hướng.
-- **Thanh điều hướng dạng rail kiểu Microsoft Store** (76px): icon 24px + nhãn nhỏ bên dưới; mục chọn: nền nhạt + chữ đậm + icon Filled màu accent (**không** vạch accent bên trái). Mục: Làm sạch file, Dán văn bản, Quy tắc; Cài đặt ở đáy. "So sánh" (Phase 2) có sẵn nhưng ẩn.
+- **Thanh điều hướng dạng rail kiểu Microsoft Store** (76px): icon 24px + nhãn nhỏ bên dưới; mục chọn: nền nhạt + chữ đậm + icon Filled màu accent (**không** vạch accent bên trái). Mục: Làm sạch file, Dán văn bản, Khôi phục (plan 24, icon mũi tên quay lại), Quy tắc; Cài đặt ở đáy. "So sánh" (Phase 2) có sẵn nhưng ẩn.
 - Lớp nội dung bo góc 8px trên-trái, viền 1px (như Store).
 - Cửa sổ tối thiểu 1200px rộng. Màn Duyệt co giãn: ≥ 1520px 3 khung (file │ bảng │ chi tiết); hẹp hơn: khung file thu thành ô chọn trên toolbar, ẩn cột "Xuất hiện ở", khung chi tiết 300-340px.
 

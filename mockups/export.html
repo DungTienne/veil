@@ -20,9 +20,19 @@
   .kpis div + div { border-left: 1px solid var(--stroke); }
   .kpis b { display: block; font-size: var(--fs-subtitle); line-height: var(--lh-subtitle); font-weight: 600; }
   body.s-before [data-state]:not([data-state~="before"]), body.s-after [data-state]:not([data-state~="after"]) { display: none !important; }
+  /* recovery: body.restore-off = toggle off; body.pw-none / body.pw-saved = password state */
+  body.restore-off .if-restore, body:not(.restore-off) .if-norestore { display: none !important; }
+  body.pw-saved .pw-none-only, body.pw-none .pw-saved-only { display: none !important; }
+  .need-pw { display: none; }
+  body.pw-none:not(.restore-off) .need-pw { display: block; }
+  body.pw-none:not(.restore-off) #btn-export { opacity: .45; pointer-events: none; }
+  .restore-detail { padding: 0 var(--space-5) var(--space-4) 68px; display: flex; flex-direction: column; gap: var(--space-3); }
+  .restore-detail .kv { display: flex; align-items: center; gap: var(--space-3); min-height: 36px; }
+  .restore-detail .kv > .k { width: 120px; color: var(--text-2); flex: none; }
+  .toggle { cursor: pointer; }
 </style>
 </head>
-<body data-page="clean" class="s-before">
+<body data-page="clean" class="s-before pw-none">
 <div class="app" id="app">
 <main class="content">
   <div class="page">
@@ -32,9 +42,9 @@
         <h1 data-state="after">Đã xuất xong</h1>
         <p>Veil ghi ra file mới. File gốc giữ nguyên.</p>
       </div>
-      <div class="segmented" title="Chỉ có trong mockup">
-        <span class="on" onclick="document.body.className='s-before';this.classList.add('on');this.nextElementSibling.classList.remove('on')">Trước khi xuất</span>
-        <span onclick="document.body.className='s-after';this.classList.add('on');this.previousElementSibling.classList.remove('on')">Sau khi xuất</span>
+      <div class="segmented" id="stage-switch" title="Chỉ có trong mockup">
+        <span class="on" onclick="setStage('before')">Trước khi xuất</span>
+        <span onclick="setStage('after')">Sau khi xuất</span>
       </div>
     </div>
 
@@ -86,6 +96,31 @@
           </div>
         </div>
 
+        <div class="card opt-group">
+          <div class="setting-row">
+            <div class="icon-box"><i data-icon="arrow_counterclockwise" data-size="24"></i></div>
+            <div class="text"><div>Cho phép khôi phục</div><div class="caption">Lưu một khóa mã hóa để sau này đưa giá trị đã che trở lại từ file hoặc câu trả lời mà AI gửi về</div></div>
+            <span class="toggle on" id="tg-restore" role="switch" aria-checked="true" onclick="toggleRestore(this)"></span>
+          </div>
+          <div class="restore-detail if-restore">
+            <div class="infobar info">
+              <i data-icon="info" data-variant="filled"></i>
+              <div class="grow">Khi bật, <b>mọi quy tắc trong lần xuất này đều dùng mã giả</b> (ví dụ [SĐT_001], [CCCD_001]) thay cho dấu ••••, để AI giữ được mã và Veil khôi phục được. Mã giả không lộ giá trị gốc.</div>
+            </div>
+            <div class="kv">
+              <span class="k">Mật khẩu khóa</span>
+              <span class="pw-none-only row grow"><span class="status warn"><i data-icon="warning" data-variant="filled" data-size="16"></i>Chưa đặt mật khẩu</span><span class="grow"></span><button class="btn" data-open="dlg-pw"><i data-icon="key"></i>Đặt mật khẩu</button></span>
+              <span class="pw-saved-only row grow"><span class="status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Dùng mật khẩu đã lưu</span><span class="grow"></span><button class="btn subtle" data-open="dlg-pw">Đổi</button></span>
+            </div>
+            <div class="kv">
+              <span class="k">Nơi lưu khóa</span>
+              <span class="grow caption path">Thư mục dữ liệu của Veil · %APPDATA%\Veil\keys</span>
+            </div>
+            <div class="caption row" style="align-items:flex-start"><i data-icon="shield_checkmark" data-size="16"></i><span>Khóa được mã hóa bằng mật khẩu, 1 khóa cho cả 5 file. <b>Không bao giờ gửi file .veilkey cho AI hay người khác</b>: ai có khóa và mật khẩu sẽ xem lại được dữ liệu gốc.</span></div>
+            <div class="caption row" title="Chỉ có trong mockup"><span class="segmented"><span class="pw-seg on" onclick="setPw('none')">Chưa đặt mật khẩu</span><span class="pw-seg" onclick="setPw('saved')">Đã lưu mật khẩu</span></span><span>← chỉ có trong mockup</span></div>
+          </div>
+        </div>
+
         <div class="section-title"><h2>5 file sẽ được xuất</h2></div>
         <div class="card">
           <table class="table">
@@ -107,7 +142,7 @@
           <div class="col mt-3" style="gap:10px">
             <div class="row"><span class="kind phone"><i data-icon="phone" data-size="16"></i>SĐT</span><span class="grow"></span><span>[SĐT_001]…</span><b style="min-width:56px;text-align:right">1.702</b></div>
             <div class="row"><span class="kind email"><i data-icon="mail" data-size="16"></i>Email</span><span class="grow"></span><span>[EMAIL_001]…</span><b style="min-width:56px;text-align:right">890</b></div>
-            <div class="row"><span class="kind id"><i data-icon="contact_card" data-size="16"></i>CCCD/CMND</span><span class="grow"></span><span>••••••</span><b style="min-width:56px;text-align:right">344</b></div>
+            <div class="row"><span class="kind id"><i data-icon="contact_card" data-size="16"></i>CCCD/CMND</span><span class="grow"></span><span class="if-norestore">••••••</span><span class="if-restore">[CCCD_001]…</span><b style="min-width:56px;text-align:right">344</b></div>
             <div class="row"><span class="kind custom"><i data-icon="tag" data-size="16"></i>Quy tắc riêng</span><span class="grow"></span><span>[KHACH_HANG_A]…</span><b style="min-width:56px;text-align:right">22</b></div>
           </div>
           <div class="divider mt-4"></div>
@@ -116,8 +151,9 @@
         </div>
         <div class="row mt-4">
           <a class="btn lg" href="review.html"><i data-icon="arrow_left"></i>Quay lại duyệt</a>
-          <button class="btn accent lg grow" onclick="document.querySelectorAll('.segmented span')[1].click()"><i data-icon="arrow_export_ltr"></i>Xuất 5 file</button>
+          <button class="btn accent lg grow" id="btn-export" onclick="setStage('after')"><i data-icon="arrow_export_ltr"></i>Xuất 5 file</button>
         </div>
+        <div class="caption mt-3 need-pw"><span class="status warn"><i data-icon="warning" data-variant="filled" data-size="16"></i>Đặt mật khẩu cho khóa khôi phục trước khi xuất</span></div>
       </aside>
     </div>
 
@@ -147,6 +183,20 @@
         <a class="btn" href="review.html">Xem 2 phát hiện</a>
       </div>
 
+      <div class="card mt-4 if-restore">
+        <div class="setting-row">
+          <div class="icon-box"><i data-icon="key" data-variant="filled" data-size="24"></i></div>
+          <div class="text"><div>Đã lưu khóa khôi phục</div><div class="caption">Lô 21/12/2026 14:32 · 2.958 mã · mã hóa bằng mật khẩu · trong thư mục dữ liệu của Veil</div></div>
+          <a class="btn subtle" href="restore.html"><i data-icon="arrow_counterclockwise"></i>Mở màn Khôi phục</a>
+          <button class="btn" title="Chép đoạn lời dặn bên dưới vào clipboard"><i data-icon="copy"></i>Copy lời dặn cho AI</button>
+        </div>
+        <div class="setting-row" style="align-items:flex-start;flex-direction:column;gap:var(--space-2)">
+          <div class="caption">Lời dặn sẽ được chép (dán kèm khi gửi file đã làm sạch cho AI):</div>
+          <div class="prompt-box">Trong nội dung tôi gửi có các mã dạng [SĐT_001], [EMAIL_002], [KHACH_HANG_A]. Đó là mã thay cho dữ liệu đã được che. Khi xử lý, hãy giữ nguyên từng mã đúng như đã viết: không dịch, không viết lại, không đổi hoa/thường hay bỏ dấu, không thêm hoặc bớt dấu ngoặc và khoảng trắng, không gộp hai mã thành một và không xóa mã nào. Nếu cần nhắc tới thông tin đó, hãy dùng chính mã.</div>
+          <div class="caption row"><i data-icon="warning" data-variant="filled" data-size="16" style="color:var(--caution)"></i>Chỉ gửi file đã làm sạch cho AI. Đừng gửi file .veilkey.</div>
+        </div>
+      </div>
+
       <div class="section-title"><h2>Kết quả từng file</h2></div>
       <div class="card">
         <table class="table">
@@ -168,5 +218,44 @@
   </div>
 </main>
 </div>
+
+<!-- set password dialog -->
+<div class="dialog-backdrop" id="dlg-pw" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-pw-t">
+    <div class="dialog-body">
+      <h2 id="dlg-pw-t">Đặt mật khẩu cho khóa khôi phục</h2>
+      <p class="muted">Mật khẩu dùng để mã hóa khóa. Bạn cần nó để mở khóa trên máy khác.</p>
+      <div class="col" style="gap:4px"><label class="caption" for="pw-a">Mật khẩu</label><div class="input"><input id="pw-a" type="password" value="matkhau-demo"><button class="btn subtle icon-only" style="height:24px;width:24px" title="Hiện mật khẩu"><i data-icon="eye" data-size="16"></i></button></div><span class="caption">Ít nhất 8 ký tự.</span></div>
+      <div class="col" style="gap:4px"><label class="caption" for="pw-b">Nhập lại mật khẩu</label><div class="input"><input id="pw-b" type="password" value="matkhau-demo"></div></div>
+      <div class="infobar info"><i data-icon="shield_checkmark" data-variant="filled"></i><div class="grow">Veil nhớ mật khẩu này trên tài khoản Windows hiện tại (bằng Windows DPAPI) để bạn không phải nhập lại. Có thể quên trong <a href="settings.html">Cài đặt</a>.</div></div>
+      <div class="infobar warn"><i data-icon="warning" data-variant="filled"></i><div class="grow"><b>Mất mật khẩu thì không mở được khóa trên máy khác.</b> Veil không thể lấy lại mật khẩu.</div></div>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" data-close>Hủy</button>
+      <button class="btn accent" data-close onclick="setPw('saved')"><i data-icon="key"></i>Lưu mật khẩu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Mockup-only behavior.
+  function setStage(s) {
+    document.body.classList.remove('s-before', 's-after');
+    document.body.classList.add('s-' + s);
+    document.querySelectorAll('#stage-switch span').forEach((x, i) => x.classList.toggle('on', (i === 0) === (s === 'before')));
+  }
+  function toggleRestore(el) {
+    const on = el.classList.toggle('on');
+    el.setAttribute('aria-checked', on);
+    document.body.classList.toggle('restore-off', !on);
+  }
+  // ?stage=before|after opens a stage directly
+  function setPw(p) {
+    document.body.classList.remove('pw-none', 'pw-saved');
+    document.body.classList.add('pw-' + p);
+    document.querySelectorAll('.pw-seg').forEach((x, i) => x.classList.toggle('on', (i === 0) === (p === 'none')));
+  }
+  { const q = new URLSearchParams(location.search).get('stage'); if (q) setStage(q); }
+</script>
 </body>
 </html>

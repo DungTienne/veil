@@ -69,6 +69,23 @@
       </div>
     </div>
 
+    <div class="section-title"><h2>Khôi phục</h2></div>
+    <div class="card">
+      <div class="setting-row">
+        <div class="icon-box"><i data-icon="key" data-size="24"></i></div>
+        <div class="text">
+          <div>Mật khẩu khóa khôi phục đã lưu</div>
+          <div class="caption" id="pw-caption">Veil nhớ mật khẩu trên tài khoản Windows này (bằng Windows DPAPI) để bạn không phải nhập lại khi khôi phục. Quên mật khẩu đã lưu thì các khóa vẫn còn, nhưng lần sau bạn phải nhập mật khẩu để mở.</div>
+        </div>
+        <button class="btn" id="btn-forget" data-open="dlg-forget"><i data-icon="delete"></i>Quên mật khẩu đã lưu</button>
+      </div>
+      <div class="setting-row">
+        <div class="icon-box"><i data-icon="folder_open" data-size="24"></i></div>
+        <div class="text"><div>Thư mục khóa khôi phục</div><div class="caption">3 khóa trong thư mục dữ liệu của Veil, giữ đến khi bạn xóa ở màn <a href="restore.html">Khôi phục</a></div></div>
+        <button class="btn subtle"><i data-icon="folder_open"></i>Mở thư mục</button>
+      </div>
+    </div>
+
     <div class="section-title"><h2>Giới thiệu</h2></div>
     <div class="card">
       <div class="about">
@@ -85,5 +102,25 @@
   </div>
 </main>
 </div>
+
+<div class="dialog-backdrop" id="dlg-forget" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-forget-t">
+    <div class="dialog-body">
+      <h2 id="dlg-forget-t">Quên mật khẩu đã lưu?</h2>
+      <p class="muted">Veil sẽ xóa mật khẩu đã lưu trên máy này. Các khóa khôi phục không bị xóa, nhưng lần khôi phục sau bạn cần nhập lại mật khẩu của từng khóa. Nếu bạn không còn nhớ mật khẩu, khóa sẽ không mở được nữa.</p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" data-close>Hủy</button>
+      <button class="btn accent" data-close onclick="forgetPw()"><i data-icon="delete"></i>Quên mật khẩu</button>
+    </div>
+  </div>
+</div>
+<script>
+  // Mockup-only: show the state after the saved password was forgotten.
+  function forgetPw() {
+    document.getElementById('pw-caption').textContent = 'Chưa lưu mật khẩu nào trên máy này. Mật khẩu sẽ được hỏi khi bạn mở khóa, và có thể lưu lại sau lần nhập đó.';
+    document.getElementById('btn-forget').setAttribute('disabled', '');
+  }
+</script>
 </body>
 </html>

@@ -16,6 +16,18 @@
   .rep { background: var(--accent-subtle); color: var(--accent-text); border-radius: 3px; padding: 1px 4px; font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
   .src { background: var(--bg-subtle-hover); border-radius: 3px; padding: 1px 2px; text-decoration: underline wavy var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1px; }
   .found { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .strip { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-5); }
+  .tok { font-family: var(--font-mono); font-size: 13px; font-weight: 600; padding: 1px 4px; border-radius: 3px; white-space: nowrap; }
+  .tok.fz { border: 1px dashed var(--caution); color: var(--caution); }
+  .tok.unk { border: 1px dotted var(--text-2); color: var(--text-2); }
+  .val .m { display: none; }
+  body.hide-vals .val .v { display: none; }
+  body.hide-vals .val .m { display: inline; }
+  .when-hidden { display: none; }
+  body.hide-vals .when-hidden { display: inline-flex; }
+  body.hide-vals .when-shown { display: none; }
+  .editor-head h3 { white-space: nowrap; }
+  .editor.short { min-height: 300px; }
 </style>
 </head>
 <body data-page="paste">
@@ -67,6 +79,56 @@ Nếu khách hỏi thì cho số tổng đài 1900 6868 nhé.</div>
         </div>
       </div>
     </div>
+
+    <div class="card strip mt-4">
+      <i data-icon="info" data-size="24"></i>
+      <div class="grow"><b>Gửi cho AI kèm lời dặn.</b> <span class="muted">Đoạn nhắc AI giữ nguyên các mã như <span class="code">[SĐT_001]</span> để sau này khôi phục được.</span></div>
+      <span class="has-pop">
+        <button class="btn" aria-describedby="prompt-pop"><i data-icon="copy"></i>Copy lời dặn cho AI</button>
+        <div class="pop" id="prompt-pop" role="tooltip">
+          <div class="caption" style="margin-bottom:8px">Sẽ chép vào clipboard:</div>
+          <div class="prompt-box">Trong nội dung tôi gửi có các mã dạng [SĐT_001], [EMAIL_002], [KHACH_HANG_A]. Đó là mã thay cho dữ liệu đã được che. Khi xử lý, hãy giữ nguyên từng mã đúng như đã viết: không dịch, không viết lại, không đổi hoa/thường hay bỏ dấu, không thêm hoặc bớt dấu ngoặc và khoảng trắng, không gộp hai mã thành một và không xóa mã nào. Nếu cần nhắc tới thông tin đó, hãy dùng chính mã.</div>
+        </div>
+      </span>
+    </div>
+
+    <div class="section-title"><h2>Khôi phục câu trả lời của AI</h2></div>
+    <p class="muted" style="margin:-4px 0 var(--space-3)">Dán câu trả lời của AI để thay các mã bên trên về giá trị gốc. Chỉ dùng được mã của lần làm sạch đang mở: mã mất khi bạn đóng Veil hoặc xóa văn bản gốc.</p>
+    <div class="split">
+      <div class="card editor short">
+        <div class="editor-head"><i data-icon="document_text"></i><h3 class="grow">Câu trả lời của AI</h3><button class="btn subtle"><i data-icon="clipboard_paste"></i>Dán</button><button class="btn subtle icon-only" title="Xóa"><i data-icon="delete"></i></button></div>
+        <div class="editor-body" contenteditable="true">Em đã soát lại danh sách, đề xuất như sau:
+
+1. Gọi lại <span class="rep">[SĐT_001]</span> vào sáng thứ Ba, đồng thời gửi lịch hẹn tới <span class="rep">[EMAIL_001]</span>.
+2. Với <span class="rep">[KHACH_HANG_A]</span>, liên hệ anh Quân qua <span class="tok fz">SDT_002</span> hoặc <span class="rep">[EMAIL_002]</span>.
+3. Số <span class="tok unk">[SĐT_099]</span> chưa rõ nguồn, cần kiểm tra thêm.</div>
+        <div class="editor-foot"><span class="caption grow">Dùng 4 mã của phiên này</span><span class="caption">Ctrl+Enter để khôi phục</span></div>
+      </div>
+      <div class="card editor short">
+        <div class="editor-head">
+          <i data-icon="arrow_counterclockwise"></i><h3 class="grow">Đã khôi phục</h3>
+          <button class="btn subtle icon-only" title="Ẩn/hiện giá trị đã khôi phục" aria-label="Ẩn hoặc hiện giá trị" onclick="document.body.classList.toggle('hide-vals')"><span class="when-shown"><i data-icon="eye_off"></i></span><span class="when-hidden"><i data-icon="eye"></i></span></button>
+          <button class="btn accent" title="Sao chép kết quả"><i data-icon="copy"></i>Sao chép</button>
+        </div>
+        <div class="editor-body">Em đã soát lại danh sách, đề xuất như sau:
+
+1. Gọi lại <mark class="hit val"><span class="v">0912 345 678</span><span class="m">091•••678</span></mark> vào sáng thứ Ba, đồng thời gửi lịch hẹn tới <mark class="hit val"><span class="v">nguyen.thu.ha@gmail.com</span><span class="m">ngu•••@gmail.com</span></mark>.
+2. Với <mark class="hit val"><span class="v">Công ty TNHH Minh Phát</span><span class="m">Công ty ••• Phát</span></mark>, liên hệ anh Quân qua <span class="tok fz">SDT_002</span> hoặc <mark class="hit val"><span class="v">ketoan@minhphat.com.vn</span><span class="m">ket•••@minhphat.com.vn</span></mark>.
+3. Số <span class="tok unk">[SĐT_099]</span> chưa rõ nguồn, cần kiểm tra thêm.</div>
+        <div class="editor-foot">
+          <span class="status ok"><i data-icon="checkmark_circle" data-variant="filled" data-size="16"></i>Đã thay 4 mã</span>
+          <span class="status warn"><i data-icon="warning" data-variant="filled" data-size="16"></i>1 mã viết lệch (SDT_002) chưa thay</span>
+          <span class="status info"><i data-icon="question_circle" data-variant="filled" data-size="16"></i>1 mã lạ, giữ nguyên</span>
+        </div>
+      </div>
+    </div>
+    <div class="infobar warn mt-4">
+      <i data-icon="warning" data-variant="filled"></i>
+      <div class="grow"><b>1 mã cần xem lại:</b> <span class="tok fz">SDT_002</span> có thể là <span class="code">[SĐT_002]</span>, đề xuất thay bằng <b class="val"><span class="v">+84 987 654 321</span><span class="m">+84 987 ••• 321</span></b>. Mã chưa duyệt được giữ nguyên.</div>
+      <button class="btn"><i data-icon="checkmark"></i>Chấp nhận</button>
+      <button class="btn subtle">Bỏ qua</button>
+    </div>
+    <div class="caption row mt-3"><i data-icon="shield_checkmark" data-size="16"></i>Kết quả khôi phục chứa dữ liệu thật: đừng dán lại vào AI. Muốn khôi phục lâu dài sau khi đóng Veil, hãy bật "Cho phép khôi phục" khi xuất file.</div>
 
     <div class="infobar info mt-4">
       <i data-icon="info" data-variant="filled"></i>
