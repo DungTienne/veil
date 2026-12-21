@@ -24,14 +24,24 @@ public sealed class TextCleaner
     /// <summary>Creates a cleaner for a profile.</summary>
     /// <param name="profile">The rules and allowlist to apply.</param>
     /// <param name="random">Source of randomness for fake values; tests pass a seeded instance.</param>
-    public TextCleaner(Profile profile, Random? random = null)
+    /// <param name="forcePseudonyms">See <see cref="ForcePseudonyms"/>.</param>
+    public TextCleaner(Profile profile, Random? random = null, bool forcePseudonyms = false)
     {
         ArgumentNullException.ThrowIfNull(profile);
         _random = random;
         _scanner = new Scanner(profile);
         _editBuilder = new EditBuilder(profile);
         _map = new PseudonymMap(random);
+        ForcePseudonyms = forcePseudonyms;
     }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether every finding is replaced with a numbered pseudonym (<c>[SĐT_001]</c>), whatever
+    /// method its rule says, so that the answer of an AI can be restored (plan 24, F19). The label is the one the pseudonym
+    /// method would use (the label of the rule, then the default label of the kind), the same as a restorable export. It can be
+    /// changed during a session; the next <see cref="Clean"/> uses the new value and the pseudonyms made so far are kept.
+    /// </summary>
+    public bool ForcePseudonyms { get; set; }
 
     /// <summary>Cleans a text. Line breaks are kept; blank lines are not scanned.</summary>
     /// <param name="text">The text to clean.</param>
@@ -61,11 +71,12 @@ public sealed class TextCleaner
 
         // Replacements are assigned only after the whole scan, in line then position order, so that numbering is
         // deterministic and a cancelled call leaves the session map untouched.
+        bool forcePseudonyms = ForcePseudonyms;
         var edits = new List<TextEdit>(findings.Count);
         var counts = new Dictionary<FindingKind, int>();
         foreach (Finding finding in findings)
         {
-            edits.Add(_editBuilder.Build(finding, _map));
+            edits.Add(forcePseudonyms ? _editBuilder.BuildPseudonym(finding, _map) : _editBuilder.Build(finding, _map));
             counts[finding.Kind] = counts.GetValueOrDefault(finding.Kind) + 1;
         }
 

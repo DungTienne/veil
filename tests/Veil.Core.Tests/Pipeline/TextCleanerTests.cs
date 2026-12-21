@@ -1,6 +1,7 @@
 using Veil.Core.Detection;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
+using Veil.Core.Restoration;
 using Veil.Core.Tests.Detection;
 using Xunit;
 
@@ -270,6 +271,91 @@ public sealed class TextCleanerTests
 
         cleaner.UpdateProfile(PipelineTestData.Default());
         Assert.Equal("[SĐT_001]", cleaner.Run("0912 345 678").CleanedText);
+    }
+
+    // ---- force pseudonyms (plan 24, decision 10) ----
+
+    private static Profile EveryMethodProfile() => PipelineTestData.OnlyRules(
+        PipelineTestData.BuiltIn("builtin.phone", FindingKind.Phone, RedactionMethod.MaskAll),
+        PipelineTestData.BuiltIn("builtin.email", FindingKind.Email, RedactionMethod.Fake),
+        PipelineTestData.BuiltIn("builtin.citizen-id", FindingKind.CitizenId, RedactionMethod.Remove, "CĂN_CƯỚC"));
+
+    [Fact]
+    public void Clean_ForcePseudonymsOff_FollowsTheRules()
+    {
+        var cleaner = new TextCleaner(EveryMethodProfile(), new Random(3));
+
+        TextCleanResult result = cleaner.Run("ĐT 0912 345 678, CCCD 001095012345");
+
+        Assert.False(cleaner.ForcePseudonyms);
+        Assert.Equal("ĐT **** *** ***, CCCD ", result.CleanedText);
+    }
+
+    [Fact]
+    public void Clean_ForcePseudonymsOn_EveryMethodBecomesAPseudonymWithTheLabelOfTheRuleOrTheKind()
+    {
+        var cleaner = new TextCleaner(EveryMethodProfile(), new Random(3), forcePseudonyms: true);
+
+        TextCleanResult result = cleaner.Run("ĐT 0912 345 678, mail nguyen.van.a@example.com, CCCD 001095012345");
+
+        Assert.Equal("ĐT [SĐT_001], mail [EMAIL_001], CCCD [CĂN_CƯỚC_001]", result.CleanedText);
+        Assert.Equal(
+            ["[SĐT_001]", "[EMAIL_001]", "[CĂN_CƯỚC_001]"],
+            result.Replacements.Select(span => result.CleanedText.Substring(span.Start, span.Length)));
+    }
+
+    [Fact]
+    public void Clean_ForcePseudonymsOn_ARepeatedValueKeepsItsNumberAndTheSnapshotRestoresIt()
+    {
+        var cleaner = new TextCleaner(EveryMethodProfile(), forcePseudonyms: true);
+
+        TextCleanResult result = cleaner.Run("0912 345 678 rồi 0987 654 321 rồi 0912.345.678");
+
+        Assert.Equal("[SĐT_001] rồi [SĐT_002] rồi [SĐT_001]", result.CleanedText);
+        PseudonymLookup lookup = cleaner.CreatePseudonymLookup();
+        Assert.True(lookup.TryGetEntry("[SĐT_001]", out RecoveryEntry? first));
+        Assert.Equal("0912 345 678", first.Original);
+    }
+
+    [Fact]
+    public void Clean_ForcePseudonymsChangedDuringTheSession_AppliesToTheNextCleanAndKeepsTheNumbers()
+    {
+        var cleaner = new TextCleaner(EveryMethodProfile(), new Random(3));
+        Assert.Equal("**** *** ***", cleaner.Run("0912 345 678").CleanedText);
+
+        cleaner.ForcePseudonyms = true;
+        Assert.Equal("[SĐT_001]", cleaner.Run("0912 345 678").CleanedText);
+        Assert.Equal("[SĐT_002]", cleaner.Run("0987 654 321").CleanedText);
+
+        cleaner.ForcePseudonyms = false;
+        Assert.Equal("**** *** ***", cleaner.Run("0912 345 678").CleanedText);
+
+        cleaner.ForcePseudonyms = true;
+        Assert.Equal("[SĐT_001]", cleaner.Run("0912 345 678").CleanedText);
+    }
+
+    [Fact]
+    public void Clean_ForcePseudonymsOn_ResetStartsNumberingAgain()
+    {
+        var cleaner = new TextCleaner(EveryMethodProfile(), forcePseudonyms: true);
+        cleaner.Run("0912 345 678");
+        cleaner.Run("0987 654 321");
+
+        cleaner.Reset();
+
+        Assert.True(cleaner.ForcePseudonyms);
+        Assert.Equal("[SĐT_001]", cleaner.Run("0987 654 321").CleanedText);
+    }
+
+    [Fact]
+    public void Clean_ForcePseudonymsOn_UpdateProfileKeepsTheOption()
+    {
+        var cleaner = new TextCleaner(PipelineTestData.Default(), forcePseudonyms: true);
+        cleaner.Run("0912 345 678");
+
+        cleaner.UpdateProfile(EveryMethodProfile());
+
+        Assert.Equal("[SĐT_001] và [SĐT_002]", cleaner.Run("0912 345 678 và 0987 654 321").CleanedText);
     }
 
     [Fact]
