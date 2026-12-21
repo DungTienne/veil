@@ -17,6 +17,7 @@ internal sealed class SharedStringEdits
     private readonly bool[] _replaced;
     private readonly Dictionary<string, int> _requestIndexes = new(StringComparer.Ordinal);
     private readonly List<(int OldIndex, ResolvedEdit[] Edits)> _requests = [];
+    private bool _anyReplaced;
 
     /// <summary>Creates the tracker for a table of the given size.</summary>
     /// <param name="originalCount">Number of items of the source table.</param>
@@ -28,7 +29,21 @@ internal sealed class SharedStringEdits
     }
 
     /// <summary>True when the table must be rewritten.</summary>
-    public bool NeedsRewrite => _requests.Count > 0;
+    public bool NeedsRewrite => _requests.Count > 0 || _anyReplaced;
+
+    /// <summary>
+    /// Records that a cell stopped pointing at an item without getting a new one (a restored cell that became a number), so
+    /// the item is emptied when no other cell uses it.
+    /// </summary>
+    /// <param name="index">Index of the item the cell used to point at.</param>
+    public void MarkReplaced(int index)
+    {
+        if ((uint)index < (uint)_replaced.Length)
+        {
+            _replaced[index] = true;
+            _anyReplaced = true;
+        }
+    }
 
     /// <summary>Records that a cell of the output still points at an item.</summary>
     /// <param name="index">Index of the item.</param>

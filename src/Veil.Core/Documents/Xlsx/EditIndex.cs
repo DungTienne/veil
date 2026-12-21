@@ -7,7 +7,8 @@ namespace Veil.Core.Documents.Xlsx;
 /// <param name="Start">Offset of the first replaced character.</param>
 /// <param name="End">Offset after the last replaced character.</param>
 /// <param name="Replacement">The new text.</param>
-internal readonly record struct ResolvedEdit(int Start, int End, string Replacement);
+/// <param name="Cell">Restore only: how the cell stored its value, so that an edit of the whole cell is written back as a number or a date.</param>
+internal readonly record struct ResolvedEdit(int Start, int End, string Replacement, OriginalCell? Cell = null);
 
 /// <summary>Identifies one segment inside a sheet: the part, the cell (or range) and the index of the segment.</summary>
 internal readonly record struct EditKey(XlsxPart Part, string? CellReference, int Index);
@@ -15,13 +16,13 @@ internal readonly record struct EditKey(XlsxPart Part, string? CellReference, in
 /// <summary>The edits of one segment, checked when the writer meets the segment and knows its text.</summary>
 internal sealed class EditGroup
 {
-    private readonly List<(int Start, int Length, string Replacement, int Order)> _edits = [];
+    private readonly List<(int Start, int Length, string Replacement, int Order, OriginalCell? Cell)> _edits = [];
 
     /// <summary>True once the writer found the segment and applied (or at least validated) the edits.</summary>
     public bool Consumed { get; set; }
 
     /// <summary>Adds an edit of the segment.</summary>
-    public void Add(int start, int length, string replacement) => _edits.Add((start, length, replacement, _edits.Count));
+    public void Add(int start, int length, string replacement, OriginalCell? cell = null) => _edits.Add((start, length, replacement, _edits.Count, cell));
 
     /// <summary>Checks the edits against the text and returns them in text order.</summary>
     /// <param name="textLength">Length of the segment text.</param>
@@ -29,7 +30,7 @@ internal sealed class EditGroup
     public ResolvedEdit[] Resolve(int textLength)
     {
         var resolved = new ResolvedEdit[_edits.Count];
-        var ordered = new (int Start, int Length, string Replacement, int Order)[_edits.Count];
+        var ordered = new (int Start, int Length, string Replacement, int Order, OriginalCell? Cell)[_edits.Count];
         _edits.CopyTo(ordered);
 
         // Ties on the start keep the order in which the caller gave the edits.
@@ -42,7 +43,7 @@ internal sealed class EditGroup
         int previousEnd = 0;
         for (int i = 0; i < ordered.Length; i++)
         {
-            (int start, int length, string replacement, _) = ordered[i];
+            (int start, int length, string replacement, _, OriginalCell? cell) = ordered[i];
             if (start < 0 || length < 0 || start > textLength - length)
             {
                 throw new ArgumentException("An edit lies outside its text segment.");
@@ -53,7 +54,7 @@ internal sealed class EditGroup
                 throw new ArgumentException("Edits must not overlap.");
             }
 
-            resolved[i] = new ResolvedEdit(start, start + length, replacement);
+            resolved[i] = new ResolvedEdit(start, start + length, replacement, cell);
             previousEnd = start + length;
         }
 
@@ -82,7 +83,7 @@ internal sealed class SheetEdits
             _groups.Add(key, group);
         }
 
-        group.Add(edit.Start, edit.Length, edit.Replacement);
+        group.Add(edit.Start, edit.Length, edit.Replacement, edit.RestoredCell);
     }
 }
 

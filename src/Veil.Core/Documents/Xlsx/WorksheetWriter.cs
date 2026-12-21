@@ -223,6 +223,17 @@ internal sealed class WorksheetWriter
 
     private void ApplyCellEdit(Cell cell, CellTextKind kind, string text, int sharedIndex, ResolvedEdit[] resolved, string reference)
     {
+        // A restore writes the number or the date back when one code was the whole cell. A header cell of a table is a name
+        // (text), so it keeps the text.
+        if (resolved is [{ Cell: { } original, Start: 0 } whole]
+            && whole.End == text.Length
+            && !(_headerCells?.ContainsKey(reference) ?? false)
+            && TryWriteNumber(cell, kind, sharedIndex, original))
+        {
+            _changedCells[reference] = (text, whole.Replacement);
+            return;
+        }
+
         // A header cell of a table must read exactly like the column name, which is kept unique (2, 3, ... appended).
         if (_headerCells is not null
             && _headerCells.TryGetValue(reference, out (TablePlan Plan, int Column) header)
@@ -256,6 +267,35 @@ internal sealed class WorksheetWriter
         }
 
         _changedCells[reference] = (text, newText);
+    }
+
+    // Turns the cell back into a number (a date is a number with a date style). The style attribute stays as the file has it, so
+    // the formatting the AI gave the cell is kept. Returns false, leaving the cell alone, when the stored value is not a number.
+    private bool TryWriteNumber(Cell cell, CellTextKind kind, int sharedIndex, OriginalCell original)
+    {
+        if (!double.TryParse(original.RawValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) || !double.IsFinite(number))
+        {
+            return false;
+        }
+
+        if (kind == CellTextKind.SharedString)
+        {
+            // The cell no longer points at the item; it is emptied when no other cell does.
+            _sharedStrings.MarkReplaced(sharedIndex);
+        }
+
+        cell.InlineString?.Remove();
+        cell.DataType = null;
+        if (cell.CellValue is { } value)
+        {
+            value.Text = original.RawValue;
+        }
+        else
+        {
+            cell.CellValue = new CellValue(original.RawValue);
+        }
+
+        return true;
     }
 
     private void ProcessFormula(Cell cell, CellFormula formula, string reference, int row, int column)
