@@ -282,7 +282,7 @@ public sealed partial class ApplyServiceTests
         KeyValuePair<string, RecoveryEntry> number = Assert.Single(key.Entries, pair => pair.Value.Cell?.Kind == OriginalCellKind.Number);
         Assert.StartsWith("[SĐT_", number.Key, StringComparison.Ordinal);
         Assert.Equal("912345678", number.Value.Cell!.RawValue);
-        Assert.Equal("912345678", number.Value.Original);
+        Assert.Equal("0912345678", number.Value.Original);
 
         KeyValuePair<string, RecoveryEntry>[] dates = [.. key.Entries.Where(pair => pair.Value.Cell?.Kind == OriginalCellKind.Date).OrderBy(pair => pair.Key, StringComparer.Ordinal)];
         Assert.Equal(["[NGÀY_SINH_001]", "[NGÀY_SINH_002]"], dates.Select(pair => pair.Key));
@@ -291,17 +291,18 @@ public sealed partial class ApplyServiceTests
     }
 
     [Fact]
-    public async Task ExportAsync_RecoveryOn_PhoneInTextAndTheSameNumberInANumericCell_ShareOnePseudonymWithTheFirstSpellingAsync()
+    public async Task ExportAsync_RecoveryOn_PhoneInTextAndTheSameNumberInANumericCell_ShareOnePseudonymWithTheSpellingOfTheTextAsync()
     {
         string xlsx = CreateNumberAndDateWorkbook(@"in\book.xlsx");
         ScanJob job = await ScanAsync([xlsx]);
 
         ExportResult result = await CreateService().ExportAsync(ApproveAll(job, RecoveryOptions()), null, Token);
 
-        // "912345678" (a number) and "0912345678" (inside a note) are one value; the cell comes first in reading order.
+        // "912345678" (a number) and "0912345678" (inside a note) are one value; the cell comes first in reading order, but the
+        // spelling of the text wins (it keeps the leading zero) and the cell is kept besides (plan 24, decision 13).
         RecoveryKey key = result.RecoveryKey!;
         RecoveryEntry first = key.Entries["[SĐT_001]"];
-        Assert.Equal("912345678", first.Original);
+        Assert.Equal("0912345678", first.Original);
         Assert.Equal(OriginalCellKind.Number, first.Cell!.Kind);
         Assert.Null(key.Entries["[SĐT_002]"].Cell);
     }

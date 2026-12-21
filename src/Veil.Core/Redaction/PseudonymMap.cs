@@ -27,6 +27,9 @@ public sealed class PseudonymMap
     private readonly HashSet<string> _generated = new(StringComparer.Ordinal);
     private readonly Dictionary<string, RecoveryEntry> _recovery = new(StringComparer.Ordinal);
 
+    // The pseudonyms whose recorded spelling comes from a whole numeric or date cell (no text spelling was seen yet).
+    private readonly HashSet<string> _spelledByCell = new(StringComparer.Ordinal);
+
     /// <summary>Creates an empty map.</summary>
     /// <param name="random">Source of randomness for fake values; tests pass a seeded instance. Defaults to a new randomly seeded one.</param>
     public PseudonymMap(Random? random = null)
@@ -46,6 +49,7 @@ public sealed class PseudonymMap
         var key = (label, ValueKey.For(finding.Kind, finding.Value));
         if (_pseudonyms.TryGetValue(key, out string? existing))
         {
+            RememberSpelling(existing, finding);
             return existing;
         }
 
@@ -58,14 +62,40 @@ public sealed class PseudonymMap
         _pseudonyms[key] = pseudonym;
         _generated.Add(pseudonym);
 
-        // The first finding of a value fixes how it is spelled again when the pseudonym is restored (plan 24, ADR-019).
         _recovery[pseudonym] = new RecoveryEntry(finding.Value, finding.Cell);
+        if (finding.Cell is not null)
+        {
+            _spelledByCell.Add(pseudonym);
+        }
+
         return pseudonym;
     }
 
+    // How a pseudonym is spelled again when it is restored (plan 24, decision 13): the first finding that is not a whole numeric or
+    // date cell fixes the spelling, because a cell lost what the text kept (a leading zero, the separators). A value that only
+    // occurs in such cells keeps the spelling of the first of them. The cell of the first such finding is kept besides, so a
+    // cell of the AI file that holds just the code goes back as a number or a date. Numbering is not touched.
+    private void RememberSpelling(string pseudonym, Finding finding)
+    {
+        RecoveryEntry entry = _recovery[pseudonym];
+        bool spelledByCell = _spelledByCell.Contains(pseudonym);
+        if (finding.Cell is null)
+        {
+            if (spelledByCell)
+            {
+                _recovery[pseudonym] = entry with { Original = finding.Value };
+                _spelledByCell.Remove(pseudonym);
+            }
+        }
+        else if (entry.Cell is null)
+        {
+            _recovery[pseudonym] = entry with { Cell = finding.Cell };
+        }
+    }
+
     /// <summary>
-    /// Gets what a pseudonym of this map replaced: the original text of the first finding that got it, and the cell value when
-    /// that finding covered a whole numeric or date cell of a workbook.
+    /// Gets what a pseudonym of this map replaced: the original text of the first finding that got it and was not a whole numeric
+    /// or date cell of a workbook (or of the first finding when all were such cells), and the value of the first such cell.
     /// </summary>
     /// <param name="pseudonym">The pseudonym as returned by <see cref="GetPseudonym"/>, with brackets.</param>
     /// <param name="entry">The entry when the pseudonym was made by this map.</param>

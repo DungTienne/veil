@@ -5,11 +5,12 @@ namespace Veil.Core.Restoration;
 
 /// <summary>What a recovery key remembers about one pseudonym: the text it replaced and, for a number or date cell, the cell value.</summary>
 /// <param name="Original">
-/// The original text of the first finding that got the pseudonym (its first-seen spelling). It is the sensitive value, so it is
+/// The original text of the first finding that got the pseudonym and was not a whole numeric or date cell (the spelling of the text,
+/// which keeps what a cell loses); when every finding was such a cell, the first of them. It is the sensitive value, so it is
 /// never printed by <see cref="ToString"/>.
 /// </param>
 /// <param name="Cell">
-/// Set when that finding covered a whole Excel cell that held a number or a date: how the cell stored the value, so a restore
+/// Set when a finding covered a whole Excel cell that held a number or a date (the first such finding): how the cell stored the value, so a restore
 /// can write it back as the same type. Null for text.
 /// </param>
 public sealed record RecoveryEntry(string Original, OriginalCell? Cell = null)

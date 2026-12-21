@@ -295,16 +295,79 @@ public sealed class PseudonymMapTests
     }
 
     [Fact]
-    public void TryGetRecoveryEntry_FirstSpellingWasText_IgnoresACellOfALaterFinding()
+    public void TryGetRecoveryEntry_FirstSpellingWasText_KeepsItAndTakesTheCellOfALaterFinding()
     {
         var map = new PseudonymMap();
+        var cell = new OriginalCell(OriginalCellKind.Number, "912345678");
 
         string pseudonym = map.GetPseudonym("SĐT", Phone("0912345678"));
-        map.GetPseudonym("SĐT", Phone("912345678") with { Cell = new OriginalCell(OriginalCellKind.Number, "912345678") });
+        map.GetPseudonym("SĐT", Phone("912345678") with { Cell = cell });
 
         Assert.True(map.TryGetRecoveryEntry(pseudonym, out RecoveryEntry? entry));
         Assert.Equal("0912345678", entry.Original);
-        Assert.Null(entry.Cell);
+        Assert.Equal(cell, entry.Cell);
+    }
+
+    [Fact]
+    public void TryGetRecoveryEntry_FirstSpellingWasANumericCell_UsesTheFirstTextSpellingAndKeepsTheCell()
+    {
+        var map = new PseudonymMap();
+        var cell = new OriginalCell(OriginalCellKind.Number, "912345678");
+
+        string pseudonym = map.GetPseudonym("SĐT", Phone("912345678") with { Cell = cell });
+        Assert.True(map.TryGetRecoveryEntry(pseudonym, out RecoveryEntry? beforeText));
+        Assert.Equal("912345678", beforeText.Original);
+
+        map.GetPseudonym("SĐT", Phone("0912 345 678"));
+        map.GetPseudonym("SĐT", Phone("+84912345678"));
+
+        Assert.True(map.TryGetRecoveryEntry(pseudonym, out RecoveryEntry? entry));
+        Assert.Equal("0912 345 678", entry.Original);
+        Assert.Equal(cell, entry.Cell);
+    }
+
+    [Fact]
+    public void TryGetRecoveryEntry_OnlyCellFindings_UsesTheFirstCellForSpellingAndCell()
+    {
+        var map = new PseudonymMap();
+        var first = new OriginalCell(OriginalCellKind.Number, "912345678");
+        var second = new OriginalCell(OriginalCellKind.Number, "0912345678");
+
+        string pseudonym = map.GetPseudonym("SĐT", Phone("912345678") with { Cell = first });
+        map.GetPseudonym("SĐT", Phone("0912345678") with { Cell = second });
+
+        Assert.True(map.TryGetRecoveryEntry(pseudonym, out RecoveryEntry? entry));
+        Assert.Equal("912345678", entry.Original);
+        Assert.Equal(first, entry.Cell);
+    }
+
+    [Fact]
+    public void GetPseudonym_SpellingPreferenceForText_DoesNotChangeTheNumbering()
+    {
+        var map = new PseudonymMap();
+        var cell = new OriginalCell(OriginalCellKind.Number, "912345678");
+
+        string phone = map.GetPseudonym("SĐT", Phone("912345678") with { Cell = cell });
+        string other = map.GetPseudonym("SĐT", Phone("0387654321"));
+        string again = map.GetPseudonym("SĐT", Phone("0912345678"));
+
+        Assert.Equal("[SĐT_001]", phone);
+        Assert.Equal("[SĐT_002]", other);
+        Assert.Equal(phone, again);
+    }
+
+    [Fact]
+    public void SnapshotRecoveryEntries_AfterLaterSpellings_HoldsTheSettledEntries()
+    {
+        var map = new PseudonymMap();
+        var cell = new OriginalCell(OriginalCellKind.Number, "912345678");
+        string pseudonym = map.GetPseudonym("SĐT", Phone("912345678") with { Cell = cell });
+        map.GetPseudonym("SĐT", Phone("0912345678"));
+
+        RecoveryEntry entry = map.SnapshotRecoveryEntries()[pseudonym];
+
+        Assert.Equal("0912345678", entry.Original);
+        Assert.Equal(cell, entry.Cell);
     }
 
     [Fact]
