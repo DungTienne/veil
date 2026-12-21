@@ -332,6 +332,58 @@ public sealed class ExportViewModelRecoveryTests : IDisposable
     }
 
     [Fact]
+    public async Task Run_WithRecoveryOnButNoCode_SaysThereIsNoKeyToSaveAsync()
+    {
+        // Allow restore is on, the files were written, but no value became a code (the files hold none): no key exists.
+        ExportHarness harness = await CreateAsync(runner: ExportTestData.Succeed);
+
+        await harness.RunAsync();
+
+        Assert.True(harness.ViewModel.IsDone);
+        Assert.True(harness.ViewModel.IsRecoveryKeyMissing);
+        Assert.False(harness.ViewModel.IsRecoveryKeySaved);
+        Assert.False(harness.ViewModel.HasRecoveryKeyError);
+        Assert.Contains("[SĐT_001]", Strings.Export_RecoveryKey_None_Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Run_WithRecoveryOff_ShowsNoNoteAboutTheKeyAsync()
+    {
+        ExportHarness harness = await CreateAsync(recovery: false, runner: ExportTestData.Succeed);
+
+        await harness.RunAsync();
+
+        Assert.False(harness.ViewModel.IsRecoveryKeyMissing);
+        Assert.False(harness.ViewModel.IsRecoveryKeySaved);
+    }
+
+    [Fact]
+    public async Task Run_WithAKey_ShowsNoMissingKeyNoteAsync()
+    {
+        ExportHarness harness = await CreateAsync(runner: SucceedWithKeyAsync);
+
+        await harness.RunAsync();
+
+        Assert.True(harness.ViewModel.IsRecoveryKeySaved);
+        Assert.False(harness.ViewModel.IsRecoveryKeyMissing);
+    }
+
+    [Fact]
+    public async Task OpenRestore_AsksTheHostToOpenTheRestorePageAndKeepsTheResultAsync()
+    {
+        ExportHarness harness = await CreateAsync(runner: SucceedWithKeyAsync);
+        await harness.RunAsync();
+        int requested = 0;
+        harness.ViewModel.RestoreRequested += (_, _) => requested++;
+
+        harness.ViewModel.OpenRestoreCommand.Execute(null);
+
+        Assert.Equal(1, requested);
+        Assert.True(harness.ViewModel.IsDone);
+        Assert.True(harness.ViewModel.IsRecoveryKeySaved);
+    }
+
+    [Fact]
     public async Task Run_WhenTheKeyCannotBeWritten_ShowsANoticeAndStillFinishesAsync()
     {
         ExportHarness harness = await CreateAsync(runner: SucceedWithKeyAsync);

@@ -300,6 +300,66 @@
     <value>nếu cần.</value>
     <comment>Reminder text after the link to the rules page.</comment>
   </data>
+  <data name="PasteText_Restore_Switch_Label" xml:space="preserve">
+    <value>Cho phép khôi phục</value>
+    <comment>Label of the switch of the paste text page that turns every value into a numbered code so the answer of an AI can be restored.</comment>
+  </data>
+  <data name="PasteText_Restore_Switch_On_Text" xml:space="preserve">
+    <value>Bật: mọi giá trị thành mã dạng [SĐT_001], để khôi phục được câu trả lời của AI.</value>
+    <comment>Helper text under the switch when allow restore is on.</comment>
+  </data>
+  <data name="PasteText_Restore_Switch_Off_Text" xml:space="preserve">
+    <value>Tắt: che theo bộ quy tắc, phần che hẳn hoặc xóa không khôi phục lại được.</value>
+    <comment>Helper text under the switch when allow restore is off.</comment>
+  </data>
+  <data name="PasteText_Prompt_Title_Text" xml:space="preserve">
+    <value>Gửi cho AI kèm lời dặn.</value>
+    <comment>Bold lead of the bar that offers the instruction for the AI.</comment>
+  </data>
+  <data name="PasteText_Prompt_Description_Text" xml:space="preserve">
+    <value>Đoạn nhắc AI giữ nguyên các mã như [SĐT_001] để sau này khôi phục được.</value>
+    <comment>Rest of the bar that offers the instruction for the AI.</comment>
+  </data>
+  <data name="PasteText_Prompt_Copy_Button" xml:space="preserve">
+    <value>Copy lời dặn cho AI</value>
+    <comment>Button that copies the instruction for the AI to the clipboard.</comment>
+  </data>
+  <data name="PasteText_Prompt_Copied_Text" xml:space="preserve">
+    <value>Đã copy lời dặn.</value>
+    <comment>Notice next to the button after the instruction was copied.</comment>
+  </data>
+  <data name="PasteText_Prompt_Preview_Intro_Text" xml:space="preserve">
+    <value>Sẽ chép vào clipboard:</value>
+    <comment>Caption above the preview of the instruction that the button copies.</comment>
+  </data>
+  <data name="PasteText_Prompt_Preview_Label" xml:space="preserve">
+    <value>Nội dung lời dặn cho AI</value>
+    <comment>Accessible name of the preview of the instruction for the AI.</comment>
+  </data>
+  <data name="PasteText_Restore_Title" xml:space="preserve">
+    <value>Khôi phục câu trả lời của AI</value>
+    <comment>Title of the area that restores the answer of an AI.</comment>
+  </data>
+  <data name="PasteText_Restore_Description_Text" xml:space="preserve">
+    <value>Dán câu trả lời của AI để thay các mã bên trên về giá trị gốc. Chỉ dùng được mã của lần làm sạch đang mở: mã mất khi bạn đóng Veil hoặc bấm Bắt đầu lại.</value>
+    <comment>Description of the area that restores the answer of an AI.</comment>
+  </data>
+  <data name="PasteText_Restore_Codes_Format" xml:space="preserve">
+    <value>Dùng {0} mã của phiên này</value>
+    <comment>Foot of the answer box: how many codes of the session are used. {0} is a number.</comment>
+  </data>
+  <data name="PasteText_Restore_NoCodes_Text" xml:space="preserve">
+    <value>Phiên này chưa có mã nào để khôi phục. Dán và làm sạch văn bản gốc ở trên trước.</value>
+    <comment>Note shown in the restore area while the session has no code and allow restore is on.</comment>
+  </data>
+  <data name="PasteText_Restore_NoCodesOff_Text" xml:space="preserve">
+    <value>Phiên này chưa có mã nào để khôi phục. Bật Cho phép khôi phục rồi làm sạch lại văn bản gốc để có mã dạng [SĐT_001].</value>
+    <comment>Note shown in the restore area while the session has no code and allow restore is off.</comment>
+  </data>
+  <data name="PasteText_Restore_RealData_Text" xml:space="preserve">
+    <value>Kết quả khôi phục chứa dữ liệu thật: đừng dán lại vào AI. Muốn khôi phục lâu dài sau khi đóng Veil, hãy bật Cho phép khôi phục khi xuất file.</value>
+    <comment>Caption under the restored answer that warns it holds real data.</comment>
+  </data>
   <data name="Report_SummarySheet_Name" xml:space="preserve">
     <value>Tóm tắt</value>
     <comment>Report: name of the summary sheet (at most 31 characters).</comment>
@@ -3489,6 +3549,14 @@ Microsoft Word, Microsoft Excel và logo của chúng là nhãn hiệu của Mic
     <value>Không chép được vào clipboard. Bạn có thể chọn đoạn lời dặn rồi chép thủ công.</value>
     <comment>Message when copying the instruction failed.</comment>
   </data>
+  <data name="Export_RecoveryKey_None_Text" xml:space="preserve">
+    <value>Không có mã nào để lưu khóa khôi phục: các file này không có dữ liệu nào được thay bằng mã dạng [SĐT_001].</value>
+    <comment>Notice on the result when allow restore was on but the export made no code, so no recovery key was saved.</comment>
+  </data>
+  <data name="Export_RecoveryKey_OpenRestore_Button" xml:space="preserve">
+    <value>Mở màn Khôi phục</value>
+    <comment>Button on the card of the saved recovery key that opens the Restore page.</comment>
+  </data>
   <data name="Export_RecoveryKey_Failed_Title" xml:space="preserve">
     <value>Không lưu được khóa khôi phục</value>
     <comment>Title of the notice when the recovery key could not be saved.</comment>
@@ -3550,8 +3618,12 @@ Microsoft Word, Microsoft Excel và logo của chúng là nhãn hiệu của Mic
     <comment>Title of the row that opens the folder of the recovery keys.</comment>
   </data>
   <data name="Settings_RecoveryKeys_Caption_Text" xml:space="preserve">
-    <value>Các khóa nằm trong thư mục dữ liệu của Veil, giữ đến khi bạn xóa ở màn Khôi phục</value>
+    <value>Các khóa nằm trong thư mục dữ liệu của Veil, giữ đến khi bạn xóa ở màn</value>
     <comment>Caption of the row that opens the folder of the recovery keys.</comment>
+  </data>
+  <data name="Settings_RecoveryKeys_OpenRestore_Link" xml:space="preserve">
+    <value>Khôi phục</value>
+    <comment>Link at the end of the caption of the recovery keys row that opens the Restore page.</comment>
   </data>
   <data name="Settings_RecoveryKeys_OpenFolder_Button" xml:space="preserve">
     <value>Mở thư mục</value>

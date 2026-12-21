@@ -1,0 +1,72 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:rvm="using:Veil.App.ViewModels.Restore"
+                    xmlns:res="using:Veil.App.Resources"
+                    xmlns:controls="using:Veil.App.Views.Controls">
+  <!-- Shared by the Restore page and the restore area of the paste text page. The accept / skip commands come from the
+       view model of the list that holds the row (IFuzzyReviewHost), found through the ItemsControl. -->
+  <!-- One bent code of the review (files and pasted text share it): what the AI wrote, the code, the context, the proposed value, accept / skip. -->
+  <DataTemplate x:Key="FuzzyItemTemplate" x:DataType="rvm:RestoreFuzzyItemViewModel">
+    <Border BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,1,0,0" Padding="20,16">
+      <Grid ColumnDefinitions="*,24,Auto">
+        <StackPanel Grid.Column="0" Spacing="8">
+          <WrapPanel ItemSpacing="8" LineSpacing="4">
+            <Border Classes="tok"><TextBlock Text="{Binding MatchedText}" /></Border>
+            <controls:Icon Width="16" Height="16" VerticalAlignment="Center" Data="{DynamicResource Icon.arrow_right.regular}" />
+            <Border Classes="code"><TextBlock Text="{Binding Pseudonym}" /></Border>
+            <Border Classes="kind plain" VerticalAlignment="Center">
+              <TextBlock Classes="Caption" VerticalAlignment="Center" Text="{Binding ReasonText}" />
+            </Border>
+          </WrapPanel>
+          <!-- The text around the code, with the code marked. -->
+          <Border Background="{DynamicResource VeilBgSubtleBrush}" CornerRadius="{StaticResource VeilRadiusControl}" Padding="12,8">
+            <TextBlock FontSize="13" LineHeight="20" TextWrapping="Wrap">
+              <Run Text="{Binding ContextBefore}" /><Run Text="{Binding MatchedText}" FontFamily="{DynamicResource VeilMonoFontFamily}" FontWeight="SemiBold" Foreground="{DynamicResource VeilCautionBrush}" /><Run Text="{Binding ContextAfter}" />
+            </TextBlock>
+          </Border>
+          <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding LocationText}" IsVisible="{Binding HasLocation}" />
+          <StackPanel Orientation="Horizontal" Spacing="6" Opacity="1">
+            <TextBlock Classes="Body" Text="{x:Static res:Strings.Restore_Review_Proposal_Text}" VerticalAlignment="Center" />
+            <TextBlock Classes="Body Strong" Text="{Binding ProposedText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="8" HorizontalAlignment="Right" MinWidth="190">
+          <!-- The state in words and an icon, never colour alone. -->
+          <StackPanel Classes="status warn" HorizontalAlignment="Right" IsVisible="{Binding IsPending}">
+            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.clock.regular}" />
+            <TextBlock Text="{x:Static res:Strings.Restore_Review_Pending_Text}" />
+          </StackPanel>
+          <StackPanel Classes="status ok" HorizontalAlignment="Right" IsVisible="{Binding IsAccepted}">
+            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+            <TextBlock Text="{x:Static res:Strings.Restore_Review_Accepted_Text}" />
+          </StackPanel>
+          <StackPanel Classes="status neutral" HorizontalAlignment="Right" IsVisible="{Binding IsSkipped}">
+            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+            <TextBlock Text="{x:Static res:Strings.Restore_Review_Skipped_Text}" />
+          </StackPanel>
+          <Border Classes="segmented" HorizontalAlignment="Right">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <Button Classes="seg"
+                      Classes.on="{Binding IsAccepted}"
+                      Command="{Binding $parent[ItemsControl].((rvm:IFuzzyReviewHost)DataContext).AcceptItemCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="{Binding AcceptLabel}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.checkmark.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Restore_Review_Accept_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="seg"
+                      Classes.on="{Binding IsSkipped}"
+                      Command="{Binding $parent[ItemsControl].((rvm:IFuzzyReviewHost)DataContext).SkipItemCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="{Binding SkipLabel}">
+                <TextBlock Text="{x:Static res:Strings.Restore_Review_Skip_Button}" VerticalAlignment="Center" />
+              </Button>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+</ResourceDictionary>

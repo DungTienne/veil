@@ -34,6 +34,52 @@ public sealed class RestoreViewModelKeysTests : IDisposable
     }
 
     [Fact]
+    public async Task OnShown_TheFirstTime_StartsThePageAsync()
+    {
+        RestoreHarness harness = Create();
+        await harness.SaveKeyAsync(RestoreHarness.NewerTime, RestoreHarness.Password, ("[SĐT_001]", "0912345678"));
+
+        await harness.ViewModel.OnShownAsync().WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
+
+        Assert.Single(harness.ViewModel.Keys);
+        Assert.True(harness.ViewModel.SelectedKey!.IsOpen);
+    }
+
+    [Fact]
+    public async Task OnShown_AgainAfterAnExportSavedAKey_ListsTheNewKeyAsync()
+    {
+        RestoreHarness harness = Create();
+        await harness.InitializeAsync();
+        await harness.ViewModel.OnShownAsync();
+        Assert.True(harness.ViewModel.ShowEmptyState);
+
+        // The export screen saved a key while this page was cached by the shell.
+        RecoveryKey saved = await harness.SaveKeyAsync(RestoreHarness.NewerTime, RestoreHarness.Password, ("[SĐT_001]", "0912345678"));
+        await harness.ViewModel.OnShownAsync().WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
+
+        Assert.False(harness.ViewModel.ShowEmptyState);
+        RestoreKeyViewModel key = Assert.Single(harness.ViewModel.Keys);
+        Assert.Equal(saved.Id, key.Id);
+        Assert.True(key.IsOpen);
+        Assert.Same(key, harness.ViewModel.SelectedKey);
+    }
+
+    [Fact]
+    public async Task OnShown_Again_KeepsTheKeyTheUserChoseAsync()
+    {
+        RestoreHarness harness = Create();
+        RecoveryKey older = await harness.SaveKeyAsync(RestoreHarness.OlderTime, RestoreHarness.Password, ("[SĐT_001]", "0900000001"));
+        await harness.SaveKeyAsync(RestoreHarness.NewerTime, RestoreHarness.Password, ("[SĐT_001]", "0912345678"));
+        await harness.ViewModel.OnShownAsync();
+        harness.ViewModel.SelectKeyCommand.Execute(harness.ViewModel.Keys.Single(key => key.Id == older.Id));
+
+        await harness.ViewModel.OnShownAsync().WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, harness.ViewModel.Keys.Count);
+        Assert.Equal(older.Id, harness.ViewModel.SelectedKey!.Id);
+    }
+
+    [Fact]
     public async Task EmptyState_GoToCleanFiles_AsksTheShellForThePageAsync()
     {
         RestoreHarness harness = Create();

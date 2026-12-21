@@ -5,17 +5,20 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Veil.App.Resources;
 using Veil.App.Services;
+using Veil.App.ViewModels.PasteText;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
 using Veil.Core.Profiles;
+using Veil.Core.Restoration;
 
 namespace Veil.App.ViewModels;
 
 /// <summary>
 /// The paste text page (F18): cleans the typed or pasted text automatically and shows the result with the
 /// replacements highlighted. One <see cref="TextCleaner"/> serves the whole session, so pseudonyms stay the same
-/// until "start over", also when the profile in use is changed or edited (the text is then cleaned again at once). Neither
-/// the text nor any value from it is ever logged.
+/// until "start over", also when the profile in use is changed or edited (the text is then cleaned again at once). With "allow
+/// restore" on (the default) every value becomes a numbered pseudonym, and <see cref="RestoreArea"/> puts the values back into the answer of an AI.
+/// Neither the text nor any value from it is ever logged, and nothing is stored.
 /// </summary>
 public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
 {
@@ -35,6 +38,7 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     private readonly IClipboardService _clipboard;
     private readonly INavigationService _navigation;
     private readonly IActiveProfileService _profiles;
+    private readonly ISettingsService _settings;
     private readonly ILogger<PasteTextViewModel> _logger;
     private readonly TimeSpan _debounce;
     private readonly TimeSpan _copiedNoticeDuration;
@@ -55,6 +59,13 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     // 1 when "start over" was requested and the next scan must begin with an empty pseudonym map.
     private int _resetPending;
 
+    // The state of "allow restore" the cleaner must use; applied under the gate by the next scan, because the cleaner is not thread-safe.
+    private volatile bool _forcePseudonyms;
+    private bool _applyingSetting;
+    private Task _settingSave = Task.CompletedTask;
+    private CancellationTokenSource? _promptNoticeCancellation;
+    private Task _latestPromptNotice = Task.CompletedTask;
+
     // A new profile for the cleaner; applied under the gate by the next scan, because the cleaner is not thread-safe.
     private Profile? _pendingProfile;
 
@@ -65,13 +76,15 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     /// <param name="clipboard">Reads and writes the clipboard.</param>
     /// <param name="navigation">Opens other pages.</param>
     /// <param name="profiles">The profile in use by the whole app.</param>
+    /// <param name="settings">Keeps the state of "allow restore" and says whether restored values start hidden.</param>
     /// <param name="logger">Receives counts only, never text.</param>
     public PasteTextViewModel(
         IClipboardService clipboard,
         INavigationService navigation,
         IActiveProfileService profiles,
+        ISettingsService settings,
         ILogger<PasteTextViewModel> logger)
-        : this(clipboard, navigation, profiles, logger, _defaultDebounce, _defaultCopiedNoticeDuration)
+        : this(clipboard, navigation, profiles, settings, logger, _defaultDebounce, _defaultCopiedNoticeDuration)
     {
     }
 
@@ -79,6 +92,7 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     /// <param name="clipboard">Reads and writes the clipboard.</param>
     /// <param name="navigation">Opens other pages.</param>
     /// <param name="profiles">The profile in use by the whole app.</param>
+    /// <param name="settings">Keeps the state of "allow restore" and says whether restored values start hidden.</param>
     /// <param name="logger">Receives counts only, never text.</param>
     /// <param name="debounce">How long the input must stay unchanged before it is cleaned.</param>
     /// <param name="copiedNoticeDuration">How long the "copied" notice stays visible.</param>
@@ -86,6 +100,7 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
         IClipboardService clipboard,
         INavigationService navigation,
         IActiveProfileService profiles,
+        ISettingsService settings,
         ILogger<PasteTextViewModel> logger,
         TimeSpan debounce,
         TimeSpan copiedNoticeDuration)
@@ -93,18 +108,27 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
         ArgumentNullException.ThrowIfNull(clipboard);
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(profiles);
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(logger);
 
         _clipboard = clipboard;
         _navigation = navigation;
         _profiles = profiles;
+        _settings = settings;
         _logger = logger;
         _debounce = debounce;
         _copiedNoticeDuration = copiedNoticeDuration;
 
         Profile profile = profiles.Current;
         _ruleNames = profile.Rules.ToDictionary(rule => rule.Id, rule => rule.Name);
-        _cleaner = new TextCleaner(profile);
+        _forcePseudonyms = settings.Current.PasteRestoreEnabled;
+        _cleaner = new TextCleaner(profile, forcePseudonyms: _forcePseudonyms);
+        RestoreArea = new PasteRestoreViewModel(clipboard, logger, SnapshotLookupAsync, settings.Current.HideValuesInReview) { AllowRestore = _forcePseudonyms };
+
+        // The first value is not a change by the user: nothing is saved and nothing is cleaned.
+        _applyingSetting = true;
+        AllowRestore = _forcePseudonyms;
+        _applyingSetting = false;
 
         ProfileName = profile.Name;
         ProfileSummary = ProfileSummaryFormatter.Format(profile);
@@ -114,6 +138,7 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
         // The page lives as long as the app (the shell caches it), but the subscriptions are removed on Dispose all the same.
         profiles.CurrentChanged += OnProfileChanged;
         profiles.NamesChanged += OnProfileNamesChanged;
+        settings.Changed += OnSettingsChanged;
     }
 
     /// <summary>Gets the name of the profile in use.</summary>
@@ -134,6 +159,23 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     /// </summary>
     [ObservableProperty]
     public partial string? SelectedProfileName { get; set; }
+    /// <summary>
+    /// Gets or sets a value indicating whether every value becomes a numbered pseudonym (<c>[SĐT_001]</c>), so that the answer of an AI can be
+    /// restored. Saved as the default for the next start; changing it cleans the text again at once.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AllowRestoreHintText))]
+    public partial bool AllowRestore { get; set; }
+
+    /// <summary>Gets the short explanation under the switch: what the current state does.</summary>
+    public string AllowRestoreHintText => AllowRestore ? Strings.PasteText_Restore_Switch_On_Text : Strings.PasteText_Restore_Switch_Off_Text;
+
+    /// <summary>Gets the area that restores the answer of an AI with the pseudonyms of this session (F19).</summary>
+    public PasteRestoreViewModel RestoreArea { get; }
+
+    /// <summary>Gets the instruction to send to the AI with the cleaned text: keep every code as written.</summary>
+    public string AiPromptText { get; } = Strings.Recovery_AiPrompt_Text;
+
     /// <summary>Gets or sets the text the user typed or pasted; changing it schedules a cleaning.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CharacterCountText))]
@@ -170,6 +212,10 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial bool IsCopiedNoticeVisible { get; private set; }
 
+    /// <summary>Gets a value indicating whether the "instruction copied" notice of the bar for the AI is visible.</summary>
+    [ObservableProperty]
+    public partial bool IsPromptCopiedNoticeVisible { get; private set; }
+
     /// <summary>Gets a value indicating whether <see cref="AllowlistNote"/> has text.</summary>
     public bool HasAllowlistNote => AllowlistNote is not null;
 
@@ -185,11 +231,140 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     /// <summary>Gets a task that completes when the latest choice of a profile in the list is done.</summary>
     internal Task WhenProfileChangedAsync() => _profileChange;
 
+    /// <summary>Gets a task that completes when the latest save of "allow restore" is done.</summary>
+    internal Task WhenSettingSavedAsync() => _settingSave;
+
+    /// <summary>Gets a task that completes when the restore area has caught up with the latest cleaning.</summary>
+    internal Task WhenRestoredAsync() => RestoreArea.WhenIdleAsync();
+
+    /// <summary>Gets a task that completes when the latest "instruction copied" notice has been hidden.</summary>
+    internal Task WhenPromptNoticeHiddenAsync() => _latestPromptNotice;
+
     /// <summary>Waits until the profile in use is read, so the list and the cleaner start with the real profile. Safe to call more than once.</summary>
     /// <returns>A task that completes when the profile in use is known.</returns>
-    public Task InitializeAsync() => _profiles.InitializeAsync();
+    public async Task InitializeAsync()
+    {
+        await _profiles.InitializeAsync();
+        await _settings.InitializeAsync();
+        ApplySetting(_settings.Current.PasteRestoreEnabled);
+        RestoreArea.HideValues = _settings.Current.HideValuesInReview;
+    }
 
     partial void OnInputTextChanged(string value) => _ = ScheduleClean(_debounce);
+
+    // The user flipped the switch (or the setting changed elsewhere): save it, clean the text again with the new rule, tell the restore area.
+    partial void OnAllowRestoreChanged(bool value)
+    {
+        RestoreArea.AllowRestore = value;
+        if (_applyingSetting)
+        {
+            return;
+        }
+
+        _forcePseudonyms = value;
+        LogAllowRestoreChanged(value);
+        _settingSave = SaveSettingAsync(value);
+        _ = ScheduleClean(TimeSpan.Zero);
+    }
+
+    // Takes the value of the setting without saving it back; cleans again only when the value really changed.
+    private void ApplySetting(bool value)
+    {
+        if (value == AllowRestore)
+        {
+            return;
+        }
+
+        _applyingSetting = true;
+        try
+        {
+            _forcePseudonyms = value;
+            AllowRestore = value;
+        }
+        finally
+        {
+            _applyingSetting = false;
+        }
+
+        _ = ScheduleClean(TimeSpan.Zero);
+    }
+
+    private void OnSettingsChanged(object? sender, SettingsChangedEventArgs e) => ApplySetting(e.New.PasteRestoreEnabled);
+
+    private async Task SaveSettingAsync(bool value)
+    {
+        try
+        {
+            if (!await _settings.UpdateAsync(settings => settings with { PasteRestoreEnabled = value }))
+            {
+                LogSettingSaveFailed();
+            }
+        }
+        catch (Exception exception)
+        {
+            LogSettingSaveCrashed(exception);
+        }
+    }
+
+    // Takes the pseudonyms of the session as they are now. Under the gate, so it never reads the map while a scan changes it, and a
+    // "start over" that is waiting for the next scan is applied first, so a reset session has no codes left.
+    private async Task<PseudonymLookup> SnapshotLookupAsync(CancellationToken cancellationToken)
+    {
+        await _cleanerGate.WaitAsync(cancellationToken);
+        try
+        {
+            ApplyPendingReset();
+            return _cleaner.CreatePseudonymLookup();
+        }
+        finally
+        {
+            _cleanerGate.Release();
+        }
+    }
+
+    private void ApplyPendingReset()
+    {
+        if (Interlocked.Exchange(ref _resetPending, 0) == 1)
+        {
+            _cleaner.Reset();
+        }
+    }
+
+    // Tells the restore area that the session may have new codes (the text was cleaned) or none (the text was cleared, or "start over").
+    private void NotifySessionChanged() => _ = RestoreArea.RefreshSessionAsync();
+
+    [RelayCommand]
+    private async Task CopyAiPromptAsync()
+    {
+        try
+        {
+            await _clipboard.SetTextAsync(AiPromptText);
+        }
+        catch (Exception exception)
+        {
+            LogClipboardWriteFailed(exception);
+            return;
+        }
+
+        _promptNoticeCancellation?.Cancel();
+        var cancellation = new CancellationTokenSource();
+        _promptNoticeCancellation = cancellation;
+        IsPromptCopiedNoticeVisible = true;
+        _latestPromptNotice = HidePromptNoticeLaterAsync(cancellation.Token);
+    }
+
+    private async Task HidePromptNoticeLaterAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(_copiedNoticeDuration, cancellationToken);
+            IsPromptCopiedNoticeVisible = false;
+        }
+        catch (OperationCanceledException)
+        {
+            // Replaced by a newer notice.
+        }
+    }
 
     partial void OnSelectedProfileNameChanged(string? oldValue, string? newValue)
     {
@@ -306,6 +481,7 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
         // The reset happens inside the next scan, under the gate, so it cannot interleave with a running scan
         // and it survives the next scan being superseded.
         Interlocked.Exchange(ref _resetPending, 1);
+        RestoreArea.Reset();
         return ScheduleClean(TimeSpan.Zero);
     }
 
@@ -345,10 +521,8 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
             await _cleanerGate.WaitAsync(cancellationToken);
             try
             {
-                if (Interlocked.Exchange(ref _resetPending, 0) == 1)
-                {
-                    _cleaner.Reset();
-                }
+                ApplyPendingReset();
+                _cleaner.ForcePseudonyms = _forcePseudonyms;
 
                 if (Interlocked.Exchange(ref _pendingProfile, null) is { } pendingProfile)
                 {
@@ -386,6 +560,7 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
         RuleWarning = BuildRuleWarning(result);
         HasOutput = result.CleanedText.Length > 0;
         HideCopiedNotice();
+        NotifySessionChanged();
 
         LogCleaned(inputLength, result.Replacements.Count, result.AllowedCount);
     }
@@ -399,6 +574,7 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
         RuleWarning = null;
         HasOutput = false;
         HideCopiedNotice();
+        NotifySessionChanged();
     }
 
     private static List<OutputPiece> BuildPieces(TextCleanResult result)
@@ -545,6 +721,15 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     [LoggerMessage(Level = LogLevel.Information, Message = "Profile in use changed ({Reason}); the text is cleaned again")]
     private partial void LogProfileChanged(ProfileChangeReason reason);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Allow restore of the pasted text changed to {Enabled}; the text is cleaned again")]
+    private partial void LogAllowRestoreChanged(bool enabled);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Saving the choice of allow restore failed")]
+    private partial void LogSettingSaveFailed();
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Saving the choice of allow restore failed unexpectedly")]
+    private partial void LogSettingSaveCrashed(Exception exception);
+
     [LoggerMessage(Level = LogLevel.Debug, Message = "Pasted {Length} characters")]
     private partial void LogPasted(int length);
 
@@ -556,8 +741,11 @@ public sealed partial class PasteTextViewModel : ViewModelBase, IDisposable
     {
         _profiles.CurrentChanged -= OnProfileChanged;
         _profiles.NamesChanged -= OnProfileNamesChanged;
+        _settings.Changed -= OnSettingsChanged;
         _cleanCancellation?.Cancel();
         _noticeCancellation?.Cancel();
+        _promptNoticeCancellation?.Cancel();
+        RestoreArea.Dispose();
         _cleanerGate.Dispose();
     }
 }

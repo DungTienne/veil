@@ -25,7 +25,7 @@ namespace Veil.App.ViewModels.Restore;
 /// context (unit tests) they are applied at once, one at a time, so tests need no sleeps.
 /// </para>
 /// </remarks>
-public sealed partial class RestoreViewModel : ViewModelBase, IDisposable
+public sealed partial class RestoreViewModel : ViewModelBase, IFuzzyReviewHost, IDisposable
 {
     private readonly RestoreService _restore;
     private readonly RecoveryKeyStore _keyStore;
@@ -48,6 +48,7 @@ public sealed partial class RestoreViewModel : ViewModelBase, IDisposable
     private readonly Lock _progressLock = new();
 
     private Task? _initialization;
+    private bool _shownBefore;
 
     /// <summary>Initializes the page; call <see cref="InitializeAsync"/> when the page is shown.</summary>
     /// <param name="restore">Finds the codes in the files and writes the restored copies.</param>
@@ -220,6 +221,26 @@ public sealed partial class RestoreViewModel : ViewModelBase, IDisposable
     /// <summary>Loads the keys and opens them with the saved password. Safe to call again: only the first call works.</summary>
     /// <returns>A task that completes when the keys are listed and opened.</returns>
     public Task InitializeAsync() => _initialization ??= InitializeCoreAsync();
+
+    /// <summary>
+    /// Called every time the page is shown. The first call starts the page (see <see cref="InitializeAsync"/>); later calls read the list
+    /// of keys again, so a key saved by an export (or by another window of the app) shows up. Nothing is reloaded while a restore is under way.
+    /// </summary>
+    /// <returns>A task that completes when the keys are listed and opened.</returns>
+    public async Task OnShownAsync()
+    {
+        await InitializeAsync();
+        if (!_shownBefore)
+        {
+            _shownBefore = true;
+            return;
+        }
+
+        if (Stage == RestoreStage.Input)
+        {
+            await LoadKeysAsync();
+        }
+    }
 
     private async Task InitializeCoreAsync()
     {

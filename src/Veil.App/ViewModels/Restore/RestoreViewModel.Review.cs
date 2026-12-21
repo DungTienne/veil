@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Veil.App.Resources;
@@ -134,6 +135,10 @@ public sealed partial class RestoreViewModel
 
     [RelayCommand]
     private void SkipItem(RestoreFuzzyItemViewModel? item) => Decide(item, RestoreFuzzyDecision.Skipped);
+
+    ICommand IFuzzyReviewHost.AcceptItemCommand => AcceptItemCommand;
+
+    ICommand IFuzzyReviewHost.SkipItemCommand => SkipItemCommand;
 
     private void Decide(RestoreFuzzyItemViewModel? item, RestoreFuzzyDecision decision)
     {

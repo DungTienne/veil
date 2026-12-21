@@ -27,6 +27,7 @@ public sealed class SettingsViewModelRegistrationTests : IDisposable
         services.AddVeilCore(_folder, "Mặc định");
         services.AddSingleton<IFilePickerService>(new FakeFilePickerService());
         services.AddSingleton<IDialogService>(new FakeDialogService());
+        services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<ILicenseTextLoader>(new FakeLicenseTextLoader());
         services.AddSingleton(new AppPaths(_folder, Path.Combine(_folder, "logs")));
         services.AddTransient<SettingsViewModel>();

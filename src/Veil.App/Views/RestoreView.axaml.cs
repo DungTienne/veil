@@ -47,7 +47,7 @@ public sealed partial class RestoreView : UserControl
     {
         try
         {
-            await viewModel.InitializeAsync();
+            await viewModel.OnShownAsync();
         }
         catch (OperationCanceledException)
         {

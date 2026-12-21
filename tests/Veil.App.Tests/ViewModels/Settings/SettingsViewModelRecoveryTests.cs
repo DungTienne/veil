@@ -27,6 +27,16 @@ public sealed class SettingsViewModelRecoveryTests : IDisposable
     }
 
     [Fact]
+    public void OpenRestore_AsksTheShellForTheRestorePage()
+    {
+        SettingsHarness harness = Create();
+
+        harness.ViewModel.OpenRestoreCommand.Execute(null);
+
+        Assert.Equal([Veil.App.ViewModels.NavKey.Restore], harness.Navigation.Requests);
+    }
+
+    [Fact]
     public void New_WithoutASavedPassword_DisablesForgettingAndSaysNothingIsSaved()
     {
         SettingsHarness harness = Create(savedPassword: null);

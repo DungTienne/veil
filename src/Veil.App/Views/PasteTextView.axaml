@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Veil.App.ViewModels"
+             xmlns:pvm="using:Veil.App.ViewModels.PasteText"
              xmlns:res="using:Veil.App.Resources"
              xmlns:conv="using:Veil.App.Views.Converters"
              xmlns:behaviors="using:Veil.App.Views.Behaviors"
@@ -39,7 +40,7 @@
     <Grid Margin="40,32,40,48"
           MaxWidth="1480"
           HorizontalAlignment="Stretch"
-          RowDefinitions="Auto,Auto,Auto,*,Auto">
+          RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
 
       <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,24">
         <TextBlock Classes="Title"
@@ -71,8 +72,19 @@
         </StackPanel>
       </Grid>
 
+      <!-- "Allow restore" (decision 10): on turns every value into a numbered code, so the answer of an AI can be restored. -->
+      <Grid Grid.Row="2" Margin="0,0,0,16" ColumnDefinitions="Auto,12,*">
+        <ToggleSwitch Grid.Column="0" VerticalAlignment="Center"
+                      OnContent="" OffContent=""
+                      IsChecked="{Binding AllowRestore}"
+                      AutomationProperties.Name="{x:Static res:Strings.PasteText_Restore_Switch_Label}" />
+        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Classes="Body" Text="{x:Static res:Strings.PasteText_Restore_Switch_Label}" />
+          <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding AllowRestoreHintText}" />
+        </StackPanel>
+      </Grid>
       <!-- Rules that were skipped or ran out of time (caution). -->
-      <Border Grid.Row="2"
+      <Border Grid.Row="3"
               Classes="infobar warn"
               Margin="0,0,0,16"
               IsVisible="{Binding HasRuleWarning}">
@@ -86,7 +98,7 @@
       </Border>
 
       <!-- Two cards side by side: original | cleaned. -->
-      <Grid Grid.Row="3" MinHeight="460" ColumnDefinitions="*,16,*">
+      <Grid Grid.Row="4" MinHeight="460" ColumnDefinitions="*,16,*">
         <Border Grid.Column="0" Classes="card">
           <Grid RowDefinitions="Auto,*,Auto">
             <Border Grid.Row="0" Classes="card-head">
@@ -251,8 +263,228 @@
         </Border>
       </Grid>
 
+
+      <!-- Send to the AI with the instruction (mockup: .strip): the button copies it, hovering shows what will be copied. -->
+      <Border Grid.Row="5" Classes="card card-pad" Margin="0,16,0,0">
+        <Grid ColumnDefinitions="Auto,16,*,16,Auto,12,Auto">
+          <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center" Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.regular}" />
+          <TextBlock Grid.Column="2" Classes="Body" VerticalAlignment="Center" TextWrapping="Wrap">
+            <Run FontWeight="SemiBold" Text="{x:Static res:Strings.PasteText_Prompt_Title_Text}" /><Run Foreground="{DynamicResource VeilText2Brush}" Text=" " /><Run Foreground="{DynamicResource VeilText2Brush}" Text="{x:Static res:Strings.PasteText_Prompt_Description_Text}" />
+          </TextBlock>
+          <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding IsPromptCopiedNoticeVisible}">
+            <controls:Icon Width="16" Height="16" Foreground="{DynamicResource VeilSuccessBrush}" Data="{DynamicResource Icon.checkmark.regular}" />
+            <TextBlock Classes="Caption Strong"
+                       Foreground="{DynamicResource VeilSuccessBrush}"
+                       Text="{x:Static res:Strings.PasteText_Prompt_Copied_Text}"
+                       AutomationProperties.LiveSetting="Polite" />
+          </StackPanel>
+          <Button Grid.Column="6" Classes="btn" VerticalAlignment="Center"
+                  Command="{Binding CopyAiPromptCommand}"
+                  AutomationProperties.Name="{x:Static res:Strings.PasteText_Prompt_Copy_Button}">
+            <ToolTip.Tip>
+              <StackPanel Spacing="8" MaxWidth="520">
+                <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.PasteText_Prompt_Preview_Intro_Text}" />
+                <Border Background="{DynamicResource VeilBgSubtleBrush}"
+                        BorderBrush="{DynamicResource VeilStrokeBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{StaticResource VeilRadiusControl}"
+                        Padding="12,8">
+                  <TextBlock Classes="Body" TextWrapping="Wrap" FontSize="13" LineHeight="20"
+                             Text="{Binding AiPromptText}"
+                             AutomationProperties.Name="{x:Static res:Strings.PasteText_Prompt_Preview_Label}" />
+                </Border>
+              </StackPanel>
+            </ToolTip.Tip>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <controls:Icon Data="{DynamicResource Icon.copy.regular}" />
+              <TextBlock Text="{x:Static res:Strings.PasteText_Prompt_Copy_Button}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Restore the answer of the AI (F19): paste it, the codes of this session go back to the values they replaced. -->
+      <StackPanel Grid.Row="6" Margin="0,32,0,0" Spacing="12"
+                  DataContext="{Binding RestoreArea}"
+                  x:DataType="pvm:PasteRestoreViewModel">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="BodyLarge Strong"
+                     Text="{x:Static res:Strings.PasteText_Restore_Title}"
+                     AutomationProperties.HeadingLevel="2" />
+          <TextBlock Classes="Body Secondary" TextWrapping="Wrap"
+                     Text="{x:Static res:Strings.PasteText_Restore_Description_Text}" />
+        </StackPanel>
+
+        <!-- The session has no code: nothing can be restored yet. -->
+        <Border Classes="infobar info" IsVisible="{Binding HasNoCodes}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <controls:Icon Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" />
+            <TextBlock Classes="Body" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Text="{Binding NoCodesText}"
+                       AutomationProperties.LiveSetting="Polite" />
+          </StackPanel>
+        </Border>
+
+        <Grid MinHeight="300" ColumnDefinitions="*,16,*">
+          <Border Grid.Column="0" Classes="card">
+            <Grid RowDefinitions="Auto,*,Auto">
+              <Border Grid.Row="0" Classes="card-head">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                  <controls:Icon Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Data="{DynamicResource Icon.document_text.regular}" />
+                  <TextBlock Grid.Column="1" Classes="BodyStrong" VerticalAlignment="Center"
+                             Text="{x:Static res:Strings.Restore_Text_Input_Title}"
+                             AutomationProperties.HeadingLevel="3" />
+                  <Button Grid.Column="2" Classes="btn subtle" Margin="8,0,0,0"
+                          Command="{Binding PasteCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Restore_Text_Paste_Button}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <controls:Icon Data="{DynamicResource Icon.clipboard_paste.regular}" />
+                      <TextBlock Text="{x:Static res:Strings.Restore_Text_Paste_Button}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button Grid.Column="3" Classes="btn subtle icon-only" Margin="8,0,0,0"
+                          Command="{Binding ClearCommand}"
+                          ToolTip.Tip="{x:Static res:Strings.Restore_Text_Clear_Button}"
+                          AutomationProperties.Name="{x:Static res:Strings.Restore_Text_Clear_Button}">
+                    <controls:Icon Data="{DynamicResource Icon.delete.regular}" />
+                  </Button>
+                </Grid>
+              </Border>
+              <TextBox Grid.Row="1" Classes="editor"
+                       Text="{Binding AnswerInput}"
+                       AcceptsReturn="True"
+                       TextWrapping="Wrap"
+                       PlaceholderText="{x:Static res:Strings.Restore_Text_Input_Placeholder}"
+                       AutomationProperties.Name="{x:Static res:Strings.Restore_Text_Input_Title}" />
+              <Border Grid.Row="2" Classes="card-foot" IsVisible="{Binding HasCodes}">
+                <TextBlock Classes="Caption Secondary" VerticalAlignment="Center" Text="{Binding CodesText}" />
+              </Border>
+            </Grid>
+          </Border>
+
+          <Border Grid.Column="2" Classes="card">
+            <Grid RowDefinitions="Auto,*,Auto">
+              <Border Grid.Row="0" Classes="card-head">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                  <controls:Icon Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Data="{DynamicResource Icon.arrow_counterclockwise.regular}" />
+                  <TextBlock Grid.Column="1" Classes="BodyStrong" VerticalAlignment="Center"
+                             Text="{x:Static res:Strings.Restore_Text_Output_Title}"
+                             AutomationProperties.HeadingLevel="3" />
+                  <Button Grid.Column="2" Classes="btn subtle icon-only" Margin="8,0,0,0"
+                          Command="{Binding ToggleHideValuesCommand}"
+                          ToolTip.Tip="{Binding HideValuesText}"
+                          AutomationProperties.Name="{Binding HideValuesText}">
+                    <Panel>
+                      <controls:Icon Data="{DynamicResource Icon.eye_off.regular}" IsVisible="{Binding !HideValues}" />
+                      <controls:Icon Data="{DynamicResource Icon.eye.regular}" IsVisible="{Binding HideValues}" />
+                    </Panel>
+                  </Button>
+                  <Button Grid.Column="3" Classes="btn accent" Margin="8,0,0,0"
+                          Command="{Binding CopyCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Restore_Text_Copy_Button}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <controls:Icon Data="{DynamicResource Icon.copy.regular}" />
+                      <TextBlock Text="{x:Static res:Strings.Restore_Text_Copy_Button}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </Border>
+              <Panel Grid.Row="1">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasOutput}">
+                  <SelectableTextBlock Margin="20,16" FontSize="14" LineHeight="24" TextWrapping="Wrap"
+                                       behaviors:HighlightedText.Pieces="{Binding Pieces}"
+                                       AutomationProperties.Name="{x:Static res:Strings.Restore_Text_Output_Title}" />
+                </ScrollViewer>
+                <TextBlock Classes="Body" Margin="20,16" TextWrapping="Wrap"
+                           Foreground="{DynamicResource VeilText3Brush}"
+                           Text="{x:Static res:Strings.Restore_Text_Empty_Text}"
+                           IsVisible="{Binding !HasOutput}" />
+              </Panel>
+              <Border Grid.Row="2" Classes="card-foot" IsVisible="{Binding HasOutput}">
+                <WrapPanel ItemSpacing="16" LineSpacing="4">
+                  <StackPanel Classes="status ok">
+                    <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                    <TextBlock Text="{Binding RestoredText}" />
+                  </StackPanel>
+                  <StackPanel Classes="status warn" IsVisible="{Binding HasPending}">
+                    <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.warning.filled}" />
+                    <TextBlock Text="{Binding PendingText}" />
+                  </StackPanel>
+                  <StackPanel Classes="status info" IsVisible="{Binding HasUnknown}">
+                    <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.info.filled}" />
+                    <TextBlock Text="{Binding UnknownText}" />
+                  </StackPanel>
+                </WrapPanel>
+              </Border>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- The outcome of "paste" and "copy": a message that can be closed. -->
+        <Border Classes="infobar" Classes.err="{Binding IsNoticeError}" Classes.info="{Binding !IsNoticeError}" IsVisible="{Binding HasNotice}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Panel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+              <controls:Icon Foreground="{DynamicResource VeilCriticalBrush}" Data="{DynamicResource Icon.error_circle.filled}" IsVisible="{Binding IsNoticeError}" />
+              <controls:Icon Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" IsVisible="{Binding !IsNoticeError}" />
+            </Panel>
+            <TextBlock Grid.Column="1" Classes="Body" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Text="{Binding Notice}"
+                       AutomationProperties.LiveSetting="Polite" />
+            <Button Grid.Column="2" Classes="btn subtle icon-only" Margin="12,0,0,0"
+                    Command="{Binding DismissNoticeCommand}"
+                    ToolTip.Tip="{x:Static res:Strings.Export_ActionMessage_Dismiss_Label}"
+                    AutomationProperties.Name="{x:Static res:Strings.Export_ActionMessage_Dismiss_Label}">
+              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+            </Button>
+          </Grid>
+        </Border>
+
+        <Border Classes="infobar warn" IsVisible="{Binding HasOutput}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <controls:Icon Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.filled}" />
+            <TextBlock Classes="Body" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Text="{x:Static res:Strings.PasteText_Restore_RealData_Text}" />
+          </StackPanel>
+        </Border>
+
+        <!-- The bent codes of the answer: accept or skip, the restored answer follows at once. -->
+        <StackPanel Spacing="8" IsVisible="{Binding HasItems}">
+          <TextBlock Classes="BodyLarge" Text="{x:Static res:Strings.Restore_Review_Section_Title}" AutomationProperties.HeadingLevel="3" />
+          <Border Classes="card" ClipToBounds="True">
+            <StackPanel>
+              <Border Classes="card-head">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Grid.Column="0" Spacing="2">
+                    <TextBlock Classes="BodyStrong" Text="{Binding ReviewTitleText}" />
+                    <TextBlock Classes="Caption Secondary" Text="{Binding ReviewCountsText}" AutomationProperties.LiveSetting="Polite" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="btn"
+                          Command="{Binding AcceptAllCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Restore_Review_AcceptAll_Button}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <controls:Icon Data="{DynamicResource Icon.checkmark.regular}" />
+                      <TextBlock Text="{x:Static res:Strings.Restore_Review_AcceptAll_Button}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </Border>
+              <ScrollViewer MaxHeight="420" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Items}"
+                              ItemTemplate="{StaticResource FuzzyItemTemplate}"
+                              AutomationProperties.Name="{x:Static res:Strings.Restore_Review_List_Label}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
       <!-- Names are not detected by the built-in rules: point to the rules page. -->
-      <Border Grid.Row="4" Classes="infobar info" Margin="0,16,0,0">
+      <Border Grid.Row="7" Classes="infobar info" Margin="0,32,0,0">
         <StackPanel Orientation="Horizontal" Spacing="12">
           <controls:Icon Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" />
           <WrapPanel VerticalAlignment="Center">

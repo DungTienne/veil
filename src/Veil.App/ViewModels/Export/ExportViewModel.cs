@@ -190,6 +190,9 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
     /// <summary>Occurs when the user is done with the result and wants to clean other files; the page clears its list.</summary>
     public event EventHandler? Finished;
 
+    /// <summary>Occurs when the user asks to open the Restore page from the result (the card of the saved key); the export stays as it is.</summary>
+    public event EventHandler? RestoreRequested;
+
     /// <summary>Gets the step the screen is in.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOptions), nameof(IsRunning), nameof(IsDone), nameof(PageTitle))]

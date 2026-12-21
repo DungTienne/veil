@@ -58,6 +58,22 @@ public sealed class CleanFilesViewModelExportTests : IDisposable
     }
 
     [Fact]
+    public async Task OpenRestore_FromTheResult_NavigatesToTheRestorePageAndKeepsTheExportAsync()
+    {
+        await _harness.StartAsync();
+        CreateWorkbook("a.xlsx");
+        await _harness.AddAndScanAsync("a.xlsx");
+        ReviewViewModel review = await OpenReviewAsync();
+        ExportViewModel export = await OpenExportAsync(review);
+
+        export.OpenRestoreCommand.Execute(null);
+
+        Assert.Equal([Veil.App.ViewModels.NavKey.Restore], _harness.Navigation.Requests);
+        Assert.Same(export, ViewModel.ActiveExport);
+        Assert.True(ViewModel.IsExporting);
+    }
+
+    [Fact]
     public async Task Continue_UsesTheSettingsAsTheyAreNowAsync()
     {
         await _harness.StartAsync();

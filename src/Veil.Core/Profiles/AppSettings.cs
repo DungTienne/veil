@@ -30,7 +30,8 @@ public sealed record AppSettings(
     bool HideValuesInReview = false,
     string? LastProfileName = null,
     IReadOnlyList<RecentFile>? RecentFiles = null,
-    bool ExportRecoveryEnabled = false)
+    bool ExportRecoveryEnabled = false,
+    bool PasteRestoreEnabled = true)
 {
     /// <summary>The schema version written by this build.</summary>
     public const int CurrentSchemaVersion = 1;

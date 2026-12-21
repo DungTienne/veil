@@ -41,6 +41,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     private readonly IFilePickerService _filePicker;
     private readonly IDialogService _dialogs;
     private readonly IShellService _shell;
+    private readonly INavigationService _navigation;
     private readonly AppPaths _paths;
     private readonly ISecretStore _secrets;
     private readonly RecoveryKeyStore _keyStore;
@@ -73,6 +74,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     /// <param name="filePicker">Lets the user pick the custom output folder.</param>
     /// <param name="dialogs">Shows the question of the restore and the license dialog.</param>
     /// <param name="shell">Opens the log folder.</param>
+    /// <param name="navigation">Opens the Restore page.</param>
     /// <param name="paths">Gives the log folder.</param>
     /// <param name="secrets">Keeps the password of the recovery keys; the page can make it forget the password.</param>
     /// <param name="keyStore">Gives the folder of the recovery keys.</param>
@@ -84,13 +86,14 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         IFilePickerService filePicker,
         IDialogService dialogs,
         IShellService shell,
+        INavigationService navigation,
         AppPaths paths,
         ISecretStore secrets,
         RecoveryKeyStore keyStore,
         ILicenseTextLoader licenseLoader,
         TimeProvider timeProvider,
         ILogger<SettingsViewModel> logger)
-        : this(settings, filePicker, dialogs, shell, paths, secrets, keyStore, licenseLoader, timeProvider, logger, Environment.ProcessorCount, _defaultSaveDelay, ReadInformationalVersion())
+        : this(settings, filePicker, dialogs, shell, navigation, paths, secrets, keyStore, licenseLoader, timeProvider, logger, Environment.ProcessorCount, _defaultSaveDelay, ReadInformationalVersion())
     {
     }
 
@@ -99,6 +102,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     /// <param name="filePicker">Lets the user pick the custom output folder.</param>
     /// <param name="dialogs">Shows the question of the restore and the license dialog.</param>
     /// <param name="shell">Opens the log folder.</param>
+    /// <param name="navigation">Opens the Restore page.</param>
     /// <param name="paths">Gives the log folder.</param>
     /// <param name="secrets">Keeps the password of the recovery keys; the page can make it forget the password.</param>
     /// <param name="keyStore">Gives the folder of the recovery keys.</param>
@@ -113,6 +117,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         IFilePickerService filePicker,
         IDialogService dialogs,
         IShellService shell,
+        INavigationService navigation,
         AppPaths paths,
         ISecretStore secrets,
         RecoveryKeyStore keyStore,
@@ -127,6 +132,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         ArgumentNullException.ThrowIfNull(filePicker);
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(shell);
+        ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(paths);
         ArgumentNullException.ThrowIfNull(secrets);
         ArgumentNullException.ThrowIfNull(keyStore);
@@ -138,6 +144,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         _filePicker = filePicker;
         _dialogs = dialogs;
         _shell = shell;
+        _navigation = navigation;
         _paths = paths;
         _secrets = secrets;
         _keyStore = keyStore;
@@ -524,6 +531,10 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         // The profile in use and the recent files are not settings of this page; the rules are not touched either.
         await EnqueueSave(settings => AppSettings.Default with { LastProfileName = settings.LastProfileName, RecentFiles = settings.RecentFiles });
     }
+
+    // The caption of the recovery keys says they are deleted on the Restore page: the link goes there.
+    [RelayCommand]
+    private void OpenRestore() => _navigation.NavigateTo(NavKey.Restore);
 
     [RelayCommand]
     private void DismissError() => ErrorText = null;

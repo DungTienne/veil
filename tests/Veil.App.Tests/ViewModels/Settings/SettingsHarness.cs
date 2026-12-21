@@ -36,6 +36,7 @@ internal sealed class SettingsHarness : IDisposable
             Picker,
             Dialogs,
             Shell,
+            Navigation,
             Paths,
             Secrets,
             Keys,
@@ -62,6 +63,8 @@ internal sealed class SettingsHarness : IDisposable
     public FakeDialogService Dialogs { get; } = new();
 
     public FakeShellService Shell { get; } = new();
+
+    public FakeNavigationService Navigation { get; } = new();
 
     public FakeSecretStore Secrets { get; } = new();
 

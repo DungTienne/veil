@@ -54,6 +54,10 @@ public sealed partial class ExportViewModel
     [ObservableProperty]
     public partial string RecoveryKeySavedText { get; private set; } = string.Empty;
 
+    /// <summary>Gets a value indicating whether allow restore was on and files were written, but no value became a code, so there is no key to save (the result says so).</summary>
+    [ObservableProperty]
+    public partial bool IsRecoveryKeyMissing { get; private set; }
+
     /// <summary>Gets the message of the failed save of the key; null when the key was saved or there was none.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRecoveryKeyError))]
@@ -100,6 +104,10 @@ public sealed partial class ExportViewModel
             return false;
         }
     }
+
+    // The card of the saved key offers the Restore page; the page that shows this screen opens it.
+    [RelayCommand]
+    private void OpenRestore() => RestoreRequested?.Invoke(this, EventArgs.Empty);
 
     [RelayCommand]
     private async Task CopyRecoveryPromptAsync()

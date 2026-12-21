@@ -33,20 +33,26 @@ internal static class PasteTextTestData
         Profile? profile = null,
         TimeSpan? debounce = null,
         TimeSpan? copiedNoticeDuration = null,
-        FakeActiveProfileService? profiles = null) =>
+        FakeActiveProfileService? profiles = null,
+        FakeSettingsService? settings = null) =>
         new(
             clipboard ?? new FakeClipboardService(),
             navigation ?? new FakeNavigationService(),
             profiles ?? new FakeActiveProfileService(profile ?? DefaultProfile.Create("Test")),
+            settings ?? WithoutRestore(),
             NullLogger<PasteTextViewModel>.Instance,
             debounce ?? TimeSpan.Zero,
             copiedNoticeDuration ?? TimeSpan.FromMilliseconds(20));
 
-    /// <summary>Types a text into the view model and waits until it has been cleaned.</summary>
+    /// <summary>The settings of most tests of the page: "allow restore" off, so the rules of the profile decide (the method of each rule shows).</summary>
+    public static FakeSettingsService WithoutRestore() => new(AppSettings.Default with { PasteRestoreEnabled = false });
+
+    /// <summary>Types a text into the view model and waits until it has been cleaned and the restore area has caught up.</summary>
     public static async Task TypeAsync(this PasteTextViewModel viewModel, string text)
     {
         viewModel.InputText = text;
         await viewModel.WhenCleanedAsync();
+        await viewModel.WhenRestoredAsync();
     }
 
     /// <summary>Gets the text of the replacements in order.</summary>

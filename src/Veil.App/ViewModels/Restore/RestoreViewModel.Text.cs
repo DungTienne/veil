@@ -122,21 +122,9 @@ public sealed partial class RestoreViewModel
         {
             _textRestorer ??= new TextRestorer(lookup);
             TextRestoreResult first = _textRestorer.Restore(TextInput, FuzzyAcceptance.None);
-            foreach (PendingFuzzyMatch pending in first.Pending)
+            foreach (RestoreFuzzyItemViewModel item in RestoredTextPresenter.BuildItems(first.Pending, lookup, HideValues))
             {
-                if (lookup.TryGetEntry(pending.Pseudonym, out RecoveryEntry? entry))
-                {
-                    TextItems.Add(new RestoreFuzzyItemViewModel(
-                        pending.MatchedText,
-                        pending.Pseudonym,
-                        entry.Original,
-                        pending.Context,
-                        fileName: null,
-                        locationText: null,
-                        fileItemId: null,
-                        pending.InputStart,
-                        HideValues));
-                }
+                TextItems.Add(item);
             }
 
             _textResult = first;
@@ -153,7 +141,7 @@ public sealed partial class RestoreViewModel
             return;
         }
 
-        _textResult = _textRestorer.Restore(TextInput, FuzzyAcceptance.Only(TextItems.Where(static item => item.IsAccepted).Select(static item => item.InputStart)));
+        _textResult = _textRestorer.Restore(TextInput, RestoredTextPresenter.Acceptance(TextItems));
         ApplyTextResult();
     }
 
@@ -174,41 +162,7 @@ public sealed partial class RestoreViewModel
     }
 
     // Draws the restored values as highlighted runs; hidden values are bullets of the same length, so the text keeps its shape.
-    private void RebuildTextPieces()
-    {
-        if (_textResult is not { } result)
-        {
-            TextPieces = [];
-            return;
-        }
-
-        string text = result.Text;
-        var pieces = new List<OutputPiece>(result.Restored.Count * 2 + 1);
-        int position = 0;
-        foreach (RestoredSpan span in result.Restored)
-        {
-            if (span.Start < position || span.Start + span.Length > text.Length)
-            {
-                continue;
-            }
-
-            if (span.Start > position)
-            {
-                pieces.Add(new OutputPiece(text[position..span.Start], IsReplacement: false));
-            }
-
-            string value = text.Substring(span.Start, span.Length);
-            pieces.Add(new OutputPiece(HideValues ? ValueMask.Mask(value) : value, IsReplacement: true));
-            position = span.Start + span.Length;
-        }
-
-        if (position < text.Length)
-        {
-            pieces.Add(new OutputPiece(text[position..], IsReplacement: false));
-        }
-
-        TextPieces = pieces;
-    }
+    private void RebuildTextPieces() => TextPieces = _textResult is { } result ? RestoredTextPresenter.BuildPieces(result, HideValues) : [];
 
     [RelayCommand]
     private async Task PasteTextAsync()

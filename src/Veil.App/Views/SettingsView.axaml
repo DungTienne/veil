@@ -258,8 +258,15 @@
                              Data="{DynamicResource Icon.folder_open.regular}" />
               <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
                 <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_RecoveryKeys_Title}" />
-                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
-                           Text="{x:Static res:Strings.Settings_RecoveryKeys_Caption_Text}" />
+                <WrapPanel>
+                  <TextBlock Classes="Caption Secondary" VerticalAlignment="Center" TextWrapping="Wrap"
+                             Text="{x:Static res:Strings.Settings_RecoveryKeys_Caption_Text}" />
+                  <Button Classes="link" Margin="4,0,0,0" VerticalAlignment="Center"
+                          Command="{Binding OpenRestoreCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Settings_RecoveryKeys_OpenRestore_Link}">
+                    <TextBlock Classes="Caption" Text="{x:Static res:Strings.Settings_RecoveryKeys_OpenRestore_Link}" TextDecorations="Underline" />
+                  </Button>
+                </WrapPanel>
               </StackPanel>
               <Button Grid.Column="4" Classes="btn subtle" VerticalAlignment="Center"
                       Command="{Binding OpenRecoveryKeyFolderCommand}"

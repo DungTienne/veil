@@ -300,10 +300,16 @@ public sealed partial class ExportViewModel
 
         // The key of a restorable export is saved before the result is shown, so the result can say whether it is safe.
         IsRecoveryKeySaved = false;
+        IsRecoveryKeyMissing = false;
         RecoveryKeyErrorText = null;
         if (result.RecoveryKey is { } recoveryKey)
         {
             await SaveRecoveryKeyAsync(recoveryKey);
+        }
+        else
+        {
+            // Allow restore was on, files were written, yet no value became a code (for example the files hold none): there is no key to save, and the result says so.
+            IsRecoveryKeyMissing = request.Options.EnableRecovery && exported.Length > 0;
         }
 
         // The files of this export are the "recent" ones of the next start; saving them is part of the export.

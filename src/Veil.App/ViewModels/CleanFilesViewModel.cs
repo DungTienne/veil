@@ -825,6 +825,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
             ExportViewModel export = _exportFactory.Create(request, excluded);
             export.BackRequested += OnExportBackRequested;
             export.Finished += OnExportFinished;
+            export.RestoreRequested += OnExportRestoreRequested;
             ActiveExport = export;
             IsExporting = true;
             LogExportOpened(request.Items.Count, excluded);
@@ -839,6 +840,9 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
     private void OnExportBackRequested(object? sender, EventArgs e) => DiscardExport();
 
     private void OnExportFinished(object? sender, EventArgs e) => _exportFinishing = FinishExportAsync();
+
+    // The result stays as it is: the user can come back from the Restore page and still see it.
+    private void OnExportRestoreRequested(object? sender, EventArgs e) => _navigation.NavigateTo(NavKey.Restore);
 
     // "Clean other files": the page goes back to the empty state, without asking.
     private async Task FinishExportAsync()
@@ -863,6 +867,7 @@ public sealed partial class CleanFilesViewModel : ViewModelBase, IDisposable
         {
             export.BackRequested -= OnExportBackRequested;
             export.Finished -= OnExportFinished;
+            export.RestoreRequested -= OnExportRestoreRequested;
             export.Dispose();
             ActiveExport = null;
         }

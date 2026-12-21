@@ -14,6 +14,7 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://Veil/Resources/Tokens.axaml" />
         <ResourceInclude Source="avares://Veil/Resources/Icons.axaml" />
+        <ResourceInclude Source="avares://Veil/Resources/FuzzyItemTemplate.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>

@@ -142,6 +142,29 @@ public sealed class SettingsStoreTests : ProfileFolderTestBase
     }
 
     [Fact]
+    public async Task LoadAsync_FileWithoutThePasteRestoreSwitch_HasItOnAsync()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
+        await File.WriteAllTextAsync(SettingsPath, "{\"schemaVersion\": 1, \"verifyAfterExport\": false}", Token);
+
+        var settings = await CreateStore().LoadAsync(Token);
+
+        Assert.True(settings.PasteRestoreEnabled);
+        Assert.True(AppSettings.Default.PasteRestoreEnabled);
+    }
+
+    [Fact]
+    public async Task SaveAsync_PasteRestoreEnabledOff_RoundTripsAsync()
+    {
+        var store = CreateStore();
+
+        await store.SaveAsync(AppSettings.Default with { PasteRestoreEnabled = false }, Token);
+        var loaded = await store.LoadAsync(Token);
+
+        Assert.False(loaded.PasteRestoreEnabled);
+    }
+
+    [Fact]
     public async Task LoadAsync_FileWithoutRecentFiles_HasEmptyRecentFilesAsync()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
