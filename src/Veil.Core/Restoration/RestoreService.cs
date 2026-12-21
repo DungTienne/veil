@@ -3,6 +3,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Veil.Core.Documents;
 using Veil.Core.Documents.Docx;
+using Veil.Core.Documents.Xls;
+using Veil.Core.Documents.Xlsx;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
 using Veil.Core.Profiles;
@@ -31,9 +33,11 @@ namespace Veil.Core.Restoration;
 /// <see cref="FileErrorCode.Cancelled"/>. Log messages carry file names, counts and codes of errors only, never a value.
 /// </para>
 /// <para>
-/// An .xls file is read and written like the export does: the restored copy is an .xlsx file. A document the AI saved with
-/// tracked changes keeps them as the AI wrote them (insertions, deletions, moves, changes of formatting); the codes inside
-/// inserted and deleted text are replaced too. An export, in contrast, accepts every tracked change.
+/// An .xls file is read and written like the export does: the restored copy is an .xlsx file. The writers run in restore mode,
+/// so only the text of the codes changes and every step of the cleaning path is off (plan 24, decisions 12 and 15). Word keeps the
+/// tracked changes (insertions, deletions, moves, changes of formatting; the codes inside them are replaced too), the embedded
+/// objects and the charts. Excel keeps the stored results of formulas, the calculation chain and the caches of charts, pivot tables
+/// and external links; the stored result of a formula cell that holds a code is the one exception, and Excel calculates it again.
 /// </para>
 /// </remarks>
 public sealed partial class RestoreService
@@ -255,13 +259,14 @@ public sealed partial class RestoreService
             progress?.Report(new RestoreProgress(i, RestorePhase.Queued));
         }
 
+        RestoreWriteMode mode = CreateWriteMode(lookup);
         var results = new RestoreFileResult?[plans.Length];
         await RunFilesAsync(
             plans.Length,
             options.MaxParallelFiles,
             async index =>
             {
-                RestoreFileResult result = await WriteFileAsync(plans[index], resolver, progress, ct).ConfigureAwait(false);
+                RestoreFileResult result = await WriteFileAsync(plans[index], resolver, mode, progress, ct).ConfigureAwait(false);
                 results[index] = result;
                 progress?.Report(new RestoreProgress(index, RestorePhase.Done, Result: result));
             },
@@ -504,9 +509,29 @@ public sealed partial class RestoreService
         return plan;
     }
 
+    // What the writers need to know about the key: whether a stored text still holds a code (a formula result that the restore makes stale).
+    private static RestoreWriteMode CreateWriteMode(PseudonymLookup lookup)
+    {
+        var matcher = new TokenMatcher(lookup);
+        return new RestoreWriteMode { HoldsCode = text => HoldsCode(matcher, text) };
+    }
+
+    private static bool HoldsCode(TokenMatcher matcher, string text)
+    {
+        foreach (TokenMatch match in matcher.EnumerateMatches(text))
+        {
+            if (match.Kind != TokenMatchKind.Unknown)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // Writes one file: temporary file, edits, move. Whatever happens, no temporary file stays.
     private async Task<RestoreFileResult> WriteFileAsync(
-        FilePlan plan, OutputPathResolver resolver, IProgress<RestoreProgress>? progress, CancellationToken ct)
+        FilePlan plan, OutputPathResolver resolver, RestoreWriteMode mode, IProgress<RestoreProgress>? progress, CancellationToken ct)
     {
         long started = _timeProvider.GetTimestamp();
         RestoreFileAnalysis file = plan.File;
@@ -557,14 +582,22 @@ public sealed partial class RestoreService
 
             await using (stream.ConfigureAwait(false))
             {
-                if (handler is DocxHandler docx)
+                // Only the text of the codes changes: the writers run in restore mode, which turns off every step of the cleaning
+                // path (plan 24, decisions 12 and 15).
+                switch (handler)
                 {
-                    // The tracked changes of the AI stay as it wrote them; only the codes inside them are replaced (plan 24, decision 12).
-                    _ = await docx.ApplyWithReportAsync(source, stream, plan.Edits, keepRevisions: true, ct).ConfigureAwait(false);
-                }
-                else
-                {
-                    await handler.ApplyAsync(source, stream, plan.Edits, ct).ConfigureAwait(false);
+                    case DocxHandler docx:
+                        _ = await docx.ApplyWithReportAsync(source, stream, plan.Edits, mode, ct).ConfigureAwait(false);
+                        break;
+                    case XlsxHandler xlsx:
+                        _ = await xlsx.ApplyWithReportAsync(source, stream, plan.Edits, cleanup: null, mode, ct).ConfigureAwait(false);
+                        break;
+                    case XlsHandler xls:
+                        _ = await xls.ApplyWithReportAsync(source, stream, plan.Edits, cleanup: null, mode, ct).ConfigureAwait(false);
+                        break;
+                    default:
+                        await handler.ApplyAsync(source, stream, plan.Edits, ct).ConfigureAwait(false);
+                        break;
                 }
 
                 await stream.FlushAsync(ct).ConfigureAwait(false);

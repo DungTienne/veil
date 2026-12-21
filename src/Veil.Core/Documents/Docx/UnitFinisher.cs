@@ -1,5 +1,7 @@
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Wordprocessing;
+using Veil.Core.Documents.Xlsx;
+using Veil.Core.Model;
 
 namespace Veil.Core.Documents.Docx;
 
@@ -32,6 +34,65 @@ internal static class UnitFinisher
         for (int i = blocks.Count - 1; i >= 0; i--)
         {
             SyncBlock(blocks[i], altTexts);
+        }
+    }
+
+    /// <summary>
+    /// Gives the paragraphs inside the <c>mc:Fallback</c> branches below an element the replacements that were made in the
+    /// paragraphs with the same text (a restore). Nothing is removed or rebuilt: the Fallback keeps its own markup, and only the text
+    /// of the codes changes, like in the Choice branch. The alternative text of the edited drawings is copied the same way.
+    /// </summary>
+    /// <param name="unit">The element to look in; it may be a Fallback itself.</param>
+    /// <param name="mirror">The replacements made so far, by the kind of text and the old text of the paragraph, or null.</param>
+    /// <param name="altTexts">Old and new alternative text of the edited drawing objects, or null.</param>
+    public static void MirrorFallbacks(OpenXmlElement unit, Dictionary<(DocxContent Content, string Text), ResolvedEdit[]>? mirror, Dictionary<string, string>? altTexts)
+    {
+        if (mirror is null && altTexts is null)
+        {
+            return;
+        }
+
+        if (unit.LocalName == "Fallback" && unit.NamespaceUri == CompatibilityNamespace)
+        {
+            MirrorBranch(unit, mirror, altTexts);
+            return;
+        }
+
+        for (OpenXmlElement? child = unit.FirstChild; child is not null; child = child.NextSibling())
+        {
+            if (child.LocalName == "Fallback" && child.NamespaceUri == CompatibilityNamespace)
+            {
+                MirrorBranch(child, mirror, altTexts);
+            }
+            else if (child.HasChildren)
+            {
+                MirrorFallbacks(child, mirror, altTexts);
+            }
+        }
+    }
+
+    private static void MirrorBranch(OpenXmlElement fallback, Dictionary<(DocxContent Content, string Text), ResolvedEdit[]>? mirror, Dictionary<string, string>? altTexts)
+    {
+        if (mirror is not null)
+        {
+            foreach (OpenXmlElement paragraph in fallback.Descendants().Where(static element => element.LocalName == "p" && element.NamespaceUri == ParagraphText.WordNamespace))
+            {
+                ParagraphText text = ParagraphText.Read(paragraph, collectPieces: true);
+                if (text.Text.Length > 0 && mirror.TryGetValue((DocxContent.Paragraph, text.Text), out ResolvedEdit[]? edits))
+                {
+                    ParagraphEditor.ApplyToPieces(text.Text, text.Pieces, edits);
+                }
+
+                if (text.DeletedText.Length > 0 && mirror.TryGetValue((DocxContent.DeletedText, text.DeletedText), out ResolvedEdit[]? deletedEdits))
+                {
+                    ParagraphEditor.ApplyToPieces(text.DeletedText, text.DeletedPieces, deletedEdits);
+                }
+            }
+        }
+
+        if (altTexts is not null)
+        {
+            MirrorAltText(fallback, altTexts);
         }
     }
 

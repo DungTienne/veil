@@ -15,13 +15,16 @@ internal sealed class PartRelationships
     private readonly OpenXmlPartContainer _container;
     private readonly HashSet<string> _used = new(StringComparer.Ordinal);
     private readonly List<string> _objects = [];
+    private readonly bool _keepUnused;
     private Dictionary<string, string>? _replaced;
 
     /// <summary>Creates the changes of one part.</summary>
     /// <param name="container">The part of the output package.</param>
-    public PartRelationships(OpenXmlPartContainer container)
+    /// <param name="keepUnused">True for a restore: the hyperlink targets that no hyperlink uses stay (only edited targets change).</param>
+    public PartRelationships(OpenXmlPartContainer container, bool keepUnused = false)
     {
         _container = container;
+        _keepUnused = keepUnused;
         Targets = StoryReader.LoadExternalTargets(container);
     }
 
@@ -67,11 +70,11 @@ internal sealed class PartRelationships
     {
         foreach (string id in Targets.Keys)
         {
-            if (!_used.Contains(id))
+            if (!_keepUnused && !_used.Contains(id))
             {
                 _container.DeleteReferenceRelationship(id);
             }
-            else if (_replaced is not null && _replaced.TryGetValue(id, out string? target))
+            else if ((_keepUnused || _used.Contains(id)) && _replaced is not null && _replaced.TryGetValue(id, out string? target))
             {
                 // A relationship cannot be edited in place; the same id keeps every hyperlink that uses it working.
                 _container.DeleteReferenceRelationship(id);

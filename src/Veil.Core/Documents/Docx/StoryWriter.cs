@@ -23,26 +23,29 @@ internal sealed class StoryWriter : StoryWalker<NoState, NoState>
     private readonly StoryEdits? _edits;
     private readonly PartRelationships _relationships;
     private readonly DocxApplyStats _stats;
-    private readonly bool _keepRevisions;
+    private readonly bool _restoreMode;
     private Dictionary<string, string>? _altTexts;
+
+    // A restore copies each edit of a paragraph to the paragraphs of the Fallback branches that repeat its text, by the old text.
+    private Dictionary<(DocxContent Content, string Text), ResolvedEdit[]>? _mirror;
 
     /// <summary>Creates the writer of a story.</summary>
     /// <param name="edits">The edits of the story, or null when it has none.</param>
     /// <param name="relationships">The relationship changes of the part that holds the story (in the output package).</param>
     /// <param name="stats">Collects what the report needs.</param>
     /// <param name="collectSections">True to collect the section properties (headers and footers) while writing.</param>
-    /// <param name="keepRevisions">
+    /// <param name="restoreMode">
     /// True to leave the tracked changes as they are (a restore); the text of inserted and deleted content is edited in place.
     /// False to accept every tracked change (an export).
     /// </param>
     public StoryWriter(
-        StoryEdits? edits, PartRelationships relationships, DocxApplyStats stats, bool collectSections = false, bool keepRevisions = false)
+        StoryEdits? edits, PartRelationships relationships, DocxApplyStats stats, bool collectSections = false, bool restoreMode = false)
         : base(collectSections)
     {
         _edits = edits;
         _relationships = relationships;
         _stats = stats;
-        _keepRevisions = keepRevisions;
+        _restoreMode = restoreMode;
     }
 
     /// <summary>Streams the source main document into the output main document.</summary>
@@ -127,8 +130,17 @@ internal sealed class StoryWriter : StoryWalker<NoState, NoState>
             else if (type == typeof(AlternateContentFallback))
             {
                 // A Fallback between the blocks of the body repeats the paragraphs of the Choice branch (which are edited
-                // as they stream past); it is optional, so it is dropped rather than left with the old text. The skip
-                // stops on the end of the compatibility block, which is written here because the loop does not see it.
+                // as they stream past); it is optional, so an export drops it rather than leave it with the old text. A restore
+                // drops nothing: the copy gets the same replacements as the paragraphs it repeats.
+                if (_restoreMode)
+                {
+                    OpenXmlElement fallback = reader.LoadCurrentElement()!;
+                    UnitFinisher.MirrorFallbacks(fallback, _mirror, altTexts: null);
+                    writer.WriteElement(fallback);
+                    continue;
+                }
+
+                // The skip stops on the end of the compatibility block, which is written here because the loop does not see it.
                 reader.Skip();
                 if (reader.IsEndElement)
                 {
@@ -140,7 +152,7 @@ internal sealed class StoryWriter : StoryWalker<NoState, NoState>
             {
                 // Markers of a tracked move: loaded to skip them, not written - unless the tracked changes are kept.
                 OpenXmlElement marker = reader.LoadCurrentElement()!;
-                if (_keepRevisions)
+                if (_restoreMode)
                 {
                     writer.WriteElement(marker);
                 }
@@ -221,6 +233,7 @@ internal sealed class StoryWriter : StoryWalker<NoState, NoState>
         {
             ResolvedEdit[] resolved = ResolveAndConsume(group, text.Text.Length);
             ParagraphEditor.ApplyToPieces(text.Text, text.Pieces, resolved);
+            RememberForFallbacks(DocxContent.Paragraph, text.Text, resolved);
         }
 
         // The deleted text goes away with the tracked deletion; its edits are only checked, unless the tracked changes are kept:
@@ -228,9 +241,10 @@ internal sealed class StoryWriter : StoryWalker<NoState, NoState>
         if (!string.IsNullOrWhiteSpace(text.DeletedText) && edits.TryGet(number, DocxContent.DeletedText, 0, out EditGroup? deletedGroup))
         {
             ResolvedEdit[] resolved = ResolveAndConsume(deletedGroup, text.DeletedText.Length);
-            if (_keepRevisions)
+            if (_restoreMode)
             {
                 ParagraphEditor.ApplyToPieces(text.DeletedText, text.DeletedPieces, resolved);
+                RememberForFallbacks(DocxContent.DeletedText, text.DeletedText, resolved);
             }
         }
 
@@ -283,23 +297,30 @@ internal sealed class StoryWriter : StoryWalker<NoState, NoState>
         return resolved;
     }
 
-    // Cleans a walked unit. Embedded objects go first: they may sit in content that the tracked changes remove.
+    private void RememberForFallbacks(DocxContent content, string text, ResolvedEdit[] edits)
+    {
+        if (_restoreMode && edits.Length > 0)
+        {
+            (_mirror ??= [])[(content, text)] = edits;
+        }
+    }
+
+    // Cleans a walked unit. Embedded objects go first: they may sit in content that the tracked changes remove. A restore does
+    // none of this: the objects and the tracked changes stay, and the Fallback copies of edited text only get the same
+    // replacements (nothing is removed or rebuilt).
     private bool Finish(OpenXmlElement unit)
     {
+        if (_restoreMode)
+        {
+            UnitFinisher.MirrorFallbacks(unit, _mirror, _altTexts);
+            _altTexts = null;
+            return true;
+        }
+
         _stats.RemovedEmbeddedObjects += UnitFinisher.RemoveEmbeddedObjects(unit, _relationships);
 
-        bool kept = true;
-        if (_keepRevisions)
-        {
-            // Nothing is accepted, so every hyperlink of the unit stays, those inside deleted content too.
-            _relationships.MarkUsedIn(unit);
-        }
-        else
-        {
-            (int count, kept) = RevisionAcceptor.Accept(unit, _relationships.UsedHyperlinks);
-            _stats.AcceptedRevisions += count;
-        }
-
+        (int count, bool kept) = RevisionAcceptor.Accept(unit, _relationships.UsedHyperlinks);
+        _stats.AcceptedRevisions += count;
         if (kept)
         {
             UnitFinisher.SyncTextBoxFallbacks(unit, _altTexts);

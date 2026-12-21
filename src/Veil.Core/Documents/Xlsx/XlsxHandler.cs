@@ -152,14 +152,32 @@ public sealed class XlsxHandler : IDocumentHandler
     /// <exception cref="ArgumentException">The source is not an .xlsx file, the stream cannot be read, written and sought, or an edit is invalid.</exception>
     /// <exception cref="DocumentReadException">The file is encrypted, open elsewhere or damaged.</exception>
     internal Task<XlsxApplyReport> ApplyWithReportAsync(
-        DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, CancellationToken ct)
+        DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, CancellationToken ct) =>
+        ApplyWithReportAsync(source, output, edits, cleanup, restore: null, ct);
+
+    /// <summary>
+    /// Writes the edited copy like the overload with a cleanup, and as a restore of an AI file when <paramref name="restore"/> is set:
+    /// the stored results of formulas, the calculation chain and the caches of charts, pivot tables and external links stay as the
+    /// file has them, except the stored result of a formula cell that holds a code, which is dropped so Excel calculates it again.
+    /// </summary>
+    /// <param name="source">The source workbook; it is only read.</param>
+    /// <param name="output">Readable, writable and seekable stream that receives the new workbook (owned by the caller).</param>
+    /// <param name="edits">The approved replacements.</param>
+    /// <param name="cleanup">The rules to apply to the worksheets, or null to copy them as they are.</param>
+    /// <param name="restore">Set for a restore; null for an export.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>The facts the batch report needs.</returns>
+    /// <exception cref="ArgumentException">The source is not an .xlsx file, the stream cannot be read, written and sought, or an edit is invalid.</exception>
+    /// <exception cref="DocumentReadException">The file is encrypted, open elsewhere or damaged.</exception>
+    internal Task<XlsxApplyReport> ApplyWithReportAsync(
+        DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, RestoreWriteMode? restore, CancellationToken ct)
     {
         XlsxWorkbook.GetFilePath(source);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(edits);
 
         // The package is read and written synchronously; a pool thread keeps a caller on the UI thread from blocking.
-        return Task.Run(() => _writer.Apply(source, output, edits, cleanup, ct), ct);
+        return Task.Run(() => _writer.Apply(source, output, edits, cleanup, restore, ct), ct);
     }
 
     /// <summary>

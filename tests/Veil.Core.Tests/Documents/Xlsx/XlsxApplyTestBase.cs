@@ -62,15 +62,15 @@ public abstract class XlsxApplyTestBase : IDisposable
     protected static XlsxLocation Location(TextSegment segment) => Assert.IsType<XlsxLocation>(segment.Location);
 
     /// <summary>Applies the edits to a new file and checks that the source did not change.</summary>
-    protected async Task<(DocumentSource Output, XlsxApplyReport Report)> ApplyAsync(
-        DocumentSource source, IReadOnlyList<TextEdit> edits, XlsxHandler? handler = null, string name = "out.xlsx")
+    internal async Task<(DocumentSource Output, XlsxApplyReport Report)> ApplyAsync(
+        DocumentSource source, IReadOnlyList<TextEdit> edits, XlsxHandler? handler = null, string name = "out.xlsx", RestoreWriteMode? restore = null)
     {
         string path = PathOf(name);
         string before = Hash(source.FilePath!);
         XlsxApplyReport report;
         await using (var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
         {
-            report = await (handler ?? new XlsxHandler()).ApplyWithReportAsync(source, stream, edits, Token);
+            report = await (handler ?? new XlsxHandler()).ApplyWithReportAsync(source, stream, edits, cleanup: null, restore, Token);
         }
 
         Assert.Equal(before, Hash(source.FilePath!));

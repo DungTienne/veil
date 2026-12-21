@@ -158,9 +158,9 @@ internal sealed class ParagraphText
     public IReadOnlyList<OpenXmlElement> TextBoxes => _textBoxes ?? (IReadOnlyList<OpenXmlElement>)[];
 
     /// <summary>Reads a paragraph.</summary>
-    /// <param name="paragraph">The <c>w:p</c> element.</param>
+    /// <param name="paragraph">The <c>w:p</c> element (typed, or unknown inside a compatibility block).</param>
     /// <param name="collectPieces">True to also build <see cref="Pieces"/> (for a writer).</param>
-    public static ParagraphText Read(Paragraph paragraph, bool collectPieces = false)
+    public static ParagraphText Read(OpenXmlElement paragraph, bool collectPieces = false)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
 

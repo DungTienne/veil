@@ -22,11 +22,11 @@ internal static class DocxWriter
     /// <param name="source">The source document.</param>
     /// <param name="output">Readable, writable and seekable stream that receives the new document; it is not closed.</param>
     /// <param name="edits">The approved edits.</param>
-    /// <param name="keepRevisions">True to leave the tracked changes in place and edit the inserted and deleted text (a restore); false to accept them all (an export).</param>
+    /// <param name="restoreMode">True for a restore of an AI file: the tracked changes, the embedded objects, the charts and the hyperlink targets stay as they are, and only the text of the codes changes. False for an export, which cleans them.</param>
     /// <param name="ct">Cancels the operation.</param>
     /// <exception cref="ArgumentException">The source is not a .docx file, the stream cannot be read, written and sought, or an edit is invalid.</exception>
     /// <exception cref="DocumentReadException">The source is encrypted, open elsewhere or damaged.</exception>
-    public static DocxApplyReport Apply(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, bool keepRevisions, CancellationToken ct)
+    public static DocxApplyReport Apply(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, bool restoreMode, CancellationToken ct)
     {
         string path = DocxPackage.GetFilePath(source);
         ArgumentNullException.ThrowIfNull(output);
@@ -47,7 +47,7 @@ internal static class DocxWriter
             using var document = WordprocessingDocument.Open(output, true, new OpenSettings { AutoSave = false });
             MainDocumentPart outputMain = document.MainDocumentPart
                 ?? throw new DocumentReadException(FileErrorCode.Corrupted, "The file has no document.");
-            Rewrite(package.MainPart, outputMain, index, stats, keepRevisions, ct);
+            Rewrite(package.MainPart, outputMain, index, stats, restoreMode, ct);
         }
         catch (Exception ex) when (DocxPackage.IsCorruption(ex))
         {
@@ -60,12 +60,12 @@ internal static class DocxWriter
     }
 
     private static void Rewrite(
-        MainDocumentPart sourceMain, MainDocumentPart main, DocxEditIndex index, DocxApplyStats stats, bool keepRevisions, CancellationToken ct)
+        MainDocumentPart sourceMain, MainDocumentPart main, DocxEditIndex index, DocxApplyStats stats, bool restoreMode, CancellationToken ct)
     {
         var containers = new List<OpenXmlPartContainer> { main };
 
-        var mainRelationships = new PartRelationships(main);
-        var body = new StoryWriter(index.For(DocxPart.Body, 0), mainRelationships, stats, collectSections: true, keepRevisions: keepRevisions);
+        var mainRelationships = new PartRelationships(main, restoreMode);
+        var body = new StoryWriter(index.For(DocxPart.Body, 0), mainRelationships, stats, collectSections: true, restoreMode: restoreMode);
         body.RewriteMainDocument(sourceMain, main, ct);
         mainRelationships.Commit();
 
@@ -75,26 +75,26 @@ internal static class DocxWriter
             containers.Add(part);
             if (part.RootElement is { } root)
             {
-                RewriteStory(part, root, index.For(isHeader ? DocxPart.Header : DocxPart.Footer, partIndex), stats, keepRevisions, ct);
+                RewriteStory(part, root, index.For(isHeader ? DocxPart.Header : DocxPart.Footer, partIndex), stats, restoreMode, ct);
             }
         }
 
         if (main.FootnotesPart is { } footnotesPart)
         {
             containers.Add(footnotesPart);
-            RewriteNotes(footnotesPart, DocxPart.Footnote, index, stats, keepRevisions, ct);
+            RewriteNotes(footnotesPart, DocxPart.Footnote, index, stats, restoreMode, ct);
         }
 
         if (main.EndnotesPart is { } endnotesPart)
         {
             containers.Add(endnotesPart);
-            RewriteNotes(endnotesPart, DocxPart.Endnote, index, stats, keepRevisions, ct);
+            RewriteNotes(endnotesPart, DocxPart.Endnote, index, stats, restoreMode, ct);
         }
 
         if (main.WordprocessingCommentsPart is { } commentsPart)
         {
             containers.Add(commentsPart);
-            RewriteComments(commentsPart, index, stats, keepRevisions, ct);
+            RewriteComments(commentsPart, index, stats, restoreMode, ct);
         }
 
         if (main.GlossaryDocumentPart is { } glossaryPart)
@@ -102,20 +102,20 @@ internal static class DocxWriter
             containers.Add(glossaryPart);
             if (glossaryPart.RootElement is { } root)
             {
-                RewriteStory(glossaryPart, root, index.For(DocxPart.Glossary, 0), stats, keepRevisions, ct);
+                RewriteStory(glossaryPart, root, index.For(DocxPart.Glossary, 0), stats, restoreMode, ct);
             }
         }
 
-        DocxPartsWriter.Write(index, main, containers, stats, ct);
+        DocxPartsWriter.Write(index, main, containers, stats, restoreMode, ct);
         index.ThrowIfAnyUnconsumed();
     }
 
     // A part with one story (a header, a footer, the glossary): edited as a tree and saved.
     private static void RewriteStory(
-        OpenXmlPart part, OpenXmlPartRootElement root, StoryEdits? edits, DocxApplyStats stats, bool keepRevisions, CancellationToken ct)
+        OpenXmlPart part, OpenXmlPartRootElement root, StoryEdits? edits, DocxApplyStats stats, bool restoreMode, CancellationToken ct)
     {
-        var relationships = new PartRelationships(part);
-        new StoryWriter(edits, relationships, stats, keepRevisions: keepRevisions).RewriteElement(root, ct);
+        var relationships = new PartRelationships(part, restoreMode);
+        new StoryWriter(edits, relationships, stats, restoreMode: restoreMode).RewriteElement(root, ct);
         relationships.MarkUsedIn(root);
         relationships.Commit();
         root.Save();
@@ -123,17 +123,17 @@ internal static class DocxWriter
 
     // A part with many stories (the notes of the document): each story has its own numbering, the relationships are shared.
     private static void RewriteNotes(
-        OpenXmlPart notesPart, DocxPart kind, DocxEditIndex index, DocxApplyStats stats, bool keepRevisions, CancellationToken ct)
+        OpenXmlPart notesPart, DocxPart kind, DocxEditIndex index, DocxApplyStats stats, bool restoreMode, CancellationToken ct)
     {
         if (notesPart.RootElement is not { } root)
         {
             return;
         }
 
-        var relationships = new PartRelationships(notesPart);
+        var relationships = new PartRelationships(notesPart, restoreMode);
         foreach ((OpenXmlElement note, int id) in DocxTextReader.ListNotes(root))
         {
-            new StoryWriter(index.For(kind, id), relationships, stats, keepRevisions: keepRevisions).RewriteElement(note, ct);
+            new StoryWriter(index.For(kind, id), relationships, stats, restoreMode: restoreMode).RewriteElement(note, ct);
         }
 
         relationships.MarkUsedIn(root);
@@ -142,18 +142,18 @@ internal static class DocxWriter
     }
 
     private static void RewriteComments(
-        WordprocessingCommentsPart commentsPart, DocxEditIndex index, DocxApplyStats stats, bool keepRevisions, CancellationToken ct)
+        WordprocessingCommentsPart commentsPart, DocxEditIndex index, DocxApplyStats stats, bool restoreMode, CancellationToken ct)
     {
         if (commentsPart.RootElement is not { } root)
         {
             return;
         }
 
-        var relationships = new PartRelationships(commentsPart);
+        var relationships = new PartRelationships(commentsPart, restoreMode);
         int ordinal = 0;
         foreach (Comment comment in root.Elements<Comment>())
         {
-            new StoryWriter(index.For(DocxPart.Comment, ordinal++), relationships, stats, keepRevisions: keepRevisions).RewriteElement(comment, ct);
+            new StoryWriter(index.For(DocxPart.Comment, ordinal++), relationships, stats, restoreMode: restoreMode).RewriteElement(comment, ct);
         }
 
         relationships.MarkUsedIn(root);

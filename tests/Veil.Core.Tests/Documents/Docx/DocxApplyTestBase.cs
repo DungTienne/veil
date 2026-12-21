@@ -32,14 +32,14 @@ public abstract class DocxApplyTestBase : DocxExtractTestBase
 
     /// <summary>Applies the edits to a new file and checks that the source did not change.</summary>
     internal async Task<(DocumentSource Output, DocxApplyReport Report)> ApplyAsync(
-        DocumentSource source, IReadOnlyList<TextEdit> edits, string name = "out.docx", bool keepRevisions = false)
+        DocumentSource source, IReadOnlyList<TextEdit> edits, string name = "out.docx", bool restore = false)
     {
         string path = PathOf(name);
         string before = Hash(source.FilePath!);
         DocxApplyReport report;
         await using (var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
         {
-            report = await new DocxHandler().ApplyWithReportAsync(source, stream, edits, keepRevisions, Token);
+            report = await new DocxHandler().ApplyWithReportAsync(source, stream, edits, restore ? RestoreWriteMode.Default : null, Token);
         }
 
         Assert.Equal(before, Hash(source.FilePath!));

@@ -79,23 +79,21 @@ public sealed class DocxHandler : IDocumentHandler
     /// </exception>
     /// <exception cref="DocumentReadException">The file is encrypted, open elsewhere or damaged.</exception>
     public Task<DocxApplyReport> ApplyWithReportAsync(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, CancellationToken ct) =>
-        ApplyWithReportAsync(source, output, edits, keepRevisions: false, ct);
+        ApplyWithReportAsync(source, output, edits, restore: null, ct);
 
     /// <summary>
     /// Writes the edited copy like <see cref="ApplyWithReportAsync(DocumentSource, Stream, IReadOnlyList{TextEdit}, CancellationToken)"/>,
-    /// and can leave the tracked changes as the file has them. The restore of a file the AI returned uses that: the changes of the AI
-    /// stay for the user to review, and the codes inside inserted and deleted text are replaced like any other.
+    /// and, as a restore of a file the AI returned, can leave everything as the file has it except the text of the codes: the tracked changes
+    /// of the AI stay for the user to review (the codes inside inserted and deleted text are replaced like any other), and so do the embedded
+    /// objects, the charts with their caches and the hyperlink targets. The copies of an edited text in compatibility blocks get the
+    /// same replacement, and nothing is removed.
     /// </summary>
     /// <param name="source">The source document; it is only read.</param>
     /// <param name="output">Readable, writable and seekable stream that receives the new document (owned by the caller).</param>
     /// <param name="edits">The approved replacements.</param>
-    /// <param name="keepRevisions">
-    /// True to keep every tracked change (<c>w:ins</c>, <c>w:del</c>, <c>w:moveFrom</c>, <c>w:moveTo</c>, the marks of changed formatting,
-    /// deleted rows and cells) with its attributes and to edit the text of inserted and deleted content in place. False to accept
-    /// them all, as an export does.
-    /// </param>
+    /// <param name="restore">Set for a restore; null for an export, which accepts every tracked change and removes the stored copies.</param>
     /// <param name="ct">Cancels the operation.</param>
-    /// <returns>The facts the batch report needs; no revision is counted as accepted when they are kept.</returns>
+    /// <returns>The facts the batch report needs; a restore accepts and removes nothing, so nothing is counted.</returns>
     /// <exception cref="ArgumentException">
     /// The source is not a .docx file, the stream cannot be read, written and sought, or an edit does not point at text of
     /// the document, lies outside its text or overlaps another. The content of the output is then undefined.
@@ -103,14 +101,14 @@ public sealed class DocxHandler : IDocumentHandler
     /// <exception cref="DocumentReadException">The file is encrypted, open elsewhere or damaged.</exception>
     [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Instance API next to ApplyAsync so callers hold one handler.")]
     internal Task<DocxApplyReport> ApplyWithReportAsync(
-        DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, bool keepRevisions, CancellationToken ct)
+        DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, RestoreWriteMode? restore, CancellationToken ct)
     {
         DocxPackage.GetFilePath(source);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(edits);
 
         // The package is read and written synchronously; a pool thread keeps a caller on the UI thread from blocking.
-        return Task.Run(() => DocxWriter.Apply(source, output, edits, keepRevisions, ct), ct);
+        return Task.Run(() => DocxWriter.Apply(source, output, edits, restore is not null, ct), ct);
     }
 
     private static async IAsyncEnumerable<TextSegment> IterateAsync(DocumentSource source, [EnumeratorCancellation] CancellationToken ct)

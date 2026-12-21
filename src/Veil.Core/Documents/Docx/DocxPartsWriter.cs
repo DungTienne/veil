@@ -21,16 +21,17 @@ internal static class DocxPartsWriter
     /// <param name="main">The main document part of the output package.</param>
     /// <param name="containers">The parts that can hold charts and SmartArt, in the order of <see cref="DocxTextReader"/>.</param>
     /// <param name="stats">Collects what the report needs.</param>
+    /// <param name="restoreMode">True for a restore: the caches and the embedded workbooks of charts stay.</param>
     /// <param name="ct">Cancels the operation.</param>
     public static void Write(
-        DocxEditIndex index, MainDocumentPart main, IReadOnlyList<OpenXmlPartContainer> containers, DocxApplyStats stats, CancellationToken ct)
+        DocxEditIndex index, MainDocumentPart main, IReadOnlyList<OpenXmlPartContainer> containers, DocxApplyStats stats, bool restoreMode, CancellationToken ct)
     {
-        WriteCharts(index, containers, stats, ct);
+        WriteCharts(index, containers, stats, restoreMode, ct);
         WriteSmartArt(index, containers, ct);
         WriteCustomXml(index, main, ct);
     }
 
-    private static void WriteCharts(DocxEditIndex index, IReadOnlyList<OpenXmlPartContainer> containers, DocxApplyStats stats, CancellationToken ct)
+    private static void WriteCharts(DocxEditIndex index, IReadOnlyList<OpenXmlPartContainer> containers, DocxApplyStats stats, bool restoreMode, CancellationToken ct)
     {
         var seen = new HashSet<Uri>();
         int chartIndex = 0;
@@ -55,7 +56,10 @@ internal static class DocxPartsWriter
                     }
                 }
 
-                stats.RemovedChartWorkbooks += PartTextWriter.CleanChart(chart);
+                if (!restoreMode)
+                {
+                    stats.RemovedChartWorkbooks += PartTextWriter.CleanChart(chart);
+                }
             }
         }
     }

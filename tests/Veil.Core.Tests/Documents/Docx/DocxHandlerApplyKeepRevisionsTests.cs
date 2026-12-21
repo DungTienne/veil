@@ -60,7 +60,7 @@ public sealed class DocxHandlerApplyKeepRevisionsTests : DocxApplyTestBase
             $"<w:p><w:pPr><w:sectPr><w:pgSz w:w=\"12240\" w:h=\"15840\"/><w:sectPrChange {Revision}><w:sectPr/></w:sectPrChange></w:sectPr></w:pPr></w:p>");
         var source = Save(builder);
 
-        var (output, report) = await ApplyAsync(source, [], keepRevisions: true);
+        var (output, report) = await ApplyAsync(source, [], restore: true);
 
         Assert.Equal(0, report.AcceptedRevisions);
         Assert.Equal(RevisionSignature(source.FilePath!), RevisionSignature(output.FilePath!));
@@ -94,7 +94,7 @@ public sealed class DocxHandlerApplyKeepRevisionsTests : DocxApplyTestBase
                 Replace(Find(segments, DocxPart.Body, "moved"), "0911111111", "[SĐT_003]"),
                 Replace(Find(segments, DocxContent.DeletedText, "HYPERLINK"), "an@example.com", "[EMAIL_001]"),
             ],
-            keepRevisions: true);
+            restore: true);
 
         Assert.Equal(0, report.AcceptedRevisions);
         Assert.Equal(RevisionSignature(source.FilePath!), RevisionSignature(output.FilePath!));
@@ -134,7 +134,7 @@ public sealed class DocxHandlerApplyKeepRevisionsTests : DocxApplyTestBase
                 Replace(Find(segments, DocxContent.DeletedText, "0911000333"), "0911000333", "[C]"),
                 Replace(Find(segments, DocxPart.Comment, "Comment"), "0911000444", "[D]"),
             ],
-            keepRevisions: true);
+            restore: true);
 
         Assert.Equal(RevisionSignature(source.FilePath!), RevisionSignature(output.FilePath!));
         string all = AllText(output.FilePath!);
@@ -163,7 +163,7 @@ public sealed class DocxHandlerApplyKeepRevisionsTests : DocxApplyTestBase
                 Replace(Find(segments, DocxPart.Body, "gone cell"), "0911000555", "[Y]"),
                 Replace(Find(segments, DocxPart.Body, "keep"), "0987654321", "[PHONE]"),
             ],
-            keepRevisions: true);
+            restore: true);
 
         Assert.Equal(0, report.AcceptedRevisions);
         Assert.Equal(["head", "gone [X]", "keep [PHONE]", "gone cell [Y]"], BodyTexts(await ExtractAsync(output)));
@@ -180,7 +180,7 @@ public sealed class DocxHandlerApplyKeepRevisionsTests : DocxApplyTestBase
         string deletedLink = $"<w:del {Revision}><w:hyperlink r:id=\"{{{{LINK:{Target}/old}}}}\"><w:r><w:delText>old profile</w:delText></w:r></w:hyperlink></w:del>";
         var source = SaveBody(Para(Run("see "), link, Run(" ")), Para(deletedLink, Run("after")));
 
-        var (output, _) = await ApplyAsync(source, [], keepRevisions: true);
+        var (output, _) = await ApplyAsync(source, [], restore: true);
 
         string relationships = PackageText(output.FilePath!)["word/_rels/document.xml.rels"];
         Assert.Contains("example.com/profile", relationships, StringComparison.Ordinal);

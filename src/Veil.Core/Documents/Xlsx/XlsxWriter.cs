@@ -47,7 +47,19 @@ internal sealed class XlsxWriter
     /// <param name="ct">Cancels the operation.</param>
     /// <exception cref="ArgumentException">The source is not an .xlsx file, the stream cannot be read, written and sought, or an edit is invalid.</exception>
     /// <exception cref="DocumentReadException">The source is encrypted, open elsewhere or damaged.</exception>
-    public XlsxApplyReport Apply(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, CancellationToken ct)
+    public XlsxApplyReport Apply(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, CancellationToken ct) =>
+        Apply(source, output, edits, cleanup, restore: null, ct);
+
+    /// <summary>Writes the edited copy like the overload with a cleanup, and as a restore of an AI file when <paramref name="restore"/> is set.</summary>
+    /// <param name="source">The source workbook.</param>
+    /// <param name="output">Readable, writable and seekable stream that receives the new workbook; it is not closed.</param>
+    /// <param name="edits">The approved edits.</param>
+    /// <param name="cleanup">The rules to apply while the worksheets are written, or null to copy them as they are.</param>
+    /// <param name="restore">Set to leave every stored copy of data alone (see <see cref="RestoreWriteMode"/>); null for an export.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <exception cref="ArgumentException">The source is not an .xlsx file, the stream cannot be read, written and sought, or an edit is invalid.</exception>
+    /// <exception cref="DocumentReadException">The source is encrypted, open elsewhere or damaged.</exception>
+    public XlsxApplyReport Apply(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, RestoreWriteMode? restore, CancellationToken ct)
     {
         string path = XlsxWorkbook.GetFilePath(source);
         ArgumentNullException.ThrowIfNull(output);
@@ -56,7 +68,7 @@ internal sealed class XlsxWriter
 
         ct.ThrowIfCancellationRequested();
         using FileStream input = XlsxWorkbook.OpenFile(path);
-        return Apply(input, source.DocumentId, output, edits, cleanup, ct);
+        return Apply(input, source.DocumentId, output, edits, cleanup, restore, ct);
     }
 
     /// <summary>Writes the edited copy of a workbook held in a stream (for example one a converter built in memory).</summary>
@@ -82,7 +94,21 @@ internal sealed class XlsxWriter
     /// <exception cref="ArgumentException">The streams cannot be used, or an edit is invalid.</exception>
     /// <exception cref="DocumentReadException">The source is encrypted or damaged.</exception>
     public XlsxApplyReport Apply(
-        Stream sourceContent, string documentId, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, CancellationToken ct)
+        Stream sourceContent, string documentId, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, CancellationToken ct) =>
+        Apply(sourceContent, documentId, output, edits, cleanup, restore: null, ct);
+
+    /// <summary>Writes the edited copy of a workbook held in a stream, with a cleanup and, when <paramref name="restore"/> is set, as a restore of an AI file.</summary>
+    /// <param name="sourceContent">Readable, seekable stream with the bytes of the source .xlsx package; see the other overloads.</param>
+    /// <param name="documentId">Id used in the locations of the edits (the same value the extraction used).</param>
+    /// <param name="output">Readable, writable and seekable stream that receives the new workbook; it is not closed.</param>
+    /// <param name="edits">The approved edits.</param>
+    /// <param name="cleanup">The rules to apply while the worksheets are written, or null to copy them as they are.</param>
+    /// <param name="restore">Set to leave every stored copy of data alone (see <see cref="RestoreWriteMode"/>); null for an export.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <exception cref="ArgumentException">The streams cannot be used, or an edit is invalid.</exception>
+    /// <exception cref="DocumentReadException">The source is encrypted or damaged.</exception>
+    public XlsxApplyReport Apply(
+        Stream sourceContent, string documentId, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, RestoreWriteMode? restore, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(sourceContent);
         ArgumentNullException.ThrowIfNull(documentId);
@@ -105,7 +131,7 @@ internal sealed class XlsxWriter
             using var document = SpreadsheetDocument.Open(output, true, new OpenSettings { AutoSave = false });
             WorkbookPart outputWorkbook = document.WorkbookPart
                 ?? throw new DocumentReadException(FileErrorCode.Corrupted, "The file has no workbook.");
-            Rewrite(workbook, outputWorkbook, index, cleanup, stats, ct);
+            Rewrite(workbook, outputWorkbook, index, cleanup, restore, stats, ct);
         }
         catch (Exception ex) when (XlsxWorkbook.IsCorruption(ex))
         {
@@ -144,7 +170,13 @@ internal sealed class XlsxWriter
     }
 
     private void Rewrite(
-        XlsxWorkbook workbook, WorkbookPart outputWorkbook, EditIndex index, XlsxSheetCleanup? cleanup, XlsxApplyStats stats, CancellationToken ct)
+        XlsxWorkbook workbook,
+        WorkbookPart outputWorkbook,
+        EditIndex index,
+        XlsxSheetCleanup? cleanup,
+        RestoreWriteMode? restore,
+        XlsxApplyStats stats,
+        CancellationToken ct)
     {
         List<XlsxSheetInfo> outputSheets = XlsxWorkbook.ListSheets(outputWorkbook);
         if (outputSheets.Count != workbook.Sheets.Count)
@@ -157,7 +189,7 @@ internal sealed class XlsxWriter
         for (int i = 0; i < workbook.Sheets.Count; i++)
         {
             ct.ThrowIfCancellationRequested();
-            RewriteSheet(workbook, workbook.Sheets[i], outputSheets[i], index.ForSheet(i), sharedStrings, tables, cleanup, stats, ct);
+            RewriteSheet(workbook, workbook.Sheets[i], outputSheets[i], index.ForSheet(i), sharedStrings, tables, cleanup, restore, stats, ct);
         }
 
         index.ThrowIfAnyUnconsumed();
@@ -168,6 +200,21 @@ internal sealed class XlsxWriter
             && outputWorkbook.SharedStringTablePart is { } outputTable)
         {
             sharedStrings.Rewrite(sourceTable, outputTable, ct);
+        }
+
+        if (restore is not null)
+        {
+            // A restore leaves the caches of pivot tables and charts, the cached values of external links and the calculation chain
+            // as the AI file has them. Only when a stale stored result was dropped (see WorksheetWriter) does Excel have to
+            // calculate on opening; the chain stays valid because no formula was added or removed.
+            if (stats.DroppedFormulaResults > 0)
+            {
+                Workbook restored = outputWorkbook.Workbook ?? throw new DocumentReadException(FileErrorCode.Corrupted, "The file has no workbook.");
+                (restored.CalculationProperties ??= new CalculationProperties()).FullCalculationOnLoad = true;
+                restored.Save();
+            }
+
+            return;
         }
 
         new PivotCleaner(stats, _validatorFactory(workbook.WorkbookPart)).Clean(outputWorkbook, outputSheets);
@@ -192,19 +239,21 @@ internal sealed class XlsxWriter
         SharedStringEdits sharedStrings,
         TablePlans tables,
         XlsxSheetCleanup? cleanup,
+        RestoreWriteMode? restore,
         XlsxApplyStats stats,
         CancellationToken ct)
     {
-        var partWriter = new PartTextWriter(edits, stats);
+        var partWriter = new PartTextWriter(edits, stats, keepCaches: restore is not null);
         switch (source.Part)
         {
             case null:
                 throw new DocumentReadException(FileErrorCode.Corrupted, "A sheet of the workbook is missing.");
             case WorksheetPart sourceSheet when output.Part is WorksheetPart outputSheet:
                 {
-                    var writer = new WorksheetWriter(workbook, source.Index, edits, sharedStrings, tables, cleanup);
+                    var writer = new WorksheetWriter(workbook, source.Index, edits, sharedStrings, tables, cleanup, restore);
                     writer.Rewrite(sourceSheet, outputSheet, ct);
                     stats.ShownRowsAndColumns += writer.ShownCount;
+                    stats.DroppedFormulaResults += writer.DroppedResultCount;
 
                     partWriter.WriteWorksheetParts(outputSheet, ct);
                     break;

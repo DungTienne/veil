@@ -23,14 +23,17 @@ internal sealed class PartTextWriter
 
     private readonly SheetEdits? _edits;
     private readonly XlsxApplyStats _stats;
+    private readonly bool _keepCaches;
 
     /// <summary>Creates the writer of the parts of one sheet.</summary>
     /// <param name="edits">The edits of the sheet, or null when it has none.</param>
     /// <param name="stats">Collects what the report needs.</param>
-    public PartTextWriter(SheetEdits? edits, XlsxApplyStats stats)
+    /// <param name="keepCaches">True for a restore: the value caches and the embedded workbook of a chart stay as they are.</param>
+    public PartTextWriter(SheetEdits? edits, XlsxApplyStats stats, bool keepCaches = false)
     {
         _edits = edits;
         _stats = stats;
+        _keepCaches = keepCaches;
     }
 
     /// <summary>Edits the notes, threaded comments and drawings of a worksheet.</summary>
@@ -87,7 +90,10 @@ internal sealed class PartTextWriter
                 }
             }
 
-            _stats.RemovedChartWorkbooks += CleanChart(chartPart);
+            if (!_keepCaches)
+            {
+                _stats.RemovedChartWorkbooks += CleanChart(chartPart);
+            }
         }
     }
 

@@ -21,6 +21,7 @@ internal sealed class WorksheetWriter
     private readonly int _sheetIndex;
     private readonly TablePlans _tables;
     private readonly XlsxSheetCleanup? _cleanup;
+    private readonly RestoreWriteMode? _restore;
     private readonly IReadOnlyDictionary<string, (TablePlan Plan, int Column)>? _headerCells;
     private readonly Dictionary<string, (string Old, string New)> _changedCells = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<FormulaLiteral> _literals = [];
@@ -29,6 +30,7 @@ internal sealed class WorksheetWriter
     private int _validationIndex;
     private int _hyperlinkIndex;
     private int _shownCount;
+    private int _droppedResults;
 
     /// <summary>Creates the writer of one sheet.</summary>
     /// <param name="workbook">The open source workbook (shared strings and styles come from it).</param>
@@ -37,13 +39,15 @@ internal sealed class WorksheetWriter
     /// <param name="sheetIndex">Zero-based index of the sheet.</param>
     /// <param name="tables">The planned column names of the tables of the workbook.</param>
     /// <param name="cleanup">The hidden-information rules to apply while writing, or null to copy the sheet as it is.</param>
+    /// <param name="restore">Set when the workbook is one an AI returned: stored formula results are then kept (see <see cref="RestoreWriteMode"/>).</param>
     public WorksheetWriter(
         XlsxWorkbook workbook,
         int sheetIndex,
         SheetEdits? edits,
         SharedStringEdits sharedStrings,
         TablePlans tables,
-        XlsxSheetCleanup? cleanup = null)
+        XlsxSheetCleanup? cleanup = null,
+        RestoreWriteMode? restore = null)
     {
         _workbook = workbook;
         _edits = edits;
@@ -51,11 +55,15 @@ internal sealed class WorksheetWriter
         _sheetIndex = sheetIndex;
         _tables = tables;
         _cleanup = cleanup;
+        _restore = restore;
         _headerCells = tables.HeaderCellsOf(sheetIndex);
     }
 
     /// <summary>The number of hidden rows and columns that <see cref="Rewrite"/> showed (always 0 without a cleanup that unhides).</summary>
     public int ShownCount => _shownCount;
+
+    /// <summary>The number of formula cells whose stored result a restore dropped because it was stale (always 0 for an export, which drops them all).</summary>
+    public int DroppedResultCount => _droppedResults;
 
     /// <summary>Streams the source worksheet into the output worksheet.</summary>
     /// <param name="source">The worksheet part of the source package.</param>
@@ -308,6 +316,7 @@ internal sealed class WorksheetWriter
     private void ProcessFormula(Cell cell, CellFormula formula, string reference, int row, int column)
     {
         string? text = formula.Text;
+        bool literalEdited = false;
         if (_edits is not null && !string.IsNullOrEmpty(text))
         {
             _literals.Clear();
@@ -327,6 +336,7 @@ internal sealed class WorksheetWriter
             if (changes is not null)
             {
                 formula.Text = FormulaLiterals.Splice(text, changes);
+                literalEdited = true;
             }
         }
 
@@ -340,10 +350,31 @@ internal sealed class WorksheetWriter
             }
         }
 
+        // A restore keeps the stored result, unless it is stale: the formula had a code in a literal that was put back, or the
+        // stored text holds a code. Only that cell is dropped; the writer then asks Excel to calculate it when the file opens.
+        if (_restore is not null && !literalEdited && !StoredResultHoldsCode(cell))
+        {
+            return;
+        }
+
         // The stored result is a copy of data (it may hold the old value of an edited literal or cell).
         // Excel recalculates it when the workbook opens (fullCalcOnLoad).
         cell.CellValue?.Remove();
         cell.DataType = null;
+        _droppedResults++;
+    }
+
+    private bool StoredResultHoldsCode(Cell cell)
+    {
+        if (_restore?.HoldsCode is not { } holdsCode)
+        {
+            return false;
+        }
+
+        // Only a text result (t="str", or inline) can hold a code.
+        CellValues? type = cell.DataType?.Value;
+        string? stored = type == CellValues.InlineString ? cell.InlineString?.InnerText : type == CellValues.String ? cell.CellValue?.Text : null;
+        return !string.IsNullOrEmpty(stored) && holdsCode(stored);
     }
 
     private void ProcessDataValidation(DataValidation validation, int ordinal)

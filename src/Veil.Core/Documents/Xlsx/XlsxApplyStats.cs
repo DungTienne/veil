@@ -21,6 +21,9 @@ internal sealed class XlsxApplyStats
     /// <summary>Number of hidden rows and columns that the sheet cleanup showed while the sheets were written.</summary>
     public int ShownRowsAndColumns { get; set; }
 
+    /// <summary>Number of formula cells whose stored result was dropped (an export drops every one, a restore only the stale ones).</summary>
+    public int DroppedFormulaResults { get; set; }
+
     /// <summary>Builds the public report.</summary>
     public XlsxApplyReport ToReport() => new(HasPivotTables, HasCharts, HasExternalLinks, [.. RemovedPivotTables], RemovedChartWorkbooks, ShownRowsAndColumns);
 }
