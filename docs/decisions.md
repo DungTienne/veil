@@ -238,3 +238,5 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
   - Thêm 1 package (Windows-only), cần thay khi làm macOS.
   - Mã đánh số theo lô nên `[SĐT_001]` có ở nhiều khóa; chọn sai khóa sẽ thay nhầm. Giảm bằng gợi ý "Khớp nhất" và cảnh báo trên màn.
   - Đã cập nhật requirements (F16, F19, §6, §7), architecture (§1, §3, §4, §6, §7, §8), ui-design (§1, §3).
+  - (đợt 2, 2026-12-21) Thêm thuộc tính tùy chọn `OriginalCell? Cell` (`OriginalCellKind` Number/Date + `RawValue` thô trong XML, vd. số serial ngày) vào `TextSegment` (chỉ `WorksheetReader` gán cho ô số và ô ngày) và `Finding` (`Scanner` chỉ gán khi kết quả phủ cả đoạn). Cách viết và kiểu ô lưu vào khóa đều lấy từ kết quả **đầu tiên** của mỗi mã. `TextEdit`/`IDocumentHandler` chưa đổi (đợt 4).
+  - Định dạng `.veilkey` v1: header 71 byte dạng thường (magic `VEILKEY\0`, phiên bản, id, ngày tạo, số mã, KDF, số vòng 600.000, salt 16, nonce 12) làm associated data của AES-GCM, rồi ciphertext JSON + tag 16 byte. Sai mật khẩu và file bị sửa cùng báo `WrongPassword` (AES-GCM không phân biệt được).
