@@ -570,4 +570,116 @@
     <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
     <Setter Property="BorderThickness" Value="0,1,0,0" />
   </Style>
+
+  <!--
+    Segmented control (.segmented): a row of Buttons with class "seg" inside a Border with class "segmented"; the one that is
+    chosen also has class "on" (card fill, strong text, 1px stroke), so it is not told by colour alone.
+  -->
+  <Style Selector="Border.segmented">
+    <Setter Property="Background" Value="{DynamicResource VeilBgSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeControlBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource VeilRadiusControl}" />
+    <Setter Property="Padding" Value="2" />
+  </Style>
+  <Style Selector="Button.seg">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.seg /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilText2Brush}" />
+  </Style>
+  <Style Selector="Button.seg:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilBgSubtleHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilText1Brush}" />
+  </Style>
+  <Style Selector="Button.seg.on /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilBgCardBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeControlBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilText1Brush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Radio mark of a list row (.radio): an empty ring, or an accent ring around a hole when the row is chosen. -->
+  <Style Selector="Border.radio">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource VeilBgCardBrush}" />
+  </Style>
+  <Style Selector="Border.radio.on">
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+    <Setter Property="BorderThickness" Value="5" />
+  </Style>
+
+  <!-- A row of the keys list (.key): the whole row is one flat button that chooses the key; the chosen row has the selection fill. -->
+  <Style Selector="Border.key-row">
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilStrokeBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+  <Style Selector="Border.key-row.sel">
+    <Setter Property="Background" Value="{DynamicResource VeilSelectionBrush}" />
+  </Style>
+  <Style Selector="Button.key-select">
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="Button.key-select /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.key-select:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource VeilBgCardHoverBrush}" />
+  </Style>
+
+  <!-- A pseudonym such as [SĐT_001] shown as a chip (.code): mono text on a subtle fill; "unk" is the dotted outline of a code the key does not hold. -->
+  <Style Selector="Border.code">
+    <Setter Property="Background" Value="{DynamicResource VeilBgSubtleHoverBrush}" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Padding" Value="6,1" />
+  </Style>
+  <Style Selector="Border.code.unk">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilText2Brush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.code > TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource VeilMonoFontFamily}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <!-- The text the AI wrote instead of a code (.tok.fz): mono on a caution outline. -->
+  <Style Selector="Border.tok">
+    <Setter Property="BorderBrush" Value="{DynamicResource VeilCautionBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Padding" Value="5,0" />
+  </Style>
+  <Style Selector="Border.tok > TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource VeilMonoFontFamily}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource VeilCautionBrush}" />
+  </Style>
+
+  <!-- InfoBar for good news (.infobar.success): success tint, same full 1px stroke. -->
+  <Style Selector="Border.infobar.success">
+    <Setter Property="Background" Value="{DynamicResource VeilSuccessBgBrush}" />
+  </Style>
 </Styles>

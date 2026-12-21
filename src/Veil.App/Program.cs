@@ -9,6 +9,7 @@ using Serilog;
 using Veil.App.Resources;
 using Veil.App.Services;
 using Veil.App.ViewModels;
+using Veil.App.ViewModels.Restore;
 using Veil.App.ViewModels.Rules;
 using Veil.App.ViewModels.Settings;
 using Veil.App.Views;
@@ -100,6 +101,7 @@ internal static class Program
         // Page view models are transient: MainWindowViewModel creates each once and caches it.
         builder.Services.AddTransient<CleanFilesViewModel>();
         builder.Services.AddTransient<PasteTextViewModel>();
+        builder.Services.AddTransient<RestoreViewModel>();
         builder.Services.AddTransient<RulesViewModel>();
         builder.Services.AddTransient<SettingsViewModel>();
 

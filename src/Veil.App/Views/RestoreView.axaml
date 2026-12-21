@@ -1,0 +1,1039 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Veil.App.ViewModels"
+             xmlns:rvm="using:Veil.App.ViewModels.Restore"
+             xmlns:res="using:Veil.App.Resources"
+             xmlns:behaviors="using:Veil.App.Views.Behaviors"
+             xmlns:controls="using:Veil.App.Views.Controls"
+             x:Class="Veil.App.Views.RestoreView"
+             x:DataType="rvm:RestoreViewModel"
+             DragDrop.AllowDrop="True">
+  <!-- Mockup restore.html: states empty, idle, file, locked, text, review, done. Drag and drop is handled in the code-behind. -->
+
+  <UserControl.Styles>
+    <!-- While files are dragged over the page the drop zone title is replaced by the "drop to add" text. -->
+    <Style Selector="ContentControl.dropzone TextBlock.drag-text">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ContentControl.dropzone.dragover TextBlock.drag-text">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ContentControl.dropzone.dragover TextBlock.idle-text">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.card.dragover">
+      <Setter Property="BorderBrush" Value="{DynamicResource VeilAccentBrush}" />
+    </Style>
+    <!-- The input of the pasted text is a borderless editor that fills its card (.editor-body in the mockup). -->
+    <Style Selector="TextBox.editor">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="20,16" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="LineHeight" Value="24" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="TextBox.editor:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBox.editor:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <!-- One bent code of the review (files and pasted text share it): what the AI wrote, the code, the context, the proposed value, accept / skip. -->
+    <DataTemplate x:Key="FuzzyItemTemplate" x:DataType="rvm:RestoreFuzzyItemViewModel">
+      <Border BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,1,0,0" Padding="20,16">
+        <Grid ColumnDefinitions="*,24,Auto">
+          <StackPanel Grid.Column="0" Spacing="8">
+            <WrapPanel ItemSpacing="8" LineSpacing="4">
+              <Border Classes="tok"><TextBlock Text="{Binding MatchedText}" /></Border>
+              <controls:Icon Width="16" Height="16" VerticalAlignment="Center" Data="{DynamicResource Icon.arrow_right.regular}" />
+              <Border Classes="code"><TextBlock Text="{Binding Pseudonym}" /></Border>
+              <Border Classes="kind plain" VerticalAlignment="Center">
+                <TextBlock Classes="Caption" VerticalAlignment="Center" Text="{Binding ReasonText}" />
+              </Border>
+            </WrapPanel>
+            <!-- The text around the code, with the code marked. -->
+            <Border Background="{DynamicResource VeilBgSubtleBrush}" CornerRadius="{StaticResource VeilRadiusControl}" Padding="12,8">
+              <TextBlock FontSize="13" LineHeight="20" TextWrapping="Wrap">
+                <Run Text="{Binding ContextBefore}" /><Run Text="{Binding MatchedText}" FontFamily="{DynamicResource VeilMonoFontFamily}" FontWeight="SemiBold" Foreground="{DynamicResource VeilCautionBrush}" /><Run Text="{Binding ContextAfter}" />
+              </TextBlock>
+            </Border>
+            <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding LocationText}" IsVisible="{Binding HasLocation}" />
+            <StackPanel Orientation="Horizontal" Spacing="6" Opacity="1">
+              <TextBlock Classes="Body" Text="{x:Static res:Strings.Restore_Review_Proposal_Text}" VerticalAlignment="Center" />
+              <TextBlock Classes="Body Strong" Text="{Binding ProposedText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="8" HorizontalAlignment="Right" MinWidth="190">
+            <!-- The state in words and an icon, never colour alone. -->
+            <StackPanel Classes="status warn" HorizontalAlignment="Right" IsVisible="{Binding IsPending}">
+              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.clock.regular}" />
+              <TextBlock Text="{x:Static res:Strings.Restore_Review_Pending_Text}" />
+            </StackPanel>
+            <StackPanel Classes="status ok" HorizontalAlignment="Right" IsVisible="{Binding IsAccepted}">
+              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+              <TextBlock Text="{x:Static res:Strings.Restore_Review_Accepted_Text}" />
+            </StackPanel>
+            <StackPanel Classes="status neutral" HorizontalAlignment="Right" IsVisible="{Binding IsSkipped}">
+              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+              <TextBlock Text="{x:Static res:Strings.Restore_Review_Skipped_Text}" />
+            </StackPanel>
+            <Border Classes="segmented" HorizontalAlignment="Right">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button Classes="seg"
+                        Classes.on="{Binding IsAccepted}"
+                        Command="{Binding $parent[UserControl].((rvm:RestoreViewModel)DataContext).AcceptItemCommand}"
+                        CommandParameter="{Binding}"
+                        AutomationProperties.Name="{Binding AcceptLabel}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.checkmark.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.Restore_Review_Accept_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="seg"
+                        Classes.on="{Binding IsSkipped}"
+                        Command="{Binding $parent[UserControl].((rvm:RestoreViewModel)DataContext).SkipItemCommand}"
+                        CommandParameter="{Binding}"
+                        AutomationProperties.Name="{Binding SkipLabel}">
+                  <TextBlock Text="{x:Static res:Strings.Restore_Review_Skip_Button}" VerticalAlignment="Center" />
+                </Button>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <!-- Page padding 32 top / 40 sides / 48 bottom and max width 1480, as .page in the mockup. -->
+    <StackPanel Margin="40,32,40,48" MaxWidth="1480" HorizontalAlignment="Stretch">
+
+      <StackPanel Spacing="4" Margin="0,0,0,24">
+        <TextBlock Classes="Title"
+                   Text="{x:Static res:Strings.Restore_Title_Text}"
+                   AutomationProperties.HeadingLevel="1" />
+        <TextBlock Classes="Body Secondary"
+                   Text="{x:Static res:Strings.Restore_Description_Text}"
+                   TextWrapping="Wrap" />
+      </StackPanel>
+
+      <!-- == EMPTY: no key == -->
+      <StackPanel IsVisible="{Binding ShowEmptyState}" Spacing="16">
+        <Border Classes="card" Padding="24,40">
+          <StackPanel Spacing="12" HorizontalAlignment="Center" MaxWidth="560">
+            <Border Classes="dropzone-icon" HorizontalAlignment="Center">
+              <controls:Icon Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{DynamicResource Icon.key.regular}" />
+            </Border>
+            <TextBlock Classes="Subtitle" HorizontalAlignment="Center" TextAlignment="Center"
+                       Text="{x:Static res:Strings.Restore_Empty_Title_Text}"
+                       AutomationProperties.HeadingLevel="2" />
+            <TextBlock Classes="Body Secondary" TextAlignment="Center" TextWrapping="Wrap"
+                       Text="{x:Static res:Strings.Restore_Empty_Description_Text}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,8,0,0">
+              <Button Classes="btn accent"
+                      Command="{Binding GoToCleanFilesCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Restore_Empty_CleanFiles_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.broom.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Restore_Empty_CleanFiles_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="btn"
+                      Command="{Binding ImportKeyCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Restore_Key_Import_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.arrow_upload.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Restore_Key_Import_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+            <TextBlock Classes="Caption Secondary" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                       Text="{x:Static res:Strings.Restore_Empty_Import_Hint_Text}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="infobar warn" IsVisible="{Binding HasKeyNotice}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <controls:Icon Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.filled}" />
+            <TextBlock Classes="Body" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding KeyNotice}" AutomationProperties.LiveSetting="Polite" />
+          </StackPanel>
+        </Border>
+        <ItemsControl ItemsSource="{Binding BrokenKeys}" IsVisible="{Binding HasBrokenKeys}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <StackPanel Classes="status warn">
+                <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.warning.filled}" />
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Classes="BodyLarge" Margin="0,8,0,0"
+                   Text="{x:Static res:Strings.Restore_How_Title_Text}"
+                   AutomationProperties.HeadingLevel="2" />
+        <Grid ColumnDefinitions="*,16,*,16,*">
+          <Border Grid.Column="0" Classes="card card-pad">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="BodyStrong" Text="{x:Static res:Strings.Restore_How_Step1_Title_Text}" />
+              <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{x:Static res:Strings.Restore_How_Step1_Text}" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Classes="card card-pad">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="BodyStrong" Text="{x:Static res:Strings.Restore_How_Step2_Title_Text}" />
+              <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{x:Static res:Strings.Restore_How_Step2_Text}" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="4" Classes="card card-pad">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="BodyStrong" Text="{x:Static res:Strings.Restore_How_Step3_Title_Text}" />
+              <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{x:Static res:Strings.Restore_How_Step3_Text}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Border Classes="infobar info">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <controls:Icon Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.shield_checkmark.filled}" />
+            <TextBlock Classes="Body" TextWrapping="Wrap" VerticalAlignment="Center" Text="{x:Static res:Strings.Restore_Empty_Privacy_Text}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- == MAIN LAYOUT: working area | keys panel == -->
+      <Grid ColumnDefinitions="*,24,400" IsVisible="{Binding ShowMain}">
+
+        <!-- == Working area == -->
+        <StackPanel Grid.Column="0" Spacing="16">
+
+          <!-- The outcome of the last action: an error or a note. -->
+          <Border Classes="infobar" Classes.err="{Binding IsNoticeError}" Classes.info="{Binding !IsNoticeError}" IsVisible="{Binding HasNotice}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Panel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                <controls:Icon Foreground="{DynamicResource VeilCriticalBrush}" Data="{DynamicResource Icon.error_circle.filled}" IsVisible="{Binding IsNoticeError}" />
+                <controls:Icon Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" IsVisible="{Binding !IsNoticeError}" />
+              </Panel>
+              <TextBlock Grid.Column="1" Classes="Body" VerticalAlignment="Center" TextWrapping="Wrap"
+                         Text="{Binding Notice}"
+                         AutomationProperties.LiveSetting="Polite" />
+              <Button Grid.Column="2" Classes="btn subtle icon-only" Margin="12,0,0,0"
+                      Command="{Binding DismissNoticeCommand}"
+                      ToolTip.Tip="{x:Static res:Strings.Restore_Notice_Dismiss_Label}"
+                      AutomationProperties.Name="{x:Static res:Strings.Restore_Notice_Dismiss_Label}">
+                <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <!-- Mode: files | pasted text. -->
+          <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding ShowModeBar}">
+            <Border Classes="segmented" AutomationProperties.Name="{x:Static res:Strings.Restore_Mode_Label}">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button Classes="seg" Classes.on="{Binding IsFilesMode}"
+                        Command="{Binding SwitchToFilesCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Restore_Mode_Files_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.document_multiple.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.Restore_Mode_Files_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="seg" Classes.on="{Binding IsTextMode}"
+                        Command="{Binding SwitchToTextCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Restore_Mode_Text_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.text_t.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.Restore_Mode_Text_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Border>
+            <TextBlock Classes="Caption Secondary" VerticalAlignment="Center"
+                       Text="{x:Static res:Strings.Restore_Mode_Files_Hint_Text}" IsVisible="{Binding IsFilesMode}" />
+            <TextBlock Classes="Caption Secondary" VerticalAlignment="Center"
+                       Text="{x:Static res:Strings.Restore_Mode_Text_Hint_Text}" IsVisible="{Binding IsTextMode}" />
+          </StackPanel>
+
+          <!-- == IDLE: drop zone == -->
+          <StackPanel IsVisible="{Binding ShowDropZone}" Spacing="12">
+            <ContentControl x:Name="DropZone"
+                            Classes="dropzone"
+                            AutomationProperties.Name="{x:Static res:Strings.Restore_Dropzone_Label}">
+              <StackPanel Spacing="12" HorizontalAlignment="Center">
+                <Border Classes="dropzone-icon" HorizontalAlignment="Center">
+                  <controls:Icon Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Data="{DynamicResource Icon.arrow_upload.regular}" />
+                </Border>
+                <Panel>
+                  <TextBlock Classes="Subtitle idle-text" HorizontalAlignment="Center" TextAlignment="Center"
+                             Text="{x:Static res:Strings.Restore_Dropzone_Title_Text}"
+                             AutomationProperties.HeadingLevel="2" />
+                  <TextBlock Classes="Subtitle drag-text" HorizontalAlignment="Center" TextAlignment="Center"
+                             Text="{x:Static res:Strings.Restore_Dropzone_DragOver_Text}" />
+                </Panel>
+                <TextBlock Classes="Body Secondary" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                           Text="{x:Static res:Strings.Restore_Dropzone_Hint_Text}" />
+                <Button Classes="btn accent" HorizontalAlignment="Center" Margin="0,8,0,0"
+                        Command="{Binding PickFilesCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Restore_PickFiles_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.document_multiple.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.Restore_PickFiles_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </ContentControl>
+            <StackPanel Classes="privacy">
+              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.shield_checkmark.regular}" />
+              <TextBlock Text="{x:Static res:Strings.Restore_Dropzone_Privacy_Text}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- == FILE / LOCKED: files chosen == -->
+          <StackPanel IsVisible="{Binding ShowFileList}" Spacing="16">
+            <Border x:Name="BatchCard" Classes="card" ClipToBounds="True">
+              <StackPanel>
+                <Border Classes="card-head">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Classes="BodyStrong" Text="{Binding FilesTitleText}" AutomationProperties.HeadingLevel="2" />
+                      <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding InventoryText}" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Button Classes="btn subtle"
+                              Command="{Binding PickFilesCommand}"
+                              AutomationProperties.Name="{x:Static res:Strings.Restore_AddFiles_Button}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <controls:Icon Data="{DynamicResource Icon.add.regular}" />
+                          <TextBlock Text="{x:Static res:Strings.Restore_AddFiles_Button}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="btn subtle"
+                              Command="{Binding ClearFilesCommand}"
+                              AutomationProperties.Name="{x:Static res:Strings.Restore_ChangeFiles_Button}">
+                        <TextBlock Text="{x:Static res:Strings.Restore_ChangeFiles_Button}" VerticalAlignment="Center" />
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+                <Border Classes="table-head">
+                  <Grid ColumnDefinitions="2*,110,2*,48">
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{x:Static res:Strings.Restore_File_Header}" />
+                    <TextBlock Grid.Column="1" Classes="num" VerticalAlignment="Center" Text="{x:Static res:Strings.Restore_Codes_Header}" />
+                    <TextBlock Grid.Column="2" Margin="24,0,0,0" VerticalAlignment="Center" Text="{x:Static res:Strings.Restore_KeyMatch_Header}" />
+                  </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Files}"
+                              AutomationProperties.Name="{x:Static res:Strings.Restore_FileList_Label}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="rvm:RestoreFileRowViewModel">
+                      <Border Classes="table-row">
+                        <Grid ColumnDefinitions="2*,110,2*,48">
+                          <Grid Grid.Column="0" ColumnDefinitions="Auto,*" Margin="0,4,12,4">
+                            <Panel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                              <Image Classes="file-ico" Source="{StaticResource FileIcon.word}" IsVisible="{Binding IsWord}" />
+                              <Image Classes="file-ico" Source="{StaticResource FileIcon.excel}" IsVisible="{Binding IsExcel}" />
+                            </Panel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                              <TextBlock Classes="Body" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FileName}" />
+                              <TextBlock Classes="Caption Secondary" Text="{Binding FolderText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FolderText}" />
+                            </StackPanel>
+                          </Grid>
+                          <TextBlock Grid.Column="1" Classes="Body num" VerticalAlignment="Center" Text="{Binding CodesFoundText}" />
+                          <!-- The match with the key: an icon and words, never colour alone. -->
+                          <Panel Grid.Column="2" Margin="24,4,0,4" VerticalAlignment="Center">
+                            <StackPanel Classes="status neutral" IsVisible="{Binding IsBusy}">
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.clock.regular}" />
+                              <TextBlock Text="{x:Static res:Strings.Restore_File_Reading_Text}" />
+                            </StackPanel>
+                            <StackPanel Classes="status ok" IsVisible="{Binding ShowsMatchOk}">
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                              <TextBlock Text="{Binding MatchText}" />
+                            </StackPanel>
+                            <StackPanel Classes="status warn" IsVisible="{Binding ShowsMatchNone}">
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.warning.filled}" />
+                              <TextBlock Text="{x:Static res:Strings.Restore_File_NoMatch_Text}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Classes="status warn" IsVisible="{Binding ShowsKeyMissing}">
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.key.filled}" />
+                              <TextBlock Text="{x:Static res:Strings.Restore_File_NeedsKey_Text}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Classes="status err" IsVisible="{Binding IsFailed}">
+                              <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Data="{DynamicResource Icon.error_circle.filled}" />
+                              <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </Panel>
+                          <Button Grid.Column="3" Classes="btn subtle icon-only" HorizontalAlignment="Right"
+                                  Command="{Binding $parent[UserControl].((rvm:RestoreViewModel)DataContext).RemoveFileCommand}"
+                                  CommandParameter="{Binding}"
+                                  ToolTip.Tip="{x:Static res:Strings.Restore_RemoveFile_Label}"
+                                  AutomationProperties.Name="{x:Static res:Strings.Restore_RemoveFile_Label}">
+                            <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Classes="card-foot">
+                  <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <controls:Icon Width="24" Height="24" Data="{DynamicResource Icon.folder_open.regular}" />
+                    <StackPanel Spacing="2">
+                      <TextBlock Classes="Body" Text="{x:Static res:Strings.Restore_Output_Title_Text}" />
+                      <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{x:Static res:Strings.Restore_Output_Caption_Text}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="infobar warn" IsVisible="{Binding HasKeyWarning}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <controls:Icon Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.filled}" />
+                <TextBlock Classes="Body" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding KeyWarningText}" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+            </Border>
+            <Border Classes="infobar info" IsVisible="{Binding HasSuggestion}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <controls:Icon Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" />
+                <TextBlock Classes="Body" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding SuggestionText}" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="Caption Secondary" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0"
+                         Text="{x:Static res:Strings.Restore_Files_Hint_Text}" />
+              <Button Grid.Column="1" Classes="btn accent lg"
+                      Command="{Binding RestoreCommand}"
+                      AutomationProperties.Name="{Binding RestoreButtonText}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.arrow_counterclockwise.regular}" />
+                  <TextBlock Text="{Binding RestoreButtonText}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </StackPanel>
+
+          <!-- == Progress: reading or writing == -->
+          <Border Classes="card card-pad" IsVisible="{Binding ShowProgress}">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="BodyStrong" Text="{Binding ProgressText}" AutomationProperties.LiveSetting="Polite" />
+              <ProgressBar Classes="progress" Minimum="0" Maximum="{Binding ProgressMaximum}" Value="{Binding ProgressValue}"
+                           AutomationProperties.Name="{Binding ProgressText}" />
+              <Button Classes="btn" HorizontalAlignment="Left"
+                      Command="{Binding CancelRunCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Restore_Cancel_Button}">
+                <TextBlock Text="{x:Static res:Strings.Restore_Cancel_Button}" VerticalAlignment="Center" />
+              </Button>
+            </StackPanel>
+          </Border>
+
+          <!-- == TEXT == -->
+          <StackPanel IsVisible="{Binding ShowText}" Spacing="16">
+            <Grid MinHeight="420" ColumnDefinitions="*,16,*">
+              <Border Grid.Column="0" Classes="card">
+                <Grid RowDefinitions="Auto,*">
+                  <Border Grid.Row="0" Classes="card-head">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                      <controls:Icon Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Data="{DynamicResource Icon.document_text.regular}" />
+                      <TextBlock Grid.Column="1" Classes="BodyStrong" VerticalAlignment="Center"
+                                 Text="{x:Static res:Strings.Restore_Text_Input_Title}"
+                                 AutomationProperties.HeadingLevel="2" />
+                      <Button Grid.Column="2" Classes="btn subtle" Margin="8,0,0,0"
+                              Command="{Binding PasteTextCommand}"
+                              AutomationProperties.Name="{x:Static res:Strings.Restore_Text_Paste_Button}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <controls:Icon Data="{DynamicResource Icon.clipboard_paste.regular}" />
+                          <TextBlock Text="{x:Static res:Strings.Restore_Text_Paste_Button}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Grid.Column="3" Classes="btn subtle icon-only" Margin="8,0,0,0"
+                              Command="{Binding ClearTextCommand}"
+                              ToolTip.Tip="{x:Static res:Strings.Restore_Text_Clear_Button}"
+                              AutomationProperties.Name="{x:Static res:Strings.Restore_Text_Clear_Button}">
+                        <controls:Icon Data="{DynamicResource Icon.delete.regular}" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                  <TextBox Grid.Row="1" Classes="editor"
+                           Text="{Binding TextInput}"
+                           AcceptsReturn="True"
+                           TextWrapping="Wrap"
+                           PlaceholderText="{x:Static res:Strings.Restore_Text_Input_Placeholder}"
+                           AutomationProperties.Name="{x:Static res:Strings.Restore_Text_Input_Title}" />
+                </Grid>
+              </Border>
+
+              <Border Grid.Column="2" Classes="card">
+                <Grid RowDefinitions="Auto,*,Auto">
+                  <Border Grid.Row="0" Classes="card-head">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                      <controls:Icon Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center" Data="{DynamicResource Icon.arrow_counterclockwise.regular}" />
+                      <TextBlock Grid.Column="1" Classes="BodyStrong" VerticalAlignment="Center"
+                                 Text="{x:Static res:Strings.Restore_Text_Output_Title}"
+                                 AutomationProperties.HeadingLevel="2" />
+                      <Button Grid.Column="2" Classes="btn subtle icon-only" Margin="8,0,0,0"
+                              Command="{Binding ToggleHideValuesCommand}"
+                              ToolTip.Tip="{Binding HideValuesText}"
+                              AutomationProperties.Name="{Binding HideValuesText}">
+                        <Panel>
+                          <controls:Icon Data="{DynamicResource Icon.eye_off.regular}" IsVisible="{Binding !HideValues}" />
+                          <controls:Icon Data="{DynamicResource Icon.eye.regular}" IsVisible="{Binding HideValues}" />
+                        </Panel>
+                      </Button>
+                      <Button Grid.Column="3" Classes="btn accent" Margin="8,0,0,0"
+                              Command="{Binding CopyTextCommand}"
+                              AutomationProperties.Name="{x:Static res:Strings.Restore_Text_Copy_Button}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <controls:Icon Data="{DynamicResource Icon.copy.regular}" />
+                          <TextBlock Text="{x:Static res:Strings.Restore_Text_Copy_Button}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                    </Grid>
+                  </Border>
+                  <Panel Grid.Row="1">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasTextOutput}">
+                      <SelectableTextBlock Margin="20,16" FontSize="14" LineHeight="24" TextWrapping="Wrap"
+                                           behaviors:HighlightedText.Pieces="{Binding TextPieces}"
+                                           AutomationProperties.Name="{x:Static res:Strings.Restore_Text_Output_Title}" />
+                    </ScrollViewer>
+                    <TextBlock Classes="Body" Margin="20,16" TextWrapping="Wrap"
+                               Foreground="{DynamicResource VeilText3Brush}"
+                               Text="{Binding TextHintText}"
+                               IsVisible="{Binding !HasTextOutput}" />
+                  </Panel>
+                  <Border Grid.Row="2" Classes="card-foot" IsVisible="{Binding HasTextOutput}">
+                    <WrapPanel ItemSpacing="16" LineSpacing="4">
+                      <StackPanel Classes="status ok">
+                        <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                        <TextBlock Text="{Binding TextRestoredText}" />
+                      </StackPanel>
+                      <StackPanel Classes="status warn" IsVisible="{Binding HasTextPending}">
+                        <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.warning.filled}" />
+                        <TextBlock Text="{Binding TextPendingText}" />
+                      </StackPanel>
+                      <StackPanel Classes="status info" IsVisible="{Binding HasTextUnknown}">
+                        <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.info.filled}" />
+                        <TextBlock Text="{Binding TextUnknownText}" />
+                      </StackPanel>
+                    </WrapPanel>
+                  </Border>
+                </Grid>
+              </Border>
+            </Grid>
+
+            <Border Classes="infobar warn">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <controls:Icon Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.filled}" />
+                <TextBlock Classes="Body" TextWrapping="Wrap" VerticalAlignment="Center" Text="{x:Static res:Strings.Restore_Text_RealData_Text}" />
+              </StackPanel>
+            </Border>
+
+            <!-- The bent codes of the text: accept or skip, the restored text follows at once. -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasTextItems}">
+              <TextBlock Classes="BodyLarge" Text="{x:Static res:Strings.Restore_Review_Section_Title}" AutomationProperties.HeadingLevel="2" />
+              <Border Classes="card" ClipToBounds="True">
+                <StackPanel>
+                  <Border Classes="card-head">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Classes="BodyStrong" Text="{Binding TextReviewTitleText}" />
+                        <TextBlock Classes="Caption Secondary" Text="{Binding TextReviewCountsText}" AutomationProperties.LiveSetting="Polite" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="btn"
+                              Command="{Binding AcceptAllTextCommand}"
+                              AutomationProperties.Name="{x:Static res:Strings.Restore_Review_AcceptAll_Button}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <controls:Icon Data="{DynamicResource Icon.checkmark.regular}" />
+                          <TextBlock Text="{x:Static res:Strings.Restore_Review_AcceptAll_Button}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                    </Grid>
+                  </Border>
+                  <ScrollViewer MaxHeight="420" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding TextItems}"
+                                  ItemTemplate="{StaticResource FuzzyItemTemplate}"
+                                  AutomationProperties.Name="{x:Static res:Strings.Restore_Review_List_Label}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- == REVIEW (files) == -->
+          <StackPanel IsVisible="{Binding ShowReview}" Spacing="16">
+            <Border Classes="infobar success">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <controls:Icon Foreground="{DynamicResource VeilSuccessBrush}" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                <TextBlock Classes="Body" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding AutoRestoredText}" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+            </Border>
+            <Border Classes="card" ClipToBounds="True">
+              <StackPanel>
+                <Border Classes="card-head">
+                  <Grid ColumnDefinitions="*,Auto,8,Auto">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Classes="BodyStrong" Text="{Binding ReviewTitleText}" AutomationProperties.HeadingLevel="2" />
+                      <TextBlock Classes="Caption Secondary" Text="{Binding ReviewCountsText}" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="btn subtle"
+                            Command="{Binding ToggleHideValuesCommand}"
+                            AutomationProperties.Name="{Binding HideValuesText}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Panel>
+                          <controls:Icon Data="{DynamicResource Icon.eye_off.regular}" IsVisible="{Binding !HideValues}" />
+                          <controls:Icon Data="{DynamicResource Icon.eye.regular}" IsVisible="{Binding HideValues}" />
+                        </Panel>
+                        <TextBlock Text="{Binding HideValuesText}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Grid.Column="3" Classes="btn"
+                            Command="{Binding AcceptAllCommand}"
+                            AutomationProperties.Name="{x:Static res:Strings.Restore_Review_AcceptAll_Button}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <controls:Icon Data="{DynamicResource Icon.checkmark.regular}" />
+                        <TextBlock Text="{x:Static res:Strings.Restore_Review_AcceptAll_Button}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </Border>
+                <ScrollViewer MaxHeight="560" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                  <ItemsControl ItemsSource="{Binding FuzzyItems}"
+                                ItemTemplate="{StaticResource FuzzyItemTemplate}"
+                                AutomationProperties.Name="{x:Static res:Strings.Restore_Review_List_Label}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                </ScrollViewer>
+                <Border Classes="card-foot">
+                  <Grid ColumnDefinitions="*,Auto,8,Auto">
+                    <TextBlock Grid.Column="0" Classes="Caption Secondary" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0"
+                               Text="{x:Static res:Strings.Restore_Review_Foot_Text}" />
+                    <Button Grid.Column="1" Classes="btn"
+                            Command="{Binding BackToInputCommand}"
+                            AutomationProperties.Name="{x:Static res:Strings.Restore_Review_Back_Button}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <controls:Icon Data="{DynamicResource Icon.arrow_left.regular}" />
+                        <TextBlock Text="{x:Static res:Strings.Restore_Review_Back_Button}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Grid.Column="3" Classes="btn accent"
+                            Command="{Binding FinishCommand}"
+                            AutomationProperties.Name="{x:Static res:Strings.Restore_Review_Finish_Button}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <controls:Icon Data="{DynamicResource Icon.arrow_counterclockwise.regular}" />
+                        <TextBlock Text="{x:Static res:Strings.Restore_Review_Finish_Button}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- == DONE == -->
+          <StackPanel IsVisible="{Binding ShowDone}" Spacing="16">
+            <Border Classes="card" ClipToBounds="True">
+              <StackPanel>
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="24,20">
+                  <Border Grid.Column="0" Width="48" Height="48" CornerRadius="24" Margin="0,0,16,0"
+                          Background="{DynamicResource VeilSuccessBgBrush}" VerticalAlignment="Center">
+                    <controls:Icon Width="24" Height="24" Foreground="{DynamicResource VeilSuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Classes="Subtitle" Text="{Binding DoneTitleText}" AutomationProperties.HeadingLevel="2" />
+                    <TextBlock Classes="Body Secondary" TextWrapping="Wrap" Text="{Binding DoneSubtitleText}" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="btn accent" VerticalAlignment="Center" Margin="16,0,0,0"
+                          IsVisible="{Binding HasRestoredFile}"
+                          Command="{Binding OpenOutputFolderCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Restore_OpenFolder_Button}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <controls:Icon Data="{DynamicResource Icon.open.regular}" />
+                      <TextBlock Text="{x:Static res:Strings.Restore_OpenFolder_Button}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <Border BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,1,0,0">
+                  <Grid ColumnDefinitions="*,*,*,*">
+                    <StackPanel Grid.Column="0" Margin="24,16" Spacing="2">
+                      <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Restore_Kpi_Restored_Label}" />
+                      <TextBlock Classes="Subtitle num" TextAlignment="Left" Text="{Binding RestoredTotalText}" />
+                      <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{x:Static res:Strings.Restore_Kpi_Restored_Caption_Text}" />
+                    </StackPanel>
+                    <Border Grid.Column="1" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="1,0,0,0">
+                      <StackPanel Margin="24,16" Spacing="2">
+                        <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Restore_Kpi_Review_Label}" />
+                        <TextBlock Classes="Subtitle num" TextAlignment="Left" Text="{Binding ReviewTotalText}" />
+                        <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding ReviewDetailText}" />
+                      </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="1,0,0,0">
+                      <StackPanel Margin="24,16" Spacing="2">
+                        <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Restore_Kpi_Lost_Label}" />
+                        <TextBlock Classes="Subtitle num" TextAlignment="Left" Text="{Binding LostTotalText}" />
+                        <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding LostDetailText}" />
+                      </StackPanel>
+                    </Border>
+                    <Border Grid.Column="3" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="1,0,0,0">
+                      <StackPanel Margin="24,16" Spacing="2">
+                        <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Restore_Kpi_Unknown_Label}" />
+                        <TextBlock Classes="Subtitle num" TextAlignment="Left" Text="{Binding UnknownTotalText}" />
+                        <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{x:Static res:Strings.Restore_Kpi_Unknown_Caption_Text}" />
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="infobar warn" IsVisible="{Binding HasRestoredFile}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <controls:Icon Foreground="{DynamicResource VeilCautionBrush}" Data="{DynamicResource Icon.warning.filled}" />
+                <TextBlock Classes="Body" TextWrapping="Wrap" VerticalAlignment="Center" Text="{x:Static res:Strings.Restore_Done_RealData_Text}" />
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="BodyLarge" Text="{x:Static res:Strings.Restore_Done_Files_Title}" AutomationProperties.HeadingLevel="2" />
+            <Border Classes="card" ClipToBounds="True">
+              <StackPanel>
+                <Border Classes="table-head">
+                  <Grid ColumnDefinitions="3*,110,110,2*">
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{x:Static res:Strings.Restore_Done_NewFile_Header}" />
+                    <TextBlock Grid.Column="1" Classes="num" VerticalAlignment="Center" Text="{x:Static res:Strings.Restore_Done_Restored_Header}" />
+                    <TextBlock Grid.Column="2" Classes="num" VerticalAlignment="Center" Text="{x:Static res:Strings.Restore_Done_Reviewed_Header}" />
+                  </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding ResultRows}"
+                              Margin="0,0,0,-1"
+                              AutomationProperties.Name="{x:Static res:Strings.Restore_Done_Files_Label}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="rvm:RestoreResultRowViewModel">
+                      <Border Classes="table-row">
+                        <Grid ColumnDefinitions="3*,110,110,2*">
+                          <Grid Grid.Column="0" ColumnDefinitions="Auto,*" Margin="0,4,12,4">
+                            <Panel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                              <Image Classes="file-ico" Source="{StaticResource FileIcon.word}" IsVisible="{Binding IsWord}" />
+                              <Image Classes="file-ico" Source="{StaticResource FileIcon.excel}" IsVisible="{Binding IsExcel}" />
+                            </Panel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                              <TextBlock Classes="Body" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FileName}" />
+                              <TextBlock Classes="Caption Secondary" Text="{Binding FolderText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FolderText}" />
+                              <StackPanel Classes="status err" IsVisible="{Binding IsFailed}">
+                                <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Data="{DynamicResource Icon.error_circle.filled}" />
+                                <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+                              </StackPanel>
+                            </StackPanel>
+                          </Grid>
+                          <TextBlock Grid.Column="1" Classes="Body num" VerticalAlignment="Center" Text="{Binding RestoredCountText}" />
+                          <TextBlock Grid.Column="2" Classes="Body num" VerticalAlignment="Center" Text="{Binding ReviewCountText}" />
+                          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Classes="btn subtle" IsVisible="{Binding IsRestored}"
+                                    Command="{Binding $parent[UserControl].((rvm:RestoreViewModel)DataContext).OpenFileCommand}"
+                                    CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{x:Static res:Strings.Restore_OpenFile_Button}">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.open.regular}" />
+                                <TextBlock Text="{x:Static res:Strings.Restore_OpenFile_Button}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Button>
+                            <Button Classes="btn subtle" IsVisible="{Binding IsRestored}"
+                                    Command="{Binding $parent[UserControl].((rvm:RestoreViewModel)DataContext).OpenFolderCommand}"
+                                    CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{x:Static res:Strings.Restore_OpenFolder_Button}">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.folder_open.regular}" />
+                                <TextBlock Text="{x:Static res:Strings.Restore_OpenFolder_Button}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Button>
+                            <StackPanel Classes="status neutral" IsVisible="{Binding !IsRestored}">
+                              <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="BodyLarge" Text="{x:Static res:Strings.Restore_Done_Attention_Title}" AutomationProperties.HeadingLevel="2"
+                       IsVisible="{Binding HasLostCodes}" />
+            <Grid ColumnDefinitions="*,16,*">
+              <Border Grid.Column="0" Classes="card card-pad" IsVisible="{Binding HasLostCodes}">
+                <StackPanel Spacing="8">
+                  <StackPanel Classes="status warn">
+                    <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.warning.filled}" />
+                    <TextBlock Classes="BodyStrong" Text="{Binding LostTitleText}" />
+                  </StackPanel>
+                  <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{x:Static res:Strings.Restore_Done_Lost_Description_Text}" />
+                  <ItemsControl ItemsSource="{Binding LostCodes}" AutomationProperties.Name="{Binding LostTitleText}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Border Classes="code"><TextBlock Text="{Binding}" /></Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="Caption Secondary" Text="{Binding LostMoreText}" IsVisible="{Binding LostMoreText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="2" Classes="card card-pad" IsVisible="{Binding HasUnknownCodes}">
+                <StackPanel Spacing="8">
+                  <StackPanel Classes="status info">
+                    <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.info.filled}" />
+                    <TextBlock Classes="BodyStrong" Text="{Binding UnknownTitleText}" />
+                  </StackPanel>
+                  <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{x:Static res:Strings.Restore_Done_Unknown_Description_Text}" />
+                  <ItemsControl ItemsSource="{Binding UnknownCodes}" AutomationProperties.Name="{Binding UnknownTitleText}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Border Classes="code unk"><TextBlock Text="{Binding}" /></Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="Caption Secondary" Text="{Binding UnknownMoreText}" IsVisible="{Binding UnknownMoreText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <Button Classes="link" HorizontalAlignment="Left"
+                          Command="{Binding TryAnotherKeyCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Restore_Done_TryAnotherKey_Link}">
+                    <TextBlock Classes="Body" Text="{x:Static res:Strings.Restore_Done_TryAnotherKey_Link}" TextDecorations="Underline" />
+                  </Button>
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="Caption Secondary" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0"
+                         Text="{x:Static res:Strings.Restore_Done_Foot_Text}" />
+              <Button Grid.Column="1" Classes="btn"
+                      Command="{Binding NewRestoreCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Restore_Done_New_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.add.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Restore_Done_New_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- == Recovery keys panel == -->
+        <Border Grid.Column="2" Classes="card" VerticalAlignment="Top" ClipToBounds="True">
+          <StackPanel>
+            <Border Classes="card-head">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <controls:Icon Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center" Data="{DynamicResource Icon.key.regular}" />
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Classes="BodyStrong" Text="{x:Static res:Strings.Restore_Keys_Title_Text}" AutomationProperties.HeadingLevel="2" />
+                    <TextBlock Classes="Caption Secondary" VerticalAlignment="Center" Text="{Binding KeyCountText}" />
+                  </StackPanel>
+                  <TextBlock Classes="Caption Secondary" Text="{x:Static res:Strings.Restore_Keys_Caption_Text}" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="btn"
+                        Command="{Binding ImportKeyCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Restore_Key_Import_Button}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Data="{DynamicResource Icon.arrow_upload.regular}" />
+                    <TextBlock Text="{x:Static res:Strings.Restore_Key_Import_Button}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Keys}" AutomationProperties.Name="{x:Static res:Strings.Restore_Keys_List_Label}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="rvm:RestoreKeyViewModel">
+                  <Border Classes="key-row" Classes.sel="{Binding IsSelected}">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <Button Grid.Column="0" Classes="key-select"
+                              Command="{Binding $parent[UserControl].((rvm:RestoreViewModel)DataContext).SelectKeyCommand}"
+                              CommandParameter="{Binding}"
+                              AutomationProperties.Name="{Binding Title}">
+                        <Grid ColumnDefinitions="Auto,12,*">
+                          <Border Grid.Column="0" Classes="radio" Classes.on="{Binding IsSelected}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                          <StackPanel Grid.Column="2" Spacing="2">
+                            <WrapPanel ItemSpacing="8" LineSpacing="2">
+                              <TextBlock Classes="BodyStrong" Text="{Binding Title}" VerticalAlignment="Center" />
+                              <Border Classes="kind plain" IsVisible="{Binding IsBestMatch}">
+                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                  <controls:Icon Width="16" Height="16" Foreground="{DynamicResource VeilSuccessBrush}" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                                  <TextBlock Classes="Caption Strong" Text="{x:Static res:Strings.Restore_Key_BestMatch_Badge}" VerticalAlignment="Center" />
+                                </StackPanel>
+                              </Border>
+                            </WrapPanel>
+                            <TextBlock Classes="Caption Secondary" Text="{Binding DetailText}" />
+                            <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding MatchText}" IsVisible="{Binding HasMatch}" />
+                            <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding SourceText}" IsVisible="{Binding HasSource}" />
+                            <StackPanel Classes="status warn" IsVisible="{Binding IsLocked}" Margin="0,4,0,0" HorizontalAlignment="Left">
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.key.filled}" />
+                              <TextBlock Text="{x:Static res:Strings.Restore_Key_Locked_Text}" />
+                            </StackPanel>
+                            <StackPanel Classes="status neutral" IsVisible="{Binding IsOpening}" Margin="0,4,0,0" HorizontalAlignment="Left">
+                              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.clock.regular}" />
+                              <TextBlock Text="{x:Static res:Strings.Restore_Key_Opening_Text}" />
+                            </StackPanel>
+                            <StackPanel Classes="status err" IsVisible="{Binding IsUnreadable}" Margin="0,4,0,0" HorizontalAlignment="Left">
+                              <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Data="{DynamicResource Icon.error_circle.filled}" />
+                              <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </StackPanel>
+                        </Grid>
+                      </Button>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,8,8,0">
+                        <Button Classes="btn subtle icon-only"
+                                Command="{Binding $parent[UserControl].((rvm:RestoreViewModel)DataContext).ExportKeyCommand}"
+                                CommandParameter="{Binding}"
+                                ToolTip.Tip="{x:Static res:Strings.Restore_Key_Export_Label}"
+                                AutomationProperties.Name="{x:Static res:Strings.Restore_Key_Export_Label}">
+                          <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.arrow_export_ltr.regular}" />
+                        </Button>
+                        <Button Classes="btn subtle icon-only"
+                                Command="{Binding $parent[UserControl].((rvm:RestoreViewModel)DataContext).DeleteKeyCommand}"
+                                CommandParameter="{Binding}"
+                                ToolTip.Tip="{x:Static res:Strings.Restore_Key_Delete_Label}"
+                                AutomationProperties.Name="{x:Static res:Strings.Restore_Key_Delete_Label}">
+                          <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.delete.regular}" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- The inline password prompt of a locked key. -->
+            <Border IsVisible="{Binding IsPrompting}" Background="{DynamicResource VeilSelectionBrush}" Padding="52,12,16,16"
+                    BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,1,0,0">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="Caption" TextWrapping="Wrap" Text="{Binding PromptTitle}" />
+                <Grid ColumnDefinitions="*,8,Auto">
+                  <TextBox Grid.Column="0"
+                           PasswordChar="&#x2022;"
+                           RevealPassword="{Binding IsPasswordRevealed}"
+                           Text="{Binding PromptPassword}"
+                           AutomationProperties.Name="{x:Static res:Strings.Restore_Key_Password_Label}">
+                    <TextBox.KeyBindings>
+                      <KeyBinding Gesture="Enter" Command="{Binding UnlockCommand}" />
+                    </TextBox.KeyBindings>
+                  </TextBox>
+                  <Button Grid.Column="2" Classes="btn subtle icon-only"
+                          Command="{Binding ToggleRevealCommand}"
+                          ToolTip.Tip="{Binding RevealLabel}"
+                          AutomationProperties.Name="{Binding RevealLabel}">
+                    <Panel>
+                      <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.eye.regular}" IsVisible="{Binding !IsPasswordRevealed}" />
+                      <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.eye_off.regular}" IsVisible="{Binding IsPasswordRevealed}" />
+                    </Panel>
+                  </Button>
+                </Grid>
+                <CheckBox IsChecked="{Binding RememberPassword}"
+                          Content="{x:Static res:Strings.Restore_Key_Remember_Label}"
+                          AutomationProperties.Name="{x:Static res:Strings.Restore_Key_Remember_Label}" />
+                <TextBlock Classes="Caption" Foreground="{DynamicResource VeilCriticalBrush}" TextWrapping="Wrap"
+                           Text="{Binding PromptError}" IsVisible="{Binding HasPromptError}"
+                           AutomationProperties.LiveSetting="Assertive" />
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                  <Button Classes="btn accent"
+                          Command="{Binding UnlockCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Restore_Key_Unlock_Button}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <controls:Icon Data="{DynamicResource Icon.key.regular}" />
+                      <TextBlock Text="{x:Static res:Strings.Restore_Key_Unlock_Button}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="btn subtle"
+                          Command="{Binding CancelUnlockCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Restore_Key_Unlock_Cancel_Button}">
+                    <TextBlock Text="{x:Static res:Strings.Restore_Key_Unlock_Cancel_Button}" VerticalAlignment="Center" />
+                  </Button>
+                </StackPanel>
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{x:Static res:Strings.Restore_Key_Password_Hint_Text}" />
+              </StackPanel>
+            </Border>
+
+            <!-- Key files that could not be read, and the outcome of the last import, export or delete. -->
+            <ItemsControl ItemsSource="{Binding BrokenKeys}" IsVisible="{Binding HasBrokenKeys}" Margin="16,12,16,4">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <StackPanel Classes="status warn" Margin="0,0,0,4">
+                    <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Data="{DynamicResource Icon.warning.filled}" />
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border IsVisible="{Binding HasKeyNotice}" Padding="16,12" BorderBrush="{DynamicResource VeilStrokeBrush}" BorderThickness="0,1,0,0">
+              <Grid ColumnDefinitions="*,Auto">
+                <Panel Grid.Column="0" VerticalAlignment="Center">
+                  <StackPanel Classes="status err" IsVisible="{Binding IsKeyNoticeError}">
+                    <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Data="{DynamicResource Icon.error_circle.filled}" />
+                    <TextBlock Text="{Binding KeyNotice}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                  </StackPanel>
+                  <StackPanel Classes="status ok" IsVisible="{Binding !IsKeyNoticeError}">
+                    <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                    <TextBlock Text="{Binding KeyNotice}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                  </StackPanel>
+                </Panel>
+                <Button Grid.Column="1" Classes="btn subtle icon-only" Margin="8,0,0,0"
+                        Command="{Binding DismissKeyNoticeCommand}"
+                        ToolTip.Tip="{x:Static res:Strings.Restore_Notice_Dismiss_Label}"
+                        AutomationProperties.Name="{x:Static res:Strings.Restore_Notice_Dismiss_Label}">
+                  <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.dismiss.regular}" />
+                </Button>
+              </Grid>
+            </Border>
+
+            <Border Classes="card-foot" IsVisible="{Binding HasSavedPassword}">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Classes="status ok" Grid.Column="0">
+                  <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.shield_checkmark.filled}" />
+                  <TextBlock Text="{x:Static res:Strings.Restore_Keys_SavedPassword_Text}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="link" VerticalAlignment="Center"
+                        Command="{Binding OpenSettingsCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.Restore_Keys_Manage_Link}">
+                  <TextBlock Classes="Caption" Text="{x:Static res:Strings.Restore_Keys_Manage_Link}" />
+                </Button>
+              </Grid>
+            </Border>
+            <Border Classes="card-foot">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Foreground="{DynamicResource VeilText2Brush}" Data="{DynamicResource Icon.info.regular}" />
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" MaxWidth="320" Text="{x:Static res:Strings.Restore_Keys_Note_Text}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

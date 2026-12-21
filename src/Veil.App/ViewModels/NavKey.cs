@@ -9,6 +9,9 @@ public enum NavKey
     /// <summary>Paste text page.</summary>
     PasteText,
 
+    /// <summary>Restore page: puts the original values back into what an AI returned.</summary>
+    Restore,
+
     /// <summary>Rules page.</summary>
     Rules,
 

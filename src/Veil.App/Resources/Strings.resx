@@ -3561,4 +3561,748 @@ Microsoft Word, Microsoft Excel và logo của chúng là nhãn hiệu của Mic
     <value>Không mở được thư mục khóa khôi phục.</value>
     <comment>Error when the folder of the recovery keys could not be opened.</comment>
   </data>
+  <data name="Shell_Restore_NavItem" xml:space="preserve">
+    <value>Khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="FilePicker_RecoveryKey_Open_Title" xml:space="preserve">
+    <value>Chọn file khóa khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="FilePicker_RecoveryKey_Save_Title" xml:space="preserve">
+    <value>Lưu file khóa khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="FilePicker_RecoveryKey_Filter_Name" xml:space="preserve">
+    <value>File khóa Veil (.veilkey)</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Title_Text" xml:space="preserve">
+    <value>Khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Description_Text" xml:space="preserve">
+    <value>Đưa các giá trị đã che (như [SĐT_001]) trở lại trong file hoặc văn bản mà AI gửi về. File của AI không bị sửa: kết quả ghi thành file mới có hậu tố _restored cạnh file đó. Mọi xử lý diễn ra trên máy này.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Mode_Label" xml:space="preserve">
+    <value>Chế độ khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Mode_Files_Button" xml:space="preserve">
+    <value>File</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Mode_Text_Button" xml:space="preserve">
+    <value>Văn bản</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Mode_Files_Hint_Text" xml:space="preserve">
+    <value>Chọn file mà AI trả về (.docx, .xlsx, .xls).</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Mode_Text_Hint_Text" xml:space="preserve">
+    <value>Dán câu trả lời của AI để thay các mã bằng giá trị gốc.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Notice_Dismiss_Label" xml:space="preserve">
+    <value>Đóng thông báo</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Cancel_Button" xml:space="preserve">
+    <value>Hủy</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Cancelled_Text" xml:space="preserve">
+    <value>Đã hủy. Chưa có file nào được ghi.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Analyze_Failed_Text" xml:space="preserve">
+    <value>Veil không đọc được các file để khôi phục. Thử lại, hoặc chọn lại file.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Restore_Failed_Text" xml:space="preserve">
+    <value>Veil gặp lỗi khi ghi file khôi phục. File của AI không bị thay đổi.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Open_Failed_Text" xml:space="preserve">
+    <value>Không mở được file. Hãy mở file từ thư mục của nó.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_OpenFolder_Failed_Text" xml:space="preserve">
+    <value>Không mở được thư mục chứa file.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_OpenFile_Button" xml:space="preserve">
+    <value>Mở file</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_OpenFolder_Button" xml:space="preserve">
+    <value>Mở thư mục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Progress_Reading_Format" xml:space="preserve">
+    <value>Đang đọc file {0}/{1}</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Progress_Writing_Format" xml:space="preserve">
+    <value>Đang ghi file {0}/{1}</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Empty_Title_Text" xml:space="preserve">
+    <value>Chưa có khóa khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Empty_Description_Text" xml:space="preserve">
+    <value>Khóa chỉ được tạo khi bạn bật "Cho phép khôi phục" ở bước Xuất của màn Làm sạch file. File đã làm sạch trước đó không có khóa nên không thể khôi phục, vì Veil không giữ lại giá trị gốc.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Empty_CleanFiles_Button" xml:space="preserve">
+    <value>Làm sạch file</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Empty_Import_Hint_Text" xml:space="preserve">
+    <value>Đã có file khóa từ máy khác? Nhập vào đây và mở bằng mật khẩu đã đặt lúc xuất.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Empty_Privacy_Text" xml:space="preserve">
+    <value>Khóa được mã hóa bằng mật khẩu và chỉ nằm trên máy này. Đừng gửi file .veilkey cho AI hay người khác.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_How_Title_Text" xml:space="preserve">
+    <value>Cách hoạt động</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_How_Step1_Title_Text" xml:space="preserve">
+    <value>1. Bật khi xuất</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_How_Step1_Text" xml:space="preserve">
+    <value>Ở bước Xuất, bật "Cho phép khôi phục" và đặt mật khẩu. Veil lưu một khóa mã hóa trong thư mục dữ liệu của app.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_How_Step2_Title_Text" xml:space="preserve">
+    <value>2. Gửi AI kèm lời dặn</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_How_Step2_Text" xml:space="preserve">
+    <value>Gửi file đã làm sạch cho AI, kèm đoạn lời dặn "giữ nguyên các mã" (có nút Copy sẵn).</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_How_Step3_Title_Text" xml:space="preserve">
+    <value>3. Kéo file AI trả về vào đây</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_How_Step3_Text" xml:space="preserve">
+    <value>Veil thay mã bằng giá trị gốc, giữ nguyên định dạng mà AI đã sửa, rồi ghi ra file mới.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Dropzone_Label" xml:space="preserve">
+    <value>Vùng thả file AI trả về</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Dropzone_Title_Text" xml:space="preserve">
+    <value>Kéo thả file AI trả về vào đây</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Dropzone_DragOver_Text" xml:space="preserve">
+    <value>Thả file để thêm vào</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Dropzone_Hint_Text" xml:space="preserve">
+    <value>Hỗ trợ .docx, .xlsx, .xls · chọn một hoặc nhiều file</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Dropzone_Privacy_Text" xml:space="preserve">
+    <value>File gốc của AI không bị sửa. File .xls sẽ được ghi ra thành .xlsx.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_PickFiles_Button" xml:space="preserve">
+    <value>Chọn file</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_AddFiles_Button" xml:space="preserve">
+    <value>Thêm file</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_ChangeFiles_Button" xml:space="preserve">
+    <value>Đổi file</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_RemoveFile_Label" xml:space="preserve">
+    <value>Bỏ khỏi danh sách</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_FileList_Label" xml:space="preserve">
+    <value>Danh sách file AI trả về</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_File_Header" xml:space="preserve">
+    <value>File</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Codes_Header" xml:space="preserve">
+    <value>Mã tìm thấy</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_KeyMatch_Header" xml:space="preserve">
+    <value>Khóa đã chọn</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_File_Folder_Format" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_File_Match_Format" xml:space="preserve">
+    <value>Khớp {0} mã</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_File_NoMatch_Text" xml:space="preserve">
+    <value>Không khớp mã nào của khóa</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_File_NeedsKey_Text" xml:space="preserve">
+    <value>Cần mở khóa</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_File_Reading_Text" xml:space="preserve">
+    <value>Đang đọc...</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Output_Title_Text" xml:space="preserve">
+    <value>Lưu cạnh file của AI</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Output_Caption_Text" xml:space="preserve">
+    <value>Tên file mới có thêm hậu tố _restored, ví dụ BaoCao_AI_restored.xlsx · không bao giờ ghi đè file có sẵn · file .xls được ghi ra thành .xlsx</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Files_Title_Format" xml:space="preserve">
+    <value>{0} file từ AI</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Files_Inventory_Format" xml:space="preserve">
+    <value>Đã tìm thấy {0} mã: {1} có trong khóa đã chọn, {2} không có trong khóa</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Files_InventoryNoKey_Format" xml:space="preserve">
+    <value>Đã tìm thấy {0} mã. Chưa so khớp được vì khóa đang chọn chưa mở</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Files_Suggestion_Format" xml:space="preserve">
+    <value>Veil gợi ý khóa "{0}" vì khóa này chứa nhiều mã có trong file nhất. Chọn sai khóa sẽ thay nhầm giá trị, hãy kiểm tra trước khi khôi phục.</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Files_Restore_Format" xml:space="preserve">
+    <value>Khôi phục {0} file</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Files_RestoreLocked_Button" xml:space="preserve">
+    <value>Nhập mật khẩu để khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Files_Unsupported_Format" xml:space="preserve">
+    <value>Đã bỏ qua {0} file không được hỗ trợ (chỉ nhận .docx, .xlsx, .xls).</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Files_Reading_Text" xml:space="preserve">
+    <value>Đang tìm mã trong file...</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Files_NoCodes_Text" xml:space="preserve">
+    <value>Chưa thấy mã nào viết đúng dạng như [SĐT_001] trong file. Veil vẫn thử tìm các mã bị AI viết lệch khi khôi phục.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Files_KeyMismatch_Text" xml:space="preserve">
+    <value>Khóa đã chọn không chứa mã nào có trong file. Hãy chọn khóa khác ở khung bên phải, hoặc kiểm tra xem đây có đúng là file AI trả về từ lô này không.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Files_ReadFailed_Text" xml:space="preserve">
+    <value>Veil không đọc được file này.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Files_Hint_Text" xml:space="preserve">
+    <value>Mã viết đúng được thay tự động. Mã bị AI viết lệch sẽ đưa vào danh sách để bạn xem lại. Chọn sai khóa sẽ thay nhầm giá trị.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Reason_Brackets_Text" xml:space="preserve">
+    <value>thiếu ngoặc</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Reason_Whitespace_Text" xml:space="preserve">
+    <value>thừa khoảng trắng</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Reason_Diacritics_Text" xml:space="preserve">
+    <value>thiếu dấu</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Reason_Case_Text" xml:space="preserve">
+    <value>khác hoa/thường</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Reason_Separator_Text" xml:space="preserve">
+    <value>đổi ký tự nối</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Reason_Zeros_Text" xml:space="preserve">
+    <value>khác số 0 đầu</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Reason_Other_Text" xml:space="preserve">
+    <value>Viết lệch</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_Section_Title" xml:space="preserve">
+    <value>Cần xem lại</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_Title_Format" xml:space="preserve">
+    <value>Cần xem lại · {0} mã</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Review_Counts_Format" xml:space="preserve">
+    <value>{0} chưa duyệt · {1} sẽ thay · {2} giữ nguyên</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Review_AutoRestored_Format" xml:space="preserve">
+    <value>Đã tự khôi phục {0} mã viết đúng trong {1} file. Còn {2} mã bị AI viết lệch cần bạn xem lại. Mục chưa duyệt sẽ được giữ nguyên trong file.</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Review_Accept_Label_Format" xml:space="preserve">
+    <value>Chấp nhận thay mã {0}</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Review_Skip_Label_Format" xml:space="preserve">
+    <value>Bỏ qua mã {0}</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Review_FileLocation_Format" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Review_HideValues_Button" xml:space="preserve">
+    <value>Ẩn giá trị</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_ShowValues_Button" xml:space="preserve">
+    <value>Hiện giá trị</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_Proposal_Text" xml:space="preserve">
+    <value>Đề xuất thay bằng</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_Pending_Text" xml:space="preserve">
+    <value>Chưa duyệt</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_Accepted_Text" xml:space="preserve">
+    <value>Sẽ thay</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_Skipped_Text" xml:space="preserve">
+    <value>Giữ nguyên</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_Accept_Button" xml:space="preserve">
+    <value>Chấp nhận</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_Skip_Button" xml:space="preserve">
+    <value>Bỏ qua</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_AcceptAll_Button" xml:space="preserve">
+    <value>Chấp nhận tất cả</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_Back_Button" xml:space="preserve">
+    <value>Quay lại</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_Finish_Button" xml:space="preserve">
+    <value>Hoàn tất khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_Foot_Text" xml:space="preserve">
+    <value>Mục "Bỏ qua" và mục chưa duyệt giữ nguyên mã trong file. Muốn làm lại, chạy khôi phục lại từ file của AI.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Review_List_Label" xml:space="preserve">
+    <value>Danh sách mã cần xem lại</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_Title_Format" xml:space="preserve">
+    <value>Đã khôi phục {0} file</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Done_NoneTitle_Text" xml:space="preserve">
+    <value>Chưa khôi phục được file nào</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_Subtitle_Text" xml:space="preserve">
+    <value>Giá trị gốc đã trở lại trong file mới. Định dạng mà AI đã sửa được giữ nguyên, file của AI không bị thay đổi.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_NoneSubtitle_Text" xml:space="preserve">
+    <value>Xem lý do ở từng file bên dưới. File của AI không bị thay đổi.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_ReviewDetail_Format" xml:space="preserve">
+    <value>{0} đã thay · {1} giữ nguyên</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Done_LostTitle_Format" xml:space="preserve">
+    <value>{0} mã AI làm mất</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Done_UnknownTitle_Format" xml:space="preserve">
+    <value>{0} mã lạ</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Done_MoreCodes_Format" xml:space="preserve">
+    <value>+{0} mã</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Done_Lost_Caption_Text" xml:space="preserve">
+    <value>Có trong khóa, không thấy trong file</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_LostIncomplete_Caption_Text" xml:space="preserve">
+    <value>Chưa đầy đủ vì có file không đọc được</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_RealData_Text" xml:space="preserve">
+    <value>File _restored chứa dữ liệu thật. Đừng gửi lại cho AI hay chia sẻ ra ngoài khi chưa cần.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_Files_Title" xml:space="preserve">
+    <value>File kết quả</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_Files_Label" xml:space="preserve">
+    <value>Danh sách file đã khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_NewFile_Header" xml:space="preserve">
+    <value>File mới</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_Restored_Header" xml:space="preserve">
+    <value>Đã khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_Reviewed_Header" xml:space="preserve">
+    <value>Đã duyệt</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_Attention_Title" xml:space="preserve">
+    <value>Cần chú ý</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_Lost_Description_Text" xml:space="preserve">
+    <value>Các mã này có trong khóa nhưng không thấy trong file AI trả về. AI có thể đã xóa hoặc gộp dòng chứa chúng. Hãy kiểm tra lại nội dung tương ứng.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_Unknown_Description_Text" xml:space="preserve">
+    <value>Các mã này không có trong khóa đã chọn, có thể AI tự thêm hoặc thuộc khóa khác. Veil giữ nguyên, không đoán giá trị.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_TryAnotherKey_Link" xml:space="preserve">
+    <value>Thử với khóa khác</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_Foot_Text" xml:space="preserve">
+    <value>Nhật ký chỉ ghi số lượng, không chứa giá trị gốc hay giá trị khôi phục.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Done_New_Button" xml:space="preserve">
+    <value>Khôi phục file khác</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Result_Failed_Format" xml:space="preserve">
+    <value>Lỗi: {0}</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Result_Nothing_Text" xml:space="preserve">
+    <value>Không có mã nào để khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Result_Cancelled_Text" xml:space="preserve">
+    <value>Đã hủy</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Result_UnknownError_Text" xml:space="preserve">
+    <value>Không rõ nguyên nhân</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Kpi_Restored_Label" xml:space="preserve">
+    <value>Đã khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Kpi_Restored_Caption_Text" xml:space="preserve">
+    <value>Mã được thay bằng giá trị gốc</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Kpi_Review_Label" xml:space="preserve">
+    <value>Cần duyệt</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Kpi_Lost_Label" xml:space="preserve">
+    <value>Mã AI làm mất</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Kpi_Unknown_Label" xml:space="preserve">
+    <value>Mã lạ</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Kpi_Unknown_Caption_Text" xml:space="preserve">
+    <value>Không có trong khóa, giữ nguyên</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_Restored_Format" xml:space="preserve">
+    <value>Đã thay {0} mã</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Text_Pending_Format" xml:space="preserve">
+    <value>{0} mã cần xem lại</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Text_Unknown_Format" xml:space="preserve">
+    <value>{0} mã lạ, giữ nguyên</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Text_ReviewTitle_Format" xml:space="preserve">
+    <value>{0} mã viết lệch</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Text_Input_Title" xml:space="preserve">
+    <value>Câu trả lời của AI</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_Input_Placeholder" xml:space="preserve">
+    <value>Dán câu trả lời của AI vào đây (Ctrl+V)</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_Output_Title" xml:space="preserve">
+    <value>Đã khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_Paste_Button" xml:space="preserve">
+    <value>Dán</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_Clear_Button" xml:space="preserve">
+    <value>Xóa</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_Copy_Button" xml:space="preserve">
+    <value>Sao chép</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_Copied_Text" xml:space="preserve">
+    <value>Đã sao chép kết quả.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_CopyFailed_Text" xml:space="preserve">
+    <value>Không sao chép được. Thử lại, hoặc chọn văn bản rồi nhấn Ctrl+C.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_PasteFailed_Text" xml:space="preserve">
+    <value>Không đọc được clipboard.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_Empty_Text" xml:space="preserve">
+    <value>Kết quả sẽ hiện ở đây sau khi bạn dán câu trả lời của AI.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_NeedKey_Text" xml:space="preserve">
+    <value>Hãy chọn và mở một khóa ở khung bên phải để khôi phục.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Text_RealData_Text" xml:space="preserve">
+    <value>Kết quả chứa dữ liệu thật. Đừng dán lại vào AI hay chia sẻ ra ngoài. Văn bản chỉ nằm trong bộ nhớ, không được lưu.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Keys_Title_Text" xml:space="preserve">
+    <value>Khóa khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Keys_Caption_Text" xml:space="preserve">
+    <value>Lưu trong thư mục dữ liệu của Veil</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Keys_List_Label" xml:space="preserve">
+    <value>Danh sách khóa khôi phục</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Keys_SavedPassword_Text" xml:space="preserve">
+    <value>Dùng mật khẩu đã lưu trên máy này</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Keys_Manage_Link" xml:space="preserve">
+    <value>Quản lý</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Keys_Note_Text" xml:space="preserve">
+    <value>Khóa được mã hóa, giữ đến khi bạn xóa. Dùng "Xuất khóa" để mang sang máy khác. Đừng gửi file .veilkey cho AI.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Import_Button" xml:space="preserve">
+    <value>Nhập khóa</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Export_Label" xml:space="preserve">
+    <value>Xuất khóa</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Delete_Label" xml:space="preserve">
+    <value>Xóa khóa</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_BestMatch_Badge" xml:space="preserve">
+    <value>Khớp nhất</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Locked_Text" xml:space="preserve">
+    <value>Cần mật khẩu</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Opening_Text" xml:space="preserve">
+    <value>Đang mở khóa...</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Title_Format" xml:space="preserve">
+    <value>Lô {0}</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Key_Codes_Format" xml:space="preserve">
+    <value>{0} mã</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Key_CodesFiles_Format" xml:space="preserve">
+    <value>{0} mã · {1} file</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Key_Match_Format" xml:space="preserve">
+    <value>Chứa {0} trên {1} mã tìm thấy trong file</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Key_Source_Format" xml:space="preserve">
+    <value>Nguồn: {0}</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Key_SourceMore_Format" xml:space="preserve">
+    <value>Nguồn: {0} và {1} file khác</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Key_Prompt_Title_Format" xml:space="preserve">
+    <value>Mật khẩu của khóa "{0}"</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Key_Password_Label" xml:space="preserve">
+    <value>Mật khẩu của khóa</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Password_Show_Label" xml:space="preserve">
+    <value>Hiện mật khẩu</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Password_Hide_Label" xml:space="preserve">
+    <value>Ẩn mật khẩu</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Password_Hint_Text" xml:space="preserve">
+    <value>Mật khẩu do người tạo khóa đặt lúc xuất. Veil không thể lấy lại nếu quên.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Password_SaveFailed_Text" xml:space="preserve">
+    <value>Khóa đã mở nhưng Veil không lưu được mật khẩu trên máy này. Lần sau bạn sẽ phải nhập lại.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Remember_Label" xml:space="preserve">
+    <value>Nhớ mật khẩu này trên tài khoản Windows của máy này</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Unlock_Button" xml:space="preserve">
+    <value>Mở khóa</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Unlock_Cancel_Button" xml:space="preserve">
+    <value>Hủy</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Broken_Format" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Key_ListFailed_Text" xml:space="preserve">
+    <value>Veil không đọc được danh sách khóa. Kiểm tra quyền truy cập thư mục dữ liệu rồi thử lại.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Imported_Text" xml:space="preserve">
+    <value>Đã nhập khóa.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Exported_Format" xml:space="preserve">
+    <value>Đã xuất khóa ra file {0}.</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Key_Deleted_Text" xml:space="preserve">
+    <value>Đã xóa khóa.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Delete_Title_Format" xml:space="preserve">
+    <value>Xóa khóa "{0}"?</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Key_Delete_Message_Format" xml:space="preserve">
+    <value>Sau khi xóa, Veil không thể khôi phục giá trị gốc cho {0} file đã làm sạch trong lô này nữa, trừ khi bạn đã xuất khóa ra file. File đã làm sạch không bị ảnh hưởng.</value>
+    <comment>Format string of the restore page; the code that uses it fills the placeholders.</comment>
+  </data>
+  <data name="Restore_Key_Delete_MessageUnknown_Text" xml:space="preserve">
+    <value>Sau khi xóa, Veil không thể khôi phục giá trị gốc cho các file đã làm sạch trong lô này nữa, trừ khi bạn đã xuất khóa ra file. File đã làm sạch không bị ảnh hưởng.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Delete_Primary_Button" xml:space="preserve">
+    <value>Xóa khóa</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Delete_Cancel_Button" xml:space="preserve">
+    <value>Hủy</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Error_WrongPassword_Text" xml:space="preserve">
+    <value>Mật khẩu chưa đúng. Hãy kiểm tra lại mật khẩu đã đặt lúc xuất.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Error_InvalidPassword_Text" xml:space="preserve">
+    <value>Hãy nhập mật khẩu của khóa.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Error_Corrupted_Text" xml:space="preserve">
+    <value>File khóa bị hỏng hoặc không phải file khóa của Veil.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Error_NewerVersion_Text" xml:space="preserve">
+    <value>File khóa được tạo bởi bản Veil mới hơn. Hãy cập nhật Veil để mở.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Error_NotFound_Text" xml:space="preserve">
+    <value>Không tìm thấy file khóa. File có thể đã bị di chuyển hoặc xóa.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Error_AlreadyExists_Text" xml:space="preserve">
+    <value>Khóa này đã có trong danh sách.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Error_DestinationExists_Text" xml:space="preserve">
+    <value>Đã có file cùng tên ở nơi đó. Hãy chọn một tên khác.</value>
+    <comment>Restore page text.</comment>
+  </data>
+  <data name="Restore_Key_Error_Io_Text" xml:space="preserve">
+    <value>Veil không đọc hoặc ghi được file khóa. Kiểm tra quyền truy cập thư mục rồi thử lại.</value>
+    <comment>Restore page text.</comment>
+  </data>
 </root>

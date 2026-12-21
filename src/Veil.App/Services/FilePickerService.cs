@@ -16,6 +16,8 @@ public sealed class FilePickerService : IFilePickerService
     private const string ReportPattern = "*.xlsx";
     private const string ProfileExtension = "json";
     private const string ProfilePattern = "*.json";
+    private const string RecoveryKeyExtension = "veilkey";
+    private const string RecoveryKeyPattern = "*.veilkey";
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<string>> PickFilesAsync(CancellationToken ct = default)
@@ -87,6 +89,29 @@ public sealed class FilePickerService : IFilePickerService
     /// <inheritdoc />
     public Task<string?> PickSaveProfileFileAsync(string suggestedName, CancellationToken ct = default) =>
         SaveAsync(Strings.FilePicker_Profile_Save_Title, Strings.FilePicker_Profile_Filter_Name, ProfileExtension, ProfilePattern, suggestedName, initialFolder: null, ct);
+
+    /// <inheritdoc />
+    public async Task<string?> PickOpenRecoveryKeyFileAsync(CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (GetStorageProvider() is not { CanOpen: true } storage)
+        {
+            return null;
+        }
+
+        var options = new FilePickerOpenOptions
+        {
+            Title = Strings.FilePicker_RecoveryKey_Open_Title,
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType(Strings.FilePicker_RecoveryKey_Filter_Name) { Patterns = [RecoveryKeyPattern] }],
+        };
+        IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(options);
+        return ToLocalPaths(files) is [var path] ? path : null;
+    }
+
+    /// <inheritdoc />
+    public Task<string?> PickSaveRecoveryKeyFileAsync(string suggestedName, CancellationToken ct = default) =>
+        SaveAsync(Strings.FilePicker_RecoveryKey_Save_Title, Strings.FilePicker_RecoveryKey_Filter_Name, RecoveryKeyExtension, RecoveryKeyPattern, suggestedName, initialFolder: null, ct);
 
     private static async Task<string?> SaveAsync(
         string title,

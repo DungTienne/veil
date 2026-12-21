@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Veil.App.Resources;
 using Veil.App.Services;
+using Veil.App.ViewModels.Restore;
 using Veil.App.ViewModels.Rules;
 using Veil.App.ViewModels.Settings;
 
@@ -26,6 +27,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         [
             new NavItem(NavKey.CleanFiles, Strings.Shell_CleanFiles_NavItem, "broom"),
             new NavItem(NavKey.PasteText, Strings.Shell_PasteText_NavItem, "clipboard_paste"),
+            new NavItem(NavKey.Restore, Strings.Shell_Restore_NavItem, "arrow_counterclockwise"),
             new NavItem(NavKey.Rules, Strings.Shell_Rules_NavItem, "options"),
             new NavItem(NavKey.Compare, Strings.Shell_Compare_NavItem, "branch_compare", IsVisible: false),
             new NavItem(NavKey.Settings, Strings.Shell_Settings_NavItem, "settings", IsFooter: true),
@@ -70,6 +72,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             {
                 NavKey.CleanFiles => _services.GetRequiredService<CleanFilesViewModel>(),
                 NavKey.PasteText => _services.GetRequiredService<PasteTextViewModel>(),
+                NavKey.Restore => _services.GetRequiredService<RestoreViewModel>(),
                 NavKey.Rules => _services.GetRequiredService<RulesViewModel>(),
                 NavKey.Settings => _services.GetRequiredService<SettingsViewModel>(),
                 _ => throw new ArgumentOutOfRangeException(nameof(key), key, "No page is registered for this key."),
