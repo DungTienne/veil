@@ -285,6 +285,7 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 - Một mã ứng nhiều cách viết của cùng giá trị (`0912 345 678` và `+84912345678`) → trả về **cách viết gặp đầu tiên** lúc xuất, ưu tiên cách viết dạng chữ (ô số Excel mất số 0 đầu nên chỉ dùng khi không có dạng chữ; 2026-12-21).
 - Excel: ô gốc là số/ngày và cả ô chỉ còn đúng một mã → trả về **kiểu gốc** (số/ngày, giữ định dạng ô AI đặt); mã nằm giữa chữ → thay dạng chữ. Ô ngày mà AI đổi sang định dạng không phải ngày → ghi chữ `dd/MM/yyyy` (2026-12-21).
 - Word: khôi phục **giữ nguyên Track changes** của AI, thay mã cả trong phần thêm/xóa (2026-12-21); làm sạch vẫn chấp nhận mọi thay đổi.
+- Khôi phục **không dọn dẹp** như làm sạch: giữ object nhúng, giá trị tính sẵn của công thức, bộ nhớ đệm biểu đồ/pivot; chỉ thay chữ của mã (2026-12-21).
 - Báo cáo: số đã khôi phục, cần duyệt, **mã AI làm mất** (có trong khóa, không có trong file), **mã lạ** (dạng mã nhưng không có trong khóa). Báo cáo chỉ hiện mã, không hiện giá trị; log chỉ ghi số đếm.
 - F19 ở màn Dán văn bản: "Khôi phục câu trả lời của AI" dùng mã của phiên đang mở (chỉ trong RAM tới khi đóng app hoặc "Bắt đầu lại"); mã viết lệch duyệt tại chỗ.
 - Màn Dán văn bản có công tắc **"Cho phép khôi phục"** (mặc định bật, lưu trong settings): bật thì mọi giá trị trong phiên thành mã giả; tắt thì theo bộ quy tắc. (2026-12-21)

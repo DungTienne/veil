@@ -21,6 +21,7 @@ Người dùng duyệt 2026-12-21. Triển khai tuần tự bằng sub-agent Son
 12. Word: khi **khôi phục**, giữ nguyên Track changes của AI (thay mã cả trong phần thêm/xóa); khi làm sạch vẫn chấp nhận mọi thay đổi như cũ.
 13. Cách viết lưu trong khóa: **ưu tiên cách viết dạng chữ gặp đầu tiên**; chỉ khi mã chỉ xuất hiện ở ô số thì dùng cách viết của ô số. Ô số vẫn trả về giá trị thô đã lưu.
 14. Ô ngày: ô đang có định dạng ngày → trả về kiểu ngày; định dạng khác → ghi chữ `dd/MM/yyyy`.
+15. Khôi phục **tắt mọi bước dọn dẹp** của làm sạch: Word giữ object nhúng (OLE); Excel giữ giá trị tính sẵn của công thức, bộ nhớ đệm biểu đồ/pivot (thay mã trong đó nếu có; ô công thức có mã trong kết quả thì để Excel tính lại). Làm sạch giữ nguyên như cũ.
 
 ## Đề xuất của em (anh/chị comment nếu muốn đổi)
 - File khôi phục ghi cạnh file AI trả về, hậu tố `_restored`, không bao giờ ghi đè; không đụng metadata file AI.
