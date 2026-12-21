@@ -93,6 +93,14 @@ internal static class ParagraphEditor
                 code.Text = value;
                 code.Space = SpaceProcessingModeValues.Preserve;
                 return;
+            case DeletedText deleted:
+                deleted.Text = value;
+                deleted.Space = SpaceProcessingModeValues.Preserve;
+                return;
+            case DeletedFieldCode deletedCode:
+                deletedCode.Text = value;
+                deletedCode.Space = SpaceProcessingModeValues.Preserve;
+                return;
             case SimpleField simple:
                 simple.Instruction = value;
                 return;
@@ -107,6 +115,12 @@ internal static class ParagraphEditor
                 break;
             case "instrText":
                 Replace(element, new FieldCode(value) { Space = SpaceProcessingModeValues.Preserve });
+                break;
+            case "delText":
+                Replace(element, new DeletedText(value) { Space = SpaceProcessingModeValues.Preserve });
+                break;
+            case "delInstrText":
+                Replace(element, new DeletedFieldCode(value) { Space = SpaceProcessingModeValues.Preserve });
                 break;
             case "fldSimple":
                 element.SetAttribute(new OpenXmlAttribute("w", "instr", ParagraphText.WordNamespace, value));

@@ -78,15 +78,39 @@ public sealed class DocxHandler : IDocumentHandler
     /// the document, lies outside its text or overlaps another. The content of the output is then undefined.
     /// </exception>
     /// <exception cref="DocumentReadException">The file is encrypted, open elsewhere or damaged.</exception>
+    public Task<DocxApplyReport> ApplyWithReportAsync(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, CancellationToken ct) =>
+        ApplyWithReportAsync(source, output, edits, keepRevisions: false, ct);
+
+    /// <summary>
+    /// Writes the edited copy like <see cref="ApplyWithReportAsync(DocumentSource, Stream, IReadOnlyList{TextEdit}, CancellationToken)"/>,
+    /// and can leave the tracked changes as the file has them. The restore of a file the AI returned uses that: the changes of the AI
+    /// stay for the user to review, and the codes inside inserted and deleted text are replaced like any other.
+    /// </summary>
+    /// <param name="source">The source document; it is only read.</param>
+    /// <param name="output">Readable, writable and seekable stream that receives the new document (owned by the caller).</param>
+    /// <param name="edits">The approved replacements.</param>
+    /// <param name="keepRevisions">
+    /// True to keep every tracked change (<c>w:ins</c>, <c>w:del</c>, <c>w:moveFrom</c>, <c>w:moveTo</c>, the marks of changed formatting,
+    /// deleted rows and cells) with its attributes and to edit the text of inserted and deleted content in place. False to accept
+    /// them all, as an export does.
+    /// </param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>The facts the batch report needs; no revision is counted as accepted when they are kept.</returns>
+    /// <exception cref="ArgumentException">
+    /// The source is not a .docx file, the stream cannot be read, written and sought, or an edit does not point at text of
+    /// the document, lies outside its text or overlaps another. The content of the output is then undefined.
+    /// </exception>
+    /// <exception cref="DocumentReadException">The file is encrypted, open elsewhere or damaged.</exception>
     [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Instance API next to ApplyAsync so callers hold one handler.")]
-    public Task<DocxApplyReport> ApplyWithReportAsync(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, CancellationToken ct)
+    internal Task<DocxApplyReport> ApplyWithReportAsync(
+        DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, bool keepRevisions, CancellationToken ct)
     {
         DocxPackage.GetFilePath(source);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(edits);
 
         // The package is read and written synchronously; a pool thread keeps a caller on the UI thread from blocking.
-        return Task.Run(() => DocxWriter.Apply(source, output, edits, ct), ct);
+        return Task.Run(() => DocxWriter.Apply(source, output, edits, keepRevisions, ct), ct);
     }
 
     private static async IAsyncEnumerable<TextSegment> IterateAsync(DocumentSource source, [EnumeratorCancellation] CancellationToken ct)

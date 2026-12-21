@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Veil.Core.Documents;
+using Veil.Core.Documents.Docx;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
 using Veil.Core.Profiles;
@@ -31,7 +32,8 @@ namespace Veil.Core.Restoration;
 /// </para>
 /// <para>
 /// An .xls file is read and written like the export does: the restored copy is an .xlsx file. A document the AI saved with
-/// tracked changes gets them accepted, as in every export, because the Word writer works that way.
+/// tracked changes keeps them as the AI wrote them (insertions, deletions, moves, changes of formatting); the codes inside
+/// inserted and deleted text are replaced too. An export, in contrast, accepts every tracked change.
 /// </para>
 /// </remarks>
 public sealed partial class RestoreService
@@ -555,7 +557,16 @@ public sealed partial class RestoreService
 
             await using (stream.ConfigureAwait(false))
             {
-                await handler.ApplyAsync(source, stream, plan.Edits, ct).ConfigureAwait(false);
+                if (handler is DocxHandler docx)
+                {
+                    // The tracked changes of the AI stay as it wrote them; only the codes inside them are replaced (plan 24, decision 12).
+                    _ = await docx.ApplyWithReportAsync(source, stream, plan.Edits, keepRevisions: true, ct).ConfigureAwait(false);
+                }
+                else
+                {
+                    await handler.ApplyAsync(source, stream, plan.Edits, ct).ConfigureAwait(false);
+                }
+
                 await stream.FlushAsync(ct).ConfigureAwait(false);
             }
 

@@ -117,6 +117,7 @@ internal sealed class ParagraphText
     private StringBuilder _builder = null!;
     private StringBuilder? _deleted;
     private List<TextPiece>? _pieces;
+    private List<TextPiece>? _deletedPieces;
     private List<ParagraphField>? _fields;
     private List<ParagraphField>? _openFields;
     private List<ParagraphHyperlink>? _hyperlinks;
@@ -137,6 +138,12 @@ internal sealed class ParagraphText
 
     /// <summary>The nodes of <see cref="Text"/> in order; empty unless pieces were requested.</summary>
     public IReadOnlyList<TextPiece> Pieces => _pieces ?? (IReadOnlyList<TextPiece>)[];
+
+    /// <summary>
+    /// The nodes of <see cref="DeletedText"/> in order (<c>w:delText</c>, <c>w:delInstrText</c>, and a <c>w:t</c> inside a deletion);
+    /// empty unless pieces were requested. Only a restore edits them, to keep tracked changes in place.
+    /// </summary>
+    public IReadOnlyList<TextPiece> DeletedPieces => _deletedPieces ?? (IReadOnlyList<TextPiece>)[];
 
     /// <summary>The fields that start in the paragraph, in order of their start.</summary>
     public IReadOnlyList<ParagraphField> Fields => _fields ?? (IReadOnlyList<ParagraphField>)[];
@@ -242,7 +249,7 @@ internal sealed class ParagraphText
                 case "t":
                     if (deleted)
                     {
-                        AppendDeleted(child.InnerText);
+                        AppendDeleted(child, child.InnerText);
                     }
                     else if (_instructionDepth == 0)
                     {
@@ -252,7 +259,7 @@ internal sealed class ParagraphText
                     break;
                 case "delText":
                 case "delInstrText":
-                    AppendDeleted(child.InnerText);
+                    AppendDeleted(child, child.InnerText);
                     break;
                 case "instrText":
                     if (!deleted)
@@ -461,11 +468,19 @@ internal sealed class ParagraphText
         _builder.Append(value);
     }
 
-    private void AppendDeleted(string? text)
+    private void AppendDeleted(OpenXmlElement element, string? text)
     {
-        if (!string.IsNullOrEmpty(text))
+        if (string.IsNullOrEmpty(text))
         {
-            (_deleted ??= new StringBuilder()).Append(text);
+            return;
         }
+
+        _deleted ??= new StringBuilder();
+        if (_collectPieces)
+        {
+            (_deletedPieces ??= []).Add(new TextPiece(element, _deleted.Length, text.Length));
+        }
+
+        _deleted.Append(text);
     }
 }

@@ -23,6 +23,7 @@ internal sealed class StoryWriter : StoryWalker<NoState, NoState>
     private readonly StoryEdits? _edits;
     private readonly PartRelationships _relationships;
     private readonly DocxApplyStats _stats;
+    private readonly bool _keepRevisions;
     private Dictionary<string, string>? _altTexts;
 
     /// <summary>Creates the writer of a story.</summary>
@@ -30,12 +31,18 @@ internal sealed class StoryWriter : StoryWalker<NoState, NoState>
     /// <param name="relationships">The relationship changes of the part that holds the story (in the output package).</param>
     /// <param name="stats">Collects what the report needs.</param>
     /// <param name="collectSections">True to collect the section properties (headers and footers) while writing.</param>
-    public StoryWriter(StoryEdits? edits, PartRelationships relationships, DocxApplyStats stats, bool collectSections = false)
+    /// <param name="keepRevisions">
+    /// True to leave the tracked changes as they are (a restore); the text of inserted and deleted content is edited in place.
+    /// False to accept every tracked change (an export).
+    /// </param>
+    public StoryWriter(
+        StoryEdits? edits, PartRelationships relationships, DocxApplyStats stats, bool collectSections = false, bool keepRevisions = false)
         : base(collectSections)
     {
         _edits = edits;
         _relationships = relationships;
         _stats = stats;
+        _keepRevisions = keepRevisions;
     }
 
     /// <summary>Streams the source main document into the output main document.</summary>
@@ -131,8 +138,12 @@ internal sealed class StoryWriter : StoryWalker<NoState, NoState>
             else if (type == typeof(MoveFromRangeStart) || type == typeof(MoveFromRangeEnd)
                 || type == typeof(MoveToRangeStart) || type == typeof(MoveToRangeEnd))
             {
-                // Markers of a tracked move: loaded to skip them, not written.
-                _ = reader.LoadCurrentElement();
+                // Markers of a tracked move: loaded to skip them, not written - unless the tracked changes are kept.
+                OpenXmlElement marker = reader.LoadCurrentElement()!;
+                if (_keepRevisions)
+                {
+                    writer.WriteElement(marker);
+                }
             }
             else
             {
@@ -212,10 +223,15 @@ internal sealed class StoryWriter : StoryWalker<NoState, NoState>
             ParagraphEditor.ApplyToPieces(text.Text, text.Pieces, resolved);
         }
 
-        // The deleted text goes away with the tracked deletion; its edits are only checked.
+        // The deleted text goes away with the tracked deletion; its edits are only checked, unless the tracked changes are kept:
+        // then the text stays in its deletion and is edited like any other text.
         if (!string.IsNullOrWhiteSpace(text.DeletedText) && edits.TryGet(number, DocxContent.DeletedText, 0, out EditGroup? deletedGroup))
         {
-            _ = ResolveAndConsume(deletedGroup, text.DeletedText.Length);
+            ResolvedEdit[] resolved = ResolveAndConsume(deletedGroup, text.DeletedText.Length);
+            if (_keepRevisions)
+            {
+                ParagraphEditor.ApplyToPieces(text.DeletedText, text.DeletedPieces, resolved);
+            }
         }
 
         foreach (ParagraphField field in text.Fields)
@@ -272,8 +288,18 @@ internal sealed class StoryWriter : StoryWalker<NoState, NoState>
     {
         _stats.RemovedEmbeddedObjects += UnitFinisher.RemoveEmbeddedObjects(unit, _relationships);
 
-        (int count, bool kept) = RevisionAcceptor.Accept(unit, _relationships.UsedHyperlinks);
-        _stats.AcceptedRevisions += count;
+        bool kept = true;
+        if (_keepRevisions)
+        {
+            // Nothing is accepted, so every hyperlink of the unit stays, those inside deleted content too.
+            _relationships.MarkUsedIn(unit);
+        }
+        else
+        {
+            (int count, kept) = RevisionAcceptor.Accept(unit, _relationships.UsedHyperlinks);
+            _stats.AcceptedRevisions += count;
+        }
+
         if (kept)
         {
             UnitFinisher.SyncTextBoxFallbacks(unit, _altTexts);
