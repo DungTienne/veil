@@ -4,6 +4,14 @@ Mọi thay đổi đáng chú ý của Veil được ghi ở đây. Định dạ
 
 ## [Unreleased]
 
+### Thêm
+- **Khôi phục dữ liệu đã che** sau khi AI sửa file: gửi bản sạch cho AI, nhận file AI trả về, Veil đưa giá trị gốc trở lại mà **giữ nguyên mọi thay đổi của AI** (nội dung, định dạng, bố cục, Track changes trong Word, object nhúng, biểu đồ, công thức).
+  - Màn Xuất có công tắc **"Cho phép khôi phục"**: bật thì mọi giá trị thành mã giả như `[SĐT_001]` và Veil lưu một **file khóa `.veilkey`** cho cả lô, mã hóa bằng mật khẩu (AES-GCM). Mật khẩu chỉ cần nhập một lần, được Windows giữ riêng cho tài khoản của bạn; Cài đặt có "Quên mật khẩu đã lưu".
+  - Màn mới **Khôi phục**: kéo thả file `.docx`, `.xlsx`, `.xls` AI trả về hoặc dán câu trả lời, Veil gợi ý khóa khớp nhất và ghi file mới `_restored` cạnh file AI (không ghi đè). Mã bị AI viết lệch (thiếu ngoặc, đổi hoa/thường, bỏ dấu, thêm khoảng trắng...) được đưa vào danh sách **Cần xem lại**; báo cáo cho biết mã AI làm mất và mã lạ. Nhập, xuất, xóa khóa để mang sang máy khác.
+  - Ô số và ô ngày trong Excel được trả về đúng kiểu gốc.
+  - Màn **Dán văn bản** có công tắc "Cho phép khôi phục" (bật sẵn) và vùng **Khôi phục câu trả lời của AI** dùng mã của phiên đang mở.
+  - Nút **"Copy lời dặn cho AI"** nhắc AI giữ nguyên các mã.
+
 ### Thay đổi
 - **Xuất file Excel nhanh hơn:**
   - bước kiểm tra lại file mới quét nhiều sheet cùng lúc;

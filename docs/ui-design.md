@@ -162,6 +162,8 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 - Thẻ mã lạ dùng icon `info` (bộ icon không có `question_circle`). Hàng khóa là một nút phẳng, nút Xuất/Xóa đứng cạnh (không lồng nút) để dùng bàn phím và trợ năng.
 - Danh sách Cần xem lại cuộn trong khung cao tối đa 560px (tab Văn bản 420px); ẩn giá trị lấy mặc định từ "Ẩn giá trị khi duyệt".
 - Màn Xuất (Đợt 5): thư mục khóa hiện đường dẫn thật; Cài đặt không hiện số khóa.
+- Dán văn bản: công tắc "Cho phép khôi phục" (không có trong mockup, quyết định 10) nằm dưới thanh bộ quy tắc; vùng khôi phục chạy ngay khi dán (không có nút/phím tắt). Dòng tóm tắt bộ quy tắc vẫn mô tả cách xử lý của bộ khi công tắc bật.
+- Xuất: nút "Mở màn Khôi phục" trên thẻ khóa đã lưu; InfoBar khi bật khôi phục mà không có mã nào. Cài đặt: chú thích khóa kết thúc bằng liên kết "Khôi phục".
 
 ## 7. Ghi chú người dùng khi chốt (2026-12-11) - áp dụng khi code
 - **Icon loại file (Word/Excel):** tải SVG từ **svgl.app** (thư viện logo thương hiệu) thay cho ô icon tô màu tự vẽ trong mockup. svgl.app không có icon giao diện → icon giao diện vẫn dùng Fluent UI System Icons. Lưu ý: logo Word/Excel là nhãn hiệu Microsoft - dùng cá nhân được; khi thương mại hóa cần xem lại hướng dẫn thương hiệu.

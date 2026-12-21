@@ -57,6 +57,7 @@ Veil scans the whole file, lets you review every result, and exports a **new, cl
 - **Post-export check**: Veil rescans the new file and reports anything that is left.
 - **`.xlsx` report** that summarizes what was redacted, without the original values.
 - **Paste text**: clean a piece of text and copy it into an AI tool, no file needed.
+- **Restore after the AI edits**: take the file or answer an AI returns and put the original values back in place of the pseudonyms, keeping every change the AI made. The codes are kept in a password-protected `.veilkey` file.
 - **Rule profiles and an allowlist**, stored as JSON that you can import, export and share.
 
 <table>
@@ -135,6 +136,7 @@ Choose one for each data type:
 - Text inside images is not read.
 - `.xls` files are exported as `.xlsx`. Values and layout are kept, but some visual formatting is lost.
 - The interface is only available in Vietnamese for now.
+- Restore only works for pseudonyms. Codes inside chart or pivot caches change only when you refresh the data in Office. Saving the key password is Windows-only for now.
 
 ## Configuration
 
@@ -206,7 +208,7 @@ Documentation (in Vietnamese): [requirements](docs/requirements.md) · [architec
 - [ ] Compare two files, and compare a file before and after cleaning
 - [ ] More formats: csv, txt, pptx, pdf
 - [ ] Command-line mode
-- [ ] Restore original values from pseudonyms, using a password-protected mapping file
+- [x] Restore original values from pseudonyms, using a password-protected mapping file
 - [ ] macOS
 
 ## Contributing

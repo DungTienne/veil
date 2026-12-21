@@ -57,6 +57,7 @@ Veil quét cả file, cho bạn duyệt từng kết quả, rồi xuất ra mộ
 - **Kiểm chứng sau khi xuất**: tự quét lại file mới và báo số phát hiện còn sót.
 - **Báo cáo** `.xlsx` tóm tắt những gì đã xử lý, không chứa giá trị gốc.
 - **Dán văn bản**: làm sạch một đoạn chữ để copy vào công cụ AI, không cần file.
+- **Khôi phục sau khi AI sửa**: nhận file hoặc câu trả lời AI trả về, Veil đưa giá trị gốc trở lại thay cho mã giả mà giữ nguyên mọi thay đổi của AI. Bảng mã lưu trong file khóa `.veilkey` mã hóa bằng mật khẩu.
 - **Bộ quy tắc và danh sách ngoại lệ** lưu thành JSON, nhập/xuất để chia sẻ.
 
 <table>
@@ -131,6 +132,7 @@ Chọn riêng cho từng loại dữ liệu:
 - Không đọc chữ nằm trong ảnh.
 - File `.xls` được xuất ra `.xlsx`: giữ giá trị và bố cục, mất một phần định dạng trình bày.
 - Giao diện hiện chỉ có tiếng Việt.
+- Khôi phục chỉ áp cho mã giả. Mã nằm trong dữ liệu đệm của biểu đồ/pivot chỉ đổi khi bạn làm mới dữ liệu trong Office. Lưu mật khẩu khóa hiện chỉ có trên Windows.
 
 ## Cấu hình
 
@@ -202,7 +204,7 @@ Tài liệu: [yêu cầu](docs/requirements.md) · [kiến trúc](docs/architect
 - [ ] So sánh khác biệt 2 file, đối chiếu trước và sau khi làm sạch
 - [ ] Thêm định dạng: csv, txt, pptx, pdf
 - [ ] Chế độ dòng lệnh
-- [ ] Khôi phục giá trị gốc từ mã giả, bằng file đối chiếu có mật khẩu
+- [x] Khôi phục giá trị gốc từ mã giả, bằng file đối chiếu có mật khẩu
 - [ ] macOS
 
 ## Đóng góp

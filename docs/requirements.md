@@ -38,10 +38,10 @@
 | F13 | So sánh khác biệt 2 file | Sau (Phase 2) | Người dùng nêu |
 | F14 | So sánh "trước - sau làm sạch" để kiểm chứng | Sau (Phase 2) | (đề xuất - đã xác nhận 2026-12-11) |
 | F15 | Hỗ trợ thêm định dạng: csv, txt, pptx, pdf (text), ảnh/PDF scan (OCR) | Sau | (đề xuất - đã xác nhận 2026-12-11) |
-| F16 | Pseudonymize có thể khôi phục (file mapping mã hóa bằng mật khẩu) | Đang làm (#24) | 2026-12-11: để sau. 2026-12-21: người dùng kéo vào làm (plan 24, ADR-019): khôi phục file AI đã sửa, giữ thay đổi của AI; chi tiết ở F16 + F19 |
+| F16 | Pseudonymize có thể khôi phục (file mapping mã hóa bằng mật khẩu) | Đã làm (#24, 2026-12-21) | 2026-12-11: để sau. 2026-12-21: người dùng kéo vào làm (plan 24, ADR-019): khôi phục file AI đã sửa, giữ thay đổi của AI; chi tiết ở F16 + F19 |
 | F17 | Chế độ dòng lệnh (CLI) để tích hợp script/tự động | Sau | (đề xuất - đã xác nhận 2026-12-11) |
 | F18 | Dán văn bản → làm sạch → copy vào AI (không cần file) | MVP | Xác nhận 2026-12-11 |
-| F19 | Khôi phục câu trả lời AI: thay `[SĐT_001]` về giá trị gốc dựa trên mapping của phiên | Đang làm (#24) | 2026-12-11: để sau. 2026-12-21: làm cùng F16 (plan 24) |
+| F19 | Khôi phục câu trả lời AI: thay `[SĐT_001]` về giá trị gốc dựa trên mapping của phiên | Đã làm (#24, 2026-12-21) | 2026-12-11: để sau. 2026-12-21: làm cùng F16 (plan 24) |
 | F20 | Kiểm chứng sau khi xuất: tự quét lại file đã làm sạch bằng cùng bộ quy tắc, báo số phát hiện còn sót (mục tiêu 0) | MVP | Bổ sung sau khi chốt, người dùng đồng ý 2026-12-11 (ADR-008) |
 
 ### Chi tiết chức năng
