@@ -10,6 +10,7 @@ using Veil.Core.Documents.Xlsx;
 using Veil.Core.Metadata;
 using Veil.Core.Model;
 using Veil.Core.Redaction;
+using Veil.Core.Restoration;
 
 namespace Veil.Core.Pipeline;
 
@@ -171,13 +172,54 @@ public sealed partial class ApplyService
         int cancelledCount = files.Count(static file => file.Status == FileExportStatus.Cancelled);
         int skippedCount = files.Count(static file => file.Status == FileExportStatus.Skipped);
         LogExportFinished(files.Length, exportedCount, failedCount, cancelledCount, skippedCount, totalReplacements, elapsed.TotalMilliseconds);
-        return new ExportResult(files, distinct, totalReplacements, elapsed);
+
+        RecoveryKey? recoveryKey = options.EnableRecovery ? BuildRecoveryKey(map, files, plans) : null;
+        if (recoveryKey is not null)
+        {
+            LogRecoveryKeyBuilt(recoveryKey.Id, recoveryKey.Entries.Count);
+        }
+
+        return new ExportResult(files, distinct, totalReplacements, elapsed, recoveryKey);
+    }
+
+    // The key holds only the pseudonyms that were written into files that were exported: the numbers of a failed or cancelled
+    // file are used up (so they stay unique) but nothing restorable was made with them. The original of a pseudonym is the
+    // first-seen spelling of its value, which may come from any file of the batch.
+    private RecoveryKey? BuildRecoveryKey(PseudonymMap map, FileExportResult[] files, FilePlan[] plans)
+    {
+        var entries = new Dictionary<string, RecoveryEntry>(StringComparer.Ordinal);
+        var sourceNames = new List<string>();
+        for (int i = 0; i < files.Length; i++)
+        {
+            if (files[i].Status != FileExportStatus.Exported || plans[i].Pseudonyms.Count == 0)
+            {
+                continue;
+            }
+
+            string name = Path.GetFileName(plans[i].Item.File.Path);
+            if (!sourceNames.Contains(name, StringComparer.Ordinal))
+            {
+                sourceNames.Add(name);
+            }
+
+            foreach (string pseudonym in plans[i].Pseudonyms)
+            {
+                if (map.TryGetRecoveryEntry(pseudonym, out RecoveryEntry? entry))
+                {
+                    entries.TryAdd(pseudonym, entry);
+                }
+            }
+        }
+
+        return entries.Count == 0 ? null : new RecoveryKey(Guid.NewGuid(), _timeProvider.GetUtcNow(), sourceNames, entries);
     }
 
     // Step one: on the calling thread, in file order, builds every edit with the one map and chooses every output path.
     private static FilePlan[] BuildPlans(ExportRequest request, PseudonymMap map, OutputPathResolver resolver)
     {
-        var planner = new ReplacementPlanner(request.Job.Profile, map, request.Overrides);
+        // A restorable export replaces every value with a pseudonym, and remembers which pseudonyms each file got.
+        bool recovery = request.Options.EnableRecovery;
+        var planner = new ReplacementPlanner(request.Job.Profile, map, request.Overrides, forcePseudonyms: recovery);
         bool verify = request.Options.Verify;
         var plans = new FilePlan[request.Items.Count];
         for (int index = 0; index < plans.Length; index++)
@@ -206,7 +248,13 @@ public sealed partial class ApplyService
                 if (approved.Contains(FindingKey.Of(finding)))
                 {
                     matched++;
-                    plan.Edits.Add(planner.Build(finding));
+                    TextEdit edit = planner.Build(finding);
+                    plan.Edits.Add(edit);
+                    if (recovery)
+                    {
+                        plan.Pseudonyms.Add(edit.Replacement);
+                    }
+
                     plan.Counts[finding.Kind] = plan.Counts.GetValueOrDefault(finding.Kind) + 1;
                     plan.Keys.Add(key);
                 }
@@ -689,6 +737,9 @@ public sealed partial class ApplyService
     private partial void LogExportFinished(
         int fileCount, int exportedCount, int failedCount, int cancelledCount, int skippedCount, int replacementCount, double elapsedMs);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Built recovery key {KeyId} with {CodeCount} codes")]
+    private partial void LogRecoveryKeyBuilt(Guid keyId, int codeCount);
+
     private sealed record ExportContext(
         ExportOptions Options,
         OutputPathResolver Resolver,
@@ -727,6 +778,9 @@ public sealed partial class ApplyService
 
         // Kind and normalized value of the findings the user kept, to tell them apart in the check.
         public HashSet<(FindingKind Kind, string Key)> SkippedKeys { get; } = [];
+
+        // The pseudonyms written into this file; filled only when the export is restorable.
+        public HashSet<string> Pseudonyms { get; } = new(StringComparer.Ordinal);
 
         public int SkippedCount { get; set; }
 

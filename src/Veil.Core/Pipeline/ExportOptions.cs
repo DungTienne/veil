@@ -24,6 +24,13 @@ public sealed record ExportOptions(
     /// </summary>
     public int MaxParallelSheets { get; init; } = BatchOptions.DefaultMaxParallelSheets;
 
+    /// <summary>
+    /// Makes the export restorable (plan 24, ADR-019): every approved finding is replaced with a numbered pseudonym, whatever
+    /// method its rule or override says, and <see cref="ExportResult.RecoveryKey"/> carries the table that turns the pseudonyms
+    /// back into the original values. The export itself writes nothing about it to disk. Off by default.
+    /// </summary>
+    public bool EnableRecovery { get; init; }
+
     /// <summary>Takes the export options from the settings of the user.</summary>
     /// <param name="settings">The settings.</param>
     /// <param name="cpuCount">The number of logical processors, typically <see cref="Environment.ProcessorCount"/>.</param>

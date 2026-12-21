@@ -1,6 +1,7 @@
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
 using Veil.Core.Redaction;
+using Veil.Core.Restoration;
 using Xunit;
 
 namespace Veil.Core.Tests.Pipeline;
@@ -200,5 +201,64 @@ public sealed class EditBuilderTests
 
         Assert.Throws<ArgumentNullException>(() => builder.Build(null!, new PseudonymMap()));
         Assert.Throws<ArgumentNullException>(() => builder.Build(Phone(), null!));
+    }
+
+    [Theory]
+    [InlineData(RedactionMethod.Remove)]
+    [InlineData(RedactionMethod.MaskAll)]
+    [InlineData(RedactionMethod.MaskPartial)]
+    [InlineData(RedactionMethod.Label)]
+    [InlineData(RedactionMethod.Pseudonym)]
+    [InlineData(RedactionMethod.Fake)]
+    public void BuildPseudonym_EachMethodOfTheRule_GivesAPseudonymWithTheLabelOfTheRule(RedactionMethod method)
+    {
+        var profile = PipelineTestData.OnlyRules(PipelineTestData.BuiltIn("builtin.phone", FindingKind.Phone, method, "TEL"));
+        var builder = new EditBuilder(profile);
+
+        TextEdit edit = builder.BuildPseudonym(Phone(), new PseudonymMap(new Random(1)));
+
+        Assert.Equal(new TextEdit(new TextLocation("text", 3), 5, 10, "[TEL_001]"), edit);
+    }
+
+    [Fact]
+    public void BuildPseudonym_RuleWithoutLabel_UsesTheDefaultLabelOfTheKind()
+    {
+        var profile = PipelineTestData.OnlyRules(PipelineTestData.BuiltIn("builtin.phone", FindingKind.Phone, RedactionMethod.MaskAll));
+
+        TextEdit edit = new EditBuilder(profile).BuildPseudonym(Phone(), new PseudonymMap());
+
+        Assert.Equal("[SĐT_001]", edit.Replacement);
+    }
+
+    [Fact]
+    public void BuildPseudonym_OverrideOfAnotherMethod_OnlyItsLabelCounts()
+    {
+        var builder = new EditBuilder(PipelineTestData.Default());
+        var map = new PseudonymMap();
+
+        string withLabel = builder.BuildPseudonym(Phone("0912345678"), map, new RedactionOptions(RedactionMethod.Remove, "KHÁCH")).Replacement;
+        string withoutLabel = builder.BuildPseudonym(Phone("0987654321"), map, new RedactionOptions(RedactionMethod.Fake)).Replacement;
+
+        Assert.Equal(["[KHÁCH_001]", "[SĐT_001]"], [withLabel, withoutLabel]);
+    }
+
+    [Fact]
+    public void BuildPseudonym_RecordsTheOriginalInTheMap()
+    {
+        var builder = new EditBuilder(PipelineTestData.OnlyRules(PipelineTestData.BuiltIn("builtin.phone", FindingKind.Phone, RedactionMethod.MaskAll)));
+        var map = new PseudonymMap();
+
+        string pseudonym = builder.BuildPseudonym(Phone("0912 345 678"), map).Replacement;
+
+        Assert.True(map.TryGetRecoveryEntry(pseudonym, out RecoveryEntry? entry));
+        Assert.Equal("0912 345 678", entry.Original);
+    }
+
+    [Fact]
+    public void BuildPseudonym_RuleNotInTheProfile_Throws()
+    {
+        var builder = new EditBuilder(PipelineTestData.Default());
+
+        Assert.Throws<InvalidOperationException>(() => builder.BuildPseudonym(Phone(ruleId: "missing"), new PseudonymMap()));
     }
 }

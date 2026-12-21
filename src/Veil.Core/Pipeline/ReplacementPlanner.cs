@@ -14,16 +14,25 @@ internal sealed class ReplacementPlanner
     private readonly EditBuilder _editBuilder;
     private readonly PseudonymMap _map;
     private readonly IReadOnlyDictionary<ValueGroupKey, RedactionOptions>? _overrides;
+    private readonly bool _forcePseudonyms;
 
     /// <summary>Creates a planner.</summary>
     /// <param name="profile">The profile whose rules choose the redaction methods.</param>
     /// <param name="map">The pseudonym state of the whole batch.</param>
     /// <param name="overrides">Redaction options chosen per value, or null.</param>
-    public ReplacementPlanner(Profile profile, PseudonymMap map, IReadOnlyDictionary<ValueGroupKey, RedactionOptions>? overrides)
+    /// <param name="forcePseudonyms">
+    /// Replace every finding with a pseudonym, whatever method its rule or override says (restorable exports, plan 24).
+    /// </param>
+    public ReplacementPlanner(
+        Profile profile,
+        PseudonymMap map,
+        IReadOnlyDictionary<ValueGroupKey, RedactionOptions>? overrides,
+        bool forcePseudonyms = false)
     {
         _editBuilder = new EditBuilder(profile);
         _map = map;
         _overrides = overrides is { Count: > 0 } ? overrides : null;
+        _forcePseudonyms = forcePseudonyms;
     }
 
     /// <summary>
@@ -37,7 +46,10 @@ internal sealed class ReplacementPlanner
     /// <summary>Builds the edit of an approved finding, with the override of its value when there is one.</summary>
     /// <param name="finding">The approved finding.</param>
     /// <returns>The edit at the place of the finding.</returns>
-    public TextEdit Build(Finding finding) => _editBuilder.Build(finding, _map, FindOverride(finding));
+    public TextEdit Build(Finding finding) =>
+        _forcePseudonyms
+            ? _editBuilder.BuildPseudonym(finding, _map, FindOverride(finding))
+            : _editBuilder.Build(finding, _map, FindOverride(finding));
 
     /// <summary>Gets the override that applies to a finding.</summary>
     /// <param name="finding">The finding.</param>

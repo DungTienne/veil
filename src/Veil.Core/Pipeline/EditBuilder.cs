@@ -36,7 +36,23 @@ public sealed class EditBuilder
     /// </param>
     /// <returns>An edit at the location of the finding.</returns>
     /// <exception cref="InvalidOperationException">The finding has no rule, or its rule is not in the profile.</exception>
-    public TextEdit Build(Finding finding, PseudonymMap map, RedactionOptions? redactionOverride = null)
+    public TextEdit Build(Finding finding, PseudonymMap map, RedactionOptions? redactionOverride = null) =>
+        Build(finding, map, redactionOverride, forcePseudonym: false);
+
+    /// <summary>
+    /// Builds the edit that replaces a finding with a numbered pseudonym, whatever method its rule or override says
+    /// (restorable exports, plan 24). The label is the one the pseudonym method would use: the label of the override, then
+    /// of the rule, then the default label of the kind of the finding.
+    /// </summary>
+    /// <param name="finding">The finding to replace.</param>
+    /// <param name="map">Pseudonym state shared by the whole job; the finding is recorded in it for the recovery key.</param>
+    /// <param name="redactionOverride">Redaction options chosen for this one value; only their label is used. Null means the rule decides.</param>
+    /// <returns>An edit at the location of the finding.</returns>
+    /// <exception cref="InvalidOperationException">The finding has no rule, or its rule is not in the profile.</exception>
+    internal TextEdit BuildPseudonym(Finding finding, PseudonymMap map, RedactionOptions? redactionOverride = null) =>
+        Build(finding, map, redactionOverride, forcePseudonym: true);
+
+    private TextEdit Build(Finding finding, PseudonymMap map, RedactionOptions? redactionOverride, bool forcePseudonym)
     {
         ArgumentNullException.ThrowIfNull(finding);
         ArgumentNullException.ThrowIfNull(map);
@@ -47,7 +63,9 @@ public sealed class EditBuilder
             throw new InvalidOperationException($"The rule '{finding.RuleId}' of the finding is not in the profile.");
         }
 
-        IRedactionStrategy strategy = redactionOverride is null ? rule.Strategy : GetOverrideStrategy(redactionOverride, rule.Label);
+        IRedactionStrategy strategy = forcePseudonym
+            ? GetOverrideStrategy(new RedactionOptions(RedactionMethod.Pseudonym, redactionOverride?.Label), rule.Label)
+            : redactionOverride is null ? rule.Strategy : GetOverrideStrategy(redactionOverride, rule.Label);
         return new TextEdit(finding.Location, finding.Start, finding.Length, strategy.Replace(finding, map));
     }
 

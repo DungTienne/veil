@@ -1,5 +1,6 @@
 using System.Text;
 using Veil.Core.Model;
+using Veil.Core.Restoration;
 
 namespace Veil.Core.Pipeline;
 
@@ -11,11 +12,16 @@ namespace Veil.Core.Pipeline;
 /// </param>
 /// <param name="TotalReplacements">Number of replacements made in all exported files.</param>
 /// <param name="Duration">How long the whole export took.</param>
+/// <param name="RecoveryKey">
+/// With <see cref="ExportOptions.EnableRecovery"/>: the table of the pseudonyms that were written into the exported files, to be
+/// saved with a password by the caller. Null when recovery was not asked for, or when no exported file got a pseudonym.
+/// </param>
 public sealed record ExportResult(
     IReadOnlyList<FileExportResult> Files,
     IReadOnlyDictionary<FindingKind, int> DistinctValuesByKind,
     int TotalReplacements,
-    TimeSpan Duration)
+    TimeSpan Duration,
+    RecoveryKey? RecoveryKey = null)
 {
     // Overrides the synthesized printing: it would print the type name of the collections, which tells nothing.
     private bool PrintMembers(StringBuilder builder)

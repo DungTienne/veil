@@ -21,6 +21,9 @@ public static class ReviewPreview
     /// <param name="items">The files in export order with their approved findings, as they would be exported.</param>
     /// <param name="overrides">Redaction options chosen per value, or null.</param>
     /// <param name="random">Source of randomness for fake values; tests pass a seeded instance.</param>
+    /// <param name="forcePseudonyms">
+    /// Show the pseudonym of every value whatever its method is, as an export with <see cref="ExportOptions.EnableRecovery"/> does.
+    /// </param>
     /// <returns>
     /// The replacement text of each group that has at least one approved finding. Groups without an approved finding are absent.
     /// </returns>
@@ -30,12 +33,13 @@ public static class ReviewPreview
         Profile profile,
         IReadOnlyList<FileExportItem> items,
         IReadOnlyDictionary<ValueGroupKey, RedactionOptions>? overrides = null,
-        Random? random = null)
+        Random? random = null,
+        bool forcePseudonyms = false)
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(items);
 
-        var planner = new ReplacementPlanner(profile, new PseudonymMap(random), overrides);
+        var planner = new ReplacementPlanner(profile, new PseudonymMap(random), overrides, forcePseudonyms);
         var preview = new Dictionary<ValueGroupKey, string>();
         for (int index = 0; index < items.Count; index++)
         {
