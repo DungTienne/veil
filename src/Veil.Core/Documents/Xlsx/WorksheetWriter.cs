@@ -270,9 +270,16 @@ internal sealed class WorksheetWriter
     }
 
     // Turns the cell back into a number (a date is a number with a date style). The style attribute stays as the file has it, so
-    // the formatting the AI gave the cell is kept. Returns false, leaving the cell alone, when the stored value is not a number.
+    // the formatting the AI gave the cell is kept. Returns false, leaving the cell alone, when the stored value is not a number, or
+    // when it is a date and the AI gave the cell a format that is not a date format: a serial number would show as a plain number,
+    // so the date stays the text of the edit (dd/MM/yyyy) instead (plan 24, decision 14).
     private bool TryWriteNumber(Cell cell, CellTextKind kind, int sharedIndex, OriginalCell original)
     {
+        if (original.Kind == OriginalCellKind.Date && !_workbook.DateStyles.IsDate(cell.StyleIndex?.Value ?? 0))
+        {
+            return false;
+        }
+
         if (!double.TryParse(original.RawValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) || !double.IsFinite(number))
         {
             return false;

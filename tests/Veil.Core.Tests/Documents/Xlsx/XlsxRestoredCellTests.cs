@@ -75,6 +75,75 @@ public sealed class XlsxRestoredCellTests : XlsxApplyTestBase
         Assert.Equal("36692.75", Assert.Single(cell.Elements()).Value);
     }
 
+    [Theory]
+    [InlineData(XlsxTestFileBuilder.StyleDateBuiltIn)]
+    [InlineData(XlsxTestFileBuilder.StyleDateCustom)]
+    [InlineData(XlsxTestFileBuilder.StyleDateLocale)]
+    [InlineData(XlsxTestFileBuilder.StyleElapsed)]
+    public async Task ApplyAsync_DateCellWithADateFormat_BecomesTheSerialAsync(uint style)
+    {
+        var builder = new XlsxTestFileBuilder();
+        builder.AddSheet("Data").AddRow(1, XlsxTestFileBuilder.Inline("A1", "[NGÀY_SINH_001]", style));
+        DocumentSource source = Save(builder);
+        var segments = await ExtractAsync(source);
+
+        (var output, _) = await ApplyAsync(source, [Whole(CellSegment(segments, "Data", "A1"), "15/06/2000", _date)]);
+
+        XElement cell = CellElement(SheetXml(output.FilePath!, "Data"), "A1");
+        Assert.Null(cell.Attribute("t"));
+        Assert.Equal(style.ToString(System.Globalization.CultureInfo.InvariantCulture), (string?)cell.Attribute("s"));
+        Assert.Equal("36692.75", Assert.Single(cell.Elements()).Value);
+    }
+
+    [Theory]
+    [InlineData(XlsxTestFileBuilder.StyleGeneral)]
+    [InlineData(XlsxTestFileBuilder.StyleBold)]
+    [InlineData(XlsxTestFileBuilder.StyleCurrency)]
+    [InlineData(XlsxTestFileBuilder.StyleScientific)]
+    public async Task ApplyAsync_DateCellWithAnotherFormat_BecomesTheDateAsTextAsync(uint style)
+    {
+        var builder = new XlsxTestFileBuilder();
+        builder.AddSheet("Data").AddRow(1, XlsxTestFileBuilder.Inline("A1", "[NGÀY_SINH_001]", style));
+        DocumentSource source = Save(builder);
+        var segments = await ExtractAsync(source);
+
+        (var output, _) = await ApplyAsync(source, [Whole(CellSegment(segments, "Data", "A1"), "15/06/2000", _date)]);
+
+        AssertNoNewValidationErrors(source.FilePath!, output.FilePath!);
+        XElement cell = CellElement(SheetXml(output.FilePath!, "Data"), "A1");
+        Assert.Equal("inlineStr", (string?)cell.Attribute("t"));
+        Assert.Equal("15/06/2000", cell.Value);
+        Assert.Equal(style.ToString(System.Globalization.CultureInfo.InvariantCulture), (string?)cell.Attribute("s"));
+    }
+
+    [Fact]
+    public async Task ApplyAsync_DateCellOfASharedStringWithAnotherFormat_BecomesTheDateAsTextAsync()
+    {
+        DocumentSourceAndSegments file = await OpenAsync();
+
+        // A1 is a shared string with the bold style of the AI, which is not a date format.
+        (var output, _) = await ApplyAsync(file.Source, [Whole(CellSegment(file.Segments, "Data", "A1"), "15/06/2000", _date)]);
+
+        XElement cell = CellElement(SheetXml(output.FilePath!, "Data"), "A1");
+        Assert.Equal("s", (string?)cell.Attribute("t"));
+        Assert.Contains("15/06/2000", SharedStringsXml(output.FilePath!), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ApplyAsync_NumberCellWithADateFormat_StaysANumberAsync()
+    {
+        var builder = new XlsxTestFileBuilder();
+        builder.AddSheet("Data").AddRow(1, XlsxTestFileBuilder.Inline("A1", Code, XlsxTestFileBuilder.StyleDateBuiltIn));
+        DocumentSource source = Save(builder);
+        var segments = await ExtractAsync(source);
+
+        (var output, _) = await ApplyAsync(source, [Whole(CellSegment(segments, "Data", "A1"), "912345678", _number)]);
+
+        XElement cell = CellElement(SheetXml(output.FilePath!, "Data"), "A1");
+        Assert.Null(cell.Attribute("t"));
+        Assert.Equal("912345678", Assert.Single(cell.Elements()).Value);
+    }
+
     [Fact]
     public async Task ApplyAsync_RestoredSharedString_IsEmptiedWhenNoCellUsesItAnymoreAsync()
     {
