@@ -8,6 +8,7 @@ using Veil.Core.Metadata;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
 using Veil.Core.Profiles;
+using Veil.Core.Restoration;
 using Xunit;
 
 namespace Veil.Core.Tests.Performance;
@@ -47,6 +48,15 @@ internal static class PerfLimits
 
     /// <summary>Export and check of the .xls workbook: 2.6 to 3.8 s.</summary>
     public static readonly Limit XlsExport = new(TimeSpan.FromSeconds(6), Gigabyte);
+
+    /// <summary>
+    /// NFR (plan 24): analysis and restore of the workbook, every value a code, in the same order of time as the export, under 20 s.
+    /// Measured 2026-12-21 at 11.1 s (two runs; export with the check took 11.2 s in the same runs); working set up to 0.5 GB.
+    /// </summary>
+    public static readonly Limit XlsxRestore = new(TimeSpan.FromSeconds(20), Gigabyte);
+
+    /// <summary>Analysis and restore of the document with a code in every tenth paragraph: 1.4 s (measured 2026-12-21).</summary>
+    public static readonly Limit DocxRestore = new(TimeSpan.FromSeconds(3), Gigabyte);
 
     /// <summary>Restore (plan 24): finding and restoring the codes of a million text nodes, 0.3 to 0.6 s (measured 2026-12-21).</summary>
     public static readonly TimeSpan RestoreNodes = TimeSpan.FromSeconds(1);
@@ -205,6 +215,53 @@ internal static class PerfScenarios
                 CultureInfo.InvariantCulture,
                 $"plan {writing.TotalSeconds:F2} s, write + metadata {(verifying - writing).TotalSeconds:F2} s, verify {(done - verifying).TotalSeconds:F2} s");
         }
+    }
+
+    /// <summary>
+    /// Exports the scanned file with every finding approved, every value a pseudonym and a recovery key (no check), so that there is a
+    /// file full of codes to restore. Measured like the other scenarios, for comparison with the restore.
+    /// </summary>
+    public static async Task<(string CleanPath, RecoveryKey Key, int Replacements)> ExportForRestoreAsync(string label, ScanJob job, string folder)
+    {
+        var service = new ApplyService([new DocxHandler(), new XlsxHandler(), new XlsHandler()], new MetadataCleaner());
+        var options = new ExportOptions(
+            OutputFolderMode.Custom,
+            Path.Combine(folder, "recoverable"),
+            "_cleaned",
+            MetadataOptions.Default,
+            Verify: false,
+            AppSettings.Default.EffectiveParallelFiles(Environment.ProcessorCount)) { EnableRecovery = true };
+        var request = new ExportRequest(job, [.. job.Files.Select(file => new FileExportItem(file, file.Findings))], options);
+
+        (ExportResult export, _) = await PerfMeter.RunAsync(
+            $"export with recovery key {label}",
+            () => service.ExportAsync(request, null, TestContext.Current.CancellationToken),
+            exported => $"{exported.TotalReplacements:N0} replacements, {exported.RecoveryKey?.Entries.Count ?? 0:N0} codes in the key");
+
+        FileExportResult file = Assert.Single(export.Files);
+        Assert.Equal(FileExportStatus.Exported, file.Status);
+        return (file.OutputPath!, Assert.IsType<RecoveryKey>(export.RecoveryKey), file.ReplacementCount);
+    }
+
+    /// <summary>Analyzes and restores a file full of codes the way the app does (default parallelism, every bent code accepted).</summary>
+    public static async Task<(RestoreFileResult File, PerfResult Result)> RestoreAsync(string label, string cleanPath, RecoveryKey key)
+    {
+        var service = new RestoreService([new DocxHandler(), new XlsxHandler(), new XlsHandler()]);
+        var options = new BatchOptions(AppSettings.Default.EffectiveParallelFiles(Environment.ProcessorCount));
+        PseudonymLookup lookup = PseudonymLookup.From(key);
+
+        (RestoreResult restored, PerfResult result) = await PerfMeter.RunAsync(
+            $"analyze + restore {label}",
+            async () =>
+            {
+                RestoreAnalysis analysis = await service.AnalyzeAsync([cleanPath], lookup, options, ct: TestContext.Current.CancellationToken);
+                return await service.RestoreAsync(analysis, RestoreChoices.All, options, ct: TestContext.Current.CancellationToken);
+            },
+            outcome => $"{outcome.Files[0].ExactCount:N0} exact codes, {outcome.Files[0].AcceptedFuzzyCount:N0} bent, output {(outcome.Files[0].OutputSize ?? 0) / (1024d * 1024d):F1} MB");
+
+        RestoreFileResult file = Assert.Single(restored.Files);
+        Assert.Equal(RestoreFileStatus.Restored, file.Status);
+        return (file, result);
     }
 
     /// <summary>Gets the scan of the fixture; scans the file (without a limit) when no test did yet.</summary>

@@ -1,3 +1,4 @@
+using Veil.Core.Restoration;
 using Xunit;
 
 namespace Veil.Core.Tests.Performance;
@@ -65,6 +66,19 @@ public sealed class LargeWorkbookPerformanceTests(LargeWorkbookFixture fixture) 
 
         PerfLimits.Check(result, PerfLimits.XlsxExport);
     }
+
+    [PerfFact]
+    public async Task Restore_Workbook_30SheetsBy30000Rows_EveryValueACodeAsync()
+    {
+        var job = await PerfScenarios.JobOfAsync("xlsx 30 sheets x 30,000 rows", fixture);
+        (string cleanPath, RecoveryKey key, int replacements) = await PerfScenarios.ExportForRestoreAsync("xlsx 30 sheets x 30,000 rows", job, fixture.Folder);
+
+        (RestoreFileResult file, PerfResult result) = await PerfScenarios.RestoreAsync("xlsx 30 sheets x 30,000 rows", cleanPath, key);
+
+        Assert.Equal(replacements, file.ExactCount);
+        Assert.Equal(0, file.SkippedFuzzyCount);
+        PerfLimits.Check(result, PerfLimits.XlsxRestore);
+    }
 }
 
 /// <summary>Opt-in measurements of a large Word document.</summary>
@@ -89,6 +103,18 @@ public sealed class LargeDocumentPerformanceTests(LargeDocumentFixture fixture) 
         (_, PerfResult result) = await PerfScenarios.ExportAsync("docx 150,000 paragraphs", job, fixture.Folder);
 
         PerfLimits.Check(result, PerfLimits.DocxExport);
+    }
+
+    [PerfFact]
+    public async Task Restore_Document_150000Paragraphs_EveryValueACodeAsync()
+    {
+        var job = await PerfScenarios.JobOfAsync("docx 150,000 paragraphs", fixture);
+        (string cleanPath, RecoveryKey key, int replacements) = await PerfScenarios.ExportForRestoreAsync("docx 150,000 paragraphs", job, fixture.Folder);
+
+        (RestoreFileResult file, PerfResult result) = await PerfScenarios.RestoreAsync("docx 150,000 paragraphs", cleanPath, key);
+
+        Assert.Equal(replacements, file.ExactCount);
+        PerfLimits.Check(result, PerfLimits.DocxRestore);
     }
 }
 
