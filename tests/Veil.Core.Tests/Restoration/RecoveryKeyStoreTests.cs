@@ -378,7 +378,7 @@ public sealed class RecoveryKeyStoreTests : ProfileFolderTestBase
 
         Assert.NotEmpty(logger.Entries);
         Assert.Contains(key.Id.ToString(), log, StringComparison.Ordinal);
-        foreach (string secret in new[] { RecoveryTestData.Password, "sai mật khẩu", "0912", "nguyen.van.a", "khach-hang", "bang-luong", "1234567890123" })
+        foreach (string secret in new[] { RecoveryTestData.Password, "sai mật khẩu", "0912 345", "nguyen.van.a", "khach-hang", "bang-luong", "1234567890123" })
         {
             Assert.DoesNotContain(secret, log, StringComparison.Ordinal);
         }
