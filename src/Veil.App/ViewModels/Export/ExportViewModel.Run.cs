@@ -26,12 +26,19 @@ public sealed partial class ExportViewModel
     [RelayCommand(CanExecute = nameof(CanStart))]
     private Task StartAsync()
     {
+        // ExecuteAsync does not look at CanExecute; the export must never start without the password that its key needs.
+        if (!CanStart())
+        {
+            return Task.CompletedTask;
+        }
+
         FlushSuffixSave();
         _runTask = RunAsync();
         return _runTask;
     }
 
-    private bool CanStart() => IsOptions && Rows.Count > 0;
+    // With restore on, the key needs a password, so the export waits until one is set.
+    private bool CanStart() => IsOptions && Rows.Count > 0 && !NeedsRecoveryPassword;
 
     // Asks the export to stop. Files that were finished stay; the file being written is removed by the export.
     [RelayCommand(CanExecute = nameof(CanCancel))]

@@ -226,6 +226,73 @@
               </Border>
             </Border>
 
+            <!-- Allow restore (F16): the switch, and when it is on the pseudonym note, the password of the key, and where the key is kept. -->
+            <Border Classes="card" ClipToBounds="True">
+              <StackPanel>
+                <Border Classes="setting-row">
+                  <Grid ColumnDefinitions="32,16,*,16,Auto">
+                    <controls:Icon Grid.Column="0" VerticalAlignment="Center"
+                                   Data="{DynamicResource Icon.arrow_counterclockwise.regular}" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Classes="Body" Text="{x:Static res:Strings.Export_Recovery_Title_Text}" />
+                      <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                                 Text="{x:Static res:Strings.Export_Recovery_Description_Text}" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="4" VerticalAlignment="Center"
+                                  OnContent="" OffContent=""
+                                  IsChecked="{Binding RecoveryEnabled}"
+                                  AutomationProperties.Name="{x:Static res:Strings.Export_Recovery_Toggle_Label}" />
+                  </Grid>
+                </Border>
+                <!-- Indented to the text of the row above (.restore-detail: 68px on the left). -->
+                <StackPanel Margin="68,0,20,16" Spacing="12" IsVisible="{Binding RecoveryEnabled}">
+                  <Border Classes="infobar info">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                      <controls:Icon VerticalAlignment="Top" Foreground="{DynamicResource VeilInfoBrush}" Data="{DynamicResource Icon.info.filled}" />
+                      <TextBlock Classes="Body" TextWrapping="Wrap" MaxWidth="780">
+                        <Run Text="{x:Static res:Strings.Export_Recovery_Pseudonym_Before_Text}" /><Run FontWeight="SemiBold" Text="{x:Static res:Strings.Export_Recovery_Pseudonym_Strong_Text}" /><Run Text="{x:Static res:Strings.Export_Recovery_Pseudonym_After_Text}" />
+                      </TextBlock>
+                    </StackPanel>
+                  </Border>
+                  <Grid ColumnDefinitions="120,*,Auto" MinHeight="36">
+                    <TextBlock Grid.Column="0" Classes="Body Secondary" VerticalAlignment="Center"
+                               Text="{x:Static res:Strings.Export_Recovery_Password_Label}" />
+                    <StackPanel Grid.Column="1" Classes="status warn" IsVisible="{Binding NeedsRecoveryPassword}">
+                      <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.warning.filled}" />
+                      <TextBlock Text="{x:Static res:Strings.Export_Recovery_PasswordNone_Text}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="status ok" IsVisible="{Binding HasRecoveryPassword}">
+                      <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.checkmark_circle.filled}" />
+                      <TextBlock Text="{x:Static res:Strings.Export_Recovery_PasswordSaved_Text}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="btn" Classes.subtle="{Binding IsRecoveryPasswordSaved}"
+                            VerticalAlignment="Center"
+                            Command="{Binding SetRecoveryPasswordCommand}"
+                            AutomationProperties.Name="{Binding RecoveryPasswordActionText}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <controls:Icon Data="{DynamicResource Icon.key.regular}" IsVisible="{Binding !IsRecoveryPasswordSaved}" />
+                        <TextBlock Text="{Binding RecoveryPasswordActionText}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                  <Grid ColumnDefinitions="120,*" MinHeight="36">
+                    <TextBlock Grid.Column="0" Classes="Body Secondary" VerticalAlignment="Center"
+                               Text="{x:Static res:Strings.Export_Recovery_Folder_Label}" />
+                    <TextBlock Grid.Column="1" Classes="Caption Secondary" VerticalAlignment="Center" TextWrapping="Wrap"
+                               Text="{Binding RecoveryFolderText}" />
+                  </Grid>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:Icon Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,0,0"
+                                   Foreground="{DynamicResource VeilText2Brush}"
+                                   Data="{DynamicResource Icon.shield_checkmark.regular}" />
+                    <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" MaxWidth="760">
+                      <Run Text="{Binding RecoveryPrivacyBeforeText}" /><Run FontWeight="SemiBold" Text="{x:Static res:Strings.Export_Recovery_Privacy_Strong_Text}" /><Run Text="{x:Static res:Strings.Export_Recovery_Privacy_After_Text}" />
+                    </TextBlock>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
             <!-- Files that are not exported (still scanning, or not added to the review). -->
             <Border Classes="infobar info" IsVisible="{Binding HasExcludedFiles}">
               <StackPanel Orientation="Horizontal" Spacing="12">
@@ -364,6 +431,10 @@
                 </StackPanel>
               </Button>
             </Grid>
+            <StackPanel Classes="status warn" IsVisible="{Binding NeedsRecoveryPassword}">
+              <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.warning.filled}" />
+              <TextBlock TextWrapping="Wrap" Text="{x:Static res:Strings.Export_Recovery_NeedPassword_Text}" />
+            </StackPanel>
           </StackPanel>
         </Grid>
 
@@ -593,6 +664,62 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+
+          <!-- The key of a restorable export: saved (with the instruction for the AI), or why it could not be saved. -->
+          <Border Classes="card" ClipToBounds="True" IsVisible="{Binding IsRecoveryKeySaved}">
+            <StackPanel>
+              <Border Classes="setting-row">
+                <Grid ColumnDefinitions="32,16,*,16,Auto">
+                  <controls:Icon Grid.Column="0" VerticalAlignment="Center"
+                                 Data="{DynamicResource Icon.key.filled}" />
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Classes="Body" Text="{x:Static res:Strings.Export_RecoveryKey_Saved_Title}" />
+                    <TextBlock Classes="Caption Secondary" TextWrapping="Wrap" Text="{Binding RecoveryKeySavedText}" />
+                  </StackPanel>
+                  <Button Grid.Column="4" Classes="btn" VerticalAlignment="Center"
+                          Command="{Binding CopyRecoveryPromptCommand}"
+                          ToolTip.Tip="{x:Static res:Strings.Export_RecoveryKey_Copy_Tooltip}"
+                          AutomationProperties.Name="{x:Static res:Strings.Export_RecoveryKey_Copy_Button}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <controls:Icon Data="{DynamicResource Icon.copy.regular}" />
+                      <TextBlock Text="{x:Static res:Strings.Export_RecoveryKey_Copy_Button}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </Border>
+              <Border Classes="setting-row sep">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                             Text="{x:Static res:Strings.Export_RecoveryKey_PromptIntro_Text}" />
+                  <!-- .prompt-box: subtle fill, 1px stroke; selectable so the text can be copied by hand when the clipboard fails. -->
+                  <Border Background="{DynamicResource VeilBgSubtleBrush}"
+                          BorderBrush="{DynamicResource VeilStrokeBrush}"
+                          BorderThickness="1"
+                          CornerRadius="{StaticResource VeilRadiusControl}"
+                          Padding="16,12">
+                    <SelectableTextBlock Classes="Body" TextWrapping="Wrap" FontSize="13" LineHeight="20"
+                                         Text="{Binding RecoveryPromptText}"
+                                         AutomationProperties.Name="{x:Static res:Strings.Export_RecoveryKey_Preview_Label}" />
+                  </Border>
+                  <StackPanel Classes="status warn">
+                    <controls:Icon Width="16" Height="16" Data="{DynamicResource Icon.warning.filled}" />
+                    <TextBlock Text="{x:Static res:Strings.Export_RecoveryKey_SendWarning_Text}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Border>
+          <Border Classes="infobar err" IsVisible="{Binding HasRecoveryKeyError}">
+            <StackPanel Spacing="4">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <controls:Icon VerticalAlignment="Top" Foreground="{DynamicResource VeilCriticalBrush}" Data="{DynamicResource Icon.error_circle.filled}" />
+                <TextBlock Classes="Body Strong" TextWrapping="Wrap" Text="{x:Static res:Strings.Export_RecoveryKey_Failed_Title}" />
+              </StackPanel>
+              <TextBlock Classes="Body" TextWrapping="Wrap" Margin="28,0,0,0"
+                         Text="{Binding RecoveryKeyErrorText}"
+                         AutomationProperties.LiveSetting="Assertive" />
+            </StackPanel>
+          </Border>
 
           <!-- The outcome of "save report" and "open": a message that can be closed. -->
           <Border Classes="infobar" Classes.err="{Binding IsActionError}" Classes.info="{Binding !IsActionError}"

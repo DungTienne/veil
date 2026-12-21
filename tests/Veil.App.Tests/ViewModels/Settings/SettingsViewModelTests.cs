@@ -575,6 +575,8 @@ public sealed class SettingsViewModelTests : IDisposable
             new FakeDialogService(),
             new FakeShellService(),
             new AppPaths("x", "y"),
+            new FakeSecretStore(),
+            new Veil.Core.Restoration.RecoveryKeyStore(Path.Combine(Path.GetTempPath(), "veil-never-written-keys")),
             new FakeLicenseTextLoader(),
             TimeProvider.System,
             NullLogger<SettingsViewModel>.Instance);

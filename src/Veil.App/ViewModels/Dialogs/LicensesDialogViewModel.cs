@@ -40,6 +40,7 @@ public sealed partial class LicensesDialogViewModel : DialogContentViewModel<boo
             new LicenseEntry("Microsoft.Extensions.Hosting", "10.0.16", "MIT", DotNetFoundationCopyright, "https://github.com/dotnet/runtime", Text(MitText)),
             new LicenseEntry("Serilog.Extensions.Hosting", "10.0.0", "Apache-2.0", SerilogCopyright, "https://serilog.net", Text(ApacheText)),
             new LicenseEntry("Serilog.Sinks.File", "8.0.0", "Apache-2.0", SerilogCopyright, "https://serilog.net", Text(ApacheText)),
+            new LicenseEntry("System.Security.Cryptography.ProtectedData", "10.0.16", "MIT", DotNetFoundationCopyright, "https://github.com/dotnet/runtime", Text(MitText)),
             new LicenseEntry("Be Vietnam Pro", null, "OFL-1.1", "Copyright 2021 The Be Vietnam Pro Project Authors", "https://github.com/bettergui/BeVietnamPro", Text(FontText)),
             new LicenseEntry("Fluent UI System Icons", null, "MIT", "Copyright (c) 2020 Microsoft Corporation", "https://github.com/microsoft/fluentui-system-icons", Text(MitText)),
             new LicenseEntry(Strings.Licenses_Logos_Name, null, Strings.Licenses_Logos_License, Strings.Licenses_Logos_Copyright, "https://svgl.app", Strings.Licenses_Logos_Text),

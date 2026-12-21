@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Veil.App.Services;
+using Veil.App.Tests.ViewModels;
 using Veil.App.Tests.ViewModels.CleanFiles;
 using Veil.App.ViewModels.Export;
 using Veil.App.ViewModels.Review;
@@ -11,6 +12,7 @@ using Veil.Core.Documents.Xlsx;
 using Veil.Core.Metadata;
 using Veil.Core.Pipeline;
 using Veil.Core.Profiles;
+using Veil.Core.Restoration;
 using Xunit;
 
 namespace Veil.App.Tests.Services;
@@ -106,11 +108,28 @@ public sealed class ServiceRegistrationTests : IDisposable
         var services = new ServiceCollection();
         services.AddVeilCore(_folder, "Mặc định");
         services.AddSingleton<IFilePickerService, FakeFilePickerService>();
+        services.AddSingleton<IDialogService, FakeDialogService>();
+        services.AddSingleton<IClipboardService, FakeClipboardService>();
         using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
         Assert.NotNull(provider.GetRequiredService<ExportViewModelFactory>());
         Assert.Same(provider.GetRequiredService<ExportViewModelFactory>(), provider.GetRequiredService<ExportViewModelFactory>());
         Assert.Same(provider.GetRequiredService<IShellService>(), provider.GetRequiredService<IShellService>());
+    }
+
+    [Fact]
+    public void AddVeilCore_RegistersTheRecoveryKeyStoreInTheDataFolderAndTheSecretStore()
+    {
+        using ServiceProvider provider = Build(withLogging: true);
+
+        var keys = provider.GetRequiredService<RecoveryKeyStore>();
+        ISecretStore secrets = provider.GetRequiredService<ISecretStore>();
+
+        Assert.Equal(Path.Combine(_folder, "keys"), keys.Folder);
+        Assert.Same(keys, provider.GetRequiredService<RecoveryKeyStore>());
+        Assert.Same(secrets, provider.GetRequiredService<ISecretStore>());
+        Assert.IsType(OperatingSystem.IsWindows() ? typeof(DpapiSecretStore) : typeof(UnavailableSecretStore), secrets);
+        Assert.False(secrets.HasPassword);
     }
 
     [Fact]

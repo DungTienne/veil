@@ -59,6 +59,12 @@ internal static class ServiceCollectionExtensions
             provider.GetService<ILogger<RestoreService>>(),
             provider.GetRequiredService<TimeProvider>()));
 
+        // The recovery keys live in the keys folder of the data folder; their password is kept with Windows DPAPI (nothing is saved elsewhere).
+        services.AddSingleton(provider => new RecoveryKeyStore(dataFolder, provider.GetService<ILogger<RecoveryKeyStore>>()));
+        services.AddSingleton<ISecretStore>(provider => OperatingSystem.IsWindows()
+            ? new DpapiSecretStore(dataFolder, provider.GetService<ILogger<DpapiSecretStore>>())
+            : new UnavailableSecretStore());
+
         services.AddSingleton(provider => new SettingsStore(
             Path.Combine(dataFolder, SettingsFileName),
             provider.GetService<ILogger<SettingsStore>>()));
@@ -89,7 +95,7 @@ internal static class ServiceCollectionExtensions
         services.AddSingleton(_ => new ReportWriter());
         services.AddSingleton<IReportText, ReportText>();
 
-        // Opens files and folders. The pickers and the dialogs are registered by the host because they need the main window.
+        // Opens files and folders. The pickers, the dialogs and the clipboard are registered by the host because they need the main window.
         services.AddSingleton<IShellService>(provider => new ShellService(provider.GetService<ILogger<ShellService>>()));
 
         // Makes the export screen of a batch. A factory, so the host decides which picker the screen gets.
@@ -100,6 +106,10 @@ internal static class ServiceCollectionExtensions
             provider.GetRequiredService<IShellService>(),
             provider.GetRequiredService<ReportWriter>(),
             provider.GetRequiredService<IReportText>(),
+            provider.GetRequiredService<ISecretStore>(),
+            provider.GetRequiredService<RecoveryKeyStore>(),
+            provider.GetRequiredService<IDialogService>(),
+            provider.GetRequiredService<IClipboardService>(),
             provider.GetRequiredService<TimeProvider>(),
             provider.GetService<ILogger<ExportViewModel>>()));
         return services;

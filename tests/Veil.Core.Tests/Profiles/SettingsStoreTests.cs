@@ -119,6 +119,29 @@ public sealed class SettingsStoreTests : ProfileFolderTestBase
     }
 
     [Fact]
+    public async Task SaveAsync_ExportRecoveryEnabled_RoundTripsAsync()
+    {
+        var store = CreateStore();
+
+        await store.SaveAsync(AppSettings.Default with { ExportRecoveryEnabled = true }, Token);
+        var loaded = await store.LoadAsync(Token);
+
+        Assert.True(loaded.ExportRecoveryEnabled);
+    }
+
+    [Fact]
+    public async Task LoadAsync_FileWithoutTheRecoverySwitch_HasItOffAsync()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
+        await File.WriteAllTextAsync(SettingsPath, "{\"schemaVersion\": 1, \"verifyAfterExport\": false}", Token);
+
+        var settings = await CreateStore().LoadAsync(Token);
+
+        Assert.False(settings.ExportRecoveryEnabled);
+        Assert.False(settings.VerifyAfterExport);
+    }
+
+    [Fact]
     public async Task LoadAsync_FileWithoutRecentFiles_HasEmptyRecentFilesAsync()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);

@@ -5,6 +5,7 @@ using Veil.App.Tests.ViewModels.Export;
 using Veil.App.Tests.ViewModels.Review;
 using Veil.App.ViewModels.Settings;
 using Veil.Core.Profiles;
+using Veil.Core.Restoration;
 using Xunit;
 
 namespace Veil.App.Tests.ViewModels.Settings;
@@ -12,7 +13,7 @@ namespace Veil.App.Tests.ViewModels.Settings;
 /// <summary>A settings page over a real settings store in a temp folder, with fakes for the picker, the dialogs and the shell.</summary>
 internal sealed class SettingsHarness : IDisposable
 {
-    private SettingsHarness(AppSettings? initial, bool blockedStore, int cpuCount, TimeSpan saveDelay, string? version)
+    private SettingsHarness(AppSettings? initial, bool blockedStore, int cpuCount, TimeSpan saveDelay, string? version, string? savedPassword)
     {
         Root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "veil-settingspage-" + Guid.NewGuid().ToString("N"))).FullName;
         string settingsPath = Path.Combine(Root, "settings.json");
@@ -28,12 +29,16 @@ internal sealed class SettingsHarness : IDisposable
         Service = new SettingsService(Store, initial, NullLogger<SettingsService>.Instance, uiContext: null);
         Counting = new CountingSettingsService(Service);
         Paths = new AppPaths(Root, Path.Combine(Root, "logs"));
+        Keys = new RecoveryKeyStore(Root);
+        Secrets.Password = savedPassword;
         ViewModel = new SettingsViewModel(
             Counting,
             Picker,
             Dialogs,
             Shell,
             Paths,
+            Secrets,
+            Keys,
             Loader,
             Clock,
             NullLogger<SettingsViewModel>.Instance,
@@ -58,6 +63,10 @@ internal sealed class SettingsHarness : IDisposable
 
     public FakeShellService Shell { get; } = new();
 
+    public FakeSecretStore Secrets { get; } = new();
+
+    public RecoveryKeyStore Keys { get; }
+
     public FakeLicenseTextLoader Loader { get; } = new();
 
     public ManualTimeProvider Clock { get; } = new();
@@ -70,8 +79,9 @@ internal sealed class SettingsHarness : IDisposable
     /// <param name="cpuCount">The number of processors.</param>
     /// <param name="saveDelay">The wait before the suffix is saved.</param>
     /// <param name="version">The informational version.</param>
-    public static SettingsHarness Create(AppSettings? initial = null, bool blockedStore = false, int cpuCount = 8, TimeSpan? saveDelay = null, string? version = "0.1.0+abc123") =>
-        new(initial ?? AppSettings.Default, blockedStore, cpuCount, saveDelay ?? TimeSpan.FromMilliseconds(400), version);
+    /// <param name="savedPassword">The recovery password that is saved when the page opens; null means none.</param>
+    public static SettingsHarness Create(AppSettings? initial = null, bool blockedStore = false, int cpuCount = 8, TimeSpan? saveDelay = null, string? version = "0.1.0+abc123", string? savedPassword = null) =>
+        new(initial ?? AppSettings.Default, blockedStore, cpuCount, saveDelay ?? TimeSpan.FromMilliseconds(400), version, savedPassword);
 
     /// <summary>Reads what is saved on disk.</summary>
     public Task<AppSettings> LoadSavedAsync() => Store.LoadAsync(TestContext.Current.CancellationToken);
@@ -84,6 +94,7 @@ internal sealed class SettingsHarness : IDisposable
         ViewModel.WhenIdleAsync().Wait(TimeSpan.FromSeconds(30));
         Service.Dispose();
         Store.Dispose();
+        Keys.Dispose();
         Directory.Delete(Root, recursive: true);
     }
 }

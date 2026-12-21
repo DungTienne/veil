@@ -10,6 +10,7 @@ using Veil.Core.Metadata;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
 using Veil.Core.Profiles;
+using Veil.Core.Restoration;
 
 namespace Veil.App.ViewModels.Export;
 
@@ -57,6 +58,10 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
     private readonly IFilePickerService _filePicker;
     private readonly IShellService _shell;
     private readonly ReportWriter _reportWriter;
+    private readonly ISecretStore _secrets;
+    private readonly RecoveryKeyStore _keyStore;
+    private readonly IDialogService _dialogs;
+    private readonly IClipboardService _clipboard;
     private readonly IReportText _reportText;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<ExportViewModel> _logger;
@@ -93,6 +98,10 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
     /// <param name="shell">Opens the new files and their folders.</param>
     /// <param name="reportWriter">Writes the report.</param>
     /// <param name="reportText">Gives the texts of the report and of the error codes.</param>
+    /// <param name="secrets">Keeps the password of the recovery keys on this machine.</param>
+    /// <param name="keyStore">Saves the recovery key of an export that allows restore.</param>
+    /// <param name="dialogs">Shows the dialog that sets the recovery password.</param>
+    /// <param name="clipboard">Copies the instruction for the AI.</param>
     /// <param name="timeProvider">The clock of the delay of saving, of the time of the report and of the recent files.</param>
     /// <param name="logger">Receives counts and codes only.</param>
     /// <param name="saveDelay">How long the file name suffix must stay unchanged before it is saved; zero saves at once.</param>
@@ -106,6 +115,10 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
         IShellService shell,
         ReportWriter reportWriter,
         IReportText reportText,
+        ISecretStore secrets,
+        RecoveryKeyStore keyStore,
+        IDialogService dialogs,
+        IClipboardService clipboard,
         TimeProvider timeProvider,
         ILogger<ExportViewModel> logger,
         TimeSpan saveDelay,
@@ -118,6 +131,10 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
         ArgumentNullException.ThrowIfNull(shell);
         ArgumentNullException.ThrowIfNull(reportWriter);
         ArgumentNullException.ThrowIfNull(reportText);
+        ArgumentNullException.ThrowIfNull(secrets);
+        ArgumentNullException.ThrowIfNull(keyStore);
+        ArgumentNullException.ThrowIfNull(dialogs);
+        ArgumentNullException.ThrowIfNull(clipboard);
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(logger);
 
@@ -129,6 +146,10 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
         _shell = shell;
         _reportWriter = reportWriter;
         _reportText = reportText;
+        _secrets = secrets;
+        _keyStore = keyStore;
+        _dialogs = dialogs;
+        _clipboard = clipboard;
         _timeProvider = timeProvider;
         _logger = logger;
         _saveDelay = saveDelay;
@@ -153,7 +174,10 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
         RemoveCustomProperties = settings.Metadata.CustomProperties;
         UnhideSheets = settings.Metadata.UnhideSheets;
         VerifyAfterExport = settings.VerifyAfterExport;
+        RecoveryEnabled = settings.ExportRecoveryEnabled;
+        IsRecoveryPasswordSaved = secrets.HasPassword;
         _initializing = false;
+        secrets.Changed += OnSecretsChanged;
 
         BuildSummary();
         RefreshExample();
@@ -169,7 +193,7 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
     /// <summary>Gets the step the screen is in.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOptions), nameof(IsRunning), nameof(IsDone), nameof(PageTitle))]
-    [NotifyCanExecuteChangedFor(nameof(BackCommand), nameof(StartCommand), nameof(CancelCommand), nameof(SaveReportCommand), nameof(FinishCommand), nameof(PickCustomFolderCommand))]
+    [NotifyCanExecuteChangedFor(nameof(BackCommand), nameof(StartCommand), nameof(CancelCommand), nameof(SaveReportCommand), nameof(FinishCommand), nameof(PickCustomFolderCommand), nameof(SetRecoveryPasswordCommand))]
     public partial ExportStage Stage { get; private set; }
 
     /// <summary>Gets a value indicating whether the user is choosing the options.</summary>
@@ -321,6 +345,7 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        _secrets.Changed -= OnSecretsChanged;
         FlushSuffixSave();
         _lifetime.Cancel();
         CancelRun();
@@ -455,7 +480,7 @@ public sealed partial class ExportViewModel : ViewModelBase, IDisposable
     private string EffectiveSuffix => (AppSettings.Default with { FileNameSuffix = FileNameSuffix ?? string.Empty }).GetNormalizedFileNameSuffix();
 
     private ExportOptions BuildOptions() =>
-        new(SelectedFolderChoice.Mode, _customFolder, EffectiveSuffix, CurrentMetadata, VerifyAfterExport, _parallelFiles);
+        new(SelectedFolderChoice.Mode, _customFolder, EffectiveSuffix, CurrentMetadata, VerifyAfterExport, _parallelFiles) { EnableRecovery = RecoveryEnabled };
 
     private void RefreshExample()
     {

@@ -10,6 +10,8 @@
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <!-- Security: Windows DPAPI for the saved recovery password (ADR-019) -->
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
     <!-- Logging -->
     <PackageVersion Include="Serilog.Extensions.Hosting" Version="10.0.0" />
     <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />

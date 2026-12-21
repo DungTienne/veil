@@ -15,6 +15,9 @@
     <DataTemplate DataType="rvm:RuleEditorViewModel">
       <dialogs:RuleEditorView />
     </DataTemplate>
+    <DataTemplate DataType="dialogvm:RecoveryPasswordDialogViewModel">
+      <dialogs:RecoveryPasswordDialogView />
+    </DataTemplate>
     <DataTemplate DataType="dialogvm:LicensesDialogViewModel">
       <dialogs:LicensesDialogView />
     </DataTemplate>

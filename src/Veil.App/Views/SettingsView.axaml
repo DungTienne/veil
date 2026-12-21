@@ -227,6 +227,53 @@
         </StackPanel>
       </Border>
 
+      <!-- ================= Recovery (F16) ================= -->
+      <TextBlock Classes="BodyLarge Strong" Margin="0,32,0,12"
+                 Text="{x:Static res:Strings.Settings_Section_Recovery_Title}"
+                 AutomationProperties.HeadingLevel="2" />
+      <Border Classes="card" ClipToBounds="True">
+        <StackPanel>
+          <Border Classes="setting-row">
+            <Grid ColumnDefinitions="32,16,*,16,Auto">
+              <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.key.regular}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_RecoveryPassword_Title}" />
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                           Text="{Binding RecoveryPasswordCaptionText}" />
+              </StackPanel>
+              <Button Grid.Column="4" Classes="btn" VerticalAlignment="Center"
+                      Command="{Binding ForgetRecoveryPasswordCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Settings_RecoveryPassword_Forget_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.delete.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Settings_RecoveryPassword_Forget_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </Border>
+          <Border Classes="setting-row sep">
+            <Grid ColumnDefinitions="32,16,*,16,Auto">
+              <controls:Icon Grid.Column="0" Width="24" Height="24" VerticalAlignment="Center"
+                             Data="{DynamicResource Icon.folder_open.regular}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="Body" Text="{x:Static res:Strings.Settings_RecoveryKeys_Title}" />
+                <TextBlock Classes="Caption Secondary" TextWrapping="Wrap"
+                           Text="{x:Static res:Strings.Settings_RecoveryKeys_Caption_Text}" />
+              </StackPanel>
+              <Button Grid.Column="4" Classes="btn subtle" VerticalAlignment="Center"
+                      Command="{Binding OpenRecoveryKeyFolderCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Settings_RecoveryKeys_OpenFolder_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <controls:Icon Data="{DynamicResource Icon.folder_open.regular}" />
+                  <TextBlock Text="{x:Static res:Strings.Settings_RecoveryKeys_OpenFolder_Button}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
       <!-- ================= About ================= -->
       <TextBlock Classes="BodyLarge Strong" Margin="0,32,0,12"
                  Text="{x:Static res:Strings.Settings_Section_About_Title}"

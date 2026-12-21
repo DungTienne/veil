@@ -3313,4 +3313,252 @@
 Microsoft Word, Microsoft Excel và logo của chúng là nhãn hiệu của Microsoft Corporation. Veil là phần mềm độc lập, không liên kết với Microsoft và không được Microsoft bảo trợ. Logo chỉ dùng để người dùng nhận ra loại file.</value>
     <comment>Credit text of the Word and Excel logos.</comment>
   </data>
+  <data name="Recovery_AiPrompt_Text" xml:space="preserve">
+    <value>Trong nội dung tôi gửi có các mã dạng [SĐT_001], [EMAIL_002], [KHACH_HANG_A]. Đó là mã thay cho dữ liệu đã được che. Khi xử lý, hãy giữ nguyên từng mã đúng như đã viết: không dịch, không viết lại, không đổi hoa/thường hay bỏ dấu, không thêm hoặc bớt dấu ngoặc và khoảng trắng, không gộp hai mã thành một và không xóa mã nào. Nếu cần nhắc tới thông tin đó, hãy dùng chính mã.</value>
+    <comment>The instruction the user pastes together with a cleaned file when sending it to an AI: keep every [LABEL_nnn] code as written. Copied by "Copy lời dặn cho AI"; also shown as a preview.</comment>
+  </data>
+  <data name="Recovery_Password_Set_Title" xml:space="preserve">
+    <value>Đặt mật khẩu cho khóa khôi phục</value>
+    <comment>Title of the dialog that sets the recovery password.</comment>
+  </data>
+  <data name="Recovery_Password_Change_Title" xml:space="preserve">
+    <value>Đổi mật khẩu khóa khôi phục</value>
+    <comment>Title of the dialog when a recovery password is already saved.</comment>
+  </data>
+  <data name="Recovery_Password_Intro_Text" xml:space="preserve">
+    <value>Mật khẩu dùng để mã hóa khóa. Bạn cần nó để mở khóa trên máy khác.</value>
+    <comment>Line under the title of the recovery password dialog.</comment>
+  </data>
+  <data name="Recovery_Password_Field_Label" xml:space="preserve">
+    <value>Mật khẩu</value>
+    <comment>Label and accessible name of the first password field.</comment>
+  </data>
+  <data name="Recovery_Password_Confirm_Label" xml:space="preserve">
+    <value>Nhập lại mật khẩu</value>
+    <comment>Label and accessible name of the second password field.</comment>
+  </data>
+  <data name="Recovery_Password_Hint_Text" xml:space="preserve">
+    <value>Ít nhất 8 ký tự.</value>
+    <comment>Hint under the first password field (the minimum length is 8).</comment>
+  </data>
+  <data name="Recovery_Password_Show_Label" xml:space="preserve">
+    <value>Hiện mật khẩu</value>
+    <comment>Tooltip and accessible name of the eye button while the password is hidden.</comment>
+  </data>
+  <data name="Recovery_Password_Hide_Label" xml:space="preserve">
+    <value>Ẩn mật khẩu</value>
+    <comment>Tooltip and accessible name of the eye button while the password is shown.</comment>
+  </data>
+  <data name="Recovery_Password_Error_TooShort_Text" xml:space="preserve">
+    <value>Mật khẩu cần ít nhất 8 ký tự.</value>
+    <comment>Error under the password fields when the password is too short.</comment>
+  </data>
+  <data name="Recovery_Password_Error_Mismatch_Text" xml:space="preserve">
+    <value>Hai mật khẩu chưa giống nhau.</value>
+    <comment>Error under the password fields when the two passwords differ.</comment>
+  </data>
+  <data name="Recovery_Password_Error_SaveFailed_Text" xml:space="preserve">
+    <value>Không lưu được mật khẩu trên máy này. Thử lại, hoặc kiểm tra quyền ghi vào thư mục dữ liệu của Veil.</value>
+    <comment>Error under the password fields when saving the password failed.</comment>
+  </data>
+  <data name="Recovery_Password_Change_Text" xml:space="preserve">
+    <value>Các khóa đã lưu trước đây vẫn dùng mật khẩu cũ. Mật khẩu mới chỉ áp dụng cho các khóa tạo từ giờ.</value>
+    <comment>Note shown when the saved password is changed.</comment>
+  </data>
+  <data name="Recovery_Password_Dpapi_Text" xml:space="preserve">
+    <value>Veil nhớ mật khẩu này trên tài khoản Windows hiện tại (bằng Windows DPAPI) để bạn không phải nhập lại. Có thể quên trong Cài đặt.</value>
+    <comment>Note about where the password is remembered.</comment>
+  </data>
+  <data name="Recovery_Password_Warning_Strong_Text" xml:space="preserve">
+    <value>Mất mật khẩu thì không mở được khóa trên máy khác.</value>
+    <comment>Bold part of the warning about losing the password.</comment>
+  </data>
+  <data name="Recovery_Password_Warning_Text" xml:space="preserve">
+    <value>Veil không thể lấy lại mật khẩu.</value>
+    <comment>Rest of the warning about losing the password.</comment>
+  </data>
+  <data name="Recovery_Password_Save_Button" xml:space="preserve">
+    <value>Lưu mật khẩu</value>
+    <comment>Primary button of the recovery password dialog.</comment>
+  </data>
+  <data name="Recovery_Password_Cancel_Button" xml:space="preserve">
+    <value>Hủy</value>
+    <comment>Close button of the recovery password dialog.</comment>
+  </data>
+  <data name="Export_Recovery_Title_Text" xml:space="preserve">
+    <value>Cho phép khôi phục</value>
+    <comment>Title of the allow restore row on the export screen.</comment>
+  </data>
+  <data name="Export_Recovery_Description_Text" xml:space="preserve">
+    <value>Lưu một khóa mã hóa để sau này đưa giá trị đã che trở lại từ file hoặc câu trả lời mà AI gửi về</value>
+    <comment>Caption of the allow restore row on the export screen.</comment>
+  </data>
+  <data name="Export_Recovery_Toggle_Label" xml:space="preserve">
+    <value>Cho phép khôi phục</value>
+    <comment>Accessible name of the allow restore switch.</comment>
+  </data>
+  <data name="Export_Recovery_Pseudonym_Before_Text" xml:space="preserve">
+    <value>Khi bật, </value>
+    <comment>Start of the note that turning restore on makes every rule use pseudonyms.</comment>
+  </data>
+  <data name="Export_Recovery_Pseudonym_Strong_Text" xml:space="preserve">
+    <value>mọi quy tắc trong lần xuất này đều dùng mã giả</value>
+    <comment>Bold part of the note that turning restore on makes every rule use pseudonyms.</comment>
+  </data>
+  <data name="Export_Recovery_Pseudonym_After_Text" xml:space="preserve">
+    <value> (ví dụ [SĐT_001], [CCCD_001]) thay cho dấu ••••, để AI giữ được mã và Veil khôi phục được. Mã giả không lộ giá trị gốc.</value>
+    <comment>End of the note that turning restore on makes every rule use pseudonyms.</comment>
+  </data>
+  <data name="Export_Recovery_Password_Label" xml:space="preserve">
+    <value>Mật khẩu khóa</value>
+    <comment>Label of the recovery password row.</comment>
+  </data>
+  <data name="Export_Recovery_PasswordNone_Text" xml:space="preserve">
+    <value>Chưa đặt mật khẩu</value>
+    <comment>Status when no recovery password is saved.</comment>
+  </data>
+  <data name="Export_Recovery_PasswordSet_Button" xml:space="preserve">
+    <value>Đặt mật khẩu</value>
+    <comment>Button that opens the dialog to set the recovery password.</comment>
+  </data>
+  <data name="Export_Recovery_PasswordSaved_Text" xml:space="preserve">
+    <value>Dùng mật khẩu đã lưu</value>
+    <comment>Status when a recovery password is saved.</comment>
+  </data>
+  <data name="Export_Recovery_PasswordChange_Button" xml:space="preserve">
+    <value>Đổi</value>
+    <comment>Button that opens the dialog to change the saved recovery password.</comment>
+  </data>
+  <data name="Export_Recovery_Folder_Label" xml:space="preserve">
+    <value>Nơi lưu khóa</value>
+    <comment>Label of the row that shows where the key is kept.</comment>
+  </data>
+  <data name="Export_Recovery_Folder_Format" xml:space="preserve">
+    <value>Thư mục dữ liệu của Veil · {0}</value>
+    <comment>Where the key is kept; {0} is the folder path.</comment>
+  </data>
+  <data name="Export_Recovery_Privacy_Before_Format" xml:space="preserve">
+    <value>Khóa được mã hóa bằng mật khẩu, 1 khóa cho cả {0} file. </value>
+    <comment>Start of the note about the key file; {0} is the number of files.</comment>
+  </data>
+  <data name="Export_Recovery_Privacy_Strong_Text" xml:space="preserve">
+    <value>Không bao giờ gửi file .veilkey cho AI hay người khác</value>
+    <comment>Bold part of the note about the key file.</comment>
+  </data>
+  <data name="Export_Recovery_Privacy_After_Text" xml:space="preserve">
+    <value>: ai có khóa và mật khẩu sẽ xem lại được dữ liệu gốc.</value>
+    <comment>End of the note about the key file.</comment>
+  </data>
+  <data name="Export_Recovery_NeedPassword_Text" xml:space="preserve">
+    <value>Đặt mật khẩu cho khóa khôi phục trước khi xuất</value>
+    <comment>Note under the buttons while restore is on and no password is set.</comment>
+  </data>
+  <data name="Export_RecoveryKey_Saved_Title" xml:space="preserve">
+    <value>Đã lưu khóa khôi phục</value>
+    <comment>Title of the card that tells the recovery key was saved.</comment>
+  </data>
+  <data name="Export_RecoveryKey_Saved_Format" xml:space="preserve">
+    <value>Lô {0} · {1} mã · mã hóa bằng mật khẩu · trong thư mục dữ liệu của Veil</value>
+    <comment>Caption of the saved key card; {0} is the date and time of the export, {1} the number of codes.</comment>
+  </data>
+  <data name="Export_RecoveryKey_Copy_Button" xml:space="preserve">
+    <value>Copy lời dặn cho AI</value>
+    <comment>Button that copies the instruction for the AI to the clipboard.</comment>
+  </data>
+  <data name="Export_RecoveryKey_Copy_Tooltip" xml:space="preserve">
+    <value>Chép đoạn lời dặn bên dưới vào clipboard</value>
+    <comment>Tooltip of the copy instruction button.</comment>
+  </data>
+  <data name="Export_RecoveryKey_PromptIntro_Text" xml:space="preserve">
+    <value>Lời dặn sẽ được chép (dán kèm khi gửi file đã làm sạch cho AI):</value>
+    <comment>Line above the preview of the instruction.</comment>
+  </data>
+  <data name="Export_RecoveryKey_SendWarning_Text" xml:space="preserve">
+    <value>Chỉ gửi file đã làm sạch cho AI. Đừng gửi file .veilkey.</value>
+    <comment>Warning under the preview of the instruction.</comment>
+  </data>
+  <data name="Export_RecoveryKey_Preview_Label" xml:space="preserve">
+    <value>Nội dung lời dặn cho AI</value>
+    <comment>Accessible name of the preview of the instruction.</comment>
+  </data>
+  <data name="Export_RecoveryKey_Copied_Text" xml:space="preserve">
+    <value>Đã chép lời dặn vào clipboard.</value>
+    <comment>Message after the instruction was copied.</comment>
+  </data>
+  <data name="Export_RecoveryKey_CopyFailed_Text" xml:space="preserve">
+    <value>Không chép được vào clipboard. Bạn có thể chọn đoạn lời dặn rồi chép thủ công.</value>
+    <comment>Message when copying the instruction failed.</comment>
+  </data>
+  <data name="Export_RecoveryKey_Failed_Title" xml:space="preserve">
+    <value>Không lưu được khóa khôi phục</value>
+    <comment>Title of the notice when the recovery key could not be saved.</comment>
+  </data>
+  <data name="Export_RecoveryKey_Failed_Io_Text" xml:space="preserve">
+    <value>Veil không ghi được file khóa vào thư mục dữ liệu (ổ đĩa đầy, thiếu quyền ghi hoặc file đang bị khóa). Các file đã xuất vẫn dùng được, nhưng không thể khôi phục giá trị gốc từ lần xuất này.</value>
+    <comment>Notice text when the recovery key could not be written.</comment>
+  </data>
+  <data name="Export_RecoveryKey_Failed_NoPassword_Text" xml:space="preserve">
+    <value>Veil không đọc được mật khẩu đã lưu để mã hóa khóa. Các file đã xuất vẫn dùng được, nhưng không thể khôi phục giá trị gốc từ lần xuất này.</value>
+    <comment>Notice text when the saved password was missing at the end of the export.</comment>
+  </data>
+  <data name="Export_RecoveryKey_Failed_Other_Text" xml:space="preserve">
+    <value>Veil không lưu được khóa. Các file đã xuất vẫn dùng được, nhưng không thể khôi phục giá trị gốc từ lần xuất này.</value>
+    <comment>Notice text for any other failure to save the recovery key.</comment>
+  </data>
+  <data name="Settings_Section_Recovery_Title" xml:space="preserve">
+    <value>Khôi phục</value>
+    <comment>Section title of the settings page.</comment>
+  </data>
+  <data name="Settings_RecoveryPassword_Title" xml:space="preserve">
+    <value>Mật khẩu khóa khôi phục đã lưu</value>
+    <comment>Title of the saved recovery password row.</comment>
+  </data>
+  <data name="Settings_RecoveryPassword_Caption_Text" xml:space="preserve">
+    <value>Veil nhớ mật khẩu trên tài khoản Windows này (bằng Windows DPAPI) để bạn không phải nhập lại khi khôi phục. Quên mật khẩu đã lưu thì các khóa vẫn còn, nhưng lần sau bạn phải nhập mật khẩu để mở.</value>
+    <comment>Caption of the saved recovery password row while a password is saved.</comment>
+  </data>
+  <data name="Settings_RecoveryPassword_CaptionNone_Text" xml:space="preserve">
+    <value>Chưa lưu mật khẩu nào trên máy này. Mật khẩu sẽ được hỏi khi bạn mở khóa, và có thể lưu lại sau lần nhập đó.</value>
+    <comment>Caption of the saved recovery password row while no password is saved.</comment>
+  </data>
+  <data name="Settings_RecoveryPassword_Forget_Button" xml:space="preserve">
+    <value>Quên mật khẩu đã lưu</value>
+    <comment>Button that forgets the saved recovery password.</comment>
+  </data>
+  <data name="Settings_RecoveryPassword_Forget_Title" xml:space="preserve">
+    <value>Quên mật khẩu đã lưu?</value>
+    <comment>Title of the question before the saved password is forgotten.</comment>
+  </data>
+  <data name="Settings_RecoveryPassword_Forget_Message_Text" xml:space="preserve">
+    <value>Veil sẽ xóa mật khẩu đã lưu trên máy này. Các khóa khôi phục không bị xóa, nhưng lần khôi phục sau bạn cần nhập lại mật khẩu của từng khóa. Nếu bạn không còn nhớ mật khẩu, khóa sẽ không mở được nữa.</value>
+    <comment>Message of the question before the saved password is forgotten.</comment>
+  </data>
+  <data name="Settings_RecoveryPassword_Forget_Primary_Button" xml:space="preserve">
+    <value>Quên mật khẩu</value>
+    <comment>Primary button of the question before the saved password is forgotten.</comment>
+  </data>
+  <data name="Settings_RecoveryPassword_Forget_Cancel_Button" xml:space="preserve">
+    <value>Hủy</value>
+    <comment>Close button of the question before the saved password is forgotten.</comment>
+  </data>
+  <data name="Settings_RecoveryPassword_Error_Forget_Text" xml:space="preserve">
+    <value>Không xóa được mật khẩu đã lưu. Thử lại, hoặc kiểm tra quyền ghi vào thư mục dữ liệu của Veil.</value>
+    <comment>Error when the saved password could not be removed.</comment>
+  </data>
+  <data name="Settings_RecoveryKeys_Title" xml:space="preserve">
+    <value>Thư mục khóa khôi phục</value>
+    <comment>Title of the row that opens the folder of the recovery keys.</comment>
+  </data>
+  <data name="Settings_RecoveryKeys_Caption_Text" xml:space="preserve">
+    <value>Các khóa nằm trong thư mục dữ liệu của Veil, giữ đến khi bạn xóa ở màn Khôi phục</value>
+    <comment>Caption of the row that opens the folder of the recovery keys.</comment>
+  </data>
+  <data name="Settings_RecoveryKeys_OpenFolder_Button" xml:space="preserve">
+    <value>Mở thư mục</value>
+    <comment>Button that opens the folder of the recovery keys.</comment>
+  </data>
+  <data name="Settings_Error_OpenKeyFolder_Text" xml:space="preserve">
+    <value>Không mở được thư mục khóa khôi phục.</value>
+    <comment>Error when the folder of the recovery keys could not be opened.</comment>
+  </data>
 </root>

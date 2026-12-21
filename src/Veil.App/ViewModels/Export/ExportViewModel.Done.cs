@@ -298,6 +298,14 @@ public sealed partial class ExportViewModel
 
         HasReport = Report is not null;
 
+        // The key of a restorable export is saved before the result is shown, so the result can say whether it is safe.
+        IsRecoveryKeySaved = false;
+        RecoveryKeyErrorText = null;
+        if (result.RecoveryKey is { } recoveryKey)
+        {
+            await SaveRecoveryKeyAsync(recoveryKey);
+        }
+
         // The files of this export are the "recent" ones of the next start; saving them is part of the export.
         if (exported.Length > 0)
         {

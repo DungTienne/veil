@@ -17,6 +17,7 @@ namespace Veil.Core.Profiles;
 /// <param name="HideValuesInReview">Whether detected values are hidden on the review screen.</param>
 /// <param name="LastProfileName">The name of the profile that was selected last, if any.</param>
 /// <param name="RecentFiles">The source files cleaned most recently, newest first; <c>null</c> means none.</param>
+/// <param name="ExportRecoveryEnabled">Whether the export screen starts with "allow restore" on: the export then uses pseudonyms for every rule and saves a recovery key (plan 24, ADR-019).</param>
 public sealed record AppSettings(
     int SchemaVersion = AppSettings.CurrentSchemaVersion,
     ThemePreference Theme = ThemePreference.System,
@@ -28,7 +29,8 @@ public sealed record AppSettings(
     MetadataOptions? Metadata = null,
     bool HideValuesInReview = false,
     string? LastProfileName = null,
-    IReadOnlyList<RecentFile>? RecentFiles = null)
+    IReadOnlyList<RecentFile>? RecentFiles = null,
+    bool ExportRecoveryEnabled = false)
 {
     /// <summary>The schema version written by this build.</summary>
     public const int CurrentSchemaVersion = 1;

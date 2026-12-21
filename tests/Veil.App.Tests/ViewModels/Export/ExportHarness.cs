@@ -6,6 +6,7 @@ using Veil.App.ViewModels.Export;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
 using Veil.Core.Profiles;
+using Veil.Core.Restoration;
 using Xunit;
 
 namespace Veil.App.Tests.ViewModels.Export;
@@ -25,13 +26,16 @@ internal sealed class ExportHarness : IDisposable
         int excluded,
         ExportRunner? runner,
         TimeProvider? clock,
-        TimeSpan saveDelay)
+        TimeSpan saveDelay,
+        string? savedPassword)
     {
         _review = review;
         Root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "veil-export-" + Guid.NewGuid().ToString("N"))).FullName;
         Settings = new SettingsStore(Path.Combine(Root, "settings.json"));
         SettingsService = new SettingsService(Settings, settings, NullLogger<SettingsService>.Instance, uiContext: null);
         Request = request;
+        Secrets.Password = savedPassword;
+        Keys = new RecoveryKeyStore(Root);
         Clock = clock ?? new FixedClock(new DateTimeOffset(2026, 12, 14, 9, 30, 0, TimeSpan.Zero));
         ViewModel = new ExportViewModel(
             request,
@@ -42,6 +46,10 @@ internal sealed class ExportHarness : IDisposable
             Shell,
             new ReportWriter(),
             new ReportText(),
+            Secrets,
+            Keys,
+            Dialogs,
+            Clipboard,
             Clock,
             NullLogger<ExportViewModel>.Instance,
             saveDelay,
@@ -58,6 +66,15 @@ internal sealed class ExportHarness : IDisposable
 
     public FakeShellService Shell { get; } = new();
 
+    public FakeSecretStore Secrets { get; } = new();
+
+    public FakeDialogService Dialogs { get; } = new();
+
+    public FakeClipboardService Clipboard { get; } = new();
+
+    /// <summary>The store the screen saves recovery keys in; real, in the temp folder of the harness (keys go to its <c>keys</c> subfolder).</summary>
+    public RecoveryKeyStore Keys { get; }
+
     public TimeProvider Clock { get; }
 
     public ExportRequest Request { get; }
@@ -73,6 +90,7 @@ internal sealed class ExportHarness : IDisposable
     /// <param name="saveDelay">How long the suffix waits before it is saved.</param>
     /// <param name="invalidRules">The rules of the scan that were skipped.</param>
     /// <param name="profile">The profile of the scan; defaults to the one of the review tests.</param>
+    /// <param name="savedPassword">The recovery password that is saved when the screen opens; null means none.</param>
     public static async Task<ExportHarness> CreateAsync(
         IReadOnlyList<FileScanResult>? files = null,
         AppSettings? settings = null,
@@ -81,12 +99,13 @@ internal sealed class ExportHarness : IDisposable
         TimeProvider? clock = null,
         TimeSpan? saveDelay = null,
         IReadOnlyList<Veil.Core.Detection.InvalidRule>? invalidRules = null,
-        Profile? profile = null)
+        Profile? profile = null,
+        string? savedPassword = null)
     {
         AppSettings start = settings ?? AppSettings.Default;
         ReviewHarness review = await ReviewHarness.LoadedAsync(files ?? ReviewTestData.SampleFiles(), profile);
         ExportRequest request = review.ViewModel.BuildExportRequest(ExportOptions.FromSettings(start, 1), invalidRules ?? [], []);
-        var harness = new ExportHarness(review, request, start, excluded, runner, clock, saveDelay ?? TimeSpan.Zero);
+        var harness = new ExportHarness(review, request, start, excluded, runner, clock, saveDelay ?? TimeSpan.Zero, savedPassword);
         await harness.ViewModel.WhenIdleAsync().WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         return harness;
     }
@@ -116,6 +135,7 @@ internal sealed class ExportHarness : IDisposable
         WaitForSaves();
         SettingsService.Dispose();
         Settings.Dispose();
+        Keys.Dispose();
         _review.Dispose();
         Directory.Delete(Root, recursive: true);
     }

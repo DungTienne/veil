@@ -40,7 +40,7 @@ public sealed class LicensesDialogViewModelTests
 
         string[] names = [.. dialog.Entries.Select(entry => entry.Name)];
 
-        foreach (string expected in new[] { "Avalonia", "CommunityToolkit.Mvvm", "DocumentFormat.OpenXml", "ExcelDataReader", "Microsoft.Extensions.Hosting", "Serilog.Extensions.Hosting", "Serilog.Sinks.File", "Be Vietnam Pro", "Fluent UI System Icons" })
+        foreach (string expected in new[] { "Avalonia", "CommunityToolkit.Mvvm", "DocumentFormat.OpenXml", "ExcelDataReader", "Microsoft.Extensions.Hosting", "Serilog.Extensions.Hosting", "Serilog.Sinks.File", "System.Security.Cryptography.ProtectedData", "Be Vietnam Pro", "Fluent UI System Icons" })
         {
             Assert.Contains(expected, names);
         }

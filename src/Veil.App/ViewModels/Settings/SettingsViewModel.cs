@@ -10,6 +10,7 @@ using Veil.App.Services;
 using Veil.App.ViewModels.Dialogs;
 using Veil.App.ViewModels.Export;
 using Veil.Core.Profiles;
+using Veil.Core.Restoration;
 
 namespace Veil.App.ViewModels.Settings;
 
@@ -41,6 +42,8 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     private readonly IDialogService _dialogs;
     private readonly IShellService _shell;
     private readonly AppPaths _paths;
+    private readonly ISecretStore _secrets;
+    private readonly RecoveryKeyStore _keyStore;
     private readonly ILicenseTextLoader _licenseLoader;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<SettingsViewModel> _logger;
@@ -71,6 +74,8 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     /// <param name="dialogs">Shows the question of the restore and the license dialog.</param>
     /// <param name="shell">Opens the log folder.</param>
     /// <param name="paths">Gives the log folder.</param>
+    /// <param name="secrets">Keeps the password of the recovery keys; the page can make it forget the password.</param>
+    /// <param name="keyStore">Gives the folder of the recovery keys.</param>
     /// <param name="licenseLoader">Reads the license texts of the license dialog.</param>
     /// <param name="timeProvider">The clock of the pause before the file name suffix is saved.</param>
     /// <param name="logger">Receives operation names and error codes only.</param>
@@ -80,10 +85,12 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         IDialogService dialogs,
         IShellService shell,
         AppPaths paths,
+        ISecretStore secrets,
+        RecoveryKeyStore keyStore,
         ILicenseTextLoader licenseLoader,
         TimeProvider timeProvider,
         ILogger<SettingsViewModel> logger)
-        : this(settings, filePicker, dialogs, shell, paths, licenseLoader, timeProvider, logger, Environment.ProcessorCount, _defaultSaveDelay, ReadInformationalVersion())
+        : this(settings, filePicker, dialogs, shell, paths, secrets, keyStore, licenseLoader, timeProvider, logger, Environment.ProcessorCount, _defaultSaveDelay, ReadInformationalVersion())
     {
     }
 
@@ -93,6 +100,8 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     /// <param name="dialogs">Shows the question of the restore and the license dialog.</param>
     /// <param name="shell">Opens the log folder.</param>
     /// <param name="paths">Gives the log folder.</param>
+    /// <param name="secrets">Keeps the password of the recovery keys; the page can make it forget the password.</param>
+    /// <param name="keyStore">Gives the folder of the recovery keys.</param>
     /// <param name="licenseLoader">Reads the license texts of the license dialog.</param>
     /// <param name="timeProvider">The clock of the pause before the file name suffix is saved.</param>
     /// <param name="logger">Receives operation names and error codes only.</param>
@@ -105,6 +114,8 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         IDialogService dialogs,
         IShellService shell,
         AppPaths paths,
+        ISecretStore secrets,
+        RecoveryKeyStore keyStore,
         ILicenseTextLoader licenseLoader,
         TimeProvider timeProvider,
         ILogger<SettingsViewModel> logger,
@@ -117,6 +128,8 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(shell);
         ArgumentNullException.ThrowIfNull(paths);
+        ArgumentNullException.ThrowIfNull(secrets);
+        ArgumentNullException.ThrowIfNull(keyStore);
         ArgumentNullException.ThrowIfNull(licenseLoader);
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(logger);
@@ -126,6 +139,8 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         _dialogs = dialogs;
         _shell = shell;
         _paths = paths;
+        _secrets = secrets;
+        _keyStore = keyStore;
         _licenseLoader = licenseLoader;
         _timeProvider = timeProvider;
         _logger = logger;
@@ -145,6 +160,8 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
 
         // The page lives as long as the app (the shell caches it), but the subscription is removed on Dispose all the same.
         settings.Changed += OnSettingsChanged;
+        HasSavedRecoveryPassword = secrets.HasPassword;
+        secrets.Changed += OnSecretsChanged;
     }
 
     /// <summary>Gets the entries of the color theme drop-down.</summary>
@@ -246,6 +263,17 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial bool HideValuesInReview { get; set; }
 
+    /// <summary>Gets a value indicating whether a password for the recovery keys is saved on this machine (the forget button is on).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ForgetRecoveryPasswordCommand))]
+    [NotifyPropertyChangedFor(nameof(RecoveryPasswordCaptionText))]
+    public partial bool HasSavedRecoveryPassword { get; private set; }
+
+    /// <summary>Gets the text under the title of the saved password row; it tells what happens when the password is forgotten, or that none is saved.</summary>
+    public string RecoveryPasswordCaptionText => HasSavedRecoveryPassword
+        ? Strings.Settings_RecoveryPassword_Caption_Text
+        : Strings.Settings_RecoveryPassword_CaptionNone_Text;
+
     /// <summary>Gets the line of the about block: "Phiên bản 0.1.0 · Windows x64".</summary>
     public string VersionText { get; }
 
@@ -261,6 +289,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         _settings.Changed -= OnSettingsChanged;
+        _secrets.Changed -= OnSecretsChanged;
         FlushSuffixSave();
         _lifetime.Cancel();
     }
@@ -404,6 +433,54 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         return _folderChange;
     }
 
+    // Asks first. The recovery keys are not touched; only the password that Veil remembers goes.
+    [RelayCommand(CanExecute = nameof(HasSavedRecoveryPassword))]
+    private async Task ForgetRecoveryPasswordAsync()
+    {
+        bool confirmed = await _dialogs.ConfirmAsync(
+            Strings.Settings_RecoveryPassword_Forget_Title,
+            Strings.Settings_RecoveryPassword_Forget_Message_Text,
+            Strings.Settings_RecoveryPassword_Forget_Primary_Button,
+            Strings.Settings_RecoveryPassword_Forget_Cancel_Button);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        bool forgotten;
+        try
+        {
+            forgotten = await _secrets.ForgetAsync(_lifetime.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was disposed.
+            return;
+        }
+
+        HasSavedRecoveryPassword = _secrets.HasPassword;
+        ErrorText = forgotten ? null : Strings.Settings_RecoveryPassword_Error_Forget_Text;
+    }
+
+    [RelayCommand]
+    private void OpenRecoveryKeyFolder()
+    {
+        try
+        {
+            // The folder does not exist before the first key is saved.
+            Directory.CreateDirectory(_keyStore.Folder);
+            if (!_shell.OpenFolder(_keyStore.Folder))
+            {
+                ErrorText = Strings.Settings_Error_OpenKeyFolder_Text;
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            LogOpenKeyFolderFailed(exception);
+            ErrorText = Strings.Settings_Error_OpenKeyFolder_Text;
+        }
+    }
+
     [RelayCommand]
     private void OpenLogFolder()
     {
@@ -492,6 +569,9 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
             _suppressFolderChange = false;
         }
     }
+
+    // Called when the password of the recovery keys was set, changed or forgotten (the export screen does that too).
+    private void OnSecretsChanged(object? sender, EventArgs e) => HasSavedRecoveryPassword = _secrets.HasPassword;
 
     // Called on the UI thread when the settings changed anywhere in the app (also by this page).
     private void OnSettingsChanged(object? sender, SettingsChangedEventArgs e)
@@ -642,6 +722,9 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Saving a setting crashed")]
     private partial void LogSaveCrashed(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Opening the folder of the recovery keys failed")]
+    private partial void LogOpenKeyFolderFailed(Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Opening the log folder failed")]
     private partial void LogOpenLogFolderFailed(Exception exception);

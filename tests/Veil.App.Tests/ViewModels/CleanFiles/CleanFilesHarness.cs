@@ -10,6 +10,7 @@ using Veil.Core.Metadata;
 using Veil.Core.Model;
 using Veil.Core.Pipeline;
 using Veil.Core.Profiles;
+using Veil.Core.Restoration;
 using Xunit;
 
 namespace Veil.App.Tests.ViewModels.CleanFiles;
@@ -35,8 +36,9 @@ internal sealed class CleanFilesHarness : IDisposable
         SettingsService = new SettingsService(Settings, initial: null, NullLogger<SettingsService>.Instance, uiContext: null);
         ActiveProfile = new ActiveProfileService(Profiles, SettingsService, NullLogger<ActiveProfileService>.Instance, uiContext: null);
         ReviewFactory = new ReviewViewModelFactory(ActiveProfile, SettingsService, Clock);
+        RecoveryKeys = new RecoveryKeyStore(data);
         Apply = new ApplyService([Handler, new XlsxHandler()], new MetadataCleaner());
-        ExportFactory = new ExportViewModelFactory(Apply, SettingsService, Picker, Shell, new ReportWriter(), new ReportText(), Clock);
+        ExportFactory = new ExportViewModelFactory(Apply, SettingsService, Picker, Shell, new ReportWriter(), new ReportText(), new FakeSecretStore(), RecoveryKeys, Dialogs, new FakeClipboardService(), Clock);
 
         // A null UI context applies progress at once on the reporting thread, which keeps the tests deterministic.
         _viewModel = new CleanFilesViewModel(
@@ -62,6 +64,8 @@ internal sealed class CleanFilesHarness : IDisposable
     public FakeFilePickerService Picker { get; } = new();
 
     public FakeDialogService Dialogs { get; } = new();
+
+    public RecoveryKeyStore RecoveryKeys { get; }
 
     public FakeNavigationService Navigation { get; } = new();
 
@@ -153,6 +157,7 @@ internal sealed class CleanFilesHarness : IDisposable
         _viewModel.Dispose();
         ActiveProfile.Dispose();
         SettingsService.Dispose();
+        RecoveryKeys.Dispose();
         Profiles.Dispose();
         Directory.Delete(Root, recursive: true);
     }
