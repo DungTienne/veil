@@ -45,15 +45,6 @@ public sealed partial class ApplyService
 {
     private static readonly FrozenDictionary<FindingKind, int> _noCounts = FrozenDictionary<FindingKind, int>.Empty;
 
-    // Win32 errors: a file that another program has open (sharing and lock violation), and a full disk.
-    private const int ErrorSharingViolation = 32;
-    private const int ErrorLockViolation = 33;
-    private const int ErrorHandleDiskFull = 39;
-    private const int ErrorDiskFull = 112;
-
-    // How often a file is moved again under the next number when its name was taken in the meantime.
-    private const int MaxMoveAttempts = 5;
-
     private readonly Dictionary<DocumentType, IDocumentHandler> _handlers = [];
     private readonly MetadataCleaner _metadataCleaner;
     private readonly ILogger<ApplyService> _logger;
@@ -358,8 +349,8 @@ public sealed partial class ApplyService
             IDocumentHandler handler = _handlers[source.Type];
 
             // Same extension as the final name so that the check can read the file by its type; ~veil- marks it as ours.
-            tempPath = Path.Combine(Path.GetDirectoryName(outputPath)!, $"~veil-{Guid.NewGuid():N}{Path.GetExtension(outputPath)}");
-            FileStream? stream = TryCreateTemp(tempPath);
+            tempPath = OutputFiles.TempPathFor(outputPath);
+            FileStream? stream = OutputFiles.TryCreateTemp(tempPath);
             if (stream is null)
             {
                 LogFileFailed(fileName, FileErrorCode.OutputNotWritable);
@@ -389,7 +380,7 @@ public sealed partial class ApplyService
             }
 
             ct.ThrowIfCancellationRequested();
-            string? finalPath = MoveIntoPlace(context, file.Path, tempPath, outputPath);
+            string? finalPath = OutputFiles.MoveIntoPlace(context.Resolver, file.Path, tempPath, outputPath);
             if (finalPath is null)
             {
                 LogFileFailed(fileName, FileErrorCode.OutputNotWritable);
@@ -397,7 +388,7 @@ public sealed partial class ApplyService
             }
 
             moved = true;
-            long? size = FinishOutput(finalPath);
+            long? size = OutputFiles.FinishOutput(finalPath);
             if (verification.Remaining.Count > 0)
             {
                 verification = verification with { Remaining = [.. verification.Remaining.Select(finding => Relocate(finding, finalPath))] };
@@ -442,7 +433,7 @@ public sealed partial class ApplyService
             LogFileFailed(fileName, ex.Code);
             return NotExported(file, FileExportStatus.Failed, ex.Code, _timeProvider.GetElapsedTime(started));
         }
-        catch (Exception ex) when (TryMapIoError(ex, out FileErrorCode code))
+        catch (Exception ex) when (OutputFiles.TryMapIoError(ex, out FileErrorCode code))
         {
             LogFileFailed(fileName, code);
             return NotExported(file, FileExportStatus.Failed, code, _timeProvider.GetElapsedTime(started));
@@ -458,7 +449,7 @@ public sealed partial class ApplyService
         {
             if (!moved && tempPath is not null)
             {
-                TryDelete(tempPath);
+                OutputFiles.TryDelete(tempPath);
             }
         }
     }
@@ -468,30 +459,6 @@ public sealed partial class ApplyService
     {
         FileStamp current = FileStamp.Read(file.Path);
         return file.Stamp is not null && file.Stamp == current ? null : FileErrorCode.SourceChanged;
-    }
-
-    // Creates the hidden temporary file; null when the folder or the file cannot be created.
-    private static FileStream? TryCreateTemp(string tempPath)
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPath)!);
-            var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
-            try
-            {
-                File.SetAttributes(tempPath, FileAttributes.Hidden);
-                return stream;
-            }
-            catch
-            {
-                stream.Dispose();
-                throw;
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        {
-            return null;
-        }
     }
 
     // The handler of the source type writes the edits; the handlers that have a report give it back.
@@ -626,89 +593,12 @@ public sealed partial class ApplyService
         }
     }
 
-    // Moves the temporary file to its name without ever replacing a file. When the name was taken in the meantime, the next
-    // free number is used. Returns the final path, or null when the file cannot be moved.
-    private static string? MoveIntoPlace(ExportContext context, string sourcePath, string tempPath, string outputPath)
-    {
-        string finalPath = outputPath;
-        for (int attempt = 1; attempt <= MaxMoveAttempts; attempt++)
-        {
-            try
-            {
-                File.Move(tempPath, finalPath, overwrite: false);
-                return finalPath;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                if (!File.Exists(finalPath) || !context.Resolver.TryReserve(sourcePath, out string? next, out _))
-                {
-                    return null;
-                }
-
-                finalPath = next;
-            }
-        }
-
-        return null;
-    }
-
-    // The new file is complete: it is shown again (the temporary file was hidden) and measured. Neither is critical.
-    private static long? FinishOutput(string path)
-    {
-        try
-        {
-            FileAttributes attributes = File.GetAttributes(path) & ~FileAttributes.Hidden;
-            File.SetAttributes(path, attributes == 0 ? FileAttributes.Normal : attributes);
-            return new FileInfo(path).Length;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
-
     // The check read the temporary file; its findings are shown with the place of the final file.
     private static Finding Relocate(Finding finding, string finalPath) =>
         finding with { Location = finding.Location with { DocumentId = finalPath } };
 
     private static FileExportResult NotExported(FileScanResult file, FileExportStatus status, FileErrorCode error, TimeSpan duration) =>
         new(file.Path, null, file.Source?.Type, status, error, _noCounts, 0, 0, Verification.NotRun, null, null, null, null, null, duration);
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Best effort: the failure that got us here is the one worth reporting.
-        }
-    }
-
-    // Maps the exceptions that mean an expected problem with the files. A full disk is a problem of the destination; a lock
-    // or a refused access while reading or writing is reported as Locked, as the scan does.
-    private static bool TryMapIoError(Exception exception, out FileErrorCode code)
-    {
-        switch (exception)
-        {
-            case FileNotFoundException or DirectoryNotFoundException:
-                code = FileErrorCode.NotFound;
-                return true;
-            case UnauthorizedAccessException:
-                code = FileErrorCode.Locked;
-                return true;
-            case IOException io when (io.HResult & 0xFFFF) is ErrorSharingViolation or ErrorLockViolation:
-                code = FileErrorCode.Locked;
-                return true;
-            case IOException io when (io.HResult & 0xFFFF) is ErrorDiskFull or ErrorHandleDiskFull:
-                code = FileErrorCode.OutputNotWritable;
-                return true;
-            default:
-                code = default;
-                return false;
-        }
-    }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Exported {FileName} as {OutputName}: {ReplacementCount} replacements, {SkippedCount} skipped, check {VerificationStatus} ({RemainingCount} remaining, {SkippedFoundCount} kept values found), {ElapsedMs:F0} ms")]
     private partial void LogFileExported(
