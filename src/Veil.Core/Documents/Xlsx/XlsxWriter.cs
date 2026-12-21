@@ -205,9 +205,10 @@ internal sealed class XlsxWriter
         if (restore is not null)
         {
             // A restore leaves the caches of pivot tables and charts, the cached values of external links and the calculation chain
-            // as the AI file has them. Only when a stale stored result was dropped (see WorksheetWriter) does Excel have to
-            // calculate on opening; the chain stays valid because no formula was added or removed.
-            if (stats.DroppedFormulaResults > 0)
+            // as the AI file has them. Excel has to calculate on opening only when a stale stored result was dropped (see
+            // WorksheetWriter) or a code was written back as a number or a date, which formulas may depend on; the chain stays
+            // valid because no formula was added or removed.
+            if (stats.DroppedFormulaResults > 0 || stats.RestoredNumbers > 0)
             {
                 Workbook restored = outputWorkbook.Workbook ?? throw new DocumentReadException(FileErrorCode.Corrupted, "The file has no workbook.");
                 (restored.CalculationProperties ??= new CalculationProperties()).FullCalculationOnLoad = true;
@@ -254,6 +255,7 @@ internal sealed class XlsxWriter
                     writer.Rewrite(sourceSheet, outputSheet, ct);
                     stats.ShownRowsAndColumns += writer.ShownCount;
                     stats.DroppedFormulaResults += writer.DroppedResultCount;
+                    stats.RestoredNumbers += writer.RestoredNumberCount;
 
                     partWriter.WriteWorksheetParts(outputSheet, ct);
                     break;

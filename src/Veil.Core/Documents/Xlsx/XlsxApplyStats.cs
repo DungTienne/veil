@@ -24,6 +24,9 @@ internal sealed class XlsxApplyStats
     /// <summary>Number of formula cells whose stored result was dropped (an export drops every one, a restore only the stale ones).</summary>
     public int DroppedFormulaResults { get; set; }
 
+    /// <summary>Number of cells a restore wrote back as a number or a date.</summary>
+    public int RestoredNumbers { get; set; }
+
     /// <summary>Builds the public report.</summary>
     public XlsxApplyReport ToReport() => new(HasPivotTables, HasCharts, HasExternalLinks, [.. RemovedPivotTables], RemovedChartWorkbooks, ShownRowsAndColumns);
 }

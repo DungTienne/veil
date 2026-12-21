@@ -31,6 +31,7 @@ internal sealed class WorksheetWriter
     private int _hyperlinkIndex;
     private int _shownCount;
     private int _droppedResults;
+    private int _restoredNumbers;
 
     /// <summary>Creates the writer of one sheet.</summary>
     /// <param name="workbook">The open source workbook (shared strings and styles come from it).</param>
@@ -64,6 +65,9 @@ internal sealed class WorksheetWriter
 
     /// <summary>The number of formula cells whose stored result a restore dropped because it was stale (always 0 for an export, which drops them all).</summary>
     public int DroppedResultCount => _droppedResults;
+
+    /// <summary>The number of cells a restore wrote back as a number or a date (formulas that depend on them need a calculation).</summary>
+    public int RestoredNumberCount => _restoredNumbers;
 
     /// <summary>Streams the source worksheet into the output worksheet.</summary>
     /// <param name="source">The worksheet part of the source package.</param>
@@ -239,6 +243,7 @@ internal sealed class WorksheetWriter
             && TryWriteNumber(cell, kind, sharedIndex, original))
         {
             _changedCells[reference] = (text, whole.Replacement);
+            _restoredNumbers++;
             return;
         }
 
