@@ -28,7 +28,7 @@
 | Microsoft.Extensions.Hosting 10.0.16 (giữ dòng 10, không dùng 11.x) | Generic Host: DI, logging, cấu hình cho App (theo skill desktop-mvvm). Người dùng đồng ý 2026-12-11 | Khởi tạo project |
 | Serilog.Extensions.Hosting 10.0.0 + Serilog.Sinks.File 8.0.0 | Ghi log ra file theo ngày, giữ 7 file, cấu hình bằng code (ADR-012) | #7 App shell |
 | Microsoft.Extensions.Logging.Abstractions 10.0.16 | `ILogger<T>` trong Core (BatchRunner, ApplyService, stores), cùng dòng với Hosting | #14 Pipeline lô |
-| System.Security.Cryptography.ProtectedData (Microsoft, MIT; dòng 10.x) | Lưu mật khẩu khôi phục bằng Windows DPAPI, chỉ dùng trong App sau interface `ISecretStore` (ADR-019) | #24 Khôi phục |
+| System.Security.Cryptography.ProtectedData 10.0.16 (Microsoft, MIT) | Lưu mật khẩu khôi phục bằng Windows DPAPI, chỉ dùng trong App sau interface `ISecretStore` (ADR-019) | #24 Khôi phục |
 
 ### Skills cho stack
 Cài **trong dự án** (`.claude/skills/`) ngày 2026-12-11. Tài liệu dự án luôn được ưu tiên hơn hướng dẫn của skill. Cài lại: chạy lệnh trong cột "Lệnh cài" tại thư mục gốc repo.
@@ -164,7 +164,7 @@ Không có API mạng (app offline). Ranh giới giữa App và Core là các in
 **Dán văn bản (F18):** `TextCleaner` (một instance mỗi phiên, giữ `PseudonymMap` tới khi "Bắt đầu lại") tách văn bản theo dòng (`PlainTextDocument`, dùng chung với `PlainTextHandler`) → `Scanner` → `EditBuilder` → văn bản sạch + vị trí các chỗ thay để tô màu → copy ra clipboard. Không có bước duyệt.
 
 **Khôi phục (F16, F19, plan 24, ADR-019):**
-1. Xuất có bật "Cho phép khôi phục": `ApplyService` ép mã giả cho mọi quy tắc, xuất như thường, rồi trả `RecoveryKey` từ `PseudonymMap`; App mã hóa bằng mật khẩu (lấy từ `ISecretStore` DPAPI hoặc hộp đặt mật khẩu) và lưu qua `RecoveryKeyStore`.
+1. Xuất có bật "Cho phép khôi phục" (`AppSettings.ExportRecoveryEnabled`, mặc định tắt): `ApplyService` ép mã giả cho mọi quy tắc, xuất như thường, rồi trả `RecoveryKey` từ `PseudonymMap`; `ExportViewModel` (partial `.Recovery`) lấy mật khẩu từ `ISecretStore` và lưu qua `RecoveryKeyStore.SaveAsync` trên luồng nền trước khi hiện kết quả. Chưa có mật khẩu thì nút Xuất bị khóa; hộp `RecoveryPasswordDialogViewModel` (nhập 2 lần, tối thiểu 8 ký tự, lưu ngay trong hộp). `ISecretStore` (App): `HasPassword`, `TryGetPasswordAsync`, `SavePasswordAsync`, `ForgetAsync`, sự kiện `Changed`; `DpapiSecretStore` (`CurrentUser` + entropy cố định, file `recovery-password.bin` trong thư mục dữ liệu), `UnavailableSecretStore` ngoài Windows. Đổi mật khẩu không mã hóa lại khóa cũ. Cài đặt: "Quên mật khẩu đã lưu" + mở thư mục khóa.
 2. Màn Khôi phục: mở khóa (mật khẩu đã lưu, hỏi khi sai), đọc file AI trả về bằng `IDocumentHandler.ExtractAsync`, `TokenMatcher` tìm mã → mã đúng thành `TextEdit` ngay, mã lệch chờ người dùng duyệt → `ApplyAsync` ghi file tạm rồi đổi tên `<ten>_restored.<ext>` cạnh file AI (không ghi đè, không chạy `MetadataCleaner`). Ô xlsx chỉ chứa đúng một mã có kiểu gốc số/ngày được ghi lại thành ô số.
 3. Gợi ý khóa khớp nhất: đếm số mã tìm thấy trong file có trong mỗi khóa đã mở được.
 4. Dán văn bản: `TextRestorer` dùng `PseudonymMap` của `TextCleaner` đang mở (`TextCleaner.CreatePseudonymLookup()` → bản chụp `PseudonymMap.SnapshotRecoveryEntries()`), không cần file khóa.
