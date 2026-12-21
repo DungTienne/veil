@@ -45,7 +45,7 @@ public sealed class XlsxHandler : IDocumentHandler
         XlsxWorkbook.GetFilePath(source);
 
         // Validation happens here, not inside the iterator, so a bad source fails at the call.
-        return IterateAsync(source, sheetIndex: null, ct);
+        return IterateAsync(source, sheetIndex: null, sharedStrings: null, ct);
     }
 
     /// <summary>Counts the sheets of the workbook, hidden ones included.</summary>
@@ -90,7 +90,22 @@ public sealed class XlsxHandler : IDocumentHandler
         XlsxWorkbook.GetFilePath(source);
         ArgumentOutOfRangeException.ThrowIfNegative(sheetIndex);
 
-        return IterateAsync(source, sheetIndex, ct);
+        return IterateAsync(source, sheetIndex, null, ct);
+    }
+
+    /// <summary>
+    /// Opens a reader for the sheets of a workbook that loads the shared string table once, so that many sheets can be read in
+    /// parallel without each one loading it again.
+    /// </summary>
+    /// <param name="source">An .xlsx file.</param>
+    /// <returns>The reader; it holds no file open, and reading from several threads at once is safe.</returns>
+    /// <exception cref="ArgumentException">The source is not an .xlsx file.</exception>
+    /// <exception cref="DocumentReadException">The file is encrypted, open elsewhere or damaged.</exception>
+    [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Instance API next to ExtractAsync so callers hold one handler.")]
+    public XlsxSheetReader CreateSheetReader(DocumentSource source)
+    {
+        using XlsxWorkbook workbook = XlsxWorkbook.Open(source);
+        return new XlsxSheetReader(source, workbook.Sheets.Count, workbook.SharedStrings);
     }
 
     /// <inheritdoc />
@@ -154,13 +169,19 @@ public sealed class XlsxHandler : IDocumentHandler
         }
     }
 
-    private static async IAsyncEnumerable<TextSegment> IterateAsync(
-        DocumentSource source, int? sheetIndex, [EnumeratorCancellation] CancellationToken ct)
+    // Reads one sheet or all of them. A loaded shared string table, when given, is used instead of loading it again.
+    internal static async IAsyncEnumerable<TextSegment> IterateAsync(
+        DocumentSource source, int? sheetIndex, SharedStringReader? sharedStrings, [EnumeratorCancellation] CancellationToken ct)
     {
         // The package is read synchronously; this keeps the method an async iterator.
         await Task.CompletedTask.ConfigureAwait(false);
 
         using XlsxWorkbook workbook = XlsxWorkbook.Open(source);
+        if (sharedStrings is not null)
+        {
+            workbook.UseSharedStrings(sharedStrings);
+        }
+
         if (sheetIndex is int requested)
         {
             if (requested >= workbook.Sheets.Count)

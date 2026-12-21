@@ -50,6 +50,14 @@ Người dùng duyệt plan ngày 2026-12-21. Đề xuất "Gần đây" thêm n
 - Kiểm chứng: 2,3–2,4 giây.
 - Kết luận: thời gian chia khá đều cho ba chỗ là ghi sheet, metadata và kiểm chứng. Cả ba đều chạy một luồng.
 
+### Kết quả đợt 2 (2026-12-21)
+- Làm đúng thiết kế (mỗi sheet gọi `ExtractSheetAsync` riêng) thì chậm hơn bản cũ: 7,0–7,2 giây so với 5,95 giây. Lý do là mỗi lần gọi lại nạp bảng chuỗi dùng chung (~1 triệu chuỗi).
+- **Lệch plan (người dùng đồng ý 2026-12-21):** thêm lớp public `XlsxSheetReader`, tạo bằng `XlsxHandler.CreateSheetReader`. Lớp này nạp bảng chuỗi một lần rồi dùng chung cho mọi sheet; bảng chỉ được đọc nên đọc từ nhiều luồng an toàn. `XlsxWorkbook.UseSharedStrings` (internal). `BatchRunner` cũng nạp lại bảng ở mỗi sheet, nhưng phần này để nguyên, ngoài phạm vi.
+- `ExtractSheetAsync` trên mọi sheet phủ đủ những gì `ExtractAsync` đọc, vì cả hai cùng gọi `ReadSheet` theo thứ tự sheet.
+- Sheet nào lỗi thì hủy các sheet còn lại và ném lại lỗi gốc, giống `BatchRunner`.
+- Số đo: lúc đo, máy chậm gấp ~3 lần lúc đo đợt 1, nên chỉ so trong cùng phiên. Kiểm chứng từ 5,95 xuống 3,3–3,5 giây (~-44%).
+- Test: thêm 6 test trong `ApplyServiceTests` và 3 test trong `XlsxHandlerExtractTests`; 105/105 pass.
+
 ## 3. Kiểm tra
 - Nội dung part của file xuất giống bản tuần tự.
 - Quét lại cho 0 phát hiện, file gốc không đổi.

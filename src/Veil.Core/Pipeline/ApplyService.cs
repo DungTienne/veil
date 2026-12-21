@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Runtime.ExceptionServices;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Veil.Core.Detection;
@@ -90,7 +91,9 @@ public sealed partial class ApplyService
     /// <param name="progress">Receives a report when a file is queued, starts writing, starts the check, and finishes.</param>
     /// <param name="ct">Cancels the export; this still returns a result (see the remarks of the class).</param>
     /// <returns>One result per item of the request, in the order of the items.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><see cref="ExportOptions.MaxParallelFiles"/> is below 1.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <see cref="ExportOptions.MaxParallelFiles"/> or <see cref="ExportOptions.MaxParallelSheets"/> is below 1.
+    /// </exception>
     /// <exception cref="ArgumentException">An approved finding is not a finding of the scan result of its file.</exception>
     /// <exception cref="InvalidOperationException">A finding belongs to a rule that is not in the profile of the job.</exception>
     public async Task<ExportResult> ExportAsync(
@@ -104,6 +107,7 @@ public sealed partial class ApplyService
         ArgumentNullException.ThrowIfNull(request.Options);
         ExportOptions options = request.Options;
         ArgumentOutOfRangeException.ThrowIfLessThan(options.MaxParallelFiles, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(options.MaxParallelSheets, 1);
 
         long started = _timeProvider.GetTimestamp();
         var map = new PseudonymMap(_random);
@@ -112,7 +116,8 @@ public sealed partial class ApplyService
 
         // One scanner serves all the checks; it only reads from the map, which is complete by now.
         Scanner? scanner = options.Verify ? new Scanner(request.Job.Profile, _timeProvider) : null;
-        var context = new ExportContext(options, resolver, scanner, map, progress);
+        using var sheetGate = new SemaphoreSlim(options.MaxParallelSheets);
+        var context = new ExportContext(options, resolver, scanner, map, progress, sheetGate);
         for (int i = 0; i < plans.Length; i++)
         {
             progress?.Report(new ExportProgress(i, FileExportPhase.Queued));
@@ -461,28 +466,110 @@ public sealed partial class ApplyService
         HashSet<(FindingKind Kind, string Key)> skippedKeys,
         CancellationToken ct)
     {
+        DocumentSource copy = DocumentSource.FromFile(tempPath);
+        var checkedSheets = new SheetCheck(skippedKeys);
+        if (handler is XlsxHandler xlsx)
+        {
+            await CheckWorkbookAsync(context, xlsx, copy, checkedSheets, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            await CheckSegmentsAsync(context, handler.ExtractAsync(copy, ct), checkedSheets, ct).ConfigureAwait(false);
+        }
+
+        List<Finding> remaining = checkedSheets.Remaining;
+        return new Verification(remaining.Count == 0 ? VerificationStatus.Clean : VerificationStatus.Remaining, remaining, checkedSheets.SkippedFound);
+    }
+
+    // A workbook is checked one sheet per task. The tasks share the export-wide limit; each keeps its own result, and the
+    // results are put together in sheet order, so the outcome is the same as one pass over the whole workbook. ExtractAsync
+    // of the handler is exactly the sheets one after another, so the sheets cover everything it reads.
+    private static async Task CheckWorkbookAsync(
+        ExportContext context, XlsxHandler handler, DocumentSource copy, SheetCheck total, CancellationToken ct)
+    {
+        // The shared strings of the copy are loaded once here, not once per sheet.
+        XlsxSheetReader reader = handler.CreateSheetReader(copy);
+        int sheetCount = reader.SheetCount;
+
+        // A failing sheet cancels its siblings so the check stops early; the cause is rethrown below.
+        using var checkCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var sheets = new SheetCheck[sheetCount];
+        var tasks = new Task[sheetCount];
+        for (int sheet = 0; sheet < tasks.Length; sheet++)
+        {
+            var check = new SheetCheck(total.SkippedKeys);
+            sheets[sheet] = check;
+            int sheetIndex = sheet;
+            tasks[sheet] = Task.Run(() => CheckSheetAsync(context, reader, sheetIndex, check, checkCts), CancellationToken.None);
+        }
+
+        try
+        {
+            await Task.WhenAll(tasks).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            ct.ThrowIfCancellationRequested();
+            Task? faulted = Array.Find(tasks, static task => task.IsFaulted);
+            if (faulted?.Exception?.InnerException is { } cause)
+            {
+                ExceptionDispatchInfo.Capture(cause).Throw();
+            }
+
+            throw;
+        }
+
+        foreach (SheetCheck check in sheets)
+        {
+            total.Remaining.AddRange(check.Remaining);
+            total.SkippedFound += check.SkippedFound;
+        }
+    }
+
+    private static async Task CheckSheetAsync(
+        ExportContext context, XlsxSheetReader reader, int sheetIndex, SheetCheck check, CancellationTokenSource checkCts)
+    {
+        CancellationToken token = checkCts.Token;
+        try
+        {
+            await context.SheetGate.WaitAsync(token).ConfigureAwait(false);
+            try
+            {
+                await CheckSegmentsAsync(context, reader.ExtractSheetAsync(sheetIndex, token), check, token).ConfigureAwait(false);
+            }
+            finally
+            {
+                context.SheetGate.Release();
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            await checkCts.CancelAsync().ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    // Scans the segments and sorts the findings into the leftovers and the values the user kept.
+    private static async Task CheckSegmentsAsync(
+        ExportContext context, IAsyncEnumerable<TextSegment> segments, SheetCheck check, CancellationToken ct)
+    {
         Scanner scanner = context.Scanner!;
         Func<string, bool> isGenerated = context.Map.IsGenerated;
-        DocumentSource copy = DocumentSource.FromFile(tempPath);
-        List<Finding> remaining = [];
-        int skippedFound = 0;
-        await foreach (TextSegment segment in handler.ExtractAsync(copy, ct).ConfigureAwait(false))
+        await foreach (TextSegment segment in segments.ConfigureAwait(false))
         {
             ct.ThrowIfCancellationRequested();
             foreach (Finding finding in scanner.Scan(segment, isGenerated).Findings)
             {
-                if (skippedKeys.Contains((finding.Kind, ValueKey.For(finding.Kind, finding.Value))))
+                if (check.SkippedKeys.Contains((finding.Kind, ValueKey.For(finding.Kind, finding.Value))))
                 {
-                    skippedFound++;
+                    check.SkippedFound++;
                 }
                 else
                 {
-                    remaining.Add(finding);
+                    check.Remaining.Add(finding);
                 }
             }
         }
-
-        return new Verification(remaining.Count == 0 ? VerificationStatus.Clean : VerificationStatus.Remaining, remaining, skippedFound);
     }
 
     // Moves the temporary file to its name without ever replacing a file. When the name was taken in the meantime, the next
@@ -597,7 +684,22 @@ public sealed partial class ApplyService
         int fileCount, int exportedCount, int failedCount, int cancelledCount, int skippedCount, int replacementCount, double elapsedMs);
 
     private sealed record ExportContext(
-        ExportOptions Options, OutputPathResolver Resolver, Scanner? Scanner, PseudonymMap Map, IProgress<ExportProgress>? Progress);
+        ExportOptions Options,
+        OutputPathResolver Resolver,
+        Scanner? Scanner,
+        PseudonymMap Map,
+        IProgress<ExportProgress>? Progress,
+        SemaphoreSlim SheetGate);
+
+    // What the check found in one sheet (or in a whole file); one task writes it, the SkippedKeys set is only read.
+    private sealed class SheetCheck(HashSet<(FindingKind Kind, string Key)> skippedKeys)
+    {
+        public HashSet<(FindingKind Kind, string Key)> SkippedKeys { get; } = skippedKeys;
+
+        public List<Finding> Remaining { get; } = [];
+
+        public int SkippedFound { get; set; }
+    }
 
     private readonly record struct ApplyDetail(DocxApplyReport? Docx, XlsxApplyReport? Xlsx, XlsApplyReport? Xls);
 

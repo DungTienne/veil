@@ -18,6 +18,12 @@ public sealed record ExportOptions(
     bool Verify,
     int MaxParallelFiles)
 {
+    /// <summary>
+    /// How many sheets of the new workbooks are checked at once across the whole export, shared by all files (at least 1).
+    /// Defaults to <see cref="BatchOptions.DefaultMaxParallelSheets"/>, the same rule as for scanning.
+    /// </summary>
+    public int MaxParallelSheets { get; init; } = BatchOptions.DefaultMaxParallelSheets;
+
     /// <summary>Takes the export options from the settings of the user.</summary>
     /// <param name="settings">The settings.</param>
     /// <param name="cpuCount">The number of logical processors, typically <see cref="Environment.ProcessorCount"/>.</param>

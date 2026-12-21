@@ -46,6 +46,13 @@ internal sealed class XlsxWorkbook : IDisposable
     /// <summary>The shared string table, loaded on first use.</summary>
     public SharedStringReader SharedStrings => _sharedStrings ??= SharedStringReader.Load(WorkbookPart);
 
+    /// <summary>
+    /// Uses a shared string table that was already loaded from the same workbook file, so that reading one sheet does not
+    /// load the table again. Call it right after opening, before the table is first used.
+    /// </summary>
+    /// <param name="sharedStrings">The loaded table; it is only read.</param>
+    internal void UseSharedStrings(SharedStringReader sharedStrings) => _sharedStrings = sharedStrings;
+
     /// <summary>The date styles, loaded on first use.</summary>
     public DateStyles DateStyles => _dateStyles ??= DateStyles.Load(WorkbookPart);
 

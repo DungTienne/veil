@@ -597,6 +597,111 @@ public sealed partial class ApplyServiceTests : IDisposable
         Assert.Equal(0, result.Files[0].Verification.SkippedFound);
     }
 
+    [Fact]
+    public async Task ExportAsync_WorkbookChecksSheetsInParallel_GivesTheSameVerificationAsOneSheetAtATimeAsync()
+    {
+        // Nine sheets with their own values. By sheet number: 0, 3, 6 are approved, 1, 4, 7 are kept by the user, and
+        // 2, 5, 8 are unknown to the export, so their values stay in the copy and are reported as leftovers.
+        string xlsx = CreateWorkbook(@"in\book.xlsx", sheetCount: 9);
+        ScanJob job = await ScanAsync([xlsx]);
+        FileScanResult scanned = job.Files[0];
+        int SheetOf(Finding finding) => ((XlsxLocation)finding.Location).SheetIndex;
+        FileScanResult known = scanned with { Findings = [.. scanned.Findings.Where(finding => SheetOf(finding) % 3 != 2)] };
+        var items = new List<FileExportItem> { new(known, [.. known.Findings.Where(finding => SheetOf(finding) % 3 == 0)]) };
+
+        async Task<FileExportResult> ExportAsync(string folder, int sheets)
+        {
+            ExportOptions options = Options(OutputFolderMode.Custom, Path.Combine(_folder, folder)) with { MaxParallelSheets = sheets };
+            ExportResult result = await CreateService().ExportAsync(new ExportRequest(job, items, options), null, Token);
+            return Assert.Single(result.Files);
+        }
+
+        FileExportResult sequential = await ExportAsync("out-seq", sheets: 1);
+        FileExportResult parallel = await ExportAsync("out-par", sheets: 4);
+
+        Assert.Equal(FileExportStatus.Exported, sequential.Status);
+        Assert.Equal(FileExportStatus.Exported, parallel.Status);
+        Assert.Equal(VerificationStatus.Remaining, sequential.Verification.Status);
+        Assert.Equal(VerificationStatus.Remaining, parallel.Verification.Status);
+        Assert.Equal(sequential.Verification.SkippedFound, parallel.Verification.SkippedFound);
+        Assert.Equal(6 * 3, sequential.Verification.SkippedFound);
+        Assert.Equal(6 * 3, sequential.Verification.Remaining.Count);
+
+        // The leftovers come in sheet order, then in the order of the cells, exactly as one pass over the workbook gives them.
+        static List<(FindingKind Kind, string Value, int Sheet, string? Cell)> Places(Verification verification) =>
+        [
+            .. verification.Remaining.Select(finding =>
+            {
+                var location = (XlsxLocation)finding.Location;
+                return (finding.Kind, finding.Value, location.SheetIndex, location.CellReference);
+            }),
+        ];
+
+        List<(FindingKind Kind, string Value, int Sheet, string? Cell)> expected = Places(sequential.Verification);
+        Assert.Equal(expected, Places(parallel.Verification));
+        Assert.Equal([2, 5, 8], expected.Select(place => place.Sheet).Distinct());
+        Assert.Equal(expected.Select(place => place.Sheet).Order(), expected.Select(place => place.Sheet));
+        Assert.All(parallel.Verification.Remaining, finding => Assert.Equal(parallel.OutputPath, finding.Location.DocumentId));
+        Assert.Empty(TemporaryFiles());
+    }
+
+    [Fact]
+    public async Task ExportAsync_WorkbookChecksSheetsInParallel_StillFindsNothingInACleanExportAsync()
+    {
+        string xlsx = CreateWorkbook(@"in\book.xlsx", sheetCount: 6);
+        ScanJob job = await ScanAsync([xlsx]);
+        ExportOptions options = Options(parallel: 1) with { MaxParallelSheets = 3 };
+
+        ExportResult result = await CreateService().ExportAsync(ApproveAll(job, options), null, Token);
+
+        FileExportResult exported = Assert.Single(result.Files);
+        Assert.Equal(FileExportStatus.Exported, exported.Status);
+        Assert.Equal(VerificationStatus.Clean, exported.Verification.Status);
+        Assert.Empty(exported.Verification.Remaining);
+        Assert.Equal(0, exported.Verification.SkippedFound);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public async Task ExportAsync_CancelledWhenTheCheckStarts_CancelsTheFileAndLeavesNoTemporaryFileAsync(int sheets)
+    {
+        string xlsx = CreateWorkbook(@"in\book.xlsx", sheetCount: 6);
+        ScanJob job = await ScanAsync([xlsx]);
+        using var cts = new CancellationTokenSource();
+        var progress = new SyncProgress<ExportProgress>(report =>
+        {
+            if (report.Phase == FileExportPhase.Verifying)
+            {
+                cts.Cancel();
+            }
+        });
+        ExportOptions options = Options(parallel: 1) with { MaxParallelSheets = sheets };
+
+        ExportResult result = await CreateService().ExportAsync(ApproveAll(job, options), progress, cts.Token);
+
+        FileExportResult file = Assert.Single(result.Files);
+        Assert.Equal(FileExportStatus.Cancelled, file.Status);
+        Assert.Equal(FileErrorCode.Cancelled, file.Error);
+        Assert.Null(file.OutputPath);
+        Assert.Empty(TemporaryFiles());
+        Assert.False(File.Exists(Path.Combine(_folder, "in", "Veil_cleaned", "book_cleaned.xlsx")));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task ExportAsync_LessThanOneParallelSheet_ThrowsBeforeWritingAnythingAsync(int sheets)
+    {
+        string xlsx = CreateWorkbook(@"in\book.xlsx");
+        ScanJob job = await ScanAsync([xlsx]);
+        ExportOptions options = Options() with { MaxParallelSheets = sheets };
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => CreateService().ExportAsync(ApproveAll(job, options), null, Token));
+
+        Assert.False(Directory.Exists(Path.Combine(_folder, "in", "Veil_cleaned")));
+    }
+
     // ---- hidden information (F10) ----
 
     [Fact]
@@ -883,6 +988,7 @@ public sealed partial class ApplyServiceTests : IDisposable
         Assert.False(options.Verify);
         Assert.Equal(3, options.MaxParallelFiles);
         Assert.Equal(4, ExportOptions.FromSettings(AppSettings.Default, cpuCount: 16).MaxParallelFiles);
+        Assert.Equal(BatchOptions.DefaultMaxParallelSheets, options.MaxParallelSheets);
     }
 
     // ---- nothing leaks ----

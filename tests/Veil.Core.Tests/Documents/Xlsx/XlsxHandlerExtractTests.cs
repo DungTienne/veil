@@ -566,6 +566,37 @@ public sealed class XlsxHandlerExtractTests : IDisposable
     }
 
     [Fact]
+    public async Task SheetReader_EachSheetInParallel_TogetherEqualsExtractAsync()
+    {
+        var handler = new XlsxHandler();
+        var source = Save(XlsxTestFileBuilder.CreateFullSample());
+
+        var all = await ToListAsync(handler.ExtractAsync(source, Token));
+        XlsxSheetReader reader = handler.CreateSheetReader(source);
+        Assert.Equal(handler.GetSheetCount(source), reader.SheetCount);
+        var perSheet = await Task.WhenAll(Enumerable.Range(0, reader.SheetCount)
+            .Select(index => Task.Run(() => ToListAsync(reader.ExtractSheetAsync(index, Token)), Token)));
+
+        Assert.Equal(all, perSheet.SelectMany(segments => segments));
+    }
+
+    [Fact]
+    public async Task SheetReader_IndexOutOfRange_ThrowsLikeTheHandlerAsync()
+    {
+        var source = Save(XlsxTestFileBuilder.CreateFullSample());
+        XlsxSheetReader reader = new XlsxHandler().CreateSheetReader(source);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => reader.ExtractSheetAsync(-1, Token));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => ToListAsync(reader.ExtractSheetAsync(reader.SheetCount, Token)));
+    }
+
+    [Fact]
+    public void CreateSheetReader_TextSource_ThrowsArgumentException()
+    {
+        Assert.Throws<ArgumentException>(() => new XlsxHandler().CreateSheetReader(DocumentSource.FromText("hello")));
+    }
+
+    [Fact]
     public async Task ExtractSheetAsync_IndexPastLastSheet_ThrowsWhileEnumeratingAsync()
     {
         var source = Save(XlsxTestFileBuilder.CreateFullSample());
