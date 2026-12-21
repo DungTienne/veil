@@ -7,18 +7,19 @@ internal static class AtomicFile
     /// Writes <paramref name="content"/> to a temporary file in the same folder, then moves it over
     /// <paramref name="path"/>. The folder is created when missing; the temporary file is removed on any failure.
     /// </summary>
-    internal static Task WriteAllBytesAsync(string path, byte[] content, CancellationToken cancellationToken) =>
+    internal static Task WriteAllBytesAsync(string path, byte[] content, CancellationToken cancellationToken, bool overwrite = true) =>
         WriteAsync(
             path,
             async (stream, token) => await stream.WriteAsync(content, token).ConfigureAwait(false),
-            cancellationToken);
+            cancellationToken,
+            overwrite);
 
     /// <summary>
     /// Lets <paramref name="write"/> write the content to a temporary file in the same folder, then moves it over
     /// <paramref name="path"/>. The folder is created when missing; the temporary file is removed on any failure,
     /// including cancellation.
     /// </summary>
-    internal static async Task WriteAsync(string path, Func<Stream, CancellationToken, Task> write, CancellationToken cancellationToken)
+    internal static async Task WriteAsync(string path, Func<Stream, CancellationToken, Task> write, CancellationToken cancellationToken, bool overwrite = true)
     {
         var fullPath = Path.GetFullPath(path);
         var folder = Path.GetDirectoryName(fullPath)!;
@@ -37,7 +38,7 @@ internal static class AtomicFile
                 await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
             }
 
-            File.Move(temporaryPath, fullPath, overwrite: true);
+            File.Move(temporaryPath, fullPath, overwrite);
         }
         catch
         {
