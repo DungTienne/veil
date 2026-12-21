@@ -51,7 +51,7 @@ Thương hiệu: **Veil**, logo B (chữ V dưới dải che), màu nhấn hổ 
 | Dán văn bản | `mockups/paste-text.html` | F18 | Nhóm 2 - đã duyệt |
 | Quy tắc & bộ quy tắc | `mockups/rules.html` | F02, F03, F04, F07, F08 | Nhóm 2 - đã duyệt |
 | Cài đặt | `mockups/settings.html` | phi chức năng, F20 bật/tắt | Nhóm 2 - đã duyệt |
-| Khôi phục | `mockups/restore.html` | F16, F19 | Đã duyệt (plan 24, 2026-12-21) |
+| Khôi phục | `mockups/restore.html` | F16, F19 | Đã duyệt (plan 24, 2026-12-21); đã code (lệch: xem mục 6) |
 | Thương hiệu | `mockups/brand/index.html`, `brand/logo-b.svg` | - | Đã chọn |
 
 ## 2. Design tokens
@@ -155,6 +155,13 @@ Nguồn: `mockups/styles.css` (CSS variables, có bộ sáng + tối). Code Aval
 | Duyệt kết quả | Ô tóm tắt: Tất cả, SĐT, Email, **Giấy tờ** (trước "CCCD/CMND"), Tài chính, Khác, Quy tắc riêng, Tin cậy TB; chip trong bảng theo màu nhóm | Gom theo nhóm (ADR-017); người dùng chọn (plan 22) | 2026-12-17 |
 | Làm sạch file / Dán văn bản | Thẻ bộ quy tắc và dòng tóm tắt gom theo nhóm: "Liên hệ (2) → Mã giả", "Giấy tờ (7) → Che toàn bộ", "Khác (5) → Nhiều cách"; dòng chữ gộp nhóm cùng cách; "Đã phát hiện" thêm ô Tài chính, Khác | 16 loại làm thẻ dài 15 dòng; người dùng chọn (plan 22) | 2026-12-17 |
 | Làm sạch file | InfoBar thông tin ngay dưới tiêu đề và mô tả màn: "Đã thêm N loại dữ liệu mới vào bộ quy tắc "X" (bật sẵn). Xem ở màn Quy tắc." + nút "Mở Quy tắc" + nút đóng; hiện một lần sau khi bộ cũ được nâng cấp. Nhập bộ cũ thì thông báo "Đã nhập bộ quy tắc "X" và thêm N loại dữ liệu mới (bật sẵn)." hiện ở màn Quy tắc | Mockup không có; người dùng chọn (plan 22) | 2026-12-17 |
+
+### Màn Khôi phục (plan 24, 2026-12-21)
+- Không có ô sửa hậu tố `_restored` (hằng số `RestoreService.RestoredSuffix`), không có nút "Lưu báo cáo" (chưa có báo cáo khôi phục), bỏ dòng "N ô số/ngày trả về đúng kiểu gốc" (Core chưa đếm).
+- Tab Văn bản: khung trái là ô nhập thường (không tô mã), khung phải chỉ tô giá trị đã khôi phục; mã lệch/mã lạ nằm ở danh sách duyệt và chip đếm; bỏ dòng chú giải. Tab Văn bản dùng khóa đang chọn, không gợi ý khóa.
+- Thẻ mã lạ dùng icon `info` (bộ icon không có `question_circle`). Hàng khóa là một nút phẳng, nút Xuất/Xóa đứng cạnh (không lồng nút) để dùng bàn phím và trợ năng.
+- Danh sách Cần xem lại cuộn trong khung cao tối đa 560px (tab Văn bản 420px); ẩn giá trị lấy mặc định từ "Ẩn giá trị khi duyệt".
+- Màn Xuất (Đợt 5): thư mục khóa hiện đường dẫn thật; Cài đặt không hiện số khóa.
 
 ## 7. Ghi chú người dùng khi chốt (2026-12-11) - áp dụng khi code
 - **Icon loại file (Word/Excel):** tải SVG từ **svgl.app** (thư viện logo thương hiệu) thay cho ô icon tô màu tự vẽ trong mockup. svgl.app không có icon giao diện → icon giao diện vẫn dùng Fluent UI System Icons. Lưu ý: logo Word/Excel là nhãn hiệu Microsoft - dùng cá nhân được; khi thương mại hóa cần xem lại hướng dẫn thương hiệu.
