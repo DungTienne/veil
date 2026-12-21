@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Globalization;
 using Veil.Core.Documents;
 using Veil.Core.Documents.Docx;
 using Veil.Core.Documents.Xls;
@@ -143,16 +145,60 @@ internal static class PerfScenarios
             Verify: true,
             AppSettings.Default.EffectiveParallelFiles(Environment.ProcessorCount));
         var request = new ExportRequest(job, [.. job.Files.Select(file => new FileExportItem(file, file.Findings))], options);
+        var phases = new PhaseClock();
 
         (ExportResult export, PerfResult result) = await PerfMeter.RunAsync(
             $"export + verify {label}",
-            () => service.ExportAsync(request, ct: TestContext.Current.CancellationToken),
-            exported => $"{exported.TotalReplacements:N0} replacements, verification {exported.Files[0].Verification.Status}, output {(exported.Files[0].OutputSize ?? 0) / (1024d * 1024d):F1} MB");
+            () =>
+            {
+                phases.Start();
+                return service.ExportAsync(request, phases, TestContext.Current.CancellationToken);
+            },
+            exported => $"{exported.TotalReplacements:N0} replacements, verification {exported.Files[0].Verification.Status}, output {(exported.Files[0].OutputSize ?? 0) / (1024d * 1024d):F1} MB | {phases.Describe()}");
 
         FileExportResult file = Assert.Single(export.Files);
         Assert.Equal(FileExportStatus.Exported, file.Status);
         Assert.Equal(VerificationStatus.Clean, file.Verification.Status);
         return (export, result);
+    }
+
+    // Times the phases of a one-file export from its progress reports, which arrive on the exporting thread.
+    private sealed class PhaseClock : IProgress<ExportProgress>
+    {
+        private readonly Stopwatch _watch = new();
+        private TimeSpan? _writing;
+        private TimeSpan? _verifying;
+        private TimeSpan? _done;
+
+        public void Start() => _watch.Restart();
+
+        public void Report(ExportProgress value)
+        {
+            switch (value.Phase)
+            {
+                case FileExportPhase.Writing:
+                    _writing ??= _watch.Elapsed;
+                    break;
+                case FileExportPhase.Verifying:
+                    _verifying ??= _watch.Elapsed;
+                    break;
+                case FileExportPhase.Done:
+                    _done ??= _watch.Elapsed;
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        public string Describe()
+        {
+            TimeSpan writing = _writing ?? TimeSpan.Zero;
+            TimeSpan verifying = _verifying ?? writing;
+            TimeSpan done = _done ?? verifying;
+            return string.Create(
+                CultureInfo.InvariantCulture,
+                $"plan {writing.TotalSeconds:F2} s, write + metadata {(verifying - writing).TotalSeconds:F2} s, verify {(done - verifying).TotalSeconds:F2} s");
+        }
     }
 
     /// <summary>Gets the scan of the fixture; scans the file (without a limit) when no test did yet.</summary>
