@@ -2,6 +2,7 @@ using Veil.Core.Documents;
 using Veil.Core.Documents.PlainText;
 using Veil.Core.Model;
 using Veil.Core.Redaction;
+using Veil.Core.Restoration;
 
 namespace Veil.Core.Pipeline;
 
@@ -85,6 +86,10 @@ public sealed class TextCleaner
             _scanner.InvalidRules,
             _scanner.TimedOutRuleIdsSince(timeoutSnapshot));
     }
+
+    /// <summary>Takes a snapshot of the pseudonyms made so far, to restore them in an answer pasted back (F19).</summary>
+    /// <returns>A lookup that holds the original values; it is not updated by later calls to <see cref="Clean"/>.</returns>
+    public PseudonymLookup CreatePseudonymLookup() => PseudonymLookup.From(_map);
 
     /// <summary>Forgets every pseudonym and fake value so numbering starts again ("start over").</summary>
     public void Reset() => _map = new PseudonymMap(_random);

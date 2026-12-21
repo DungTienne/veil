@@ -48,6 +48,9 @@ internal static class PerfLimits
     /// <summary>Export and check of the .xls workbook: 2.6 to 3.8 s.</summary>
     public static readonly Limit XlsExport = new(TimeSpan.FromSeconds(6), Gigabyte);
 
+    /// <summary>Restore (plan 24): finding and restoring the codes of a million text nodes, 0.3 to 0.6 s (measured 2026-12-21).</summary>
+    public static readonly TimeSpan RestoreNodes = TimeSpan.FromSeconds(1);
+
     /// <summary>Fails when a measurement went over its bound.</summary>
     /// <param name="result">The numbers.</param>
     /// <param name="limit">The bound.</param>
