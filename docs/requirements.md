@@ -286,6 +286,8 @@ Xác nhận 2026-12-11: MVP hỗ trợ **cả 5 kiểu**, có thể kết hợp 
 - Excel: ô gốc là số/ngày và cả ô chỉ còn đúng một mã → trả về **kiểu gốc** (số/ngày, giữ định dạng ô AI đặt); mã nằm giữa chữ → thay dạng chữ.
 - Báo cáo: số đã khôi phục, cần duyệt, **mã AI làm mất** (có trong khóa, không có trong file), **mã lạ** (dạng mã nhưng không có trong khóa). Báo cáo chỉ hiện mã, không hiện giá trị; log chỉ ghi số đếm.
 - F19 ở màn Dán văn bản: "Khôi phục câu trả lời của AI" dùng mã của phiên đang mở (chỉ trong RAM tới khi đóng app hoặc "Bắt đầu lại"); mã viết lệch duyệt tại chỗ.
+- Màn Dán văn bản có công tắc **"Cho phép khôi phục"** (mặc định bật, lưu trong settings): bật thì mọi giá trị trong phiên thành mã giả; tắt thì theo bộ quy tắc. (2026-12-21)
+- Mã lạ chỉ được báo khi viết đúng dạng `[NHÃN_n]`; dạng lệch của số không có trong khóa không báo. (2026-12-21)
 - Nút **"Copy lời dặn cho AI"** ở màn Xuất (sau khi xuất) và Dán văn bản: nhắc AI giữ nguyên từng mã, không dịch, không đổi hoa/thường hay bỏ dấu, không thêm/bớt ngoặc và khoảng trắng, không gộp, không xóa.
 - Hiệu năng (đề xuất): khôi phục file 1 triệu ô cùng cỡ thời gian xuất (< 20 giây).
 

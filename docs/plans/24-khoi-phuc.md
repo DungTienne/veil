@@ -13,6 +13,10 @@ Người dùng duyệt 2026-12-21. Triển khai tuần tự bằng sub-agent Son
 8. Màn **"Khôi phục"** mới trên thanh điều hướng; màn Dán văn bản thêm nút "Khôi phục câu trả lời" dùng mã của phiên đang mở (F19).
 9. Nút **"Copy lời dặn cho AI"** (giữ nguyên các mã `[XXX_nnn]`) ở màn Xuất (sau khi xuất) và Dán văn bản.
 
+### Quyết định phát sinh (2026-12-21, sau đợt 3)
+10. Màn Dán văn bản có công tắc **"Cho phép khôi phục", mặc định bật**: bật thì mọi giá trị trong phiên thành mã giả (như màn Xuất); tắt thì theo bộ quy tắc như cũ. Trạng thái công tắc lưu trong settings.
+11. **Mã lạ chỉ báo khi viết đúng dạng** `[NHÃN_n]` (nhãn có trong khóa, số không có); dạng lệch của số không có trong khóa thì không báo, tránh báo nhầm chữ thường.
+
 ## Đề xuất của em (anh/chị comment nếu muốn đổi)
 - File khôi phục ghi cạnh file AI trả về, hậu tố `_restored`, không bao giờ ghi đè; không đụng metadata file AI.
 - Mã hóa: AES-GCM, khóa dẫn xuất PBKDF2-SHA256 (có sẵn trong .NET, không thêm thư viện). Phần đầu file khóa chỉ có id, ngày tạo, số mã; tên file nguồn nằm trong phần mã hóa.
