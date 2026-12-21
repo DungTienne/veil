@@ -119,6 +119,12 @@ public sealed partial class ApplyServiceTests : IDisposable
         return builder.ToString();
     }
 
+    private static List<string> ZipEntries(string path)
+    {
+        using ZipArchive zip = ZipFile.OpenRead(path);
+        return [.. zip.Entries.Select(entry => entry.FullName)];
+    }
+
     private static string Entry(string path, string name)
     {
         using ZipArchive zip = ZipFile.OpenRead(path);
@@ -740,6 +746,62 @@ public sealed partial class ApplyServiceTests : IDisposable
         Assert.Equal(FileExportStatus.Exported, exported.Status);
         Assert.Equal(MetadataDocxFixture.AuthorAn, MetadataDocxFixture.ReadCore(exported.OutputPath!).Creator);
         Assert.DoesNotContain(MetadataDocxFixture.ThumbnailMarker, AllText(exported.OutputPath!), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ExportAsync_WorkbookWithUnhide_ShowsRowsAndColumnsWhileWritingAndReportsThemAsync()
+    {
+        string xlsx = MetadataXlsxFixture.Create(PathOf(@"in\fixture.xlsx"), $"Gọi {Phone1}");
+        string hashBefore = Hash(xlsx);
+        ScanJob job = await ScanAsync([xlsx]);
+
+        ExportResult result = await CreateService().ExportAsync(ApproveAll(job, Options(metadata: MetadataOptions.Default with { UnhideSheets = true })), null, Token);
+
+        FileExportResult exported = result.Files[0];
+        Assert.Equal(FileExportStatus.Exported, exported.Status);
+        Assert.NotNull(exported.Metadata);
+
+        // Two sheets, then one column and two rows of the Data sheet and one row of the second sheet shown by the writer.
+        Assert.Equal(2 + 4, exported.Metadata.Count(MetadataCategory.HiddenSheets));
+        Assert.Equal(4, exported.XlsxReport!.ShownRowsAndColumns);
+        string[] worksheets = [.. ZipEntries(exported.OutputPath!).Where(name => name.StartsWith("xl/worksheets/sheet", StringComparison.Ordinal) && name.EndsWith(".xml", StringComparison.Ordinal))];
+        Assert.NotEmpty(worksheets);
+        Assert.All(worksheets, name => Assert.DoesNotContain("hidden=", Entry(exported.OutputPath!, name), StringComparison.Ordinal));
+        Assert.DoesNotContain(ZipEntries(exported.OutputPath!), name => name.Contains("printerSettings", StringComparison.Ordinal));
+        Assert.DoesNotContain(MetadataXlsxFixture.NoteText, AllText(exported.OutputPath!), StringComparison.Ordinal);
+        Assert.DoesNotContain(Phone1, AllText(exported.OutputPath!), StringComparison.Ordinal);
+        Assert.Equal(hashBefore, Hash(xlsx));
+    }
+
+    [Fact]
+    public async Task ExportAsync_WorkbookMetadataSwitchOff_LeavesTheSheetsAsTheyAreAsync()
+    {
+        string xlsx = MetadataXlsxFixture.Create(PathOf(@"in\fixture.xlsx"), $"Gọi {Phone1}");
+        ScanJob job = await ScanAsync([xlsx]);
+
+        ExportResult result = await CreateService().ExportAsync(ApproveAll(job, Options(metadata: new MetadataOptions(Enabled: false, UnhideSheets: true))), null, Token);
+
+        FileExportResult exported = result.Files[0];
+        Assert.Equal(FileExportStatus.Exported, exported.Status);
+        Assert.Equal(0, exported.XlsxReport!.ShownRowsAndColumns);
+        Assert.Equal(0, exported.Metadata!.Count(MetadataCategory.HiddenSheets));
+        Assert.Contains("hidden=\"1\"", Entry(exported.OutputPath!, "xl/worksheets/sheet1.xml"), StringComparison.Ordinal);
+        Assert.Contains(ZipEntries(exported.OutputPath!), name => name.Contains("printerSettings", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ExportAsync_XlsWithUnhide_ShowsTheHiddenRowsAndColumnsOfTheCopyAsync()
+    {
+        string xls = CopyXls(@"in\basic.xls", "basic.xls");
+        ScanJob job = await ScanAsync([xls]);
+
+        ExportResult result = await CreateService().ExportAsync(ApproveAll(job, Options(metadata: MetadataOptions.Default with { UnhideSheets = true })), null, Token);
+
+        FileExportResult exported = result.Files[0];
+        Assert.Equal(FileExportStatus.Exported, exported.Status);
+        Assert.True(exported.Metadata!.Count(MetadataCategory.HiddenSheets) >= 3, "Two hidden sheets, a row and a column are expected.");
+        string[] worksheets = [.. ZipEntries(exported.OutputPath!).Where(name => name.StartsWith("xl/worksheets/sheet", StringComparison.Ordinal) && name.EndsWith(".xml", StringComparison.Ordinal))];
+        Assert.All(worksheets, name => Assert.DoesNotContain("hidden=", Entry(exported.OutputPath!, name), StringComparison.Ordinal));
     }
 
     // ---- problems with single files ----

@@ -378,7 +378,7 @@ public sealed partial class XlsxMetadataCleanerTests : XlsxApplyTestBase
     private static string[] Values(string xml, string localName) =>
         [.. XDocument.Parse(xml).Descendants().Where(element => element.Name.LocalName == localName).Select(element => element.Value)];
 
-    private static List<TextEdit> BuildDefaultEdits(IEnumerable<TextSegment> segments, out Scanner scanner, out PseudonymMap map)
+    internal static List<TextEdit> BuildDefaultEdits(IEnumerable<TextSegment> segments, out Scanner scanner, out PseudonymMap map)
     {
         Profile profile = DefaultProfile.Create("test");
         scanner = new Scanner(profile);

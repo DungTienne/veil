@@ -322,8 +322,14 @@ public sealed partial class ApplyService
             MetadataReport metadata;
             await using (stream.ConfigureAwait(false))
             {
-                detail = await ApplyAsync(handler, source, stream, plan.Edits, ct).ConfigureAwait(false);
-                metadata = await _metadataCleaner.CleanAsync(stream, source.Type, context.Options.Metadata, ct).ConfigureAwait(false);
+                // A workbook gets the rules of its sheets while it is written, so the cleaner does not write every sheet again.
+                MetadataOptions metadataOptions = context.Options.Metadata;
+                XlsxSheetCleanup? cleanup = metadataOptions.Enabled && source.Type is DocumentType.Xlsx or DocumentType.Xls
+                    ? new XlsxSheetCleanup(RemovePrinterLinks: true, Unhide: metadataOptions.UnhideSheets)
+                    : null;
+                detail = await ApplyAsync(handler, source, stream, plan.Edits, cleanup, ct).ConfigureAwait(false);
+                int? shownByWriter = cleanup is null ? null : detail.Xlsx?.ShownRowsAndColumns ?? detail.Xls?.ShownRowsAndColumns;
+                metadata = await _metadataCleaner.CleanAsync(stream, source.Type, metadataOptions, shownByWriter, ct).ConfigureAwait(false);
                 await stream.FlushAsync(ct).ConfigureAwait(false);
             }
 
@@ -442,16 +448,16 @@ public sealed partial class ApplyService
 
     // The handler of the source type writes the edits; the handlers that have a report give it back.
     private static async Task<ApplyDetail> ApplyAsync(
-        IDocumentHandler handler, DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, CancellationToken ct)
+        IDocumentHandler handler, DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, CancellationToken ct)
     {
         switch (handler)
         {
             case DocxHandler docx:
                 return new ApplyDetail(await docx.ApplyWithReportAsync(source, output, edits, ct).ConfigureAwait(false), null, null);
             case XlsxHandler xlsx:
-                return new ApplyDetail(null, await xlsx.ApplyWithReportAsync(source, output, edits, ct).ConfigureAwait(false), null);
+                return new ApplyDetail(null, await xlsx.ApplyWithReportAsync(source, output, edits, cleanup, ct).ConfigureAwait(false), null);
             case XlsHandler xls:
-                return new ApplyDetail(null, null, await xls.ApplyWithReportAsync(source, output, edits, ct).ConfigureAwait(false));
+                return new ApplyDetail(null, null, await xls.ApplyWithReportAsync(source, output, edits, cleanup, ct).ConfigureAwait(false));
             default:
                 await handler.ApplyAsync(source, output, edits, ct).ConfigureAwait(false);
                 return default;

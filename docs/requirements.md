@@ -340,6 +340,10 @@ Luồng chính (đề xuất - đã xác nhận 2026-12-11):
   - Bộ test hiệu năng (`VEIL_PERF=1`, Release), **6/6 đạt trong ngưỡng giữ nguyên** (plan 20): quét xlsx 30 × 30.000 **4,34 giây** (quét lặp 2,42), xuất + kiểm chứng 9,41 giây, RAM đỉnh WS 453 MB; quét docx 150k đoạn 0,58 giây (lặp 0,43), xuất + kiểm chứng 1,46 giây; quét xls 65.536 × 4 1,35 giây (lặp 1,15), xuất + kiểm chứng 2,56 giây. Quét docx/xlsx chậm hơn #20 nhưng vẫn xa tiêu chí < 1 phút, < 2 GB.
   - Màn Duyệt nạp 100k phát hiện khoảng 1 giây (đạt ngưỡng 1 giây trong 3 / 4 lần chạy trên máy đang nhiễu; lần đầu 1,05 giây).
   - Người dùng chọn 2026-12-17: tối ưu nhẹ và **giữ nguyên ngưỡng test** (không nới), ghi số đo mới.
+- **NFR xuất (người dùng chốt 2026-12-21, plan 23):** xuất kèm kiểm chứng F20 một file Excel 30 sheet × 30.000 dòng (~1 triệu ô) mất **< 20 giây**, RAM < 2 GB. Ngưỡng này bằng khoảng 1,5 lần số đo sau tối ưu, giống cách đặt ngưỡng của các test hiệu năng.
+  - Số đo sau plan 23 (Release, lúc máy chậm gấp ~3 lần lúc đo #20, quét 12–13 giây): xuất + kiểm chứng 12,0–12,7 giây, gồm ghi + metadata 8,3–8,6 giây và kiểm chứng 3,3–3,8 giây; RAM đỉnh WS ~415 MB.
+  - Code cũ đo xen kẽ trong cùng trạng thái máy: ghi + metadata ~14,3 giây (mới ~9,2 giây), kiểm chứng ~5,95 giây (mới ~3,4 giây).
+  - Lúc máy bình thường, code cũ mất 9,4–9,6 giây. Ước tính sau plan 23 còn khoảng 5–6 giây (chưa đo lại được).
 - **Ngôn ngữ giao diện:** Tiếng Việt (đề xuất thêm tiếng Anh sau - đã xác nhận 2026-12-11)
 - **Thời hạn:** MVP càng sớm càng tốt → ưu tiên công nghệ quen thuộc, ít rủi ro.
 - **Thương mại sau này:** chưa làm license/auto-update trong MVP, nhưng không chọn thứ cản trở (vd. thư viện có license cấm dùng thương mại).

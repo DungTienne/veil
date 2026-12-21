@@ -20,6 +20,7 @@ internal sealed class WorksheetWriter
     private readonly SharedStringEdits _sharedStrings;
     private readonly int _sheetIndex;
     private readonly TablePlans _tables;
+    private readonly XlsxSheetCleanup? _cleanup;
     private readonly IReadOnlyDictionary<string, (TablePlan Plan, int Column)>? _headerCells;
     private readonly Dictionary<string, (string Old, string New)> _changedCells = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<FormulaLiteral> _literals = [];
@@ -27,6 +28,7 @@ internal sealed class WorksheetWriter
     private readonly HashSet<string> _usedLinkIds = new(StringComparer.Ordinal);
     private int _validationIndex;
     private int _hyperlinkIndex;
+    private int _shownCount;
 
     /// <summary>Creates the writer of one sheet.</summary>
     /// <param name="workbook">The open source workbook (shared strings and styles come from it).</param>
@@ -34,20 +36,26 @@ internal sealed class WorksheetWriter
     /// <param name="sharedStrings">Collects the effect of the cells on the shared string table.</param>
     /// <param name="sheetIndex">Zero-based index of the sheet.</param>
     /// <param name="tables">The planned column names of the tables of the workbook.</param>
+    /// <param name="cleanup">The hidden-information rules to apply while writing, or null to copy the sheet as it is.</param>
     public WorksheetWriter(
         XlsxWorkbook workbook,
         int sheetIndex,
         SheetEdits? edits,
         SharedStringEdits sharedStrings,
-        TablePlans tables)
+        TablePlans tables,
+        XlsxSheetCleanup? cleanup = null)
     {
         _workbook = workbook;
         _edits = edits;
         _sharedStrings = sharedStrings;
         _sheetIndex = sheetIndex;
         _tables = tables;
+        _cleanup = cleanup;
         _headerCells = tables.HeaderCellsOf(sheetIndex);
     }
+
+    /// <summary>The number of hidden rows and columns that <see cref="Rewrite"/> showed (always 0 without a cleanup that unhides).</summary>
+    public int ShownCount => _shownCount;
 
     /// <summary>Streams the source worksheet into the output worksheet.</summary>
     /// <param name="source">The worksheet part of the source package.</param>
@@ -86,7 +94,14 @@ internal sealed class WorksheetWriter
                     ct.ThrowIfCancellationRequested();
                     rowNumber = WorksheetReader.ReadRowNumber(reader, rowNumber + 1);
                     nextColumn = 0;
-                    writer.WriteStartElement(reader);
+                    if (_cleanup is { Unhide: true } && _cleanup.MapAttributes("row", reader.Attributes, ref _shownCount) is { } rowAttributes)
+                    {
+                        writer.WriteStartElement(reader, rowAttributes, reader.NamespaceDeclarations);
+                    }
+                    else
+                    {
+                        writer.WriteStartElement(reader);
+                    }
                 }
                 else if (elementType == typeof(Cell))
                 {
@@ -114,8 +129,15 @@ internal sealed class WorksheetWriter
                 }
                 else if (reader.Depth == 1 && elementType != typeof(SheetData) && elementType != typeof(DataValidations) && elementType != typeof(Hyperlinks))
                 {
-                    // Everything else at the first level (merged cells, formatting, extensions) is copied whole and untouched.
-                    writer.WriteElement(reader.LoadCurrentElement()!);
+                    // Everything else at the first level (merged cells, formatting, extensions) is copied whole and untouched,
+                    // except what the cleanup of the sheet asks for (the columns, the page setup).
+                    OpenXmlElement element = reader.LoadCurrentElement()!;
+                    if (_cleanup is not null)
+                    {
+                        _shownCount += _cleanup.CleanLoaded(element);
+                    }
+
+                    writer.WriteElement(element);
                 }
                 else
                 {

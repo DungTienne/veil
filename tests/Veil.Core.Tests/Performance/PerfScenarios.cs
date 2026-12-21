@@ -30,8 +30,11 @@ internal static class PerfLimits
     /// <summary>Scan of the workbook: 2.4 to 8.2 s, working set up to 0.8 GB.</summary>
     public static readonly Limit XlsxScan = new(TimeSpan.FromSeconds(12), Gigabyte);
 
-    /// <summary>Export and check of the workbook: 9.5 to 15.5 s, working set up to 0.6 GB.</summary>
-    public static readonly Limit XlsxExport = new(TimeSpan.FromSeconds(24), Gigabyte);
+    /// <summary>
+    /// NFR (plan 23): export and check of the workbook in less than 20 s. Measured after plan 23 at 12.0 to 12.7 s on the
+    /// development machine while it ran about three times slower than on 2026-12-14; working set up to 0.45 GB.
+    /// </summary>
+    public static readonly Limit XlsxExport = new(TimeSpan.FromSeconds(20), Gigabyte);
 
     /// <summary>Scan of the document: 0.3 to 0.6 s.</summary>
     public static readonly Limit DocxScan = new(TimeSpan.FromSeconds(2), Gigabyte);

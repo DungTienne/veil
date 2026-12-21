@@ -12,9 +12,14 @@ namespace Veil.Core.Documents.Xlsx;
 /// validation. The cells that showed the table stay as plain values.
 /// </param>
 /// <param name="RemovedChartWorkbooks">Number of workbooks embedded in charts (a copy of the chart data) that were removed.</param>
+/// <param name="ShownRowsAndColumns">
+/// Number of hidden rows and columns that were shown while the sheets were written; 0 unless the caller asked for it (the
+/// metadata step adds it to its own count, so the metadata report is the same as when it shows them itself).
+/// </param>
 public sealed record XlsxApplyReport(
     bool HasPivotTables,
     bool HasCharts,
     bool HasExternalLinks,
     IReadOnlyList<string> RemovedPivotTables,
-    int RemovedChartWorkbooks);
+    int RemovedChartWorkbooks,
+    int ShownRowsAndColumns = 0);

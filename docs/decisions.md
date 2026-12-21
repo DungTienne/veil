@@ -196,3 +196,20 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
   - Người dùng bộ cũ thấy thêm 12 quy tắc bật sẵn ngay sau khi cập nhật (cũng có thể thêm cả phát hiện mới ở file cũ, kể cả nhận nhầm đã biết ở requirements F02); giảm bằng cách loại không có cấu trúc riêng luôn cần từ khóa. Muốn tắt: màn Quy tắc.
   - Loại mới đi qua cùng đường cắm thêm `IDetector`/`IRedactionStrategy` (không đổi kiến trúc); `ValueKey`, `Allowlist`, `Masking`, `FakeValueGenerator`, `DefaultLabels` có nhánh theo loại.
   - Phát hiện loại `Secret` là detector nặng nhất; 16 detector tốn khoảng 3 lần 4 detector cũ (số đo ở requirements §6), đã tối ưu nhẹ và vẫn đạt NFR.
+
+## ADR-018: Áp quy tắc metadata của worksheet ngay trong lượt ghi xlsx
+- **Ngày:** 2026-12-21
+- **Trạng thái:** Đã chấp nhận
+- **Bối cảnh:** Phần việc #23 (plan `docs/plans/23-tang-toc-xuat-xlsx.md`). Theo kiến trúc, `MetadataCleaner` chạy sau handler, trên file tạm. Với xlsx, nó ghi lại **mọi** worksheet thêm một lượt bằng `StreamingPartRewriter` + `XlsxSheetFilter`, chỉ để bỏ `r:id` của `pageSetup`, bỏ ẩn dòng/cột và gỡ `legacyDrawing` của note đã xóa. Với file 1 triệu ô, lượt này tốn ~2,7 trên ~9,5 giây xuất, kể cả khi không đổi gì.
+- **Các phương án:** (a) giữ nguyên; (b) quét nhanh trước để bỏ qua sheet không cần sửa (vẫn phải đọc hết sheet); (c) **làm hai quy tắc đầu ngay trong lượt ghi của `WorksheetWriter`**, cleaner bỏ qua worksheet đã được dọn.
+- **Quyết định:** (c), người dùng chọn 2026-12-21.
+  - `XlsxSheetCleanup(RemovePrinterLinks, Unhide)` (internal) là nơi duy nhất chứa quy tắc thuộc tính. `XlsxSheetFilter` cũng gọi vào đây.
+  - `XlsxWriter`/`WorksheetWriter` áp các quy tắc khi được truyền vào, qua overload internal `ApplyWithReportAsync(..., cleanup, ct)` của `XlsxHandler`/`XlsHandler`. `IDocumentHandler` không đổi.
+  - Số dòng/cột đã bỏ ẩn nằm ở `XlsxApplyReport`/`XlsApplyReport.ShownRowsAndColumns`.
+  - `ApplyService` chỉ truyền cleanup khi metadata bật, rồi gọi `MetadataCleaner.CleanAsync(..., shownByWriter, ct)`. Cleaner vẫn dọn comment theo thứ tự sheet cũ, nên số thứ tự "Tác giả N" không đổi.
+  - Cleaner bỏ qua ghi lại worksheet, trừ ba trường hợp vẫn đi đường cũ: sheet có note bị xóa (cần gỡ `legacyDrawing`), chart sheet, và part không có trong danh sách sheet.
+- **Lý do:** Bớt cả một lượt đọc + ghi mọi sheet. Ghi + metadata giảm ~36% khi đo xen kẽ trong cùng trạng thái máy. Kết quả giống hệt đường cũ: test so từng part dạng XML chuẩn hóa và so `MetadataReport` trên mọi tổ hợp tùy chọn, cả nguồn .xls.
+- **Hệ quả:**
+  - Bước ghi xlsx giờ biết một phần quy tắc metadata; hai nơi gắn với nhau qua `XlsxSheetCleanup`.
+  - Gọi `CleanAsync` không kèm `shownByWriter` thì hành vi như cũ.
+  - Hạn chế đã biết: `row`/`col`/`pageSetup` nằm sâu trong phần tử lạ ở cấp 1 (vd. `mc:AlternateContent`, `extLst`) không còn được dọn, vì đường cũ khớp tên ở mọi độ sâu còn đường mới thì không. Chưa gặp file thật nào như vậy.

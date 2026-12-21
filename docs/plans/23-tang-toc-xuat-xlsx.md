@@ -58,10 +58,27 @@ Người dùng duyệt plan ngày 2026-12-21. Đề xuất "Gần đây" thêm n
 - Số đo: lúc đo, máy chậm gấp ~3 lần lúc đo đợt 1, nên chỉ so trong cùng phiên. Kiểm chứng từ 5,95 xuống 3,3–3,5 giây (~-44%).
 - Test: thêm 6 test trong `ApplyServiceTests` và 3 test trong `XlsxHandlerExtractTests`; 105/105 pass.
 
+### Kết quả đợt 3 (2026-12-21)
+- Đã làm theo thiết kế; ghi ở ADR-018.
+- `XlsxSheetCleanup` (internal) chứa quy tắc. Nó dọn cả `pageSetup` trong `customSheetViews`, giống đường cũ.
+- Overload mới của handler là internal. `XlsxApplyReport`/`XlsApplyReport` có thêm `ShownRowsAndColumns`, mặc định 0.
+- `MetadataCleaner` có overload `CleanAsync(package, type, options, shownByWriter, ct)`. Overload cũ giữ nguyên hành vi.
+- Part worksheet không có trong danh sách sheet vẫn đi đường cũ, vì writer không ghi part đó.
+- Test:
+  - thêm `XlsxSheetCleanupTests` (17 test quy tắc);
+  - thêm `XlsxSheetCleanupEquivalenceTests`: so mọi part dạng XML chuẩn hóa và so `MetadataReport` với đường cũ. Các trường hợp: bật/tắt tổng, bỏ ẩn, comment; nguồn có note + `legacyDrawing`, printer settings, sheet/dòng/cột ẩn, cột rộng 0, nhóm thu gọn, chart sheet, part mồ côi, nguồn .xls; validator không thêm lỗi; file gốc không đổi;
+  - thêm 3 test đầu-cuối trong `ApplyServiceTests`.
+  - Kết quả: namespace Metadata 85/85, Documents.Xlsx + Documents.Xls 547/547, `ApplyServiceTests` + `ReportBuilderTests` 65/65.
+- Số đo xen kẽ cũ/mới trong cùng trạng thái máy (lúc máy chậm): ghi + metadata ~14,3 → ~9,2 giây; kiểm chứng không đổi.
+- Hạn chế: xem ADR-018 (phần tử lạ ở cấp 1).
+
 ## 3. Kiểm tra
 - Nội dung part của file xuất giống bản tuần tự.
 - Quét lại cho 0 phát hiện, file gốc không đổi.
 - Chỉ chạy test liên quan: namespace Xlsx/Pipeline của `Veil.Core.Tests`, và test hiệu năng với `VEIL_PERF=1`.
 
 ## 4. Kết quả
-(điền khi xong)
+- **Xuất + kiểm chứng 1 triệu ô:** 12,0–12,7 giây, đo lúc máy chậm gấp ~3 lần (quét mất 12–13 giây thay vì ~4). Trong cùng trạng thái máy, code cũ mất khoảng 19–20 giây. Lúc máy bình thường ước còn ~5–6 giây, so với 9,5 giây trước đây (chưa đo lại được).
+- **NFR mới (`requirements.md`):** < 20 giây, RAM < 2 GB. `PerfLimits.XlsxExport` hạ từ 24 xuống 20 giây.
+- **Lệch plan:** thêm `XlsxSheetReader` ở đợt 2 (người dùng đồng ý); `XlsxSheetCleanup` để internal.
+- **Commit:** `d61f5ee` (đo), `5891449` (kiểm chứng song song), và commit của đợt 3.

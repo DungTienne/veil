@@ -22,7 +22,7 @@
    - **màn Cài đặt**: đổi Chế độ màu ngay khi đang chạy (Sáng/Tối), "Thư mục khác…" + "Đổi…" (hộp chọn thư mục, Hủy), Hủy hộp Khôi phục mặc định, "Mở thư mục nhật ký";
    - **màn Dán văn bản**: Sao chép nhiều lần (bản sửa thử lại khi clipboard bận, nợ #8 - chưa tái hiện được lỗi thật).
    - **bản portable** `publish\Veil.exe` chép sang máy/thư mục khác (cả máy không quyền admin, Windows 10): khởi động lần đầu, SmartScreen, kéo thả, mở file/thư mục kết quả.
-3. Quyết định đề xuất cải tiến từ #20 (mục Đề xuất cải tiến): "Gần đây" thêm lại nhiều file liên tiếp; tăng tốc xuất xlsx.
+3. Quyết định đề xuất cải tiến từ #20 (mục Đề xuất cải tiến): "Gần đây" thêm lại nhiều file liên tiếp (tăng tốc xuất xlsx đã xong ở #23). Đo lại test hiệu năng xlsx khi máy bình thường (2026-12-21 máy chậm gấp ~3 lần, quét xlsx vượt ngưỡng 12 giây của test quét).
 4. Quyết định bước sau MVP: làm tiếp chức năng "Sau" (F12 họ tên/địa chỉ, F17, F15…) / Phase 2, ký số exe. (F11 đã xong ở #22.)
 ## Backlog (giai đoạn 5)
 Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** (Dán văn bản chạy thật, #8) → xử lý file → pipeline → các màn hình → hoàn thiện.
@@ -51,6 +51,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 20 | Hiệu năng (file ~1 triệu ô), đóng gói single-file portable, smoke test bằng agent-desktop **chỉ phần bị ảnh hưởng bởi đóng gói** (khởi động, font/icon nhúng, đọc/ghi file từ bản portable) | NFR | Đã xong | `docs/plans/20-hieu-nang-dong-goi.md` | ADR-005, ADR-015; đạt NFR không cần tối ưu; exe 73,9 MB |
 | 21 | Quy trình phát hành tự động: GitHub Actions (tag `v*` → test toàn bộ → Release nháp), CHANGELOG | - | Đã xong | `docs/plans/21-quy-trinh-phat-hanh.md` | ADR-016; v0.1.0 đã phát hành |
 | 22 | Mở rộng loại dữ liệu tự nhận diện: STK, thẻ, MST, hộ chiếu, BHXH, BHYT, GPLX, ngày sinh (cả ô ngày Excel), biển số, IP, MAC, bí mật kỹ thuật; gom nhóm giao diện; tự nâng cấp bộ quy tắc cũ | F11, F02, F04, F07 | Đã xong | `docs/plans/22-mo-rong-loai-du-lieu.md` | 16 quyết định (2026-12-17), 6 đợt, 9 commit; ADR-017; 16 loại, đạt NFR sau tối ưu nhẹ |
+| 23 | Tăng tốc xuất xlsx: kiểm chứng F20 song song theo sheet (`XlsxSheetReader`), áp quy tắc metadata của worksheet ngay trong lượt ghi | NFR, F10, F20 | Đã xong | `docs/plans/23-tang-toc-xuat-xlsx.md` | 3 quyết định (2026-12-21), 3 đợt; ADR-018; NFR xuất < 20 giây; file xuất giống hệt bản cũ |
 
 ## Đã xong
 ### 2026-12-11 - #1 Khởi tạo solution
@@ -228,7 +229,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 
 ### 2026-12-14 - Từ smoke test #20
 - **"Gần đây" thêm lại nhiều file:** khung Gần đây chỉ ở trạng thái trống; bấm "Thêm lại" một file là màn chuyển sang danh sách, không thêm tiếp được file gần đây khác. Đề xuất: nút "Thêm lại tất cả" hoặc giữ một menu "Gần đây" khi đã có danh sách.
-- **Tăng tốc xuất xlsx** (9,5-15,5 giây cho 1M ô, chưa có NFR riêng): `XlsxWriter` ghi các sheet tuần tự; kiểm chứng F20 quét lại tuần tự (không song song theo sheet như `BatchRunner`); `ApplyService.BuildPlans` một luồng.
+- **Tăng tốc xuất xlsx** - **Đã làm ở #23** (2026-12-21, plan 23, ADR-018).
 
 ### 2026-12-14 - ToggleSwitch màu xanh ở theme Sáng (phát hiện ở #19) - **Đã sửa**
 - Người dùng đồng ý 2026-12-14; commit `17cc711`: accent đặt cả trên `FluentTheme.Palettes` Light/Dark (cùng giá trị token). Cùng commit: mở app ở trạng thái cửa sổ phóng to (người dùng yêu cầu).
@@ -331,3 +332,4 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-17 | #22 Mở rộng loại dữ liệu xong (Plan mode, 16 quyết định + ADR-017; 6 đợt sub-agent Sonnet, commit từng đợt; sửa số thẻ vs STK và tối ưu nhẹ sau kiểm chứng; smoke test headless; ghi tài liệu) | Chưa phát hành; người dùng thử các loại mới trên file thật + nút đóng InfoBar | Quyết định ra bản v0.2.0 (ADR-016); thử tay; F12 để sau |
 | 2026-12-17 | Ra bản v0.2.0 (ADR-016): CHANGELOG `[0.2.0]` (bỏ mục Sửa theo người dùng), `<Version>` 0.2.0, README; sửa 2 test Cài đặt so cứng "0.1.0" (đọc phiên bản từ assembly); push commit + tag `v0.2.0` | Chờ workflow tạo Release nháp | Người dùng tải thử exe rồi Publish; thử các loại mới trên file thật |
 | 2026-12-18 | Viết lại README theo kiểu dự án mã nguồn mở + bản tiếng Anh `README.en.md`; logo, ảnh chụp và GIF từ app thật (dữ liệu giả) ở `docs/assets/` | - | Các bước còn lại của v0.2.0 như dòng trên |
+| 2026-12-21 | #23 Tăng tốc xuất xlsx (plan 23): đo theo pha (ghi 4,1 / metadata 2,7 / kiểm chứng 2,35 giây); kiểm chứng song song theo sheet với XlsxSheetReader; quy tắc metadata worksheet làm ngay lúc ghi (ADR-018); NFR xuất < 20 giây; bỏ đề xuất Gần đây khỏi phiên này | Số đo đo lúc máy chậm gấp ~3 lần | Đo lại test hiệu năng xlsx khi máy bình thường; quyết định đề xuất Gần đây; thử tay xuất Excel trên file thật |

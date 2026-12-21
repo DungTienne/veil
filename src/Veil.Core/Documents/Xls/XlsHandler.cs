@@ -72,7 +72,24 @@ public sealed class XlsHandler : IDocumentHandler
     /// workbook, lies outside its text or overlaps another. The content of the output is then undefined.
     /// </exception>
     /// <exception cref="DocumentReadException">The file needs a password, is open elsewhere, is another format or is damaged.</exception>
-    public Task<XlsApplyReport> ApplyWithReportAsync(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, CancellationToken ct)
+    public Task<XlsApplyReport> ApplyWithReportAsync(DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, CancellationToken ct) =>
+        ApplyWithReportAsync(source, output, edits, cleanup: null, ct);
+
+    /// <summary>
+    /// Writes the edited copy like <see cref="ApplyWithReportAsync(DocumentSource, Stream, IReadOnlyList{TextEdit}, CancellationToken)"/>,
+    /// and applies the hidden-information rules of <paramref name="cleanup"/> to the worksheets in the same pass, so the
+    /// metadata step does not have to write them again.
+    /// </summary>
+    /// <param name="source">The source .xls file; it is only read.</param>
+    /// <param name="output">Readable, writable and seekable stream that receives the new .xlsx workbook (owned by the caller).</param>
+    /// <param name="edits">The approved replacements, found by <see cref="ExtractAsync"/>.</param>
+    /// <param name="cleanup">The rules to apply to the worksheets, or null to copy them as they are.</param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>The parts of the .xls file that are not in the copy, with the count of the rows and columns that were shown.</returns>
+    /// <exception cref="ArgumentException">The source is not an .xls file, the stream cannot be read, written and sought, or an edit is invalid.</exception>
+    /// <exception cref="DocumentReadException">The file needs a password, is open elsewhere, is another format or is damaged.</exception>
+    internal Task<XlsApplyReport> ApplyWithReportAsync(
+        DocumentSource source, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, CancellationToken ct)
     {
         string path = GetFilePath(source);
         ArgumentNullException.ThrowIfNull(output);
@@ -83,7 +100,7 @@ public sealed class XlsHandler : IDocumentHandler
         }
 
         // The file is read and written synchronously; a pool thread keeps a caller on the UI thread from blocking.
-        return Task.Run(() => Apply(path, source.DocumentId, output, edits, ct), ct);
+        return Task.Run(() => Apply(path, source.DocumentId, output, edits, cleanup, ct), ct);
     }
 
     /// <summary>
@@ -141,13 +158,14 @@ public sealed class XlsHandler : IDocumentHandler
         return (xlsx, scan ? BiffContentScanner.Scan(input) : null);
     }
 
-    private XlsApplyReport Apply(string path, string documentId, Stream output, IReadOnlyList<TextEdit> edits, CancellationToken ct)
+    private XlsApplyReport Apply(
+        string path, string documentId, Stream output, IReadOnlyList<TextEdit> edits, XlsxSheetCleanup? cleanup, CancellationToken ct)
     {
         (MemoryStream xlsx, XlsLostContent? lost) = ConvertFile(path, scan: true, ct);
         using MemoryStream owned = xlsx;
 
         // The same conversion as in ExtractAsync, so the locations of the edits point at the same cells.
-        _ = _writer.Apply(xlsx, documentId, output, edits, ct);
-        return new XlsApplyReport(lost ?? XlsLostContent.Unknown);
+        XlsxApplyReport written = _writer.Apply(xlsx, documentId, output, edits, cleanup, ct);
+        return new XlsApplyReport(lost ?? XlsLostContent.Unknown, written.ShownRowsAndColumns);
     }
 }

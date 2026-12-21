@@ -4,6 +4,12 @@ Mọi thay đổi đáng chú ý của Veil được ghi ở đây. Định dạ
 
 ## [Unreleased]
 
+### Thay đổi
+- **Xuất file Excel nhanh hơn:**
+  - bước kiểm tra lại file mới quét nhiều sheet cùng lúc;
+  - bước xóa thông tin ẩn không còn ghi lại toàn bộ các sheet thêm một lượt.
+  - Với file 30 sheet × 30.000 dòng, thời gian xuất kèm kiểm tra giảm khoảng một phần ba. File xuất ra không khác so với trước.
+
 ## [0.2.0] - 2026-12-17
 
 ### Thêm

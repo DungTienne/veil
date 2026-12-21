@@ -24,8 +24,27 @@ public sealed class MetadataCleaner
     /// <returns>How many items were removed, per group.</returns>
     /// <exception cref="ArgumentException">The stream cannot be read, written and sought.</exception>
     /// <exception cref="DocumentReadException">The package is damaged (<see cref="FileErrorCode.Corrupted"/>).</exception>
+    public Task<MetadataReport> CleanAsync(Stream package, DocumentType type, MetadataOptions options, CancellationToken ct) =>
+        CleanAsync(package, type, options, shownByWriter: null, ct);
+
+    /// <summary>Cleans the package in the stream, in place, after a writer that already applied the rules of the worksheets.</summary>
+    /// <param name="package">Readable, writable and seekable stream with the exported file; it is not closed and is left at the start.</param>
+    /// <param name="type">The type of the file; a .xls export is a .xlsx package, so <see cref="DocumentType.Xls"/> is handled like <see cref="DocumentType.Xlsx"/>. Plain text has nothing hidden.</param>
+    /// <param name="options">What to remove.</param>
+    /// <param name="shownByWriter">
+    /// Null when the worksheets of a workbook are still as the writer left them: the cleaner then rewrites each
+    /// of them. A number when the writer already applied the rules of the worksheets (the printer links dropped and, if
+    /// <see cref="MetadataOptions.UnhideSheets"/> is on, the hidden rows and columns shown) while it wrote them: the cleaner
+    /// then leaves the worksheets alone (a worksheet whose notes were removed, and chart sheets, still go through the
+    /// rewrite) and adds this many to <see cref="MetadataCategory.HiddenSheets"/>, the number of rows and columns the writer
+    /// showed, so the report is the same as when the cleaner does it all. It has no effect on other file types.
+    /// </param>
+    /// <param name="ct">Cancels the operation.</param>
+    /// <returns>How many items were removed, per group.</returns>
+    /// <exception cref="ArgumentException">The stream cannot be read, written and sought.</exception>
+    /// <exception cref="DocumentReadException">The package is damaged (<see cref="FileErrorCode.Corrupted"/>).</exception>
     [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Instance API like the handlers, so callers hold one cleaner.")]
-    public Task<MetadataReport> CleanAsync(Stream package, DocumentType type, MetadataOptions options, CancellationToken ct)
+    public Task<MetadataReport> CleanAsync(Stream package, DocumentType type, MetadataOptions options, int? shownByWriter, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(options);
@@ -40,10 +59,10 @@ public sealed class MetadataCleaner
         }
 
         // The package is read and written synchronously; a pool thread keeps a caller on the UI thread from blocking.
-        return Task.Run(() => Clean(package, type, options, ct), ct);
+        return Task.Run(() => Clean(package, type, options, shownByWriter, ct), ct);
     }
 
-    private static MetadataReport Clean(Stream stream, DocumentType type, MetadataOptions options, CancellationToken ct)
+    private static MetadataReport Clean(Stream stream, DocumentType type, MetadataOptions options, int? shownByWriter, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         var tally = new MetadataTally();
@@ -61,7 +80,7 @@ public sealed class MetadataCleaner
             {
                 using var workbook = SpreadsheetDocument.Open(stream, true, settings);
                 PackagePropertiesCleaner.Clean(workbook, options, tally);
-                XlsxMetadataCleaner.Clean(workbook, options, tally, ct);
+                XlsxMetadataCleaner.Clean(workbook, options, tally, shownByWriter, ct);
             }
         }
         catch (Exception ex) when (DocxPackage.IsCorruption(ex))

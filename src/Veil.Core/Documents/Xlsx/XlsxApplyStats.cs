@@ -18,6 +18,9 @@ internal sealed class XlsxApplyStats
     /// <summary>Number of embedded chart workbooks removed.</summary>
     public int RemovedChartWorkbooks { get; set; }
 
+    /// <summary>Number of hidden rows and columns that the sheet cleanup showed while the sheets were written.</summary>
+    public int ShownRowsAndColumns { get; set; }
+
     /// <summary>Builds the public report.</summary>
-    public XlsxApplyReport ToReport() => new(HasPivotTables, HasCharts, HasExternalLinks, [.. RemovedPivotTables], RemovedChartWorkbooks);
+    public XlsxApplyReport ToReport() => new(HasPivotTables, HasCharts, HasExternalLinks, [.. RemovedPivotTables], RemovedChartWorkbooks, ShownRowsAndColumns);
 }

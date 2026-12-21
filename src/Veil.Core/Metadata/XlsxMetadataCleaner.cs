@@ -2,6 +2,7 @@ using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Veil.Core.Documents;
+using Veil.Core.Documents.Xlsx;
 
 namespace Veil.Core.Metadata;
 
@@ -20,8 +21,14 @@ internal static class XlsxMetadataCleaner
     /// <param name="document">A workbook opened for writing, without auto-save.</param>
     /// <param name="options">What to remove.</param>
     /// <param name="tally">Collects the counts.</param>
+    /// <param name="shownByWriter">
+    /// Null when the worksheets are as the writer left them. A number when the writer already dropped the printer links and
+    /// showed the hidden rows and columns of every worksheet while it wrote them (<see cref="XlsxSheetCleanup"/>): this many
+    /// were shown, and a worksheet is then not written again, unless the notes of it were removed (its <c>legacyDrawing</c> may
+    /// have to go). Chart sheets, and parts that no sheet entry lists, are always written again.
+    /// </param>
     /// <param name="ct">Cancels the operation.</param>
-    public static void Clean(SpreadsheetDocument document, MetadataOptions options, MetadataTally tally, CancellationToken ct)
+    public static void Clean(SpreadsheetDocument document, MetadataOptions options, MetadataTally tally, int? shownByWriter, CancellationToken ct)
     {
         WorkbookPart workbook = document.WorkbookPart
             ?? throw new DocumentReadException(FileErrorCode.Corrupted, "The file has no workbook.");
@@ -35,24 +42,37 @@ internal static class XlsxMetadataCleaner
 
         // The numbers of the aliases follow the order of first appearance: the notes in the order of the sheets, then the people list.
         var aliases = new AuthorAliases();
-        foreach (OpenXmlPart sheet in ListSheets(workbook))
+        (List<OpenXmlPart> sheets, int listed) = ListSheets(workbook);
+        for (int position = 0; position < sheets.Count; position++)
         {
+            OpenXmlPart sheet = sheets[position];
             ct.ThrowIfCancellationRequested();
             HashSet<string> removedDrawings = sheet is WorksheetPart worksheet
                 ? XlsxCommentsCleaner.CleanSheet(worksheet, options, aliases, tally)
                 : [];
+
+            // The writer applied the rules while it wrote a worksheet of the workbook. What it could not know is the drawing of
+            // the notes that were just removed: that sheet is written again (the rules are idempotent, nothing is counted twice).
+            if (shownByWriter is not null && sheet is WorksheetPart && removedDrawings.Count == 0 && position < listed)
+            {
+                continue;
+            }
+
             var filter = new XlsxSheetFilter(options.UnhideSheets, removedDrawings);
             StreamingPartRewriter.Rewrite(sheet, filter, ct);
             tally.Add(MetadataCategory.HiddenSheets, filter.ShownCount);
         }
+
+        tally.Add(MetadataCategory.HiddenSheets, shownByWriter ?? 0);
 
         XlsxCommentsCleaner.CleanPeople(workbook, options, aliases, tally);
         CleanWorkbookXml(workbook, options, tally);
         PackagePropertiesCleaner.RemovePrinterSettings(document, tally);
     }
 
-    // The sheets in the order of the workbook, then any part that no sheet entry points at.
-    private static List<OpenXmlPart> ListSheets(WorkbookPart workbook)
+    // The sheets in the order of the workbook, then any part that no sheet entry points at. The first Listed parts are the
+    // ones the entries point at; the writer wrote those, and only those.
+    private static (List<OpenXmlPart> Parts, int Listed) ListSheets(WorkbookPart workbook)
     {
         var parts = new List<OpenXmlPart>();
         var seen = new HashSet<Uri>();
@@ -64,9 +84,10 @@ internal static class XlsxMetadataCleaner
             }
         }
 
+        int listed = parts.Count;
         parts.AddRange(workbook.WorksheetParts.Where(part => seen.Add(part.Uri)));
         parts.AddRange(workbook.ChartsheetParts.Where(part => seen.Add(part.Uri)));
-        return parts;
+        return (parts, listed);
     }
 
     private static void RemoveRevisions(SpreadsheetDocument document, MetadataTally tally)

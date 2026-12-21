@@ -1,5 +1,5 @@
-using System.Globalization;
 using DocumentFormat.OpenXml;
+using Veil.Core.Documents.Xlsx;
 
 namespace Veil.Core.Metadata;
 
@@ -11,10 +11,9 @@ namespace Veil.Core.Metadata;
 /// <param name="removedDrawingIds">The relationship ids of the legacy drawing parts that were removed.</param>
 internal sealed class XlsxSheetFilter(bool unhide, IReadOnlySet<string> removedDrawingIds) : StreamFilter
 {
-    internal const string RelationshipsNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    // The width Excel gives a column that has none of its own; a column that was hidden is stored with width 0.
-    private const string DefaultColumnWidth = "9.140625";
     private const string MainNamespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+
+    private readonly XlsxSheetCleanup _rules = new(RemovePrinterLinks: true, unhide);
 
     /// <summary>The number of hidden rows and columns that were shown.</summary>
     public int ShownCount { get; private set; }
@@ -30,7 +29,7 @@ internal sealed class XlsxSheetFilter(bool unhide, IReadOnlySet<string> removedD
 
         foreach (OpenXmlAttribute attribute in attributes)
         {
-            if (attribute.LocalName == "id" && attribute.NamespaceUri == RelationshipsNamespace)
+            if (attribute.LocalName == "id" && attribute.NamespaceUri == XlsxSheetCleanup.RelationshipsNamespace)
             {
                 return attribute.Value is { } id && removedDrawingIds.Contains(id);
             }
@@ -42,36 +41,13 @@ internal sealed class XlsxSheetFilter(bool unhide, IReadOnlySet<string> removedD
     /// <inheritdoc />
     public override AttributeAction MapAttribute(string elementName, OpenXmlAttribute attribute, out OpenXmlAttribute replacement)
     {
-        replacement = attribute;
-        if (elementName == "pageSetup" && attribute.LocalName == "id" && attribute.NamespaceUri == RelationshipsNamespace)
+        // The rules are the ones a worksheet applies while it is written (XlsxSheetCleanup), so the two paths cannot differ.
+        AttributeAction action = _rules.MapAttribute(elementName, attribute, out replacement, out bool shown);
+        if (shown)
         {
-            return AttributeAction.Drop;
+            ShownCount++;
         }
 
-        if (!unhide || elementName is not ("row" or "col") || (attribute.NamespaceUri ?? string.Empty).Length != 0)
-        {
-            return AttributeAction.Keep;
-        }
-
-        // Excel stores a hidden column with width 0, which stays invisible when only the hidden mark goes.
-        if (elementName == "col" && attribute.LocalName == "width"
-            && double.TryParse(attribute.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double width) && width <= 0)
-        {
-            replacement = new OpenXmlAttribute(attribute.LocalName, string.Empty, DefaultColumnWidth);
-            return AttributeAction.Replace;
-        }
-
-        // A group that was collapsed has its rows hidden; both marks go, so the outline does not claim a state that is no longer true.
-        if (attribute.LocalName == "hidden")
-        {
-            if (attribute.Value is "1" or "true")
-            {
-                ShownCount++;
-            }
-
-            return AttributeAction.Drop;
-        }
-
-        return attribute.LocalName == "collapsed" ? AttributeAction.Drop : AttributeAction.Keep;
+        return action;
     }
 }
