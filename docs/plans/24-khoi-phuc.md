@@ -17,6 +17,11 @@ Người dùng duyệt 2026-12-21. Triển khai tuần tự bằng sub-agent Son
 10. Màn Dán văn bản có công tắc **"Cho phép khôi phục", mặc định bật**: bật thì mọi giá trị trong phiên thành mã giả (như màn Xuất); tắt thì theo bộ quy tắc như cũ. Trạng thái công tắc lưu trong settings.
 11. **Mã lạ chỉ báo khi viết đúng dạng** `[NHÃN_n]` (nhãn có trong khóa, số không có); dạng lệch của số không có trong khóa thì không báo, tránh báo nhầm chữ thường.
 
+### Quyết định phát sinh (2026-12-21, sau đợt 4)
+12. Word: khi **khôi phục**, giữ nguyên Track changes của AI (thay mã cả trong phần thêm/xóa); khi làm sạch vẫn chấp nhận mọi thay đổi như cũ.
+13. Cách viết lưu trong khóa: **ưu tiên cách viết dạng chữ gặp đầu tiên**; chỉ khi mã chỉ xuất hiện ở ô số thì dùng cách viết của ô số. Ô số vẫn trả về giá trị thô đã lưu.
+14. Ô ngày: ô đang có định dạng ngày → trả về kiểu ngày; định dạng khác → ghi chữ `dd/MM/yyyy`.
+
 ## Đề xuất của em (anh/chị comment nếu muốn đổi)
 - File khôi phục ghi cạnh file AI trả về, hậu tố `_restored`, không bao giờ ghi đè; không đụng metadata file AI.
 - Mã hóa: AES-GCM, khóa dẫn xuất PBKDF2-SHA256 (có sẵn trong .NET, không thêm thư viện). Phần đầu file khóa chỉ có id, ngày tạo, số mã; tên file nguồn nằm trong phần mã hóa.
