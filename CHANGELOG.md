@@ -4,6 +4,8 @@ Mọi thay đổi đáng chú ý của Veil được ghi ở đây. Định dạ
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
 ### Thêm
 - **Khôi phục dữ liệu đã che** sau khi AI sửa file: gửi bản sạch cho AI, nhận file AI trả về, Veil đưa giá trị gốc trở lại mà **giữ nguyên mọi thay đổi của AI** (nội dung, định dạng, bố cục, Track changes trong Word, object nhúng, biểu đồ, công thức).
   - Màn Xuất có công tắc **"Cho phép khôi phục"**: bật thì mọi giá trị thành mã giả như `[SĐT_001]` và Veil lưu một **file khóa `.veilkey`** cho cả lô, mã hóa bằng mật khẩu (AES-GCM). Mật khẩu chỉ cần nhập một lần, được Windows giữ riêng cho tài khoản của bạn; Cài đặt có "Quên mật khẩu đã lưu".
@@ -17,6 +19,10 @@ Mọi thay đổi đáng chú ý của Veil được ghi ở đây. Định dạ
   - bước kiểm tra lại file mới quét nhiều sheet cùng lúc;
   - bước xóa thông tin ẩn không còn ghi lại toàn bộ các sheet thêm một lượt.
   - Với file 30 sheet × 30.000 dòng, thời gian xuất kèm kiểm tra giảm khoảng một phần ba. File xuất ra không khác so với trước.
+
+### Hạn chế đã biết
+- Mã nằm trong dữ liệu đệm của biểu đồ, pivot hoặc liên kết ngoài chỉ được thay khi bạn làm mới dữ liệu trong Office.
+- Có nhiều file khóa thì màn Khôi phục mở chậm hơn, vì mỗi khóa cần vài giây để giải mã.
 
 ## [0.2.0] - 2026-12-17
 

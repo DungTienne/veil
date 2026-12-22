@@ -3,7 +3,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName>Veil</AssemblyName>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <ApplicationIcon>Assets\veil.ico</ApplicationIcon>
     <Company>Lê Dũng Tiến</Company>
     <Product>Veil</Product>
