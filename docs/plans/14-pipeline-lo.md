@@ -78,7 +78,7 @@ Mỗi đợt: `dotnet build Veil.slnx` 0 warning · `dotnet format Veil.slnx --v
 requirements (F06 nơi lưu + trùng tên + báo cáo xlsx, F08 profile, F09 tạm dừng, F20 tách bỏ qua), architecture (§3 Profiles/Pipeline, §4 Job/Report/AppSettings, §6 luồng, §7 settings), decisions (sửa ADR-006 đường dẫn `%APPDATA%\Veil`), ui-design (ghi chú nơi lưu mặc định), progress (#14 xong, nợ chuyển #15-#19), plan 14 mục 6 điểm lệch.
 
 ## 6. Kết quả & điểm lệch so với plan
-Commit: `43d7481` (đợt 1), `4ff7625` (đợt 2), `ac48132` (đợt 3), đợt 4 + tài liệu. Test: Profiles 123, BatchRunner/PauseGate/XlsxHandlerExtract 97, ApplyService/OutputPathResolver 51, ReportBuilder/ReportWriter 30, App ReportText/ServiceRegistration 196 - tất cả pass; độ phủ lớp mới 87-100%.
+Commit: `34e31d3` (đợt 1), `ec09625` (đợt 2), `b5407a0` (đợt 3), đợt 4 + tài liệu. Test: Profiles 123, BatchRunner/PauseGate/XlsxHandlerExtract 97, ApplyService/OutputPathResolver 51, ReportBuilder/ReportWriter 30, App ReportText/ServiceRegistration 196 - tất cả pass; độ phủ lớp mới 87-100%.
 - Thêm package `Microsoft.Extensions.Logging.Abstractions` 10.0.16 vào Core (chưa có logging trong Core).
 - `AppSettings` là record vị trí có tham số mặc định (source-gen JSON bỏ qua giá trị khởi tạo của `init`). JSON options sao từ context + `UnsafeRelaxedJsonEscaping`.
 - `ProfileStore` là `IDisposable` (SemaphoreSlim tuần tự hóa thao tác); mọi thao tác ghi trả `ProfileOperationResult`; `SaveAsync(profile, previousName: null)` = tạo mới (trùng → `NameTaken`).

@@ -81,4 +81,4 @@ Người dùng duyệt plan ngày 2026-12-21. Đề xuất "Gần đây" thêm n
 - **Xuất + kiểm chứng 1 triệu ô:** 12,0–12,7 giây, đo lúc máy chậm gấp ~3 lần (quét mất 12–13 giây thay vì ~4). Trong cùng trạng thái máy, code cũ mất khoảng 19–20 giây. Lúc máy bình thường ước còn ~5–6 giây, so với 9,5 giây trước đây (chưa đo lại được).
 - **NFR mới (`requirements.md`):** < 20 giây, RAM < 2 GB. `PerfLimits.XlsxExport` hạ từ 24 xuống 20 giây.
 - **Lệch plan:** thêm `XlsxSheetReader` ở đợt 2 (người dùng đồng ý); `XlsxSheetCleanup` để internal.
-- **Commit:** `d61f5ee` (đo), `5891449` (kiểm chứng song song), và commit của đợt 3.
+- **Commit:** `6c6612e` (đo), `28eec3c` (kiểm chứng song song), và commit của đợt 3.

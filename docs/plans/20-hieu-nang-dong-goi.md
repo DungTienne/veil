@@ -74,4 +74,4 @@ Mặc định tôi tự chọn (sửa khi duyệt plan nếu muốn):
 - **Đợt 2 (tối ưu): bỏ qua** - không kịch bản nào vượt ngưỡng. Điểm có thể tăng tốc ghi ở progress "Đề xuất cải tiến".
 - **Đóng gói:** `publish\Veil.exe` 73,9 MB, publish ~45 giây; khởi động ấm ~0,9 giây tới cửa sổ, ~2 giây tới khi cây UI đọc được.
 - **Lệch plan:** bộ ghi BIFF8 tối thiểu trong test để sinh .xls (repo không có thư viện ghi xls); `IncludeSourceRevisionInInformationalVersion=false` để ProductVersion không kèm hash; profile bỏ .pdb (SkiaSharp/HarfBuzz ~100 MB); icon dùng accent hổ phách `#E08A3C` thay cho màu mặc định xanh ngọc trong `logo-b.svg` (khớp logo trong app); hộp Giấy phép rộng 1040 px.
-- **Commit:** `9ed96b5`, `1b96405`, `369bfba`, `25adfdb`, `81add4c` (+ `17cc711` sửa ToggleSwitch/cửa sổ phóng to theo yêu cầu người dùng).
+- **Commit:** `1c31756`, `25fd4a0`, `fde80c3`, `1776735`, `747eb0f` (+ `bf827cf` sửa ToggleSwitch/cửa sổ phóng to theo yêu cầu người dùng).

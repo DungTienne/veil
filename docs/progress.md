@@ -57,7 +57,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 
 ## Đã xong
 ### 2026-12-11 - #1 Khởi tạo solution
-- Đã làm: Veil.slnx (Veil.Core, Veil.App → Veil.exe, Veil.Core.Tests); global.json (SDK 10.0.400, test runner Microsoft Testing Platform); Directory.Build.props (warnings as errors, analyzers latest-recommended); Directory.Packages.props (phiên bản chốt); .editorconfig (quy tắc đặt tên gây lỗi build); .gitattributes/.gitignore; cửa sổ Avalonia trống; 1 smoke test; git init + commit đầu `cc6f8c0`.
+- Đã làm: Veil.slnx (Veil.Core, Veil.App → Veil.exe, Veil.Core.Tests); global.json (SDK 10.0.400, test runner Microsoft Testing Platform); Directory.Build.props (warnings as errors, analyzers latest-recommended); Directory.Packages.props (phiên bản chốt); .editorconfig (quy tắc đặt tên gây lỗi build); .gitattributes/.gitignore; cửa sổ Avalonia trống; 1 smoke test; git init + commit đầu `e548816`.
 - Kiểm tra: build 0 warning, format sạch, test 1/1 pass, coverlet.MTP ra báo cáo cobertura, agent-desktop thấy cửa sổ "Veil".
 - File chính: `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `global.json`, `src/Veil.App/*`.
 - Tài liệu đã cập nhật: architecture (phiên bản, test MTP), conventions (lệnh độ phủ), decisions (ADR-010), CLAUDE.md (lệnh thường dùng), plan 01 (mục 7 lệch).
@@ -205,10 +205,10 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 
 ### 2026-12-14 - #20 Hiệu năng + đóng gói portable
 - Đã làm:
-  - **Đo hiệu năng** (`9ed96b5`): `tests/Veil.Core.Tests/Performance/` (6 test: quét + xuất/kiểm chứng xlsx 1M ô, docx 150k đoạn, xls 65.536 dòng; bộ sinh file giả, bộ ghi BIFF8 tối thiểu) và `tests/Veil.App.Tests/Performance/` (màn Duyệt 100k phát hiện); `[PerfFact]` chỉ chạy khi `VEIL_PERF=1`.
+  - **Đo hiệu năng** (`1c31756`): `tests/Veil.Core.Tests/Performance/` (6 test: quét + xuất/kiểm chứng xlsx 1M ô, docx 150k đoạn, xls 65.536 dòng; bộ sinh file giả, bộ ghi BIFF8 tối thiểu) và `tests/Veil.App.Tests/Performance/` (màn Duyệt 100k phát hiện); `[PerfFact]` chỉ chạy khi `VEIL_PERF=1`.
   - **Tối ưu: không làm** - mọi kịch bản đạt NFR xa (số đo ở requirements §6).
-  - **Đóng gói** (`1b96405`, `369bfba`, `25adfdb`, `81add4c`): profile `win-x64.pubxml` (R2R + nén, bỏ .pdb), `publish.ps1`, thuộc tính exe, `veil.ico` (dải hổ phách) cho exe + cửa sổ; hộp Giấy phép giữ xuống dòng gốc, rộng 1040 px; sửa dòng bản quyền OpenXml (.NET Foundation), ExcelDataReader theo file LICENSE gốc.
-  - Kèm (người dùng yêu cầu): ToggleSwitch theme Sáng dùng màu hổ phách, mở app ở cửa sổ phóng to (`17cc711`); README, LICENSE MIT, repo GitHub `veil` + push.
+  - **Đóng gói** (`25fd4a0`, `fde80c3`, `1776735`, `747eb0f`): profile `win-x64.pubxml` (R2R + nén, bỏ .pdb), `publish.ps1`, thuộc tính exe, `veil.ico` (dải hổ phách) cho exe + cửa sổ; hộp Giấy phép giữ xuống dòng gốc, rộng 1040 px; sửa dòng bản quyền OpenXml (.NET Foundation), ExcelDataReader theo file LICENSE gốc.
+  - Kèm (người dùng yêu cầu): ToggleSwitch theme Sáng dùng màu hổ phách, mở app ở cửa sổ phóng to (`bf827cf`); README, LICENSE MIT, repo GitHub `veil` + push.
 - Quyết định: test hiệu năng bật bằng biến; đo Core + màn Duyệt; R2R + nén (ADR-015); thuộc tính exe "Lê Dũng Tiến".
 - Kiểm tra: build 0 warning, format sạch; perf Core 6/6, App 1/1 (Release), không biến thì skip; Licenses 13 test. Smoke test bản portable (agent-desktop headless, `VEIL_DATA_DIR` tạm): exe 73,9 MB, khởi động ấm ~0,9 giây; cửa sổ phóng to; icon exe/cửa sổ/taskbar đúng; font + icon nhúng hiển thị; hộp Giấy phép đọc được asset; xlsx + xls + docx giả → quét 19 phát hiện → Duyệt → Xuất → "0 phát hiện còn sót"; hash file gốc không đổi; log không chứa giá trị giả; `%APPDATA%\Veil` không đổi.
 - Tài liệu đã cập nhật: ADR-015, architecture §1 §3, conventions §6, CLAUDE.md (lệnh), requirements §6 (số đo), ui-design §6, README, plan 20.
@@ -221,7 +221,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - Đã làm: ADR-016; `.github/workflows/release.yml` (tag `v*` → kiểm tag khớp `<Version>` + mục CHANGELOG → build Release, format, **toàn bộ test**, `publish.ps1` → Release nháp kèm `Veil-<version>-win-x64.exe` + `.sha256`, nội dung từ CHANGELOG + SHA-256 + ghi chú SmartScreen); `CHANGELOG.md` (mục 0.1.0 = MVP); quy trình "Ra bản mới" trong CLAUDE.md; conventions §6 (ngoại lệ CI) + §7; README mục Tải về.
 - Quyết định: tự động, chưa ký số, có CHANGELOG; CI chạy toàn bộ test chỉ khi phát hành; Release nháp; Claude chuẩn bị phiên bản + CHANGELOG, người dùng duyệt.
 - Kiểm tra: chạy thử cục bộ các bước PowerShell của workflow (kiểm tag đúng/sai, trích mục CHANGELOG 0.1.0, đổi tên + SHA-256 exe). Workflow chưa chạy thật trên GitHub (chưa push tag); máy này không có `gh`/`actionlint`.
-- Chạy thật (2026-12-14): lần 1 lỗi ở bước Test - `ExportViewModelOptionsTests.CommentNote_FollowsTheCommentCheckboxAsync` xóa thư mục tạm khi lần lưu settings còn ghi `~veil-*.tmp` (race chỉ lộ trên runner chậm hơn). Sửa harness Export + Settings chờ lần lưu dở sau `ViewModel.Dispose()` (`4d95b84`), xóa và tạo lại tag `v0.1.0` → lần 2 thành công, Release nháp đủ exe + `.sha256`; người dùng tải thử và bấm Publish. **v0.1.0 đã phát hành.**
+- Chạy thật (2026-12-14): lần 1 lỗi ở bước Test - `ExportViewModelOptionsTests.CommentNote_FollowsTheCommentCheckboxAsync` xóa thư mục tạm khi lần lưu settings còn ghi `~veil-*.tmp` (race chỉ lộ trên runner chậm hơn). Sửa harness Export + Settings chờ lần lưu dở sau `ViewModel.Dispose()` (`d73a33c`), xóa và tạo lại tag `v0.1.0` → lần 2 thành công, Release nháp đủ exe + `.sha256`; người dùng tải thử và bấm Publish. **v0.1.0 đã phát hành.**
 - Còn dở / nợ:
   - Các harness test khác có thể có race tương tự (ghi file nền rồi xóa thư mục tạm) - sửa theo cùng cách nếu CI lộ ra.
   - Repo đang private: Release chỉ người có quyền truy cập repo thấy; muốn chia sẻ ra ngoài phải chuyển repo sang Public.
@@ -234,7 +234,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 - **Tăng tốc xuất xlsx** - **Đã làm ở #23** (2026-12-21, plan 23, ADR-018).
 
 ### 2026-12-14 - ToggleSwitch màu xanh ở theme Sáng (phát hiện ở #19) - **Đã sửa**
-- Người dùng đồng ý 2026-12-14; commit `17cc711`: accent đặt cả trên `FluentTheme.Palettes` Light/Dark (cùng giá trị token). Cùng commit: mở app ở trạng thái cửa sổ phóng to (người dùng yêu cầu).
+- Người dùng đồng ý 2026-12-14; commit `bf827cf`: accent đặt cả trên `FluentTheme.Palettes` Light/Dark (cùng giá trị token). Cùng commit: mở app ở trạng thái cửa sổ phóng to (người dùng yêu cầu).
 - Ở theme Sáng, ToggleSwitch trên màn Cài đặt và Quy tắc tô xanh (accent mặc định của Fluent) thay vì hổ phách; theme Tối đúng màu. Có thể do `ToggleSwitchFillOn` của Light chưa trỏ vào token accent. Đề xuất: sửa trong `Tokens.axaml`/`Components.axaml` (nhỏ, không đổi design token).-
 
 ### 2026-12-14 - #15 Màn Làm sạch file
@@ -273,12 +273,12 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
   - Ghi chú "comment sẽ bị gỡ" (nợ #13) chuyển sang #17 vì tùy chọn metadata nằm ở màn Xuất.
 
 ### 2026-12-17 - #22 Mở rộng loại dữ liệu tự nhận diện (F11)
-- Đã làm (6 đợt sub-agent Sonnet tuần tự, commit từng đợt `fbbc99c`, `76c562a`, `c6485b2`, `aab8106`, `f59aa4b`, `0946c64`, `cc9223b`, `98cb586`, `0bb4dde`; plan `a0e51f5`):
+- Đã làm (6 đợt sub-agent Sonnet tuần tự, commit từng đợt `916e0c9`, `8e36b0a`, `55c24eb`, `0de3776`, `7a78b6e`, `53751f4`, `e7c06ae`, `ad1f80e`, `462518f`; plan `01e056d`):
   - **Core nền:** `FindingKind` thêm 12 loại (16 loại có sẵn), `FindingCategory` + `FindingKinds` (`CategoryOf`, `BuiltInOrder`, `IsNumeric`); `ValueKey`/`Allowlist` so theo loại; `ContextKeywords` thêm 12 tập từ khóa; `Luhn`, `TaxCodeChecksum`, `VietnamDate`; `Masking` che một phần theo loại, `DefaultLabels`, `FakeValueGenerator` theo loại, `SecretPrefixes`; `DefaultProfile` 16 quy tắc; `BuiltInRuleUpgrade.AddMissing` trong `ProfileStore` (nạp + nhập); `OverlapResolver` ưu tiên từ khóa khi trùng khít.
   - **Detector:** `PaymentCard` (Luhn, đầu số mạng thẻ), `TaxCode`, `Passport`, `HealthInsurance`, `LicensePlate`, `IpAddress` (IPv4/IPv6), `MacAddress`, `BankAccount`, `SocialInsurance`, `DriverLicense`, `DateOfBirth` (số/chữ/chỉ năm), `Secret` (khóa API có tiền tố, JWT/Bearer/PEM, mật khẩu/OTP sau nhãn, chuỗi kết nối/URL); `PaymentCardNumber` dùng chung để STK bỏ số thẻ hợp lệ.
   - **Ô ngày Excel:** `CellTextKind.Date` trong `CellContent`; `WorksheetReader` chỉ phát đoạn khi tiêu đề cột là ngày sinh/năm sinh, `WorksheetWriter` ghi ô bị sửa thành ô chữ; .xls đi qua converter nên có sẵn.
   - **App:** token `--kind-finance`/`--kind-other` + 12 icon loại + 4 icon nhóm (mockup `rules.html`, `review.html`, `clean-files.html`, `paste-text.html`, `styles.css`, `icons.js` cập nhật trước khi code); `KindChip` theo nhóm; màn Quy tắc 4 mục; ô lọc màn Duyệt thêm Tài chính, Khác; `ProfileSummaryFormatter` + thẻ bộ quy tắc theo nhóm; số đếm Làm sạch file; `IActiveProfileService.PendingUpgrade` + InfoBar nâng cấp một lần; chuỗi mới trong `Strings.resx`.
-  - **Sau kiểm chứng:** số thẻ hợp lệ không bị báo là STK (`98cb586`); lọc nhanh trước regex cho Bí mật, MAC, BHYT, IP, ngày sinh (`0bb4dde`).
+  - **Sau kiểm chứng:** số thẻ hợp lệ không bị báo là STK (`ad1f80e`); lọc nhanh trước regex cho Bí mật, MAC, BHYT, IP, ngày sinh (`462518f`).
 - Quyết định (người dùng chọn 2026-12-17; plan 22 mục 1 và "Quyết định phát sinh"): thêm cả 4 loại đề xuất (bí mật, BHYT, GPLX, IP/MAC - IP và MAC tách 2 loại); bắt buộc từ khóa cho STK/BHXH/GPLX/ngày sinh; bộ cũ tự thêm loại mới bật sẵn, báo một lần; giao diện gom 4 nhóm + 2 màu chip mới (ADR-017); cách xử lý mặc định theo nhóm; ô Excel ngày quét theo tiêu đề cột ngày sinh; MST có từ khóa hoặc dạng `-NNN`; che một phần theo loại, bí mật không tiền tố che hết; trùng khít thì loại có từ khóa thắng; số thẻ hợp lệ thắng STK; tóm tắt bộ quy tắc theo nhóm; tối ưu nhẹ và giữ ngưỡng test hiệu năng.
 - Kiểm tra:
   - Mỗi đợt: build 0 warning, format sạch, test phần liên quan pass (Core Detection/Redaction/Profiles/Pipeline/Documents.Xlsx/Xls; App Rules, Review, CleanFiles, PasteText, Export, Services).
@@ -307,7 +307,7 @@ Thứ tự: nền tảng → lõi nhận diện → **mốc dùng thử sớm** 
 | 2026-12-11 | Nguồn cảm hứng (Store, theo hệ thống, có icon, tránh AI slop); research 2 sub-agent Haiku; thương hiệu Veil (logo B, hổ phách, ADR-009); thêm F20 kiểm chứng sau xuất (ADR-008); design tokens `mockups/styles.css`, icon Fluent `mockups/icons.js`, shell; mockup nhóm 1 Làm sạch + Duyệt | Giai đoạn 4 - chờ góp ý nhóm 1 | Sửa nhóm 1 → làm nhóm 2 |
 | 2026-12-11 | Nhóm 1 duyệt; đổi font Be Vietnam Pro (nhúng `mockups/fonts`), bỏ mọi vạch accent một cạnh; làm mockup nhóm 2 (export, paste-text, rules, settings) | Giai đoạn 4 - chờ góp ý nhóm 2 | Chốt Giai đoạn 4 → backlog Giai đoạn 5 |
 | 2026-12-11 | Chốt Giai đoạn 4 (ghi chú: icon file từ svgl.app, form quy tắc dạng modal); lập backlog Giai đoạn 5 (20 phần việc) | Chờ duyệt thứ tự backlog | Phần việc #1 qua Plan mode |
-| 2026-12-11 | #1 Khởi tạo solution xong (Plan mode → sub-agent Sonnet → kiểm tra → commit cc6f8c0); chuyển test sang Microsoft Testing Platform + coverlet.MTP | - | #2 Core model & interface |
+| 2026-12-11 | #1 Khởi tạo solution xong (Plan mode → sub-agent Sonnet → kiểm tra → commit e548816); chuyển test sang Microsoft Testing Platform + coverlet.MTP | - | #2 Core model & interface |
 | 2026-12-11 | Thêm quy tắc người dùng: không bao giờ chạy toàn bộ test, chỉ phần mới/thay đổi/liên quan (conventions §6, CLAUDE.md); chỉnh #20 cho khớp | - | #2 Core model & interface |
 | 2026-12-11 | #2 Core model & interface xong (Plan mode, 4 quyết định, ADR-011, sub-agent Sonnet, đổi tên `Redaction` → `RedactionOptions`, commit) | - | #3 Detector có sẵn |
 | 2026-12-11 | #3 Detector có sẵn xong (Plan mode, 4 quyết định nghiệp vụ, sub-agent Sonnet, thử rồi bỏ quy tắc dấu ngăn cách, commit) | - | #4 Cách xử lý + PseudonymMap |

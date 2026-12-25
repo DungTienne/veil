@@ -61,6 +61,6 @@ Mặc định tôi tự chọn theo tài liệu/pattern có sẵn (người dùn
 - Commit từng đợt (Conventional Commits, không attribution). Sub-agent Sonnet triển khai tuần tự từng đợt; phiên chính kiểm tra sau mỗi đợt.
 
 ## 6. Kết quả (2026-12-14)
-- Commit: `bb5c2f3` (nợ #8 clipboard, ToString ComboBox Duyệt), `ae091bc` (ISettingsService, AppPaths, theme, chuyển consumer), `9b505f5` (VM Cài đặt + Giấy phép), `b09fc2e` (View), `8885508` (bỏ đường dẫn thư mục hiện 2 lần).
+- Commit: `60c88c9` (nợ #8 clipboard, ToString ComboBox Duyệt), `6a03cfc` (ISettingsService, AppPaths, theme, chuyển consumer), `a565b05` (VM Cài đặt + Giấy phép), `b985aa8` (View), `eebf28a` (bỏ đường dẫn thư mục hiện 2 lần).
 - Lệch plan: màn Xuất vẫn giữ chuỗi lưu tuần tự riêng (cần task để chờ khi rời màn), mỗi lần lưu gọi `ISettingsService.UpdateAsync`; hậu tố debounce 0,4 giây như màn Xuất (plan ghi 0,3); `SettingsService` không phát `Changed` lúc khởi tạo.
 - Smoke test: xem `docs/progress.md` mục #19. Chưa thử: đổi theme khi đang chạy, hộp chọn thư mục, Hủy Khôi phục, Mở thư mục nhật ký.

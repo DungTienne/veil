@@ -76,7 +76,7 @@
 - `docs/progress.md` (#16 xong, nhật ký, nợ), `docs/requirements.md` F05/F07 (quyết định trên), `docs/architecture.md` (Finding evidence/context, ValueGroupKey, ReviewPreview, ghi đè xuất, ViewModels/Review), `docs/ui-design.md` §6 (lệch: không mức Thấp, bỏ thanh Đã duyệt, ngoại lệ cũ chỉ dòng tổng, nút Xuất tắt), plan 16 mục 6.
 
 ## 6. Điểm lệch khi làm & kết quả
-**Commit:** `da1cce6` plan · `b5fa929` Core · `fd7ecca` ViewModel · `13ec7fd` View.
+**Commit:** `f82c11f` plan · `1e1845a` Core · `dde6b3e` ViewModel · `6d7d0b2` View.
 
 **Điểm lệch:**
 - Core: thêm `FindingKey` (tách khỏi `ApplyService`), `ReplacementPlanner` (dùng chung cho xuất và xem trước), `FindingContextBuilder`. `FindingContext` có thêm `CutBefore/CutAfter` (dấu "…" do App thêm). `Finding` giữ record equality mặc định (Evidence/Context tham gia); xuất vẫn khớp theo `FindingKey`. Ngữ cảnh gắn cho cả finding bị ngoại lệ.
